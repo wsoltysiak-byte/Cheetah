@@ -21,9 +21,9 @@ import (
 
 	"github.com/urfave/cli/v3"
 
-	"go.woodpecker-ci.org/woodpecker/v3/cli/common"
-	"go.woodpecker-ci.org/woodpecker/v3/cli/internal"
-	"go.woodpecker-ci.org/woodpecker/v3/woodpecker-go/woodpecker"
+	"github.com/wsoltysiak-byte/cheetah/v3/cheetah-go/cheetah"
+	"github.com/wsoltysiak-byte/cheetah/v3/cli/common"
+	"github.com/wsoltysiak-byte/cheetah/v3/cli/internal"
 )
 
 var cronCreateCmd = &cli.Command{
@@ -79,7 +79,7 @@ func cronCreate(ctx context.Context, c *cli.Command) error {
 		return err
 	}
 
-	cron := &woodpecker.Cron{
+	cron := &cheetah.Cron{
 		Name:     cronName,
 		Branch:   branch,
 		Schedule: schedule,

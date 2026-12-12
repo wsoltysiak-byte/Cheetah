@@ -27,16 +27,16 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server"
-	"go.woodpecker-ci.org/woodpecker/v3/server/api"
-	forge_mocks "go.woodpecker-ci.org/woodpecker/v3/server/forge/mocks"
-	forge_types "go.woodpecker-ci.org/woodpecker/v3/server/forge/types"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	manager_mocks "go.woodpecker-ci.org/woodpecker/v3/server/services/mocks"
-	"go.woodpecker-ci.org/woodpecker/v3/server/services/permissions"
-	store_mocks "go.woodpecker-ci.org/woodpecker/v3/server/store/mocks"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store/types"
-	"go.woodpecker-ci.org/woodpecker/v3/shared/token"
+	"github.com/wsoltysiak-byte/cheetah/v3/server"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/api"
+	forge_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/forge/mocks"
+	forge_types "github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	manager_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/services/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/services/permissions"
+	store_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/store/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/token"
 )
 
 func TestHandleAuth(t *testing.T) {
@@ -561,7 +561,7 @@ func TestHandleAuthUpdatesTokenExpiry(t *testing.T) {
 	}
 }
 
-// TestHandleAuthAllowedOrgs walks through the combinations of WOODPECKER_ORGS
+// TestHandleAuthAllowedOrgs walks through the combinations of CHEETAH_ORGS
 // and the orgs of the forge a user logs in with. The global list applies to
 // every forge, the orgs of a forge are allowed in addition to it. Org names are
 // only matched against the memberships reported by that very forge, a name

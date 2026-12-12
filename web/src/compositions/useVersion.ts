@@ -21,9 +21,16 @@ const version = ref<{
 
 async function fetchVersion(): Promise<VersionInfo | undefined> {
   try {
-    const resp = await fetch('https://woodpecker-ci.org/version.json');
-    const json = (await resp.json()) as VersionInfo;
-    return json;
+    const resp = await fetch('https://api.github.com/repos/wsoltysiak-byte/Cheetah/releases/latest');
+    if (!resp.ok) {
+      return undefined;
+    }
+    const json = (await resp.json()) as { tag_name?: string };
+    const latest = json.tag_name?.replace(/^v/, '');
+    if (!latest) {
+      return undefined;
+    }
+    return { latest, rc: latest, next: latest };
   } catch (error) {
     console.error('Failed to fetch version info', error);
     return undefined;

@@ -25,15 +25,15 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/pubsub/memory"
-	"go.woodpecker-ci.org/woodpecker/v3/server/queue"
-	queue_mocks "go.woodpecker-ci.org/woodpecker/v3/server/queue/mocks"
-	"go.woodpecker-ci.org/woodpecker/v3/server/scheduler"
-	manager_mocks "go.woodpecker-ci.org/woodpecker/v3/server/services/mocks"
-	store_mocks "go.woodpecker-ci.org/woodpecker/v3/server/store/mocks"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/pubsub/memory"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/queue"
+	queue_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/queue/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/scheduler"
+	manager_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/services/mocks"
+	store_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/store/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
 )
 
 var fakeAgent = &model.Agent{

@@ -21,9 +21,9 @@ import (
 	"strings"
 	"time"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store"
-	"go.woodpecker-ci.org/woodpecker/v3/shared/constant"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/constant"
 )
 
 var (

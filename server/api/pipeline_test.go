@@ -27,22 +27,22 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/metadata"
-	"go.woodpecker-ci.org/woodpecker/v3/server"
-	forge_mocks "go.woodpecker-ci.org/woodpecker/v3/server/forge/mocks"
-	forge_types "go.woodpecker-ci.org/woodpecker/v3/server/forge/types"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/pubsub/memory"
-	queue_mocks "go.woodpecker-ci.org/woodpecker/v3/server/queue/mocks"
-	"go.woodpecker-ci.org/woodpecker/v3/server/router/middleware/session"
-	"go.woodpecker-ci.org/woodpecker/v3/server/scheduler"
-	config_service_mocks "go.woodpecker-ci.org/woodpecker/v3/server/services/config/mocks"
-	log_mocks "go.woodpecker-ci.org/woodpecker/v3/server/services/log/mocks"
-	manager_mocks "go.woodpecker-ci.org/woodpecker/v3/server/services/mocks"
-	registry_service_mocks "go.woodpecker-ci.org/woodpecker/v3/server/services/registry/mocks"
-	secret_service_mocks "go.woodpecker-ci.org/woodpecker/v3/server/services/secret/mocks"
-	store_mocks "go.woodpecker-ci.org/woodpecker/v3/server/store/mocks"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"
+	"github.com/wsoltysiak-byte/cheetah/v3/server"
+	forge_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/forge/mocks"
+	forge_types "github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/pubsub/memory"
+	queue_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/queue/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/router/middleware/session"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/scheduler"
+	config_service_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/services/config/mocks"
+	log_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/services/log/mocks"
+	manager_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/services/mocks"
+	registry_service_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/services/registry/mocks"
+	secret_service_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/services/secret/mocks"
+	store_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/store/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
 )
 
 var fakePipeline = &model.Pipeline{
@@ -131,7 +131,7 @@ func TestGetPipelines(t *testing.T) {
 func TestDownloadStepLogs(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 
-	repo := &model.Repo{ID: 1, Owner: "woodpecker-ci", Name: "woodpecker"}
+	repo := &model.Repo{ID: 1, Owner: "cheetah-ci", Name: "cheetah"}
 	pipeline := &model.Pipeline{ID: 2, Number: 42}
 	step := &model.Step{ID: 3, PipelineID: pipeline.ID, Name: "build"}
 	logs := []*model.LogEntry{
@@ -158,7 +158,7 @@ func TestDownloadStepLogs(t *testing.T) {
 
 	assert.Equal(t, http.StatusOK, w.Code)
 	assert.Equal(t, "text/plain; charset=utf-8", w.Header().Get("Content-Type"))
-	assert.Equal(t, "attachment; filename=woodpecker-ci-woodpecker-42-build.log", w.Header().Get("Content-Disposition"))
+	assert.Equal(t, "attachment; filename=cheetah-ci-cheetah-42-build.log", w.Header().Get("Content-Disposition"))
 	assert.Equal(t, "first line\n\x1b[31msecond line\x1b[0m", w.Body.String())
 }
 
@@ -411,7 +411,7 @@ func TestCreatePipeline(t *testing.T) {
 
 		// mimic the valid config data
 		configData := []*forge_types.FileMeta{
-			{Name: ".woodpecker.yml", Data: []byte("when:\n  event: manual\nsteps:\n  test:\n    image: alpine:latest\n    commands:\n      - echo test")},
+			{Name: ".cheetah.yml", Data: []byte("when:\n  event: manual\nsteps:\n  test:\n    image: alpine:latest\n    commands:\n      - echo test")},
 		}
 		mockConfigService.On("Fetch", mock.Anything, mockForge, fakeUser, fakeRepo, mock.Anything, mock.Anything, false).Return(configData, nil)
 
@@ -483,7 +483,7 @@ func TestCreatePipeline(t *testing.T) {
 
 		// mimic the old config data
 		oldConfigData := []*forge_types.FileMeta{
-			{Name: ".woodpecker.yml", Data: []byte("when:\n  event: manual\nsteps:\n  test:\n    image: alpine:latest\n    commands:\n      - echo test")},
+			{Name: ".cheetah.yml", Data: []byte("when:\n  event: manual\nsteps:\n  test:\n    image: alpine:latest\n    commands:\n      - echo test")},
 		}
 		mockConfigService.On("Fetch", mock.Anything, mockForge, fakeUser, fakeRepo, mock.Anything, mock.Anything, false).Return(oldConfigData, http.ErrHandlerTimeout)
 
@@ -579,7 +579,7 @@ func TestPostPipeline(t *testing.T) {
 	fakeUser := &model.User{ID: 1, Login: "testuser", Email: "test@example.com", Avatar: "avatar.png", Hash: "hash123"}
 	// The event must match the parent's, or the workflow is filtered out.
 	validConfig := []*forge_types.FileMeta{
-		{Name: ".woodpecker.yml", Data: []byte("when:\n  event: pull_request\nsteps:\n  test:\n    image: alpine:latest\n    commands:\n      - echo test")},
+		{Name: ".cheetah.yml", Data: []byte("when:\n  event: pull_request\nsteps:\n  test:\n    image: alpine:latest\n    commands:\n      - echo test")},
 	}
 
 	// fetchResult is what the config service serves on the fetch. The store is
@@ -699,7 +699,7 @@ func TestPostPipeline(t *testing.T) {
 		parent.Author, parent.Avatar, parent.Email, parent.Sender = "orig", "orig.png", "orig@example.com", "orig"
 		deployer := &model.User{ID: 2, Login: "deployer", Email: "deployer@example.com", Avatar: "deployer.png"}
 		deployConfig := []*forge_types.FileMeta{
-			{Name: ".woodpecker.yml", Data: []byte("when:\n  event: deployment\nsteps:\n  test:\n    image: alpine:latest\n    commands:\n      - echo test")},
+			{Name: ".cheetah.yml", Data: []byte("when:\n  event: deployment\nsteps:\n  test:\n    image: alpine:latest\n    commands:\n      - echo test")},
 		}
 
 		w, _ := setupPost(t, parent, deployConfig, "?event=deployment&deploy_to=prod&deploy_task=migrate", deployer)
@@ -857,7 +857,7 @@ func TestGetRepoWorkflows(t *testing.T) {
 	})
 
 	t.Run("returns an empty list without config", func(t *testing.T) {
-		w, _ := run(t, "main", nil, &forge_types.ErrConfigNotFound{Configs: []string{".woodpecker.yml"}})
+		w, _ := run(t, "main", nil, &forge_types.ErrConfigNotFound{Configs: []string{".cheetah.yml"}})
 
 		assert.Equal(t, http.StatusOK, w.Code)
 		assert.JSONEq(t, `[]`, w.Body.String())

@@ -22,13 +22,13 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"go.woodpecker-ci.org/woodpecker/v3/e2e/setup"
-	forge_types "go.woodpecker-ci.org/woodpecker/v3/server/forge/types"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/pipeline"
+	"github.com/wsoltysiak-byte/cheetah/v3/e2e/setup"
+	forge_types "github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/pipeline"
 )
 
-// Models woodpecker-ci/woodpecker#3858: "depends_on seems to be broken on
+// Models cheetah-ci/cheetah#3858: "depends_on seems to be broken on
 // workflow level". A downstream workflow that depends_on an upstream one
 // started running before the upstream had finished. In the reporter's case
 // the upstream built a docker image (auth-build:${CI_COMMIT_SHA}) that the
@@ -75,8 +75,8 @@ func TestWorkflowDependsOnOrdering(t *testing.T) {
 		// Filenames with spaces: the workflow name is derived from the
 		// filename (minus extension), so "Build Auth.yaml" → workflow "Build Auth",
 		// matching exactly what the issue reporter used.
-		{Name: ".woodpecker/Build Auth.yaml", Data: buildAuthYAML},
-		{Name: ".woodpecker/Auth server tests.yaml", Data: authServerTestsYAML},
+		{Name: ".cheetah/Build Auth.yaml", Data: buildAuthYAML},
+		{Name: ".cheetah/Auth server tests.yaml", Data: authServerTestsYAML},
 	})
 	agent := setup.StartAgent(t, env.GRPCAddr)
 	setup.WaitForAgentRegistered(t, env.Store, agent)
@@ -192,10 +192,10 @@ steps:
 // fan-in where the final workflow must wait for the slowest of two parents.
 func TestWorkflowDependsOnChainOrdering(t *testing.T) {
 	env := setup.StartServer(t.Context(), t, []*forge_types.FileMeta{
-		{Name: ".woodpecker/Build base.yaml", Data: chainBuildBaseYAML},
-		{Name: ".woodpecker/Build Auth.yaml", Data: chainBuildAuthYAML},
-		{Name: ".woodpecker/Lint.yaml", Data: chainLintYAML},
-		{Name: ".woodpecker/Auth server tests.yaml", Data: chainAuthServerTestsYAML},
+		{Name: ".cheetah/Build base.yaml", Data: chainBuildBaseYAML},
+		{Name: ".cheetah/Build Auth.yaml", Data: chainBuildAuthYAML},
+		{Name: ".cheetah/Lint.yaml", Data: chainLintYAML},
+		{Name: ".cheetah/Auth server tests.yaml", Data: chainAuthServerTestsYAML},
 	})
 	agent := setup.StartAgent(t, env.GRPCAddr)
 	setup.WaitForAgentRegistered(t, env.Store, agent)

@@ -17,10 +17,10 @@
       class="min-h-sm border-wp-background-400 dark:border-wp-background-100 bg-wp-background-100 dark:bg-wp-background-200 flex w-full flex-col overflow-hidden border md:m-8 md:w-3xl md:flex-row md:rounded-md"
     >
       <div class="bg-wp-primary-200 dark:bg-wp-primary-300 flex min-h-48 items-center justify-center md:w-3/5">
-        <WoodpeckerLogo preserveAspectRatio="xMinYMin slice" class="h-32 w-32 md:h-48 md:w-48" />
+        <CheetahLogo preserveAspectRatio="xMinYMin slice" class="h-32 w-32 md:h-48 md:w-48" />
       </div>
       <div class="flex min-h-48 flex-col items-center justify-center gap-4 p-4 text-center md:w-2/5">
-        <h1 class="text-wp-text-100 text-xl">{{ $t('login_to_woodpecker_with') }}</h1>
+        <h1 class="text-wp-text-100 text-xl">{{ $t('login_to_cheetah_with') }}</h1>
         <div class="flex flex-col gap-2">
           <Button
             v-for="forge in forgesWithNameAndFavicon"
@@ -33,7 +33,7 @@
               <img
                 v-if="forge.favicon && !failedForgeFavicons.has(forge.id)"
                 :src="forge.favicon"
-                :alt="$t('login_to_woodpecker_with', { forge: forge.name })"
+                :alt="$t('login_to_cheetah_with', { forge: forge.name })"
                 @error="() => failedForgeFavicons.add(forge.id)"
               />
               <Icon v-else :name="forge.type === 'addon' ? 'repo' : forge.type" />
@@ -52,7 +52,7 @@ import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 
-import WoodpeckerLogo from '~/assets/logo.svg?component';
+import CheetahLogo from '~/assets/logo.svg?component';
 import Button from '~/components/atomic/Button.vue';
 import Error from '~/components/atomic/Error.vue';
 import Icon from '~/components/atomic/Icon.vue';

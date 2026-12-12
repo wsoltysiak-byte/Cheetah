@@ -24,10 +24,10 @@ import (
 	"github.com/urfave/cli/v3"
 )
 
-func TestLintPrefersWoodpeckerDirectory(t *testing.T) {
+func TestLintPrefersCheetahDirectory(t *testing.T) {
 	repoRoot := t.TempDir()
 
-	writeFile(t, filepath.Join(repoRoot, ".woodpecker", "pipeline.yaml"), `steps:
+	writeFile(t, filepath.Join(repoRoot, ".cheetah", "pipeline.yaml"), `steps:
   test:
     image: alpine
     commands:
@@ -46,7 +46,7 @@ func TestLintPrefersWoodpeckerDirectory(t *testing.T) {
 func TestLintWithFileConfig(t *testing.T) {
 	repoRoot := t.TempDir()
 
-	writeFile(t, filepath.Join(repoRoot, ".woodpecker.yml"), `steps:
+	writeFile(t, filepath.Join(repoRoot, ".cheetah.yml"), `steps:
   test:
     image: alpine
     commands:
@@ -83,7 +83,7 @@ func TestLintKeepsUnknownVariables(t *testing.T) {
 	repoRoot := t.TempDir()
 
 	// values of variables are unknown while linting, so they must not end up empty
-	writeFile(t, filepath.Join(repoRoot, ".woodpecker.yaml"), `when:
+	writeFile(t, filepath.Join(repoRoot, ".cheetah.yaml"), `when:
   - branch:
       - ${CI_REPO_DEFAULT_BRANCH}
       - release/*
@@ -103,7 +103,7 @@ steps:
 func TestLintReportsSubstitutionErrors(t *testing.T) {
 	repoRoot := t.TempDir()
 
-	writeFile(t, filepath.Join(repoRoot, ".woodpecker.yaml"), `steps:
+	writeFile(t, filepath.Join(repoRoot, ".cheetah.yaml"), `steps:
   test:
     image: alpine
     commands:
@@ -125,7 +125,7 @@ func runLintCommand(t *testing.T, dir string, fn func(c *cli.Command)) {
 			return nil
 		},
 	}
-	require.NoError(t, command.Run(t.Context(), []string{"woodpecker-cli", dir}))
+	require.NoError(t, command.Run(t.Context(), []string{"cheetah-cli", dir}))
 }
 
 func writeFile(t *testing.T, path, content string) {

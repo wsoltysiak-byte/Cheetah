@@ -27,15 +27,15 @@ import (
 	"github.com/rs/zerolog/log"
 	"github.com/tink-crypto/tink-go/v2/subtle/random"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server"
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge"
-	forge_types "go.woodpecker-ci.org/woodpecker/v3/server/forge/types"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store/types"
-	"go.woodpecker-ci.org/woodpecker/v3/shared/httputil"
-	"go.woodpecker-ci.org/woodpecker/v3/shared/token"
-	"go.woodpecker-ci.org/woodpecker/v3/shared/utils"
+	"github.com/wsoltysiak-byte/cheetah/v3/server"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge"
+	forge_types "github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/httputil"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/token"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/utils"
 )
 
 const (

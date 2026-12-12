@@ -29,7 +29,8 @@ import (
 	"github.com/rs/zerolog/log"
 	"github.com/urfave/cli/v3"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/envx"
 )
 
 type workflowState struct {
@@ -74,7 +75,7 @@ func (e *local) IsAvailable(ctx context.Context) bool {
 			return true
 		}
 	}
-	_, inContainer := os.LookupEnv("WOODPECKER_IN_CONTAINER")
+	_, inContainer := envx.Lookup("CHEETAH_IN_CONTAINER")
 	return !inContainer
 }
 
@@ -100,7 +101,7 @@ func (e *local) Load(ctx context.Context) (*types.BackendInfo, error) {
 func (e *local) SetupWorkflow(_ context.Context, _ *types.Config, taskUUID string) error {
 	log.Trace().Str("taskUUID", taskUUID).Msg("create workflow environment")
 
-	baseDir, err := os.MkdirTemp(e.tempDir, "woodpecker-local-*")
+	baseDir, err := os.MkdirTemp(e.tempDir, "cheetah-local-*")
 	if err != nil {
 		return err
 	}

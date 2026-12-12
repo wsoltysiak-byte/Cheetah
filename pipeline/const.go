@@ -21,7 +21,7 @@ const (
 	// and log-lines needs to be parsed by the browsers later on.
 	MaxLogLineLength int = 1 * 1024 * 1024 // 1mb
 
-	InternalLabelPrefix string = "woodpecker-ci.org"
+	InternalLabelPrefix string = "wsoltysiak-byte.github.io"
 	LabelForgeRemoteID  string = InternalLabelPrefix + "/forge-id"
 	LabelRepoForgeID    string = InternalLabelPrefix + "/repo-forge-id"
 	LabelRepoID         string = InternalLabelPrefix + "/repo-id"

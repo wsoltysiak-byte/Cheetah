@@ -19,13 +19,13 @@ import (
 
 	"github.com/rs/zerolog"
 
-	"go.woodpecker-ci.org/woodpecker/v3/agent/log"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline"
-	backend_types "go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/types"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/logging"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/shared"
-	pipeline_utils "go.woodpecker-ci.org/woodpecker/v3/pipeline/utils"
-	"go.woodpecker-ci.org/woodpecker/v3/rpc"
+	"github.com/wsoltysiak-byte/cheetah/v3/agent/log"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline"
+	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/logging"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/shared"
+	pipeline_utils "github.com/wsoltysiak-byte/cheetah/v3/pipeline/utils"
+	"github.com/wsoltysiak-byte/cheetah/v3/rpc"
 )
 
 func (r *Runner) createLogger(_logger zerolog.Logger, workflow *rpc.Workflow) logging.Logger {

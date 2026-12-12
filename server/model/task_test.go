@@ -19,7 +19,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline"
 )
 
 func TestTask_GetLabels(t *testing.T) {

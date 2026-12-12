@@ -24,7 +24,7 @@ import (
 // panics.
 func FuzzImageMatching(f *testing.F) {
 	f.Add("golang", "docker.io/library/golang:latest", "docker.io")
-	f.Add("codeberg.org/woodpecker-plugins/docker-buildx", "woodpecker-plugins/docker-buildx", "codeberg.org")
+	f.Add("codeberg.org/cheetah-plugins/docker-buildx", "cheetah-plugins/docker-buildx", "codeberg.org")
 	f.Add("image:tag@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "image", "index.docker.io")
 	f.Add("REGISTRY.example/Repo/Image:v1", "*", "registry.example")
 

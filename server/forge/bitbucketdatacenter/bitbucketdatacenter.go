@@ -28,15 +28,15 @@ import (
 	"github.com/rs/zerolog/log"
 	"golang.org/x/oauth2"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/metadata"
-	"go.woodpecker-ci.org/woodpecker/v3/server"
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge"
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge/bitbucketdatacenter/internal"
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge/common"
-	forge_types "go.woodpecker-ci.org/woodpecker/v3/server/forge/types"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store"
-	"go.woodpecker-ci.org/woodpecker/v3/shared/httputil"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"
+	"github.com/wsoltysiak-byte/cheetah/v3/server"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/bitbucketdatacenter/internal"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/common"
+	forge_types "github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/httputil"
 )
 
 const (
@@ -442,7 +442,7 @@ func (c *client) Activate(ctx context.Context, u *model.User, r *model.Repo, lin
 	}
 
 	webhook := &bitbucket.Webhook{
-		Name:   "Woodpecker",
+		Name:   "Cheetah",
 		URL:    link,
 		Events: []bitbucket.EventKey{bitbucket.EventKeyRepoRefsChanged, bitbucket.EventKeyPullRequestFrom, bitbucket.EventKeyPullRequestMerged, bitbucket.EventKeyPullRequestDeclined, bitbucket.EventKeyPullRequestDeleted, bitbucket.EventKeyPullRequestOpened},
 		Active: true,

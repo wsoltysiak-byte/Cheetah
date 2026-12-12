@@ -21,7 +21,7 @@ import (
 
 	"github.com/rs/zerolog"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
 // BenchmarkFilterWaiting measures steady-state filtering, including its own

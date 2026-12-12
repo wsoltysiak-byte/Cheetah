@@ -20,8 +20,8 @@ import (
 
 	"github.com/urfave/cli/v3"
 
-	"go.woodpecker-ci.org/woodpecker/v3/cli/common"
-	"go.woodpecker-ci.org/woodpecker/v3/cli/internal"
+	"github.com/wsoltysiak-byte/cheetah/v3/cli/common"
+	"github.com/wsoltysiak-byte/cheetah/v3/cli/internal"
 )
 
 var cronDeleteCmd = &cli.Command{

@@ -19,9 +19,9 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline"
-	"go.woodpecker-ci.org/woodpecker/v3/rpc"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline"
+	"github.com/wsoltysiak-byte/cheetah/v3/rpc"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
 func TestCreateFilterFunc(t *testing.T) {

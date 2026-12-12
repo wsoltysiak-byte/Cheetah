@@ -19,7 +19,7 @@ import (
 	"fmt"
 	"os/exec"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
 
 // execPlugin use step.Image as exec binary.

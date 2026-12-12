@@ -1,6 +1,6 @@
 # Services
 
-Woodpecker provides a services section in the YAML file used for defining service containers.
+Cheetah provides a services section in the YAML file used for defining service containers.
 The below configuration composes database and cache containers.
 
 Services are accessed using custom hostnames.

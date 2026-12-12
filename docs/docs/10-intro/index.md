@@ -1,6 +1,6 @@
-# Welcome to Woodpecker
+# Welcome to Cheetah
 
-Woodpecker is a CI/CD tool. It is designed to be lightweight, simple to use and fast. Before we dive into the details, let's have a look at some of the basics.
+Cheetah is a CI/CD tool. It is designed to be lightweight, simple to use and fast. Before we dive into the details, let's have a look at some of the basics.
 
 ## Have you ever heard of CI/CD or pipelines?
 
@@ -15,14 +15,14 @@ checks, tests and routines along the way. A typical pipeline might include the f
 
 ## Do you know containers?
 
-If you are already using containers in your daily workflow, you'll for sure love Woodpecker. If not yet, you'll be amazed how easy it is to get started with [containers](https://opencontainers.org/).
+If you are already using containers in your daily workflow, you'll for sure love Cheetah. If not yet, you'll be amazed how easy it is to get started with [containers](https://opencontainers.org/).
 
-## Already have access to a Woodpecker instance?
+## Already have access to a Cheetah instance?
 
 Then you might want to jump directly into it and [start creating your first pipelines](../20-usage/10-intro.md).
 
-## Want to start from scratch and deploy your own Woodpecker instance?
+## Want to start from scratch and deploy your own Cheetah instance?
 
-Woodpecker is lightweight and even runs on a Raspberry Pi. You can follow the [deployment guide](../30-administration/00-general.md) to set up your own Woodpecker instance.
+Cheetah is lightweight and even runs on a Raspberry Pi. You can follow the [deployment guide](../30-administration/00-general.md) to set up your own Cheetah instance.
 
-If you want to try a pipeline before installing a server, you can also run workflow files locally with [`woodpecker-cli exec`](../20-usage/73-local-execution.md).
+If you want to try a pipeline before installing a server, you can also run workflow files locally with [`cheetah-cli exec`](../20-usage/73-local-execution.md).

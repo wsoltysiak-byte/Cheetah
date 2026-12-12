@@ -24,6 +24,7 @@ const shutdownTimeout = time.Second * 5
 
 var (
 	shutdownCtx     context.Context
+	shutdownCancel  context.CancelFunc
 	shutdownCtxLock sync.Mutex
 )
 
@@ -34,7 +35,10 @@ func GetShutdownCtx() context.Context {
 	shutdownCtxLock.Lock()
 	defer shutdownCtxLock.Unlock()
 	if shutdownCtx == nil {
-		shutdownCtx, _ = context.WithTimeout(context.Background(), shutdownTimeout) //nolint:govet
+		var cancel context.CancelFunc
+		shutdownCtx, cancel = context.WithTimeout(context.Background(), shutdownTimeout)
+		// The timeout context is process-scoped. Retain cancel so it is not discarded.
+		shutdownCancel = cancel
 	}
 	return shutdownCtx
 }

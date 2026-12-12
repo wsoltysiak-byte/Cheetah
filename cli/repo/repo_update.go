@@ -21,8 +21,8 @@ import (
 
 	"github.com/urfave/cli/v3"
 
-	"go.woodpecker-ci.org/woodpecker/v3/cli/internal"
-	"go.woodpecker-ci.org/woodpecker/v3/woodpecker-go/woodpecker"
+	"github.com/wsoltysiak-byte/cheetah/v3/cheetah-go/cheetah"
+	"github.com/wsoltysiak-byte/cheetah/v3/cli/internal"
 )
 
 var repoUpdateCmd = &cli.Command{
@@ -70,7 +70,7 @@ var repoUpdateCmd = &cli.Command{
 		},
 		&cli.StringFlag{
 			Name:  "config",
-			Usage: "repository configuration path. Example: .woodpecker.yml",
+			Usage: "repository configuration path. Example: .cheetah.yml",
 		},
 	},
 }
@@ -93,18 +93,18 @@ func repoUpdate(ctx context.Context, c *cli.Command) error {
 		requireApproval = c.String("require-approval")
 	)
 
-	patch := new(woodpecker.RepoPatch)
+	patch := new(cheetah.RepoPatch)
 	// TODO remove in next release
 	if c.IsSet("trusted") {
 		trusted := c.Bool("trusted")
-		patch.Trusted = &woodpecker.TrustedConfigurationPatch{
+		patch.Trusted = &cheetah.TrustedConfigurationPatch{
 			Network:  &trusted,
 			Security: &trusted,
 			Volumes:  &trusted,
 		}
 	}
 	if c.IsSet("trusted-security") || c.IsSet("trusted-network") || c.IsSet("trusted-volumes") {
-		patch.Trusted = new(woodpecker.TrustedConfigurationPatch)
+		patch.Trusted = new(cheetah.TrustedConfigurationPatch)
 
 		if c.IsSet("trusted-security") {
 			t := c.Bool("trusted-security")
@@ -126,7 +126,7 @@ func repoUpdate(ctx context.Context, c *cli.Command) error {
 	}
 
 	if c.IsSet("require-approval") {
-		if mode := woodpecker.ApprovalMode(requireApproval); mode.Valid() {
+		if mode := cheetah.ApprovalMode(requireApproval); mode.Valid() {
 			patch.RequireApproval = &mode
 		} else {
 			return fmt.Errorf("update approval mode failed: '%s' is no valid mode", mode)

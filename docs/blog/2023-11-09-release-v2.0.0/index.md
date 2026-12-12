@@ -1,21 +1,21 @@
 ---
-title: It's time for some changes - Woodpecker 2.0.0
-description: Introducing Woodpecker 2.0.0 with more than 350 changes
+title: It's time for some changes - Cheetah 2.0.0
+description: Introducing Cheetah 2.0.0 with more than 350 changes
 slug: release-v200
 authors:
   - name: Anbraten
-    title: Maintainer of Woodpecker
+    title: Maintainer of Cheetah
     url: https://github.com/anbraten
     image_url: https://github.com/anbraten.png
   - name: qwerty287
-    title: Maintainer of Woodpecker
+    title: Maintainer of Cheetah
     url: https://github.com/qwerty287
     image_url: https://github.com/qwerty287.png
 tags: [release, major]
 hide_table_of_contents: false
 ---
 
-We are proud to present you Woodpecker v2.0.0 with more than 350 changes from our fabulous community. This release includes a lot of new features, improvements and some breaking changes which most of you probably already tested using the `next` tag or the RC version.
+We are proud to present you Cheetah v2.0.0 with more than 350 changes from our fabulous community. This release includes a lot of new features, improvements and some breaking changes which most of you probably already tested using the `next` tag or the RC version.
 
 <!--truncate-->
 
@@ -61,7 +61,7 @@ But that's enough about breaking changes. Let's talk about the new features!
 
 ### Config warnings and errors in the UI
 
-You ever wondered why a secret was not working and after hours of debugging you found out that you misspelled the secret name? Or you used a wrong key in your YAML config? Woodpecker now shows errors and linter warnings directly in it's UI, notifying you about missing secrets, incorrect configuration or deprecated settings!
+You ever wondered why a secret was not working and after hours of debugging you found out that you misspelled the secret name? Or you used a wrong key in your YAML config? Cheetah now shows errors and linter warnings directly in it's UI, notifying you about missing secrets, incorrect configuration or deprecated settings!
 
 ![Image of warnings and errors in the UI](./linter_warnings_errors.png)
 
@@ -93,4 +93,4 @@ Updates are awesome as they bring new features and bug fixes most of the time, b
 
 ## Changelog
 
-The full changelog can be viewed in our project source folder at [CHANGELOG.md](https://github.com/woodpecker-ci/woodpecker/blob/v2.0.0/CHANGELOG.md)
+The full changelog can be viewed in our project source folder at [CHANGELOG.md](https://github.com/wsoltysiak-byte/Cheetah/blob/v2.0.0/CHANGELOG.md)

@@ -19,35 +19,35 @@ import (
 
 	"github.com/urfave/cli/v3"
 
-	"go.woodpecker-ci.org/woodpecker/v3/shared/logger"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/logger"
 )
 
 var GlobalFlags = append([]cli.Flag{
 	&cli.StringFlag{
-		Sources: cli.EnvVars("WOODPECKER_CONFIG"),
+		Sources: cli.EnvVars("CHEETAH_CONFIG", "WOODPECKER_CONFIG"),
 		Name:    "config",
 		Aliases: []string{"c"},
 		Usage:   "path to config file",
 	},
 	&cli.StringFlag{
-		Sources: cli.EnvVars("WOODPECKER_SERVER"),
+		Sources: cli.EnvVars("CHEETAH_SERVER", "WOODPECKER_SERVER"),
 		Name:    "server",
 		Aliases: []string{"s"},
 		Usage:   "server address",
 	},
 	&cli.StringFlag{
-		Sources: cli.EnvVars("WOODPECKER_TOKEN"),
+		Sources: cli.EnvVars("CHEETAH_TOKEN", "WOODPECKER_TOKEN"),
 		Name:    "token",
 		Aliases: []string{"t"},
 		Usage:   "server auth token",
 	},
 	&cli.BoolFlag{
-		Sources: cli.EnvVars("WOODPECKER_DISABLE_UPDATE_CHECK"),
+		Sources: cli.EnvVars("CHEETAH_DISABLE_UPDATE_CHECK", "WOODPECKER_DISABLE_UPDATE_CHECK"),
 		Name:    "disable-update-check",
 		Usage:   "disable update check",
 	},
 	&cli.BoolFlag{
-		Sources: cli.EnvVars("WOODPECKER_SKIP_VERIFY"),
+		Sources: cli.EnvVars("CHEETAH_SKIP_VERIFY", "WOODPECKER_SKIP_VERIFY"),
 		Name:    "skip-verify",
 		Usage:   "skip ssl verification",
 	},

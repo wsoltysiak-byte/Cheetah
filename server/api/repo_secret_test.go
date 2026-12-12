@@ -26,11 +26,11 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	manager_mocks "go.woodpecker-ci.org/woodpecker/v3/server/services/mocks"
-	secret_service_mocks "go.woodpecker-ci.org/woodpecker/v3/server/services/secret/mocks"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	manager_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/services/mocks"
+	secret_service_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/services/secret/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
 )
 
 // secretTestRepo is the repo placed in the gin session for secret endpoints.

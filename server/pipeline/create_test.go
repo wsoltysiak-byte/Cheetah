@@ -22,16 +22,16 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/metadata"
-	"go.woodpecker-ci.org/woodpecker/v3/server"
-	forge_mocks "go.woodpecker-ci.org/woodpecker/v3/server/forge/mocks"
-	forge_types "go.woodpecker-ci.org/woodpecker/v3/server/forge/types"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	config_service_mocks "go.woodpecker-ci.org/woodpecker/v3/server/services/config/mocks"
-	manager_mocks "go.woodpecker-ci.org/woodpecker/v3/server/services/mocks"
-	registry_service_mocks "go.woodpecker-ci.org/woodpecker/v3/server/services/registry/mocks"
-	secret_service_mocks "go.woodpecker-ci.org/woodpecker/v3/server/services/secret/mocks"
-	store_mocks "go.woodpecker-ci.org/woodpecker/v3/server/store/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"
+	"github.com/wsoltysiak-byte/cheetah/v3/server"
+	forge_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/forge/mocks"
+	forge_types "github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	config_service_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/services/config/mocks"
+	manager_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/services/mocks"
+	registry_service_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/services/registry/mocks"
+	secret_service_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/services/secret/mocks"
+	store_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/store/mocks"
 )
 
 // TestConfigPersistedBeforeParsing verifies that pipeline configs are persisted
@@ -44,13 +44,13 @@ func TestConfigPersistedBeforeParsing(t *testing.T) {
 
 	pipeline := &model.Pipeline{ID: 1, RepoID: 10}
 	forgeYamls := []*forge_types.FileMeta{
-		{Name: ".woodpecker.yaml", Data: []byte("steps:\n  test:\n    image: alpine")},
+		{Name: ".cheetah.yaml", Data: []byte("steps:\n  test:\n    image: alpine")},
 	}
 
-	persistedConfig := &model.Config{ID: 1, RepoID: 10, Name: "woodpecker"}
+	persistedConfig := &model.Config{ID: 1, RepoID: 10, Name: "cheetah"}
 	mockStore.On("ConfigPersist", &model.Config{
 		RepoID: int64(10),
-		Name:   "woodpecker",
+		Name:   "cheetah",
 		Data:   forgeYamls[0].Data,
 	}).Return(persistedConfig, nil)
 
@@ -77,7 +77,7 @@ func TestConfigPersistedBeforeParsing(t *testing.T) {
 // as an error. Create runs in a bare goroutine for webhooks and crons, so a
 // panic here would crash the whole server.
 func TestCreateWorkflowSaveErrorReturnsError(t *testing.T) {
-	repo := &model.Repo{ID: 1, UserID: 1, FullName: "octocat/hello-world", Config: ".woodpecker.yaml"}
+	repo := &model.Repo{ID: 1, UserID: 1, FullName: "octocat/hello-world", Config: ".cheetah.yaml"}
 	yaml := []byte("when:\n  - event: push\n\nsteps:\n  - name: test\n    image: alpine\n    commands:\n      - echo hi\n")
 
 	mockStore := store_mocks.NewMockStore(t)
@@ -97,7 +97,7 @@ func TestCreateWorkflowSaveErrorReturnsError(t *testing.T) {
 
 	configService := config_service_mocks.NewMockService(t)
 	configService.On("Fetch", mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything).
-		Return([]*forge_types.FileMeta{{Name: ".woodpecker.yaml", Data: yaml}}, nil)
+		Return([]*forge_types.FileMeta{{Name: ".cheetah.yaml", Data: yaml}}, nil)
 	mockManager.On("ConfigServiceFromRepo", mock.Anything).Return(configService)
 
 	secretService := secret_service_mocks.NewMockService(t)
@@ -145,7 +145,7 @@ func TestCreateSkipCommitMessageReturnsErrFiltered(t *testing.T) {
 
 // The `when` filter path persists the pipeline first, then deletes it.
 func TestCreateAllWorkflowsFilteredReturnsErrFiltered(t *testing.T) {
-	repo := &model.Repo{ID: 1, UserID: 1, FullName: "octocat/hello-world", Config: ".woodpecker.yaml"}
+	repo := &model.Repo{ID: 1, UserID: 1, FullName: "octocat/hello-world", Config: ".cheetah.yaml"}
 
 	// A push webhook against a tag-only workflow leaves nothing to run.
 	yaml := []byte("when:\n  - event: tag\n\nsteps:\n  - name: test\n    image: alpine\n    commands:\n      - echo hi\n")
@@ -168,7 +168,7 @@ func TestCreateAllWorkflowsFilteredReturnsErrFiltered(t *testing.T) {
 
 	configService := config_service_mocks.NewMockService(t)
 	configService.On("Fetch", mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything).
-		Return([]*forge_types.FileMeta{{Name: ".woodpecker.yaml", Data: yaml}}, nil)
+		Return([]*forge_types.FileMeta{{Name: ".cheetah.yaml", Data: yaml}}, nil)
 	mockManager.On("ConfigServiceFromRepo", mock.Anything).Return(configService)
 
 	secretService := secret_service_mocks.NewMockService(t)

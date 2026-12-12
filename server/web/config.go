@@ -25,10 +25,10 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/rs/zerolog/log"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server"
-	"go.woodpecker-ci.org/woodpecker/v3/server/router/middleware/session"
-	"go.woodpecker-ci.org/woodpecker/v3/shared/token"
-	"go.woodpecker-ci.org/woodpecker/v3/version"
+	"github.com/wsoltysiak-byte/cheetah/v3/server"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/router/middleware/session"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/token"
+	"github.com/wsoltysiak-byte/cheetah/v3/version"
 )
 
 func Config(c *gin.Context) {
@@ -96,14 +96,14 @@ func Config(c *gin.Context) {
 }
 
 const configTemplate = `
-window.WOODPECKER_USER = {{ json .user }};
-window.WOODPECKER_CSRF = "{{ .csrf }}";
-window.WOODPECKER_VERSION = "{{ .version }}";
-window.WOODPECKER_ROOT_PATH = "{{ .root_path }}";
-window.WOODPECKER_ENABLE_SWAGGER = {{ .enable_swagger }};
-window.WOODPECKER_SKIP_VERSION_CHECK = {{ .skip_version_check }}
-window.WOODPECKER_USER_REGISTERED_AGENTS = {{ .user_registered_agents }}
-window.WOODPECKER_MAX_PIPELINE_LOG_LINE_COUNT = {{ .max_pipeline_log_line_count }}
-window.WOODPECKER_DEFAULT_CONFIG_PATHS = {{ json .default_config_paths }}
-window.WOODPECKER_PERM_SYNC_INTERVAL = {{ .perm_sync_interval }}
+window.CHEETAH_USER = {{ json .user }};
+window.CHEETAH_CSRF = "{{ .csrf }}";
+window.CHEETAH_VERSION = "{{ .version }}";
+window.CHEETAH_ROOT_PATH = "{{ .root_path }}";
+window.CHEETAH_ENABLE_SWAGGER = {{ .enable_swagger }};
+window.CHEETAH_SKIP_VERSION_CHECK = {{ .skip_version_check }}
+window.CHEETAH_USER_REGISTERED_AGENTS = {{ .user_registered_agents }}
+window.CHEETAH_MAX_PIPELINE_LOG_LINE_COUNT = {{ .max_pipeline_log_line_count }}
+window.CHEETAH_DEFAULT_CONFIG_PATHS = {{ json .default_config_paths }}
+window.CHEETAH_PERM_SYNC_INTERVAL = {{ .perm_sync_interval }}
 `

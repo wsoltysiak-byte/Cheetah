@@ -18,7 +18,7 @@ import (
 	"container/list"
 	"slices"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
 // cspell:words Fenwick

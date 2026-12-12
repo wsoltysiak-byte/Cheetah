@@ -22,10 +22,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"go.woodpecker-ci.org/woodpecker/v3/e2e/setup"
-	forge_types "go.woodpecker-ci.org/woodpecker/v3/server/forge/types"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/pipeline"
+	"github.com/wsoltysiak-byte/cheetah/v3/e2e/setup"
+	forge_types "github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/pipeline"
 )
 
 // TestGatedPipeline verifies the approval gate on a repo that requires
@@ -34,7 +34,7 @@ import (
 // agent like any normal pipeline, steps included.
 func TestGatedPipeline(t *testing.T) {
 	env := setup.StartServer(t.Context(), t, []*forge_types.FileMeta{
-		{Name: ".woodpecker.yaml", Data: simpleSuccessYAML},
+		{Name: ".cheetah.yaml", Data: simpleSuccessYAML},
 	})
 	agent := setup.StartAgent(t, env.GRPCAddr)
 	setup.WaitForAgentRegistered(t, env.Store, agent)

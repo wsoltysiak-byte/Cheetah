@@ -131,11 +131,11 @@
                 "admin": {
                     "admin": "Admin",
                     "placeholder": "Benutzer ist ein Admin",
-                    "admin_warning": "Dieser Benutzer ist in der Umgebungskonfiguration WOODPECKER_ADMIN gelistet. Um die Berechtigung endgültig zu entziehen, musst du den Benutzer auch aus der Umgebungsvariable entfernen.",
+                    "admin_warning": "Dieser Benutzer ist in der Umgebungskonfiguration CHEETAH_ADMIN gelistet. Um die Berechtigung endgültig zu entziehen, musst du den Benutzer auch aus der Umgebungsvariable entfernen.",
                     "admin_env": "Admin (Umgebung)",
-                    "admin_env_desc": "Admin, da der Nutzer in WOODPECKER_ADMIN gelistet ist.",
+                    "admin_env_desc": "Admin, da der Nutzer in CHEETAH_ADMIN gelistet ist.",
                     "admin_revoked": "Admin-Berechtigung temporär entzogen",
-                    "admin_revoked_desc": "Der Benutzer ist in der Umgebungskonfiguration WOODPECKER_ADMIN gelistet, aber die Admin-Berechtigung wurde hier entzogen. Bei der ersten Anmeldung nach dem nächsten Serverneustart wird der Nutzer wieder Admin, wenn er nicht aus WOODPECKER_ADMIN entfernt wird."
+                    "admin_revoked_desc": "Der Benutzer ist in der Umgebungskonfiguration CHEETAH_ADMIN gelistet, aber die Admin-Berechtigung wurde hier entzogen. Bei der ersten Anmeldung nach dem nächsten Serverneustart wird der Nutzer wieder Admin, wenn er nicht aus CHEETAH_ADMIN entfernt wird."
                 },
                 "avatar_url": "URL des Profilbilds",
                 "cancel": "Abbrechen",
@@ -246,9 +246,9 @@
             "reload": "Repositorys neu laden",
             "success": "Repository aktiviert",
             "new_forge_repo": "neues Repo auf der Code-Plattform",
-            "stale_wp_repo": "veraltetes Woodpecker-Repo",
+            "stale_wp_repo": "veraltetes Cheetah-Repo",
             "conflict": "Konflikt",
-            "conflict_desc": "Dieses Repository wurde auf der Code-Plattform mit einer neuen ID erstellt, aber ein alter Eintrag mit demselben Namen existiert noch in Woodpecker. Lösche das alte Repo, um das neue zu aktivieren, oder repariere das alte.",
+            "conflict_desc": "Dieses Repository wurde auf der Code-Plattform mit einer neuen ID erstellt, aber ein alter Eintrag mit demselben Namen existiert noch in Cheetah. Lösche das alte Repo, um das neue zu aktivieren, oder repariere das alte.",
             "forge_repo_missing": "Repo auf der Code-Plattform fehlt!"
         },
         "manual_pipeline": {
@@ -358,7 +358,7 @@
                 "metadata_download_error": "Fehler beim Herunterladen der Metadaten",
                 "title": "Debug",
                 "metadata_exec_title": "Pipeline lokal erneut ausführen",
-                "metadata_exec_desc": "Lade die Metadaten dieser Pipeline herunter, um diese lokal auszuführen. Dies erlaubt dir, Fehler zu beheben und Änderungen zu testen, bevor du einen Commit erstellst. Das Woodpecker-CLI muss in der zum Server passenden Version lokal installiert sein."
+                "metadata_exec_desc": "Lade die Metadaten dieser Pipeline herunter, um diese lokal auszuführen. Dies erlaubt dir, Fehler zu beheben und Änderungen zu testen, bevor du einen Commit erstellst. Das Cheetah-CLI muss in der zum Server passenden Version lokal installiert sein."
             },
             "view": "Pipeline anzeigen",
             "cancel_info": {
@@ -367,8 +367,8 @@
                 "canceled_by_step": "Wegen Schritt {step} abgebrochen"
             },
             "load_more": "Mehr laden",
-            "version": "Die Woodpecker-Version, mit der diese Pipeline ausgeführt wurde.",
-            "version_header": "Woodpecker-Version",
+            "version": "Die Cheetah-Version, mit der diese Pipeline ausgeführt wurde.",
+            "version_header": "Cheetah-Version",
             "parse_errors": "Parse-Fehler",
             "runtime_errors": "Laufzeitfehler"
         },
@@ -454,7 +454,7 @@
                     "placeholder": "Plugin-Image"
                 },
                 "pipeline_path": {
-                    "default": "Standardmäßig: .woodpecker/*.{'{yaml,yml}'} -> .woodpecker.yaml -> .woodpecker.yml",
+                    "default": "Standardmäßig: .cheetah/*.{'{yaml,yml}'} -> .cheetah.yaml -> .cheetah.yml",
                     "desc": "Pfad zu deiner Pipeline-Konfiguration (z. B. {0}). Verzeichnisse sollten mit einem {1} enden.",
                     "desc_path_example": "mein/pfad/",
                     "path": "Pipeline-Pfad",
@@ -489,7 +489,7 @@
                 },
                 "visibility": {
                     "internal": {
-                        "desc": "Nur authentifizierte Benutzer der Woodpecker-Instanz können dieses Projekt sehen.",
+                        "desc": "Nur authentifizierte Benutzer der Cheetah-Instanz können dieses Projekt sehen.",
                         "internal": "Intern"
                     },
                     "private": {
@@ -566,7 +566,7 @@
             },
             "internal": {
                 "internal": "Intern",
-                "desc": "Nur authentifizierte Benutzer der Woodpecker-Instanz können dieses Projekt sehen."
+                "desc": "Nur authentifizierte Benutzer der Cheetah-Instanz können dieses Projekt sehen."
             }
         },
         "refresh": "Repository-Liste neu laden",
@@ -584,7 +584,7 @@
             "desc": "Zuletzt besuchte Repositorys nach Zugriffszeit sortiert"
         }
     },
-    "running_version": "Du verwendest Woodpecker {0}",
+    "running_version": "Du verwendest Cheetah {0}",
     "search": "Suche…",
     "time": {
         "days_short": "t",
@@ -597,7 +597,7 @@
         "just_now": "gerade eben"
     },
     "unknown_error": "Ein unbekannter Fehler ist aufgetreten",
-    "update_woodpecker": "Du solltest deine Woodpecker-Instanz auf {0} aktualisieren",
+    "update_cheetah": "Du solltest deine Cheetah-Instanz auf {0} aktualisieren",
     "url": "URL",
     "user": {
         "access_denied": "Du bist nicht berechtigt, dich anzumelden",
@@ -680,7 +680,7 @@
         }
     },
     "username": "Benutzername",
-    "welcome": "Willkommen bei Woodpecker",
+    "welcome": "Willkommen bei Cheetah",
     "login_to_cli": "In CLI anmelden",
     "login_to_cli_description": "Wenn du fortfährst, wirst du im CLI angemeldet.",
     "abort": "Abbrechen",
@@ -788,9 +788,9 @@
     "advanced_options": "Erweiterte Optionen",
     "leave_empty_to_keep_current_value": "Leer lassen, um den aktuellen Wert beizubehalten",
     "forge_deleted": "Plattform gelöscht",
-    "login_to_woodpecker_with": "In Woodpecker anmelden mit",
+    "login_to_cheetah_with": "In Cheetah anmelden mit",
     "forges": "Plattformen",
-    "forges_desc": "Die Plattformen konfigurieren, auf denen Repositorys gehostet sind, für die Woodpecker verwendet wird.",
+    "forges_desc": "Die Plattformen konfigurieren, auf denen Repositorys gehostet sind, für die Cheetah verwendet wird.",
     "add_forge": "Plattform hinzufügen",
     "show_forges": "Plattformen anzeigen",
     "github": "GitHub",
@@ -822,14 +822,14 @@
     "developer_settings_to_create": "Gehe zu den {0} und richte die OAuth-Anwendung ein.",
     "weblate": "unserem Weblate",
     "use_this_redirect_url_to_create": "Nutze diese Weiterleitungs-URL, um die OAuth-Anwendung zu erstellen oder zu aktualisieren.",
-    "help_translating": "Du kannst auf {0} helfen, Woodpecker in deine Sprache zu übersetzen.",
+    "help_translating": "Du kannst auf {0} helfen, Cheetah in deine Sprache zu übersetzen.",
     "extensions": "Erweiterungen",
     "extension_endpoint_placeholder": "z. B. https://example.com/api",
     "config_extension_endpoint": "Endpunkt der Konfigurations-Erweiterung",
-    "extensions_description": "Erweiterungen sind HTTP-Dienste, die von Woodpecker anstelle der integrierten aufgerufen werden können.",
+    "extensions_description": "Erweiterungen sind HTTP-Dienste, die von Cheetah anstelle der integrierten aufgerufen werden können.",
     "extensions_signatures_public_key": "Öffentlicher Schlüssel für Signaturen",
     "extensions_configuration_saved": "Konfiguration der Erweiterungen gespeichert",
-    "extensions_signatures_public_key_description": "Dieser öffentliche Schlüssel sollte von deinen Erweiterungen verwendet werden, um Webhook-Aufrufe von Woodpecker zu verifizieren.",
+    "extensions_signatures_public_key_description": "Dieser öffentliche Schlüssel sollte von deinen Erweiterungen verwendet werden, um Webhook-Aufrufe von Cheetah zu verifizieren.",
     "disabled": "Deaktiviert",
     "config_extension_exclusive": "Exklusiv",
     "config_extension_exclusive_desc": "Wenn aktiviert, werden alle anderen Möglichkeiten zum Laden der Konfiguration, einschließlich der Code-Plattform, übersprungen.",
@@ -843,7 +843,7 @@
     "extension_netrc_desc": "Die Netrc-Zugangsdaten der Code-Plattform an die Erweiterung weitergeben.",
     "delete": "Entfernen",
     "allowed_orgs": "Erlaubte Organisationen",
-    "allowed_orgs_desc": "Die Mitglieder dieser Organisationen dürfen sich mit dieser Plattform anmelden, zusätzlich zu den in WOODPECKER_ORGS global konfigurierten.",
+    "allowed_orgs_desc": "Die Mitglieder dieser Organisationen dürfen sich mit dieser Plattform anmelden, zusätzlich zu den in CHEETAH_ORGS global konfigurierten.",
     "allowed_orgs_placeholder": "Organisationsname",
     "forge_name": "Anzeigename",
     "forge_name_placeholder": "Optionaler Name, angezeigt auf der Anmelde-Seite"

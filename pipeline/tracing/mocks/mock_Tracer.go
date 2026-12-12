@@ -6,7 +6,7 @@ package mocks
 
 import (
 	mock "github.com/stretchr/testify/mock"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/state"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/state"
 )
 
 // NewMockTracer creates a new instance of MockTracer. It also registers a testing interface on the mock and a cleanup function to assert the mocks expectations.

@@ -24,9 +24,9 @@ import (
 	"github.com/rs/zerolog/log"
 	"github.com/urfave/cli/v3"
 
-	"go.woodpecker-ci.org/woodpecker/v3/cli/internal"
-	shared_utils "go.woodpecker-ci.org/woodpecker/v3/shared/utils"
-	"go.woodpecker-ci.org/woodpecker/v3/woodpecker-go/woodpecker"
+	"github.com/wsoltysiak-byte/cheetah/v3/cheetah-go/cheetah"
+	"github.com/wsoltysiak-byte/cheetah/v3/cli/internal"
+	shared_utils "github.com/wsoltysiak-byte/cheetah/v3/shared/utils"
 )
 
 //nolint:mnd
@@ -67,7 +67,7 @@ func Purge(ctx context.Context, c *cli.Command) error {
 	return pipelinePurge(c, client, start)
 }
 
-func pipelinePurge(c *cli.Command, client woodpecker.Client, start time.Time) (err error) {
+func pipelinePurge(c *cli.Command, client cheetah.Client, start time.Time) (err error) {
 	repoIDOrFullName := c.Args().First()
 	if len(repoIDOrFullName) == 0 {
 		return fmt.Errorf("missing required argument repo-id / repo-full-name")
@@ -87,7 +87,7 @@ func pipelinePurge(c *cli.Command, client woodpecker.Client, start time.Time) (e
 		before = start.Add(-olderThan)
 	}
 
-	var pipelinesKeep []*woodpecker.Pipeline
+	var pipelinesKeep []*cheetah.Pipeline
 
 	if keepMin > 0 {
 		pipelinesKeep, err = fetchPipelinesToKeep(client, repoID, branch, int(keepMin))
@@ -108,7 +108,7 @@ func pipelinePurge(c *cli.Command, client woodpecker.Client, start time.Time) (e
 	}
 
 	// Filter pipelines to only include those not in keepMap
-	var pipelinesToPurge []*woodpecker.Pipeline
+	var pipelinesToPurge []*cheetah.Pipeline
 	for _, p := range pipelines {
 		if _, exists := keepMap[p.Number]; !exists {
 			pipelinesToPurge = append(pipelinesToPurge, p)
@@ -129,7 +129,7 @@ func pipelinePurge(c *cli.Command, client woodpecker.Client, start time.Time) (e
 
 		err := client.PipelineDelete(repoID, p.Number)
 		if err != nil {
-			var clientErr *woodpecker.ClientError
+			var clientErr *cheetah.ClientError
 			if errors.As(err, &clientErr) && clientErr.StatusCode == http.StatusUnprocessableEntity {
 				log.Error().Err(err).Msgf("failed to delete pipeline %d", p.Number)
 				continue
@@ -141,14 +141,14 @@ func pipelinePurge(c *cli.Command, client woodpecker.Client, start time.Time) (e
 	return nil
 }
 
-func fetchPipelinesToKeep(client woodpecker.Client, repoID int64, branch string, keepMin int) ([]*woodpecker.Pipeline, error) {
+func fetchPipelinesToKeep(client cheetah.Client, repoID int64, branch string, keepMin int) ([]*cheetah.Pipeline, error) {
 	if keepMin <= 0 {
 		return nil, nil
 	}
-	return shared_utils.Paginate(func(page int) ([]*woodpecker.Pipeline, error) {
+	return shared_utils.Paginate(func(page int) ([]*cheetah.Pipeline, error) {
 		return client.PipelineList(
 			repoID,
-			woodpecker.PipelineListOptions{
+			cheetah.PipelineListOptions{
 				Page:   page,
 				Branch: branch,
 			},
@@ -156,11 +156,11 @@ func fetchPipelinesToKeep(client woodpecker.Client, repoID int64, branch string,
 	}, keepMin)
 }
 
-func fetchPipelines(client woodpecker.Client, repoID int64, branch string, before time.Time) ([]*woodpecker.Pipeline, error) {
-	return shared_utils.Paginate(func(page int) ([]*woodpecker.Pipeline, error) {
+func fetchPipelines(client cheetah.Client, repoID int64, branch string, before time.Time) ([]*cheetah.Pipeline, error) {
+	return shared_utils.Paginate(func(page int) ([]*cheetah.Pipeline, error) {
 		return client.PipelineList(
 			repoID,
-			woodpecker.PipelineListOptions{
+			cheetah.PipelineListOptions{
 				Page:   page,
 				Before: before,
 				Branch: branch,

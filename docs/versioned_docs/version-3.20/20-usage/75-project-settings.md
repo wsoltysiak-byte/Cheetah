@@ -1,20 +1,20 @@
 # Project settings
 
-As the owner of a project in Woodpecker you can change project related settings via the web interface.
+As the owner of a project in Cheetah you can change project related settings via the web interface.
 
 ![project settings](./project-settings.png)
 
 :::note
-Woodpecker's permission handling is linked to the forge. A user on your forge that has admin access to the repo will also get admin permissions for the repository in Woodpecker and can then change the settings here.
+Cheetah's permission handling is linked to the forge. A user on your forge that has admin access to the repo will also get admin permissions for the repository in Cheetah and can then change the settings here.
 :::
 
 ## Pipeline path
 
-The path to the pipeline config file or folder. By default it is left empty which will use the following configuration resolution `.woodpecker/*.{yaml,yml}` -> `.woodpecker.yaml` -> `.woodpecker.yml`. If you set a custom path Woodpecker tries to load your configuration or fails if no configuration could be found at the specified location. To use a [multiple workflows](./25-workflows.md) with a custom path you have to change it to a folder path ending with a `/` like `.woodpecker/`.
+The path to the pipeline config file or folder. By default it is left empty which will use the following configuration resolution `.cheetah/*.{yaml,yml}` -> `.cheetah.yaml` -> `.cheetah.yml`. If you set a custom path Cheetah tries to load your configuration or fails if no configuration could be found at the specified location. To use a [multiple workflows](./25-workflows.md) with a custom path you have to change it to a folder path ending with a `/` like `.cheetah/`.
 
 ## Repository hooks
 
-Your Version-Control-System will notify Woodpecker about events via webhooks. If you want your pipeline to only run on specific webhooks, you can check them with this setting.
+Your Version-Control-System will notify Cheetah about events via webhooks. If you want your pipeline to only run on specific webhooks, you can check them with this setting.
 
 ## Allow pull requests
 
@@ -52,7 +52,7 @@ Also see [security boundaries](./17-security-boundaries.md#trusted-repositories)
 During the clone process, Git credentials (e.g., for private repositories) may be required.
 These credentials are provided via [`netrc`](https://everything.curl.dev/usingcurl/netrc.html).
 
-These credentials are injected only into trusted plugins specified in the environment variable `WOODPECKER_PLUGINS_TRUSTED_CLONE` (an instance-wide Woodpecker server setting) or declared in this repository-level setting.
+These credentials are injected only into trusted plugins specified in the environment variable `CHEETAH_PLUGINS_TRUSTED_CLONE` (an instance-wide Cheetah server setting) or declared in this repository-level setting.
 
 With these credentials, it’s possible to perform any Git operations, including pushing changes back to the repo.
 To prevent unauthorized access or misuse, a plugin allowlist is required, either on the instance level or the repository level.
@@ -60,7 +60,7 @@ Without an explicit allowlist, a malicious contributor could exploit a custom cl
 
 :::info
 This setting does not affect subsequent steps, nor does it allow direct pushes to the repository.
-To enable pushing changes, you can inject Git credentials as a secret or use a dedicated plugin, such as [appleboy/drone-git-push](https://woodpecker-ci.org/plugins/git-push).
+To enable pushing changes, you can inject Git credentials as a secret or use a dedicated plugin, such as [appleboy/drone-git-push](https://github.com/wsoltysiak-byte/Cheetah).
 :::
 
 Also see [security boundaries](./17-security-boundaries.md#git-credentials).
@@ -70,7 +70,7 @@ Also see [security boundaries](./17-security-boundaries.md#git-credentials).
 You can change the visibility of your project by this setting. If a user has access to a project they can see all builds and their logs and artifacts. Settings, Secrets and Registries can only be accessed by owners.
 
 - `Public` Every user can see your project without being logged in.
-- `Internal` Only authenticated users of the Woodpecker instance can see this project.
+- `Internal` Only authenticated users of the Cheetah instance can see this project.
 - `Private` Only you and other owners of the repository can see this project.
 
 ## Timeout

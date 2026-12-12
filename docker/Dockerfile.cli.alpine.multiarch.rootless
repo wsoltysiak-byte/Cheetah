@@ -9,17 +9,17 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 
 FROM docker.io/alpine:3.25
 
-WORKDIR /woodpecker
+WORKDIR /cheetah
 
 RUN apk add -U --no-cache ca-certificates tzdata && \
-  adduser -u 1000 -g 1000 -D woodpecker
+  adduser -u 1000 -g 1000 -D cheetah
 
 ENV GODEBUG=netdns=go
-ENV WOODPECKER_DISABLE_UPDATE_CHECK=true
+ENV CHEETAH_DISABLE_UPDATE_CHECK=true
 
-COPY --from=build /src/dist/woodpecker-cli /bin/
+COPY --from=build /src/dist/cheetah-cli /bin/
 
-USER woodpecker
+USER cheetah
 
-HEALTHCHECK CMD ["/bin/woodpecker-cli", "ping"]
-ENTRYPOINT ["/bin/woodpecker-cli"]
+HEALTHCHECK CMD ["/bin/cheetah-cli", "ping"]
+ENTRYPOINT ["/bin/cheetah-cli"]

@@ -20,8 +20,8 @@ import (
 
 	"github.com/stretchr/testify/mock"
 
-	forge_mocks "go.woodpecker-ci.org/woodpecker/v3/server/forge/mocks"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
+	forge_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/forge/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
 // A status the forge refuses for one workflow must not keep the other

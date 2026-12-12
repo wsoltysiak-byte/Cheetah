@@ -2,11 +2,11 @@
 
 A pipeline has at least one workflow. A workflow is a set of steps that are executed in sequence using the same workspace which is a shared folder containing the repository and all the generated data from previous steps.
 
-In case there is a single configuration in `.woodpecker.yaml` Woodpecker will create a pipeline with a single workflow.
+In case there is a single configuration in `.cheetah.yaml` Cheetah will create a pipeline with a single workflow.
 
-By placing the configurations in a folder which is by default named `.woodpecker/` Woodpecker will create a pipeline with multiple workflows each named by the file they are defined in. Only `.yml` and `.yaml` files will be used and files in any subfolders like `.woodpecker/sub-folder/test.yaml` will be ignored.
+By placing the configurations in a folder which is by default named `.cheetah/` Cheetah will create a pipeline with multiple workflows each named by the file they are defined in. Only `.yml` and `.yaml` files will be used and files in any subfolders like `.cheetah/sub-folder/test.yaml` will be ignored.
 
-You can also set some custom path like `.my-ci/pipelines/` instead of `.woodpecker/` in the [project settings](./75-project-settings.md).
+You can also set some custom path like `.my-ci/pipelines/` instead of `.cheetah/` in the [project settings](./75-project-settings.md).
 
 ## Benefits of using workflows
 
@@ -22,14 +22,14 @@ If you still need to pass artifacts between the workflows you need use some stor
 :::
 
 ```bash
-.woodpecker/
+.cheetah/
 ├── build.yaml
 ├── deploy.yaml
 ├── lint.yaml
 └── test.yaml
 ```
 
-```yaml title=".woodpecker/build.yaml"
+```yaml title=".cheetah/build.yaml"
 steps:
   - name: build
     image: debian:stable-slim
@@ -38,7 +38,7 @@ steps:
       - sleep 5
 ```
 
-```yaml title=".woodpecker/deploy.yaml"
+```yaml title=".cheetah/deploy.yaml"
 steps:
   - name: deploy
     image: debian:stable-slim
@@ -51,7 +51,7 @@ depends_on:
   - test
 ```
 
-```yaml title=".woodpecker/test.yaml"
+```yaml title=".cheetah/test.yaml"
 steps:
   - name: test
     image: debian:stable-slim
@@ -63,7 +63,7 @@ depends_on:
   - build
 ```
 
-```yaml title=".woodpecker/lint.yaml"
+```yaml title=".cheetah/lint.yaml"
 steps:
   - name: lint
     image: debian:stable-slim
@@ -82,7 +82,7 @@ The workflows run in parallel on separate agents and share nothing.
 
 Dependencies between workflows can be set with the `depends_on` element. A workflow doesn't execute until all of its dependencies finished successfully.
 
-The name for a `depends_on` entry is the filename without the path, leading dots and without the file extension `.yml` or `.yaml`. If the project config for example uses `.woodpecker/` as path for CI files with a file named `.woodpecker/.lint.yaml` the corresponding `depends_on` entry would be `lint`.
+The name for a `depends_on` entry is the filename without the path, leading dots and without the file extension `.yml` or `.yaml`. If the project config for example uses `.cheetah/` as path for CI files with a file named `.cheetah/.lint.yaml` the corresponding `depends_on` entry would be `lint`.
 
 ```diff
  steps:
@@ -97,7 +97,7 @@ The name for a `depends_on` entry is the filename without the path, leading dots
 +  - test
 ```
 
-When triggering a pipeline manually, a single workflow can be selected. Only workflows whose `when` conditions match the `manual` event can be selected. Woodpecker then runs only this workflow and, recursively, the workflows it hard depends on.
+When triggering a pipeline manually, a single workflow can be selected. Only workflows whose `when` conditions match the `manual` event can be selected. Cheetah then runs only this workflow and, recursively, the workflows it hard depends on.
 
 Workflows that need to run even on failures should set the `status` filter.
 
@@ -153,7 +153,7 @@ By default workflows run with no concurrency limit. Some workflows, however, mus
 
 The `concurrency` setting limits how many instances of a workflow may run at the same time. When the limit is reached, additional instances stay queued and start only once a running one has finished. Nothing is cancelled.
 
-```yaml title=".woodpecker/deploy.yaml"
+```yaml title=".cheetah/deploy.yaml"
 steps:
   - name: deploy
     image: debian:stable-slim

@@ -17,7 +17,7 @@ package constraint
 import (
 	"regexp"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/metadata"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"
 )
 
 var skipPipelineRegex = regexp.MustCompile(`\[(?i:ci *skip|skip *ci)\]`)

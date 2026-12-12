@@ -8,7 +8,7 @@
         <i18n-t keypath="help_translating" tag="p">
           <a
             rel="noopener noreferrer"
-            href="https://translate.woodpecker-ci.org/projects/woodpecker-ci/ui/"
+            href="https://github.com/wsoltysiak-byte/Cheetah"
             target="_blank"
             class="underline"
           >
@@ -75,7 +75,7 @@ const localeOptions = computed(() =>
   })),
 );
 
-const storedLocale = useStorage('woodpecker:locale', locale.value);
+const storedLocale = useStorage('cheetah:locale', locale.value);
 const selectedLocale = computed<string>({
   async set(_selectedLocale) {
     await setI18nLanguage(_selectedLocale);

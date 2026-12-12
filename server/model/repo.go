@@ -86,7 +86,7 @@ type Repo struct {
 	// HasForgeNameConflict is true if forge returned a repo with same name but different forge remote id
 	HasForgeNameConflict bool `json:"has_forge_name_conflict,omitempty" xorm:"-"`
 
-	// HasNoForgeRepo is true if repo only exist in the woodpecker store and not at the forge anymore
+	// HasNoForgeRepo is true if repo only exist in the cheetah store and not at the forge anymore
 	HasNoForgeRepo bool `json:"has_no_forge_repo,omitempty" xorm:"-"`
 
 	// internal usage
@@ -94,7 +94,7 @@ type Repo struct {
 	Perm *Perm `json:"-" xorm:"-"`
 } //	@name	Repo
 
-// CloneSecret holds credentials the forge created for Woodpecker to clone only this
+// CloneSecret holds credentials the forge created for Cheetah to clone only this
 // repository, so pipelines do not need the token of the repository user to clone.
 type CloneSecret struct {
 	// Login and Token are the credentials to clone the repository over HTTP(S).

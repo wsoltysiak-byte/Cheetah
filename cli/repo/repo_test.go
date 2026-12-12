@@ -23,8 +23,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/urfave/cli/v3"
 
-	"go.woodpecker-ci.org/woodpecker/v3/cli/common"
-	"go.woodpecker-ci.org/woodpecker/v3/woodpecker-go/woodpecker"
+	"github.com/wsoltysiak-byte/cheetah/v3/cheetah-go/cheetah"
+	"github.com/wsoltysiak-byte/cheetah/v3/cli/common"
 )
 
 func TestRepoOutput(t *testing.T) {
@@ -66,7 +66,7 @@ func TestRepoOutput(t *testing.T) {
 		},
 	}
 
-	repos := []*woodpecker.Repo{
+	repos := []*cheetah.Repo{
 		{
 			Name:       "repo1",
 			FullName:   "org/repo1",
@@ -75,7 +75,7 @@ func TestRepoOutput(t *testing.T) {
 			Visibility: "public",
 			IsActive:   true,
 			AllowPull:  true,
-			Trusted: woodpecker.TrustedConfiguration{
+			Trusted: cheetah.TrustedConfiguration{
 				Network: true,
 			},
 		},

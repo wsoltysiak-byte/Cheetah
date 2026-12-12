@@ -14,7 +14,7 @@ A typical CI pipeline contains steps such as: _clone_, _build_, _test_, _package
 
 When these should be deployed on an app server, the pipeline should include a _deploy_ step, which represents the "CD" in CI/CD - the automatic deployment of a pipeline's final product.
 
-There are various ways to accomplish CD with Woodpecker, depending on your project's specific needs.
+There are various ways to accomplish CD with Cheetah, depending on your project's specific needs.
 
 <!--truncate-->
 
@@ -24,7 +24,7 @@ The final step in your pipeline could SSH into the app server and run a deployme
 
 One of the benefits would be that the deployment script's output could be included in the pipeline's log. However in general, this is a complicated option as it tightly couples the CI and app servers.
 
-An SSH step could be written by using a plugin, like [ssh](https://plugins.drone.io/plugins/ssh) or [git push](https://woodpecker-ci.org/plugins/git-push).
+An SSH step could be written by using a plugin, like [ssh](https://plugins.drone.io/plugins/ssh) or [git push](https://github.com/wsoltysiak-byte/Cheetah).
 
 ## Polling for asset changes
 
@@ -38,7 +38,7 @@ This option is easy to maintain, but the downside is a short delay (one minute) 
 
 If you are using a configuration management tool (e.g. Ansible, Chef, Puppet), then you could setup the last pipeline step to call that tool to perform the redeployment.
 
-A plugin for [Ansible](https://woodpecker-ci.org/plugins/ansible) exists and could be adapted accordingly.
+A plugin for [Ansible](https://github.com/wsoltysiak-byte/Cheetah) exists and could be adapted accordingly.
 
 This option is complex and only suitable in an environment in which you're already using configuration management.
 

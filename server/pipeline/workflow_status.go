@@ -15,9 +15,9 @@
 package pipeline
 
 import (
-	"go.woodpecker-ci.org/woodpecker/v3/rpc"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store"
+	"github.com/wsoltysiak-byte/cheetah/v3/rpc"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
 )
 
 // WorkflowStatus determine workflow status based on corresponding step list.

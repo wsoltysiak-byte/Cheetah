@@ -19,15 +19,15 @@ import (
 
 	"github.com/hashicorp/go-plugin"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/services/log"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/services/log"
 )
 
 const pluginKey = "log"
 
 var HandshakeConfig = plugin.HandshakeConfig{
 	ProtocolVersion:  1,
-	MagicCookieKey:   "WOODPECKER_LOG_ADDON_PLUGIN",
-	MagicCookieValue: "woodpecker-plugin-magic-cookie-value",
+	MagicCookieKey:   "CHEETAH_LOG_ADDON_PLUGIN",
+	MagicCookieValue: "cheetah-plugin-magic-cookie-value",
 }
 
 type Plugin struct {

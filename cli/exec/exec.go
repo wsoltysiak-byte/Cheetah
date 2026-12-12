@@ -29,30 +29,30 @@ import (
 	"github.com/urfave/cli/v3"
 	"go.uber.org/multierr"
 
-	"go.woodpecker-ci.org/woodpecker/v3/cli/common"
-	"go.woodpecker-ci.org/woodpecker/v3/cli/lint"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/backend"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/docker"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/kubernetes"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/local"
-	backend_types "go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/types"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/builder"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/metadata"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/yaml/compiler"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/logging"
-	pipeline_runtime "go.woodpecker-ci.org/woodpecker/v3/pipeline/runtime"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/shared"
-	pipeline_utils "go.woodpecker-ci.org/woodpecker/v3/pipeline/utils"
-	"go.woodpecker-ci.org/woodpecker/v3/shared/constant"
-	"go.woodpecker-ci.org/woodpecker/v3/shared/utils"
+	"github.com/wsoltysiak-byte/cheetah/v3/cli/common"
+	"github.com/wsoltysiak-byte/cheetah/v3/cli/lint"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/docker"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/kubernetes"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/local"
+	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/builder"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/compiler"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/logging"
+	pipeline_runtime "github.com/wsoltysiak-byte/cheetah/v3/pipeline/runtime"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/shared"
+	pipeline_utils "github.com/wsoltysiak-byte/cheetah/v3/pipeline/utils"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/constant"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/utils"
 )
 
 // Command exports the exec command.
 var Command = &cli.Command{
 	Name:      "exec",
 	Usage:     "execute a local pipeline",
-	ArgsUsage: "[path/to/.woodpecker.yaml]",
+	ArgsUsage: "[path/to/.cheetah.yaml]",
 	Action:    run,
 	Flags:     slices.Concat(flags, backendFlags(backends)),
 }
@@ -113,7 +113,7 @@ func repoRootFromFile(file string) string {
 	root := filepath.Dir(file)
 
 	// first we check if file lives inside multi workflow setup
-	if filepath.Base(root) == ".woodpecker" {
+	if filepath.Base(root) == ".cheetah" {
 		log.Info().Msg("auto detected workflow in multi workflow setup, parent directory is used as workspace")
 		root = filepath.Dir(root)
 	}

@@ -18,8 +18,8 @@ import (
 	"errors"
 	"fmt"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/services/encryption/types"
-	store_types "go.woodpecker-ci.org/woodpecker/v3/server/store/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/services/encryption/types"
+	store_types "github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
 )
 
 func (b builder) getService(keyType string) (types.EncryptionService, error) {

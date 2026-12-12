@@ -71,11 +71,11 @@ func SetDroneEnviron(env map[string]string) {
 	}
 }
 
-func copyEnv(woodpecker, drone string, env map[string]string) {
+func copyEnv(cheetah, drone string, env map[string]string) {
 	var present bool
 	var value string
 
-	value, present = env[woodpecker]
+	value, present = env[cheetah]
 	if present {
 		env[drone] = value
 	}

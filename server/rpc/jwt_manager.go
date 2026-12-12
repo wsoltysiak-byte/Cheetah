@@ -44,7 +44,7 @@ func NewJWTManager(secretKey string) *JWTManager {
 // Generate generates and signs a new token for a user.
 func (manager *JWTManager) Generate(agentID int64) (string, error) {
 	claims := AgentTokenClaims{
-		Issuer:    "woodpecker",
+		Issuer:    "cheetah",
 		Subject:   fmt.Sprintf("%d", agentID),
 		Audience:  jwt.ClaimStrings{},
 		NotBefore: jwt.NewNumericDate(time.Now()),

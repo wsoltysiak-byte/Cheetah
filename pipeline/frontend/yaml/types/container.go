@@ -15,9 +15,9 @@
 package types
 
 import (
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/yaml/constraint"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/yaml/types/base"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/yaml/utils"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/constraint"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/types/base"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/utils"
 )
 
 // Container defines a container.

@@ -23,37 +23,37 @@ import (
 	"github.com/prometheus/client_golang/prometheus/promauto"
 	"github.com/rs/zerolog/log"
 
-	"go.woodpecker-ci.org/woodpecker/v3/rpc"
-	"go.woodpecker-ci.org/woodpecker/v3/rpc/proto"
-	"go.woodpecker-ci.org/woodpecker/v3/server/logging"
-	"go.woodpecker-ci.org/woodpecker/v3/server/scheduler"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store"
-	"go.woodpecker-ci.org/woodpecker/v3/version"
+	"github.com/wsoltysiak-byte/cheetah/v3/rpc"
+	"github.com/wsoltysiak-byte/cheetah/v3/rpc/proto"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/logging"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/scheduler"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
+	"github.com/wsoltysiak-byte/cheetah/v3/version"
 )
 
-// WoodpeckerServer is a grpc server implementation.
-type WoodpeckerServer struct {
-	proto.UnimplementedWoodpeckerServer
+// CheetahServer is a grpc server implementation.
+type CheetahServer struct {
+	proto.UnimplementedCheetahServer
 	peer RPC
 }
 
-// NewWoodpeckerServer creates a WoodpeckerServer with its metrics registered
+// NewCheetahServer creates a CheetahServer with its metrics registered
 // into registerer. Pass prometheus.DefaultRegisterer in production; pass a
 // fresh prometheus.NewRegistry() in tests to avoid "duplicate metrics
 // collector registration" panics when the server is created multiple times.
 // A nil registerer defaults to prometheus.DefaultRegisterer.
-func NewWoodpeckerServer(scheduler scheduler.Scheduler, logger logging.Log, store store.Store, registerer prometheus.Registerer) proto.WoodpeckerServer {
+func NewCheetahServer(scheduler scheduler.Scheduler, logger logging.Log, store store.Store, registerer prometheus.Registerer) proto.CheetahServer {
 	if registerer == nil {
 		registerer = prometheus.DefaultRegisterer
 	}
 	factory := promauto.With(registerer)
 	pipelineTime := factory.NewGaugeVec(prometheus.GaugeOpts{
-		Namespace: "woodpecker",
+		Namespace: "cheetah",
 		Name:      "pipeline_time",
 		Help:      "Pipeline time.",
 	}, []string{"repo", "branch", "status", "pipeline"})
 	pipelineCount := factory.NewCounterVec(prometheus.CounterOpts{
-		Namespace: "woodpecker",
+		Namespace: "cheetah",
 		Name:      "pipeline_count",
 		Help:      "Pipeline count.",
 	}, []string{"repo", "branch", "status", "pipeline"})
@@ -64,11 +64,11 @@ func NewWoodpeckerServer(scheduler scheduler.Scheduler, logger logging.Log, stor
 		pipelineTime:  pipelineTime,
 		pipelineCount: pipelineCount,
 	}
-	return &WoodpeckerServer{peer: peer}
+	return &CheetahServer{peer: peer}
 }
 
 // Version returns the server- & grpc-version.
-func (s *WoodpeckerServer) Version(_ context.Context, _ *proto.Empty) (*proto.VersionResponse, error) {
+func (s *CheetahServer) Version(_ context.Context, _ *proto.Empty) (*proto.VersionResponse, error) {
 	return &proto.VersionResponse{
 		GrpcVersion:   proto.Version,
 		ServerVersion: version.String(),
@@ -76,7 +76,7 @@ func (s *WoodpeckerServer) Version(_ context.Context, _ *proto.Empty) (*proto.Ve
 }
 
 // Next blocks until it provides the next workflow to execute from the queue.
-func (s *WoodpeckerServer) Next(c context.Context, req *proto.NextRequest) (*proto.NextResponse, error) {
+func (s *CheetahServer) Next(c context.Context, req *proto.NextRequest) (*proto.NextResponse, error) {
 	filter := rpc.Filter{
 		Labels: req.GetFilter().GetLabels(),
 	}
@@ -96,7 +96,7 @@ func (s *WoodpeckerServer) Next(c context.Context, req *proto.NextRequest) (*pro
 }
 
 // Init let agent signals to server the workflow is initialized.
-func (s *WoodpeckerServer) Init(c context.Context, req *proto.InitRequest) (*proto.Empty, error) {
+func (s *CheetahServer) Init(c context.Context, req *proto.InitRequest) (*proto.Empty, error) {
 	state := rpc.WorkflowState{
 		Started:  req.GetState().GetStarted(),
 		Finished: req.GetState().GetFinished(),
@@ -108,7 +108,7 @@ func (s *WoodpeckerServer) Init(c context.Context, req *proto.InitRequest) (*pro
 }
 
 // Update let agent updates the step state at the server.
-func (s *WoodpeckerServer) Update(c context.Context, req *proto.UpdateRequest) (*proto.Empty, error) {
+func (s *CheetahServer) Update(c context.Context, req *proto.UpdateRequest) (*proto.Empty, error) {
 	state := rpc.StepState{
 		StepUUID: req.GetState().GetStepUuid(),
 		Started:  req.GetState().GetStarted(),
@@ -125,7 +125,7 @@ func (s *WoodpeckerServer) Update(c context.Context, req *proto.UpdateRequest) (
 }
 
 // Done let agent signal to server the workflow has stopped.
-func (s *WoodpeckerServer) Done(c context.Context, req *proto.DoneRequest) (*proto.Empty, error) {
+func (s *CheetahServer) Done(c context.Context, req *proto.DoneRequest) (*proto.Empty, error) {
 	state := rpc.WorkflowState{
 		Started:  req.GetState().GetStarted(),
 		Finished: req.GetState().GetFinished(),
@@ -139,7 +139,7 @@ func (s *WoodpeckerServer) Done(c context.Context, req *proto.DoneRequest) (*pro
 
 // Wait blocks until the workflow is complete.
 // Also signals via err if workflow got canceled.
-func (s *WoodpeckerServer) Wait(c context.Context, req *proto.WaitRequest) (*proto.WaitResponse, error) {
+func (s *CheetahServer) Wait(c context.Context, req *proto.WaitRequest) (*proto.WaitResponse, error) {
 	res := new(proto.WaitResponse)
 	canceled, err := s.peer.Wait(c, req.GetId())
 	res.Canceled = canceled
@@ -147,13 +147,13 @@ func (s *WoodpeckerServer) Wait(c context.Context, req *proto.WaitRequest) (*pro
 }
 
 // Extend extends the workflow deadline.
-func (s *WoodpeckerServer) Extend(c context.Context, req *proto.ExtendRequest) (*proto.Empty, error) {
+func (s *CheetahServer) Extend(c context.Context, req *proto.ExtendRequest) (*proto.Empty, error) {
 	res := new(proto.Empty)
 	err := s.peer.Extend(c, req.GetId())
 	return res, err
 }
 
-func (s *WoodpeckerServer) Log(c context.Context, req *proto.LogRequest) (*proto.Empty, error) {
+func (s *CheetahServer) Log(c context.Context, req *proto.LogRequest) (*proto.Empty, error) {
 	var (
 		entries  []*rpc.LogEntry
 		stepUUID string
@@ -196,7 +196,7 @@ func (s *WoodpeckerServer) Log(c context.Context, req *proto.LogRequest) (*proto
 }
 
 // RegisterAgent register our agent to the server.
-func (s *WoodpeckerServer) RegisterAgent(c context.Context, req *proto.RegisterAgentRequest) (*proto.RegisterAgentResponse, error) {
+func (s *CheetahServer) RegisterAgent(c context.Context, req *proto.RegisterAgentRequest) (*proto.RegisterAgentResponse, error) {
 	res := new(proto.RegisterAgentResponse)
 	agentInfo := req.GetInfo()
 	agentID, err := s.peer.RegisterAgent(c, rpc.AgentInfo{
@@ -211,13 +211,13 @@ func (s *WoodpeckerServer) RegisterAgent(c context.Context, req *proto.RegisterA
 }
 
 // UnregisterAgent unregister our agent from the server.
-func (s *WoodpeckerServer) UnregisterAgent(ctx context.Context, _ *proto.Empty) (*proto.Empty, error) {
+func (s *CheetahServer) UnregisterAgent(ctx context.Context, _ *proto.Empty) (*proto.Empty, error) {
 	err := s.peer.UnregisterAgent(ctx)
 	return new(proto.Empty), err
 }
 
 // ReportHealth reports health status of the agent to the server.
-func (s *WoodpeckerServer) ReportHealth(c context.Context, req *proto.ReportHealthRequest) (*proto.Empty, error) {
+func (s *CheetahServer) ReportHealth(c context.Context, req *proto.ReportHealthRequest) (*proto.Empty, error) {
 	res := new(proto.Empty)
 	err := s.peer.ReportHealth(c, req.GetStatus())
 	return res, err

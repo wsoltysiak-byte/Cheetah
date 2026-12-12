@@ -19,8 +19,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/metadata"
-	"go.woodpecker-ci.org/woodpecker/v3/shared/constant"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/constant"
 )
 
 func TestWithWorkspace(t *testing.T) {

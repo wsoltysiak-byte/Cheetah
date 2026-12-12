@@ -21,8 +21,8 @@ import (
 	"github.com/rs/zerolog/log"
 	"github.com/urfave/cli/v3"
 
-	"go.woodpecker-ci.org/woodpecker/v3/cli/internal"
-	"go.woodpecker-ci.org/woodpecker/v3/woodpecker-go/woodpecker"
+	"github.com/wsoltysiak-byte/cheetah/v3/cheetah-go/cheetah"
+	"github.com/wsoltysiak-byte/cheetah/v3/cli/internal"
 )
 
 // Command exports the log-level command used to change the servers log-level.
@@ -39,14 +39,14 @@ func logLevel(ctx context.Context, c *cli.Command) error {
 		return err
 	}
 
-	var ll *woodpecker.LogLevel
+	var ll *cheetah.LogLevel
 	arg := c.Args().First()
 	if arg != "" {
 		lvl, err := zerolog.ParseLevel(arg)
 		if err != nil {
 			return err
 		}
-		ll, err = client.SetLogLevel(&woodpecker.LogLevel{
+		ll, err = client.SetLogLevel(&cheetah.LogLevel{
 			Level: lvl.String(),
 		})
 		if err != nil {

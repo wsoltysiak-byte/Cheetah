@@ -23,8 +23,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
 )
 
 func writeDockerConfig(t *testing.T, content string) string {
@@ -78,7 +78,7 @@ func TestFilesystem(t *testing.T) {
 
 	t.Run("unusable credential helpers are skipped", func(t *testing.T) {
 		fs := NewFilesystem(writeDockerConfig(t, `{"auths":{"docker.io":{"username":"user","password":"pw"}},`+
-			`"credHelpers":{"helper.example.com":"woodpecker-test-missing-helper"}}`))
+			`"credHelpers":{"helper.example.com":"cheetah-test-missing-helper"}}`))
 
 		regs, err := fs.GlobalRegistryList(all)
 		require.NoError(t, err)

@@ -23,9 +23,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/services/permissions"
+	"github.com/wsoltysiak-byte/cheetah/v3/server"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/services/permissions"
 )
 
 func TestPostUser(t *testing.T) {
@@ -92,7 +92,7 @@ func TestPatchUser(t *testing.T) {
 		require.NoError(t, err)
 		assert.False(t, stored.Admin)
 
-		// the user list must still show that the user is in WOODPECKER_ADMIN
+		// the user list must still show that the user is in CHEETAH_ADMIN
 		tc := newTestContext(t, s)
 		GetUsers(tc.Ctx)
 		require.Equal(t, http.StatusOK, tc.Recorder.Code, tc.Recorder.Body.String())

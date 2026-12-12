@@ -24,8 +24,8 @@ import (
 	"github.com/docker/cli/cli/config/configfile"
 	"github.com/docker/cli/cli/config/types"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	store_types "go.woodpecker-ci.org/woodpecker/v3/server/store/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	store_types "github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
 )
 
 type filesystem struct {

@@ -22,7 +22,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"go.woodpecker-ci.org/woodpecker/v3/woodpecker-go/woodpecker"
+	"github.com/wsoltysiak-byte/cheetah/v3/cheetah-go/cheetah"
 )
 
 func TestPipelineQueueDefaultTemplateRendersFeed(t *testing.T) {
@@ -30,7 +30,7 @@ func TestPipelineQueueDefaultTemplateRendersFeed(t *testing.T) {
 	require.NoError(t, err)
 
 	var out bytes.Buffer
-	err = tmpl.Execute(&out, &woodpecker.Feed{
+	err = tmpl.Execute(&out, &cheetah.Feed{
 		FullName: "octocat/hello-world",
 		Number:   42,
 		Status:   "running",

@@ -20,8 +20,8 @@ import (
 
 	go_yaml "go.yaml.in/yaml/v4"
 
-	pipeline_errors "go.woodpecker-ci.org/woodpecker/v3/pipeline/errors"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/yaml"
+	pipeline_errors "github.com/wsoltysiak-byte/cheetah/v3/pipeline/errors"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml"
 )
 
 const (

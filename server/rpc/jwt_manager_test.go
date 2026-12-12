@@ -53,7 +53,7 @@ func TestJWTManager(t *testing.T) {
 		require.NoError(t, err)
 
 		assert.Equal(t, int64(99), claims.AgentID)
-		assert.Equal(t, "woodpecker", claims.Issuer)
+		assert.Equal(t, "cheetah", claims.Issuer)
 		assert.Equal(t, fmt.Sprintf("%d", 99), claims.Subject)
 		assert.Equal(t, fmt.Sprintf("%d", 99), claims.ID)
 	})
@@ -164,7 +164,7 @@ func buildUnsignedToken(t *testing.T, agentID int64) string {
 	payload := base64.RawURLEncoding.EncodeToString(
 		jwtMustMarshal(t, map[string]any{
 			"agent_id": agentID,
-			"iss":      "woodpecker",
+			"iss":      "cheetah",
 		}),
 	)
 	// A none-signed JWT carries an empty signature segment.
@@ -179,7 +179,7 @@ func buildRS256FakeToken(t *testing.T) string {
 		jwtMustMarshal(t, map[string]string{"alg": "RS256", "typ": "JWT"}),
 	)
 	payload := base64.RawURLEncoding.EncodeToString(
-		jwtMustMarshal(t, map[string]any{"agent_id": 1, "iss": "woodpecker"}),
+		jwtMustMarshal(t, map[string]any{"agent_id": 1, "iss": "cheetah"}),
 	)
 	sig := base64.RawURLEncoding.EncodeToString([]byte("fake-rsa-sig"))
 	return header + "." + payload + "." + sig
@@ -196,7 +196,7 @@ func buildFutureNbfToken(t *testing.T) string {
 	payload := base64.RawURLEncoding.EncodeToString(
 		jwtMustMarshal(t, map[string]any{
 			"agent_id": 1,
-			"iss":      "woodpecker",
+			"iss":      "cheetah",
 			"nbf":      farFuture,
 			"exp":      farFuture + 3600,
 		}),

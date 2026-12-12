@@ -19,7 +19,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/builder"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/builder"
 )
 
 func TestSortByName(t *testing.T) {

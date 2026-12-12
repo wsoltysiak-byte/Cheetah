@@ -26,15 +26,15 @@ import (
 
 	"golang.org/x/oauth2"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/metadata"
-	"go.woodpecker-ci.org/woodpecker/v3/server"
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge"
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge/bitbucket/internal"
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge/common"
-	forge_types "go.woodpecker-ci.org/woodpecker/v3/server/forge/types"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store"
-	"go.woodpecker-ci.org/woodpecker/v3/shared/httputil"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"
+	"github.com/wsoltysiak-byte/cheetah/v3/server"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/bitbucket/internal"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/common"
+	forge_types "github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/httputil"
 )
 
 // Bitbucket cloud endpoints.
@@ -213,7 +213,7 @@ func findRepoInWorkspaces(client *internal.Client, name string) (string, *intern
 // Repos returns a list of all repositories for Bitbucket account, including
 // organization repositories.
 func (c *config) Repos(ctx context.Context, u *model.User, p *model.ListOptions) ([]*model.Repo, error) {
-	// we paginate internally (https://github.com/woodpecker-ci/woodpecker/issues/5667)
+	// we paginate internally (https://github.com/wsoltysiak-byte/Cheetah/issues/5667)
 	// we merge data from different sources
 	if p.Page != 1 {
 		return nil, nil

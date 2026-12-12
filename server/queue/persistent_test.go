@@ -19,7 +19,6 @@ import (
 	"errors"
 	"fmt"
 	"maps"
-	"os"
 	"slices"
 	"sync"
 	"testing"
@@ -28,11 +27,12 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store/datastore"
-	store_mocks "go.woodpecker-ci.org/woodpecker/v3/server/store/mocks"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store/datastore"
+	store_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/store/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/envx"
 )
 
 // A task that lingers in the in-memory queue but is already gone from the
@@ -347,7 +347,7 @@ func TestWithTaskStoreRestart(t *testing.T) {
 }
 
 // newTestStore returns a migrated in-memory SQLite store, or the database set
-// by WOODPECKER_DATABASE_DRIVER and WOODPECKER_DATABASE_DATASOURCE.
+// by CHEETAH_DATABASE_DRIVER and CHEETAH_DATABASE_DATASOURCE.
 func newTestStore(t *testing.T) store.Store {
 	t.Helper()
 
@@ -357,8 +357,8 @@ func newTestStore(t *testing.T) store.Store {
 		// in-memory sqlite loses its schema when the pool drops the connection
 		XORM: store.XORM{MaxOpenConns: 1, MaxIdleConns: 1},
 	}
-	if driver := os.Getenv("WOODPECKER_DATABASE_DRIVER"); driver != "" {
-		opts = &store.Opts{Driver: driver, Config: os.Getenv("WOODPECKER_DATABASE_DATASOURCE")}
+	if driver := envx.Get("CHEETAH_DATABASE_DRIVER"); driver != "" {
+		opts = &store.Opts{Driver: driver, Config: envx.Get("CHEETAH_DATABASE_DATASOURCE")}
 	}
 	s, err := datastore.NewEngine(opts)
 	require.NoError(t, err)

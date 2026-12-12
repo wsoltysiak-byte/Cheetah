@@ -578,11 +578,11 @@
       "locked": false,
       "fontSize": 16,
       "fontFamily": 2,
-      "text": "Central unit of a \nWoodpecker instance ",
+      "text": "Central unit of a \nCheetah instance ",
       "textAlign": "center",
       "verticalAlign": "top",
       "containerId": null,
-      "originalText": "Central unit of a \nWoodpecker instance ",
+      "originalText": "Central unit of a \nCheetah instance ",
       "lineHeight": 1.15,
       "baseline": 32
     },

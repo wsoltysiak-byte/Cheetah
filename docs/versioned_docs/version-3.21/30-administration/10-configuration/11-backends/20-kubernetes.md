@@ -8,25 +8,25 @@ The Kubernetes backend executes steps inside standalone Pods. A temporary PVC is
 
 ## Metadata labels
 
-Woodpecker adds some labels to the pods to provide additional context to the workflow. These labels can be used for various purposes, e.g. for simple debugging or as selectors for network policies.
+Cheetah adds some labels to the pods to provide additional context to the workflow. These labels can be used for various purposes, e.g. for simple debugging or as selectors for network policies.
 
 The following metadata labels are supported:
 
-- `woodpecker-ci.org/forge-id`
-- `woodpecker-ci.org/repo-forge-id`
-- `woodpecker-ci.org/repo-id`
-- `woodpecker-ci.org/repo-name`
-- `woodpecker-ci.org/repo-full-name`
-- `woodpecker-ci.org/branch`
-- `woodpecker-ci.org/org-id`
-- `woodpecker-ci.org/task-uuid`
-- `woodpecker-ci.org/step`
+- `wsoltysiak-byte.github.io/forge-id`
+- `wsoltysiak-byte.github.io/repo-forge-id`
+- `wsoltysiak-byte.github.io/repo-id`
+- `wsoltysiak-byte.github.io/repo-name`
+- `wsoltysiak-byte.github.io/repo-full-name`
+- `wsoltysiak-byte.github.io/branch`
+- `wsoltysiak-byte.github.io/org-id`
+- `wsoltysiak-byte.github.io/task-uuid`
+- `wsoltysiak-byte.github.io/step`
 
 ## Private registries
 
 In addition to [registries specified in the UI](../../../20-usage/41-registries.md), you may provide [registry credentials in Kubernetes Secrets](https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/) to pull private container images defined in your pipeline YAML.
 
-Place these Secrets in namespace defined by `WOODPECKER_BACKEND_K8S_NAMESPACE` and provide the Secret names to Agents via `WOODPECKER_BACKEND_K8S_PULL_SECRET_NAMES`.
+Place these Secrets in namespace defined by `CHEETAH_BACKEND_K8S_NAMESPACE` and provide the Secret names to Agents via `CHEETAH_BACKEND_K8S_PULL_SECRET_NAMES`.
 
 ## Step specific configuration
 
@@ -75,16 +75,16 @@ steps:
     backend_options:
       kubernetes:
         # Use the service account `default` in the current namespace.
-        # This usually the same as wherever woodpecker is deployed.
+        # This usually the same as wherever cheetah is deployed.
         serviceAccountName: default
 ```
 
 To give steps access to the Kubernetes API via service account, take a look at [RBAC Authorization](https://kubernetes.io/docs/reference/access-authn-authz/rbac/)
 
-By default, setting `serviceAccountName` from a step's backend options is **not allowed** for security reasons, as it would let any user with push access run pipeline pods under an arbitrary service account and inherit its permissions. To enable it, set [`WOODPECKER_BACKEND_K8S_SERVICE_ACCOUNT_NAME_ALLOW_FROM_STEP`](#backend_k8s_service_account_name_allow_from_step) on the agent.
+By default, setting `serviceAccountName` from a step's backend options is **not allowed** for security reasons, as it would let any user with push access run pipeline pods under an arbitrary service account and inherit its permissions. To enable it, set [`CHEETAH_BACKEND_K8S_SERVICE_ACCOUNT_NAME_ALLOW_FROM_STEP`](#backend_k8s_service_account_name_allow_from_step) on the agent.
 
 :::warning
-Enabling `WOODPECKER_BACKEND_K8S_SERVICE_ACCOUNT_NAME_ALLOW_FROM_STEP` in multi-tenant environments allows pipeline authors to run pods as any service account in the namespace, which may lead to privilege escalation. Only enable it if you trust everyone with push access.
+Enabling `CHEETAH_BACKEND_K8S_SERVICE_ACCOUNT_NAME_ALLOW_FROM_STEP` in multi-tenant environments allows pipeline authors to run pods as any service account in the namespace, which may lead to privilege escalation. Only enable it if you trust everyone with push access.
 :::
 
 ### Workspace volume
@@ -122,7 +122,7 @@ steps:
           runAsUser: 0
 ```
 
-You can use [WOODPECKER_BACKEND_K8S_USER_NAMESPACES](#backend_k8s_user_namespaces) to run all pods in a dedicated user namespace by default.
+You can use [CHEETAH_BACKEND_K8S_USER_NAMESPACES](#backend_k8s_user_namespaces) to run all pods in a dedicated user namespace by default.
 
 :::note
 User namespaces require Kubernetes v1.25+ with the `UserNamespacesSupport` feature gate enabled, and a compatible container runtime (e.g. CRI-O, containerd v2.0+).
@@ -157,10 +157,10 @@ And then overwrite the `nodeSelector` in the `backend_options` section of the st
           kubernetes.io/arch: "${ARCH}"
 ```
 
-You can use [WOODPECKER_BACKEND_K8S_POD_NODE_SELECTOR](#backend_k8s_pod_node_selector) if you want to set the node selector per Agent
+You can use [CHEETAH_BACKEND_K8S_POD_NODE_SELECTOR](#backend_k8s_pod_node_selector) if you want to set the node selector per Agent
 or [PodNodeSelector](https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/#podnodeselector) admission controller if you want to set the node selector by per-namespace basis.
 
-By default, setting `nodeSelector` from a step's backend options is **not allowed**, as it would otherwise let any user with push access pin pipeline pods onto chosen nodes. To enable it, set [`WOODPECKER_BACKEND_K8S_POD_NODE_SELECTOR_ALLOW_FROM_STEP`](#backend_k8s_pod_node_selector_allow_from_step) on the agent.
+By default, setting `nodeSelector` from a step's backend options is **not allowed**, as it would otherwise let any user with push access pin pipeline pods onto chosen nodes. To enable it, set [`CHEETAH_BACKEND_K8S_POD_NODE_SELECTOR_ALLOW_FROM_STEP`](#backend_k8s_pod_node_selector_allow_from_step) on the agent.
 
 ### Tolerations
 
@@ -213,14 +213,14 @@ Kubernetes [affinity and anti-affinity](https://kubernetes.io/docs/concepts/sche
 You can configure affinity at two levels:
 
 1. **Per-step via `backend_options.kubernetes.affinity`** (shown in example above) - requires agent configuration to allow it
-2. **Agent-wide via `WOODPECKER_BACKEND_K8S_POD_AFFINITY`** - applies to all pods unless overridden
+2. **Agent-wide via `CHEETAH_BACKEND_K8S_POD_AFFINITY`** - applies to all pods unless overridden
 
 #### Agent-wide affinity
 
 To apply affinity rules to all workflow pods, configure the agent with YAML-formatted affinity:
 
 ```yaml
-WOODPECKER_BACKEND_K8S_POD_AFFINITY: |
+CHEETAH_BACKEND_K8S_POD_AFFINITY: |
   nodeAffinity:
     requiredDuringSchedulingIgnoredDuringExecution:
       nodeSelectorTerms:
@@ -234,11 +234,11 @@ WOODPECKER_BACKEND_K8S_POD_AFFINITY: |
 By default, per-step affinity settings are **not allowed** for security reasons. To enable them:
 
 ```bash
-WOODPECKER_BACKEND_K8S_POD_AFFINITY_ALLOW_FROM_STEP: true
+CHEETAH_BACKEND_K8S_POD_AFFINITY_ALLOW_FROM_STEP: true
 ```
 
 :::warning
-Enabling `WOODPECKER_BACKEND_K8S_POD_AFFINITY_ALLOW_FROM_STEP` in multi-tenant environments allows pipeline authors to control pod placement, which may have security or resource isolation implications.
+Enabling `CHEETAH_BACKEND_K8S_POD_AFFINITY_ALLOW_FROM_STEP` in multi-tenant environments allows pipeline authors to control pod placement, which may have security or resource isolation implications.
 :::
 
 When per-step affinity is allowed and specified, it **replaces** the agent-wide affinity entirely (not merged).
@@ -247,26 +247,26 @@ When per-step affinity is allowed and specified, it **replaces** the agent-wide 
 
 This example configures all workflow pods within a workflow to be co-located on the same node, while requiring other workflows run on different nodes.
 
-It uses `matchLabelKeys` to dynamically match pods with the same `woodpecker-ci.org/task-uuid`, and `mismatchLabelKeys` to separating pods with different task UUIDs:
+It uses `matchLabelKeys` to dynamically match pods with the same `wsoltysiak-byte.github.io/task-uuid`, and `mismatchLabelKeys` to separating pods with different task UUIDs:
 
 ```yaml
-WOODPECKER_BACKEND_K8S_POD_AFFINITY: |
+CHEETAH_BACKEND_K8S_POD_AFFINITY: |
   podAffinity:
     requiredDuringSchedulingIgnoredDuringExecution:
     - labelSelector: {}
       matchLabelKeys:
-        - woodpecker-ci.org/task-uuid
+        - wsoltysiak-byte.github.io/task-uuid
       topologyKey: "kubernetes.io/hostname"
   podAntiAffinity:
     requiredDuringSchedulingIgnoredDuringExecution:
     - labelSelector: {}
       mismatchLabelKeys:
-      - woodpecker-ci.org/task-uuid
+      - wsoltysiak-byte.github.io/task-uuid
       topologyKey: "kubernetes.io/hostname"
 ```
 
 :::note
-The `matchLabelKeys` and `mismatchLabelKeys` features require Kubernetes v1.29+ (alpha with feature gate `MatchLabelKeysInPodAffinity`) or v1.33+ (beta, enabled by default). These fields allow the Kubernetes API server to dynamically populate label selectors at pod creation time, eliminating the need to hardcode values like `$(WOODPECKER_TASK_UUID)`.
+The `matchLabelKeys` and `mismatchLabelKeys` features require Kubernetes v1.29+ (alpha with feature gate `MatchLabelKeysInPodAffinity`) or v1.33+ (beta, enabled by default). These fields allow the Kubernetes API server to dynamically populate label selectors at pod creation time, eliminating the need to hardcode values like `$(CHEETAH_TASK_UUID)`.
 :::
 
 #### Example: Node affinity for GPU workloads
@@ -305,17 +305,17 @@ accessModes:
   - ReadWriteMany
 ```
 
-Assuming a PVC named `woodpecker-cache` exists, it can be referenced as follows in a plugin step:
+Assuming a PVC named `cheetah-cache` exists, it can be referenced as follows in a plugin step:
 
 ```yaml
 steps:
   - name: "Restore Cache"
     image: meltwater/drone-cache
     volumes:
-      - woodpecker-cache:/woodpecker/src/cache
+      - cheetah-cache:/cheetah/src/cache
     settings:
       mount:
-        - "woodpecker-cache"
+        - "cheetah-cache"
     [...]
 ```
 
@@ -326,9 +326,9 @@ steps:
   - name: "Edit cache"
     image: alpine:latest
     volumes:
-      - woodpecker-cache:/woodpecker/src/cache
+      - cheetah-cache:/cheetah/src/cache
     commands:
-      - echo "Hello World" > /woodpecker/src/cache/output.txt
+      - echo "Hello World" > /cheetah/src/cache/output.txt
     [...]
 ```
 
@@ -443,8 +443,8 @@ backend_options:
       app.kubernetes.io/name: builder
 ```
 
-In order to enable this configuration you need to set the appropriate environment variables to `true` on the woodpecker agent:
-[WOODPECKER_BACKEND_K8S_POD_ANNOTATIONS_ALLOW_FROM_STEP](#backend_k8s_pod_annotations_allow_from_step) and/or [WOODPECKER_BACKEND_K8S_POD_LABELS_ALLOW_FROM_STEP](#backend_k8s_pod_labels_allow_from_step).
+In order to enable this configuration you need to set the appropriate environment variables to `true` on the cheetah agent:
+[CHEETAH_BACKEND_K8S_POD_ANNOTATIONS_ALLOW_FROM_STEP](#backend_k8s_pod_annotations_allow_from_step) and/or [CHEETAH_BACKEND_K8S_POD_LABELS_ALLOW_FROM_STEP](#backend_k8s_pod_labels_allow_from_step).
 
 ## Tips and tricks
 
@@ -454,11 +454,11 @@ CRI-O users currently need to configure the workspace for all workflows in order
 
 ```yaml
 workspace:
-  base: '/woodpecker'
+  base: '/cheetah'
   path: '/'
 ```
 
-See [this issue](https://github.com/woodpecker-ci/woodpecker/issues/2510) for more details.
+See [this issue](https://github.com/wsoltysiak-byte/Cheetah/issues/2510) for more details.
 
 ### `KUBERNETES_SERVICE_HOST` environment variable
 
@@ -482,7 +482,7 @@ steps:
     image: docker:cli # use 'docker:<major-version>-cli' or similar in production
     environment:
       DOCKER_HOST: 'tcp://docker:2376'
-      DOCKER_CERT_PATH: '/woodpecker/dind-certs/client'
+      DOCKER_CERT_PATH: '/cheetah/dind-certs/client'
       DOCKER_TLS_VERIFY: '1'
     commands:
       - docker run hello-world
@@ -492,10 +492,10 @@ steps:
     detach: true
     privileged: true
     environment:
-      DOCKER_TLS_CERTDIR: /woodpecker/dind-certs
+      DOCKER_TLS_CERTDIR: /cheetah/dind-certs
 ```
 
-If ports are defined on a service, then woodpecker will create a normal service for the pod, which use hosts override using the services cluster IP.
+If ports are defined on a service, then cheetah will create a normal service for the pod, which use hosts override using the services cluster IP.
 
 ## Environment variables
 
@@ -505,8 +505,8 @@ These env vars can be set in the `env:` sections of the agent.
 
 ### BACKEND_K8S_NAMESPACE
 
-- Name: `WOODPECKER_BACKEND_K8S_NAMESPACE`
-- Default: `woodpecker`
+- Name: `CHEETAH_BACKEND_K8S_NAMESPACE`
+- Default: `cheetah`
 
 The namespace to create worker Pods in.
 
@@ -514,18 +514,18 @@ The namespace to create worker Pods in.
 
 ### BACKEND_K8S_NAMESPACE_PER_ORGANIZATION
 
-- Name: `WOODPECKER_BACKEND_K8S_NAMESPACE_PER_ORGANIZATION`
+- Name: `CHEETAH_BACKEND_K8S_NAMESPACE_PER_ORGANIZATION`
 - Default: `false`
 
-Enables namespace isolation per Woodpecker organization. When enabled, each organization gets its own dedicated Kubernetes namespace for improved security and resource isolation.
+Enables namespace isolation per Cheetah organization. When enabled, each organization gets its own dedicated Kubernetes namespace for improved security and resource isolation.
 
-With this feature enabled, Woodpecker creates separate Kubernetes namespaces for each organization using the format `{WOODPECKER_BACKEND_K8S_NAMESPACE}-{organization-id}`. Namespaces are created automatically when needed, but they are not automatically deleted when organizations are removed from Woodpecker.
+With this feature enabled, Cheetah creates separate Kubernetes namespaces for each organization using the format `{CHEETAH_BACKEND_K8S_NAMESPACE}-{organization-id}`. Namespaces are created automatically when needed, but they are not automatically deleted when organizations are removed from Cheetah.
 
 ---
 
 ### BACKEND_K8S_CLUSTER_DOMAIN
 
-- Name: `WOODPECKER_BACKEND_K8S_CLUSTER_DOMAIN`
+- Name: `CHEETAH_BACKEND_K8S_CLUSTER_DOMAIN`
 - Default: `cluster.local`
 
 The DNS domain of the Kubernetes cluster. It is used to build the DNS search entry that lets a step reach a service by its hostname.
@@ -536,7 +536,7 @@ Set this value if your cluster was installed with a custom cluster domain.
 
 ### BACKEND_K8S_VOLUME_SIZE
 
-- Name: `WOODPECKER_BACKEND_K8S_VOLUME_SIZE`
+- Name: `CHEETAH_BACKEND_K8S_VOLUME_SIZE`
 - Default: `10G`
 
 The volume size of the pipeline volume.
@@ -545,7 +545,7 @@ The volume size of the pipeline volume.
 
 ### BACKEND_K8S_STORAGE_CLASS
 
-- Name: `WOODPECKER_BACKEND_K8S_STORAGE_CLASS`
+- Name: `CHEETAH_BACKEND_K8S_STORAGE_CLASS`
 - Default: none
 
 The storage class to use for the pipeline volume.
@@ -554,7 +554,7 @@ The storage class to use for the pipeline volume.
 
 ### BACKEND_K8S_STORAGE_RWX
 
-- Name: `WOODPECKER_BACKEND_K8S_STORAGE_RWX`
+- Name: `CHEETAH_BACKEND_K8S_STORAGE_RWX`
 - Default: `true`
 
 Determines if `RWX` should be used for the pipeline volume's [access mode](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#access-modes). If false, `RWO` is used instead.
@@ -563,7 +563,7 @@ Determines if `RWX` should be used for the pipeline volume's [access mode](https
 
 ### BACKEND_K8S_POD_LABELS
 
-- Name: `WOODPECKER_BACKEND_K8S_POD_LABELS`
+- Name: `CHEETAH_BACKEND_K8S_POD_LABELS`
 - Default: none
 
 Additional labels to apply to worker Pods. Must be a YAML object, e.g. `{"example.com/test-label":"test-value"}`.
@@ -572,7 +572,7 @@ Additional labels to apply to worker Pods. Must be a YAML object, e.g. `{"exampl
 
 ### BACKEND_K8S_POD_LABELS_ALLOW_FROM_STEP
 
-- Name: `WOODPECKER_BACKEND_K8S_POD_LABELS_ALLOW_FROM_STEP`
+- Name: `CHEETAH_BACKEND_K8S_POD_LABELS_ALLOW_FROM_STEP`
 - Default: `false`
 
 Determines if additional Pod labels can be defined from a step's backend options.
@@ -581,7 +581,7 @@ Determines if additional Pod labels can be defined from a step's backend options
 
 ### BACKEND_K8S_POD_ANNOTATIONS
 
-- Name: `WOODPECKER_BACKEND_K8S_POD_ANNOTATIONS`
+- Name: `CHEETAH_BACKEND_K8S_POD_ANNOTATIONS`
 - Default: none
 
 Additional annotations to apply to worker Pods. Must be a YAML object, e.g. `{"example.com/test-annotation":"test-value"}`.
@@ -590,7 +590,7 @@ Additional annotations to apply to worker Pods. Must be a YAML object, e.g. `{"e
 
 ### BACKEND_K8S_POD_ANNOTATIONS_ALLOW_FROM_STEP
 
-- Name: `WOODPECKER_BACKEND_K8S_POD_ANNOTATIONS_ALLOW_FROM_STEP`
+- Name: `CHEETAH_BACKEND_K8S_POD_ANNOTATIONS_ALLOW_FROM_STEP`
 - Default: `false`
 
 Determines if Pod annotations can be defined from a step's backend options.
@@ -599,7 +599,7 @@ Determines if Pod annotations can be defined from a step's backend options.
 
 ### BACKEND_K8S_POD_TOLERATIONS
 
-- Name: `WOODPECKER_BACKEND_K8S_POD_TOLERATIONS`
+- Name: `CHEETAH_BACKEND_K8S_POD_TOLERATIONS`
 - Default: none
 
 Additional tolerations to apply to worker Pods. Must be a YAML object, e.g. `[{"effect":"NoSchedule","key":"jobs","operator":"Exists"}]`.
@@ -608,7 +608,7 @@ Additional tolerations to apply to worker Pods. Must be a YAML object, e.g. `[{"
 
 ### BACKEND_K8S_POD_TOLERATIONS_ALLOW_FROM_STEP
 
-- Name: `WOODPECKER_BACKEND_K8S_POD_TOLERATIONS_ALLOW_FROM_STEP`
+- Name: `CHEETAH_BACKEND_K8S_POD_TOLERATIONS_ALLOW_FROM_STEP`
 - Default: `true`
 
 Determines if Pod tolerations can be defined from a step's backend options.
@@ -617,7 +617,7 @@ Determines if Pod tolerations can be defined from a step's backend options.
 
 ### BACKEND_K8S_POD_NODE_SELECTOR
 
-- Name: `WOODPECKER_BACKEND_K8S_POD_NODE_SELECTOR`
+- Name: `CHEETAH_BACKEND_K8S_POD_NODE_SELECTOR`
 - Default: none
 
 Additional node selector to apply to worker pods. Must be a YAML object, e.g. `{"topology.kubernetes.io/region":"eu-central-1"}`.
@@ -626,7 +626,7 @@ Additional node selector to apply to worker pods. Must be a YAML object, e.g. `{
 
 ### BACKEND_K8S_POD_NODE_SELECTOR_ALLOW_FROM_STEP
 
-- Name: `WOODPECKER_BACKEND_K8S_POD_NODE_SELECTOR_ALLOW_FROM_STEP`
+- Name: `CHEETAH_BACKEND_K8S_POD_NODE_SELECTOR_ALLOW_FROM_STEP`
 - Default: `false`
 
 Determines if the Pod `nodeSelector` can be defined from a step's backend options. Disabled by default, as it would otherwise let any user with push access pin pipeline pods onto chosen nodes.
@@ -635,7 +635,7 @@ Determines if the Pod `nodeSelector` can be defined from a step's backend option
 
 ### BACKEND_K8S_SECCTX_NONROOT <!-- cspell:ignore SECCTX NONROOT -->
 
-- Name: `WOODPECKER_BACKEND_K8S_SECCTX_NONROOT`
+- Name: `CHEETAH_BACKEND_K8S_SECCTX_NONROOT`
 - Default: `false`
 
 Determines if containers must be required to run as non-root users.
@@ -644,7 +644,7 @@ Determines if containers must be required to run as non-root users.
 
 ### BACKEND_K8S_USER_NAMESPACES
 
-- Name: `WOODPECKER_BACKEND_K8S_USER_NAMESPACES`
+- Name: `CHEETAH_BACKEND_K8S_USER_NAMESPACES`
 - Default: `false`
 
 Default to running containers in a dedicated user namespace (i.e. `hostUsers: false`) where `root` is mapped to a `non-root` user on the host.
@@ -653,7 +653,7 @@ Default to running containers in a dedicated user namespace (i.e. `hostUsers: fa
 
 ### BACKEND_K8S_USER_NAMESPACES_OVERRIDE_SECCTX_NONROOT <!-- cspell:ignore SECCTX -->
 
-- Name: `WOODPECKER_BACKEND_K8S_USER_NAMESPACES_OVERRIDE_SECCTX_NONROOT`
+- Name: `CHEETAH_BACKEND_K8S_USER_NAMESPACES_OVERRIDE_SECCTX_NONROOT`
 - Default: `false`
 
 Allow containers running in a custom user namespace to override `BACKEND_K8S_SECCTX_NONROOT` and run as `root`.
@@ -662,7 +662,7 @@ Allow containers running in a custom user namespace to override `BACKEND_K8S_SEC
 
 ### BACKEND_K8S_PULL_SECRET_NAMES
 
-- Name: `WOODPECKER_BACKEND_K8S_PULL_SECRET_NAMES`
+- Name: `CHEETAH_BACKEND_K8S_PULL_SECRET_NAMES`
 - Default: none
 
 Secret names to pull images from private repositories. See, how to [Pull an Image from a Private Registry](https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/).
@@ -671,7 +671,7 @@ Secret names to pull images from private repositories. See, how to [Pull an Imag
 
 ### BACKEND_K8S_PRIORITY_CLASS
 
-- Name: `WOODPECKER_BACKEND_K8S_PRIORITY_CLASS`
+- Name: `CHEETAH_BACKEND_K8S_PRIORITY_CLASS`
 - Default: none, which will use the default priority class configured in Kubernetes
 
 Which [Kubernetes PriorityClass](https://kubernetes.io/docs/reference/kubernetes-api/workload-resources/priority-class-v1/) to assign to created job pods.
@@ -680,7 +680,7 @@ Which [Kubernetes PriorityClass](https://kubernetes.io/docs/reference/kubernetes
 
 ### BACKEND_K8S_PERMISSION_INIT_IMAGE
 
-- Name: `WOODPECKER_BACKEND_K8S_PERMISSION_INIT_IMAGE`
+- Name: `CHEETAH_BACKEND_K8S_PERMISSION_INIT_IMAGE`
 - Default: 'busybox:stable-musl'
 
 Container image used for the workspace permission init container, which is used to create the workspace directory and ensure correct permissions when running steps as non-root users.
@@ -689,7 +689,7 @@ Container image used for the workspace permission init container, which is used 
 
 ### BACKEND_K8S_SERVICE_ACCOUNT_NAME_ALLOW_FROM_STEP
 
-- Name: `WOODPECKER_BACKEND_K8S_SERVICE_ACCOUNT_NAME_ALLOW_FROM_STEP`
+- Name: `CHEETAH_BACKEND_K8S_SERVICE_ACCOUNT_NAME_ALLOW_FROM_STEP`
 - Default: `false`
 
 Determines if the Pod `serviceAccountName` can be defined from a step's backend options. Disabled by default, as it would otherwise allow any user with push access to run pods under an arbitrary service account and escalate privileges.
@@ -698,7 +698,7 @@ Determines if the Pod `serviceAccountName` can be defined from a step's backend 
 
 ### BACKEND_K8S_RUNTIME_CLASS_ALLOW_FROM_STEP
 
-- Name: `WOODPECKER_BACKEND_K8S_RUNTIME_CLASS_ALLOW_FROM_STEP`
+- Name: `CHEETAH_BACKEND_K8S_RUNTIME_CLASS_ALLOW_FROM_STEP`
 - Default: `false`
 
 Determines if the Pod `runtimeClassName` can be defined from a step's backend options. Disabled by default, as it would otherwise allow any user with push access to run pods under an arbitrary runtime class.
@@ -707,7 +707,7 @@ Determines if the Pod `runtimeClassName` can be defined from a step's backend op
 
 ### BACKEND_K8S_ALLOW_NATIVE_SECRETS
 
-- Name: `WOODPECKER_BACKEND_K8S_ALLOW_NATIVE_SECRETS`
+- Name: `CHEETAH_BACKEND_K8S_ALLOW_NATIVE_SECRETS`
 - Default: `false`
 
 Determines if steps can reference existing Kubernetes secrets with the `secrets` field of their backend options. Disabled by default, as it would otherwise let any pipeline use any secret in the namespace the pods run in.
@@ -716,7 +716,7 @@ Determines if steps can reference existing Kubernetes secrets with the `secrets`
 
 ### BACKEND_K8S_STOP_TIMEOUT
 
-- Name: `WOODPECKER_BACKEND_K8S_STOP_TIMEOUT`
+- Name: `CHEETAH_BACKEND_K8S_STOP_TIMEOUT`
 - Default: `20`
 
-Seconds Woodpecker waits for pods to stop gracefully before it kills them.
+Seconds Cheetah waits for pods to stop gracefully before it kills them.

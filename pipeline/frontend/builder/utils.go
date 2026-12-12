@@ -19,11 +19,11 @@ import (
 	"path/filepath"
 	"strings"
 
-	pipeline_errors "go.woodpecker-ci.org/woodpecker/v3/pipeline/errors"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/metadata"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/yaml"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/yaml/constraint"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/yaml/matrix"
+	pipeline_errors "github.com/wsoltysiak-byte/cheetah/v3/pipeline/errors"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/constraint"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/matrix"
 )
 
 // compilerError marks err as a compiler error of the given workflow file.
@@ -88,7 +88,7 @@ func findDependencyCycle(items []*Item) []string {
 	dependencies := make(map[string]constraint.DependsOn, len(items))
 	for _, item := range items {
 		// every matrix axis is an item under the same workflow name
-		// TODO(2886): https://github.com/woodpecker-ci/woodpecker/issues/2886#issuecomment-1862007473
+		// TODO(2886): https://github.com/wsoltysiak-byte/Cheetah/issues/2886#issuecomment-1862007473
 		name := item.Workflow.Name
 		dependencies[name] = append(dependencies[name], item.DependsOn...)
 	}

@@ -17,7 +17,7 @@
     "search": "搜尋…",
     "unknown_error": "發生了未知錯誤",
     "url": "URL",
-    "welcome": "歡迎使用 Woodpecker",
+    "welcome": "歡迎使用 Cheetah",
     "repo": {
         "manual_pipeline": {
             "select_branch": "選擇分支",
@@ -101,7 +101,7 @@
                 "approve_success": "Pipeline 已核准",
                 "decline_success": "Pipeline 已拒絕"
             },
-            "version_header": "Woodpecker 版本",
+            "version_header": "Cheetah 版本",
             "created": "",
             "view": "檢視 pipeline",
             "cancel_info": {
@@ -144,7 +144,7 @@
                 "pipeline_path": {
                     "path": "Pipeline 路徑",
                     "desc_path_example": "my/path/",
-                    "default": "預設: .woodpecker/*.{'{yaml,yml}'} -> .woodpecker.yaml -> .woodpecker.yml",
+                    "default": "預設: .cheetah/*.{'{yaml,yml}'} -> .cheetah.yaml -> .cheetah.yml",
                     "by_default": "預設: {paths}"
                 },
                 "allow_pr": {
@@ -256,7 +256,7 @@
             "enabled": "已啟用",
             "disabled": "已停用",
             "success": "儲存庫已啟用",
-            "stale_wp_repo": "過時的 Woodpecker 儲存庫",
+            "stale_wp_repo": "過時的 Cheetah 儲存庫",
             "conflict": "衝突"
         },
         "open_in_forge": "在 forge 中開啟儲存庫",
@@ -387,7 +387,7 @@
     "empty_list": "找不到 {entity}！",
     "default": "預設",
     "info": "資訊",
-    "login_to_woodpecker_with": "使用以下方式登入 Woodpecker",
+    "login_to_cheetah_with": "使用以下方式登入 Cheetah",
     "docs": "說明文件",
     "secrets": {
         "name": "名稱",
@@ -520,13 +520,13 @@
     "cli_login_failed": "登入至 CLI 失敗",
     "cli_login_denied": "登入至 CLI 被拒絕",
     "return_to_cli": "您現在可以關閉此分頁並回到 CLI。",
-    "running_version": "您正在執行 Woodpecker {0}",
-    "update_woodpecker": "請更新您的 Woodpecker 實例至 {0}",
+    "running_version": "您正在執行 Cheetah {0}",
+    "update_cheetah": "請更新您的 Cheetah 實例至 {0}",
     "login_to_cli_description": "如果繼續，您將會被登入至 CLI。",
     "executable_desc": "附加元件執行檔路徑。",
     "skip_verify_desc": "略過 API 連線的 SSL 驗證。不推薦用於生產環境。",
     "developer_settings_to_create": "前往 {0} 並設定 OAuth 應用程式。",
-    "help_translating": "您可以在 {0} 上幫助將 Woodpecker 翻譯成您的語言。",
+    "help_translating": "您可以在 {0} 上幫助將 Cheetah 翻譯成您的語言。",
     "org": {
         "settings": {
             "not_allowed": "您不被允許存取此組織的設定",

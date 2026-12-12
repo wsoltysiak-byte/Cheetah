@@ -1,6 +1,6 @@
 # Secrets
 
-Woodpecker can store named variables in a central secret store.
+Cheetah can store named variables in a central secret store.
 These secrets can be securely passed on to individual pipeline steps using the keyword `from_secret`.
 
 Secrets exist at three scopes, listed below from highest to lowest priority. When the same secret is defined at multiple scopes, the highest-priority value is used:
@@ -8,17 +8,17 @@ Secrets exist at three scopes, listed below from highest to lowest priority. Whe
 1. **Repository secrets**: Available for all pipelines of a repository.
 1. **Organization secrets**: Available for all pipelines of an organization.
 1. **Global secrets**: Can only be set by instance administrators.
-   Global secrets are available for all pipelines of the **entire** Woodpecker instance and should therefore be used with caution.
+   Global secrets are available for all pipelines of the **entire** Cheetah instance and should therefore be used with caution.
 
-In addition to the native integration of secrets, external providers of secrets can also be used by interacting with them directly within pipeline steps. Access to these providers can be configured with Woodpecker secrets, which enables the retrieval of secrets from the respective external sources.
+In addition to the native integration of secrets, external providers of secrets can also be used by interacting with them directly within pipeline steps. Access to these providers can be configured with Cheetah secrets, which enables the retrieval of secrets from the respective external sources.
 
 :::warning
-Woodpecker can mask secrets from its own secret store, but it cannot apply the same protection to external secrets. As a result, these external secrets can be exposed in the pipeline logs.
+Cheetah can mask secrets from its own secret store, but it cannot apply the same protection to external secrets. As a result, these external secrets can be exposed in the pipeline logs.
 :::
 
 ## Usage
 
-You can pass values to settings or environment variables from Woodpecker secrets using the `from_secret` syntax.
+You can pass values to settings or environment variables from Cheetah secrets using the `from_secret` syntax.
 
 The following example passes a secret called `secret_token`, which is stored in an environment variable called `TOKEN_ENV`:
 
@@ -97,7 +97,7 @@ Create the secret with the default settings.
 The secret is available for all images in your pipeline and for all `push`, `tag` and `deployment` events (not for `pull_request` events).
 
 ```bash
-woodpecker-cli repo secret add \
+cheetah-cli repo secret add \
   --repository octocat/hello-world \
   --name aws_access_key_id \
   --value <value>
@@ -106,7 +106,7 @@ woodpecker-cli repo secret add \
 Create the secret and limit it to a single image:
 
 ```diff
- woodpecker-cli secret add \
+ cheetah-cli secret add \
    --repository octocat/hello-world \
 +  --image woodpeckerci/plugin-s3 \
    --name aws_access_key_id \
@@ -116,7 +116,7 @@ Create the secret and limit it to a single image:
 Create the secret and limit it to a set of images:
 
 ```diff
- woodpecker-cli repo secret add \
+ cheetah-cli repo secret add \
    --repository octocat/hello-world \
 +  --image woodpeckerci/plugin-s3 \
 +  --image woodpeckerci/plugin-docker-buildx \
@@ -127,7 +127,7 @@ Create the secret and limit it to a set of images:
 Create the secret and enable it for multiple hook events:
 
 ```diff
- woodpecker-cli repo secret add \
+ cheetah-cli repo secret add \
    --repository octocat/hello-world \
    --image woodpeckerci/plugin-s3 \
 +  --event pull_request \
@@ -141,7 +141,7 @@ Secrets can be loaded from a file using the syntax `@`.
 This method is recommended for loading secrets from a file, as it ensures that line breaks are preserved (this is important for SSH keys, for example):
 
 ```diff
-  woodpecker-cli repo secret add \
+  cheetah-cli repo secret add \
     --repository octocat/hello-world \
     --name ssh_key \
 +   --value @/root/ssh/id_rsa

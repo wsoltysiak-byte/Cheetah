@@ -62,13 +62,13 @@ type User struct {
 
 	// Admin indicates the user is a system administrator.
 	//
-	// NOTE: If the username is part of the WOODPECKER_ADMIN
+	// NOTE: If the username is part of the CHEETAH_ADMIN
 	// environment variable, this value will be set to true on login.
 	Admin bool `json:"admin,omitempty" xorm:"admin"`
 
 	AdminEnv bool `json:"admin_env,omitempty" xorm:"-"`
 
-	// AdminRevoked is set when the user is listed in WOODPECKER_ADMIN, but admin
+	// AdminRevoked is set when the user is listed in CHEETAH_ADMIN, but admin
 	// was revoked and is not granted again before the next server restart.
 	AdminRevoked bool `json:"admin_revoked,omitempty" xorm:"-"`
 

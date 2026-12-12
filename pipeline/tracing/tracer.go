@@ -15,7 +15,7 @@
 package tracing
 
 import (
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/state"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/state"
 )
 
 // Tracer handles process tracing.

@@ -29,12 +29,13 @@ import (
 	"golang.org/x/text/encoding/unicode"
 	"golang.org/x/text/transform"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/common"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/common"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/envx"
 )
 
 func lookupShellPath(shellName string) string {
-	if shellPath, exists := os.LookupEnv("WOODPECKER_SHELL_PATH_" + shellName); exists {
+	if shellPath, exists := envx.Lookup("CHEETAH_SHELL_PATH_" + shellName); exists {
 		return shellPath
 	}
 

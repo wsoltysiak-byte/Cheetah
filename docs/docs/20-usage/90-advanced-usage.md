@@ -123,7 +123,7 @@ steps:
 As described in [Global environment variables](./50-environment.md#global-environment-variables), you can define global variables:
 
 ```ini
-WOODPECKER_ENVIRONMENT=first_var:value1,second_var:value2
+CHEETAH_ENVIRONMENT=first_var:value1,second_var:value2
 ```
 
 Note that this tightly couples the server and app configurations (where the app is a completely separate application). But this is a good option for truly global variables which should apply to all steps in all pipelines for all apps.
@@ -132,13 +132,13 @@ Note that this tightly couples the server and app configurations (where the app 
 
 :::warning
 This set up will only work on trusted repositories and for security reasons should only be used in private environments.
-A Woodpecker instance administrator must open the repository's **Settings** and, under **Trusted**, enable **Security** for the privileged service and **Volumes** for the certificate host mounts in this example (see [project settings](./75-project-settings.md#trusted)).
+A Cheetah instance administrator must open the repository's **Settings** and, under **Trusted**, enable **Security** for the privileged service and **Volumes** for the certificate host mounts in this example (see [project settings](./75-project-settings.md#trusted)).
 :::
 
 The snippet below shows how a step can communicate with the docker daemon running in a `docker:dind` service.
 
 :::note
-If your goal is to build/publish OCI images, consider using the [Docker Buildx Plugin](https://woodpecker-ci.org/plugins/docker-buildx) instead.
+If your goal is to build/publish OCI images, consider using the [Docker Buildx Plugin](https://github.com/wsoltysiak-byte/Cheetah) instead.
 :::
 
 First we need to define a service running a docker with the `dind` tag.
@@ -155,7 +155,7 @@ services:
 
 Next, we need to set up TLS communication between the `dind` service and the step that wants to communicate with the docker daemon (unauthenticated TCP connections have been deprecated [as of docker v27](https://github.com/docker/cli/blob/v27.4.0/docs/deprecated.md#unauthenticated-tcp-connections) and will result in an error in v28).
 
-This can be achieved by letting the daemon generate TLS certificates and share them with the client through an agent volume mount (`/opt/woodpeckerci/dind-certs` in the example below).
+This can be achieved by letting the daemon generate TLS certificates and share them with the client through an agent volume mount (`/opt/cheetahci/dind-certs` in the example below).
 
 ```diff
 services:
@@ -165,7 +165,7 @@ services:
 +    environment:
 +      DOCKER_TLS_CERTDIR: /dind-certs
 +    volumes:
-+      - /opt/woodpeckerci/dind-certs:/dind-certs
++      - /opt/cheetahci/dind-certs:/dind-certs
      ports:
        - 2376
 ```
@@ -174,7 +174,7 @@ In the docker client step:
 
 1. Set the `DOCKER_*` environment variables shown below to configure the connection with the daemon.
    These generic docker environment variables that are framework-agnostic (e.g. frameworks like [TestContainers](https://testcontainers.com/), [Spring Boot Docker Compose](https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-docker-compose) do all respect them).
-2. Mount the volume to the location where the daemon has created the certificates (`/opt/woodpeckerci/dind-certs`)
+2. Mount the volume to the location where the daemon has created the certificates (`/opt/cheetahci/dind-certs`)
 
 Test the connection with the docker client:
 
@@ -187,7 +187,7 @@ steps:
 +      DOCKER_CERT_PATH: "/dind-certs/client"
 +      DOCKER_TLS_VERIFY: "1"
 +    volumes:
-+      - /opt/woodpeckerci/dind-certs:/dind-certs
++      - /opt/cheetahci/dind-certs:/dind-certs
     commands:
       - docker version
 ```
@@ -205,7 +205,7 @@ steps:
       DOCKER_CERT_PATH: '/dind-certs/client'
       DOCKER_TLS_VERIFY: '1'
     volumes:
-      - /opt/woodpeckerci/dind-certs:/dind-certs
+      - /opt/cheetahci/dind-certs:/dind-certs
     commands:
       - docker version
 
@@ -216,7 +216,7 @@ services:
     environment:
       DOCKER_TLS_CERTDIR: /dind-certs
     volumes:
-      - /opt/woodpeckerci/dind-certs:/dind-certs
+      - /opt/cheetahci/dind-certs:/dind-certs
     ports:
       - 2376
 ```

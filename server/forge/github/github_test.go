@@ -35,11 +35,11 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge/github/fixtures"
-	forge_types "go.woodpecker-ci.org/woodpecker/v3/server/forge/types"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store"
-	store_mocks "go.woodpecker-ci.org/woodpecker/v3/server/store/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/github/fixtures"
+	forge_types "github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
+	store_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/store/mocks"
 )
 
 func TestNew(t *testing.T) {
@@ -317,7 +317,7 @@ func TestHook(t *testing.T) {
 		assert.Equal(t, "refs/heads/main", pipeline.Ref)
 		assert.Equal(t, "366701fde727cb7a9e7f21eb88264f59f6f9b89c", pipeline.Commit)
 		assert.Equal(t, "Fix multiline secrets replacer (#700)\n\n* Fix multiline secrets replacer\r\n\r\n* Add tests", pipeline.Message)
-		assert.Equal(t, "https://github.com/woodpecker-ci/woodpecker/commit/366701fde727cb7a9e7f21eb88264f59f6f9b89c", pipeline.ForgeURL)
+		assert.Equal(t, "https://github.com/wsoltysiak-byte/Cheetah/commit/366701fde727cb7a9e7f21eb88264f59f6f9b89c", pipeline.ForgeURL)
 		assert.Equal(t, "6543", pipeline.Author)
 		assert.Equal(t, "https://avatars.githubusercontent.com/u/24977596?v=4", pipeline.Avatar)
 		assert.Equal(t, "admin@philipp.info", pipeline.Email)
@@ -648,11 +648,11 @@ func TestFileAndDir(t *testing.T) {
 		github_mock.WithRequestMatchHandler(github_mock.GetReposContentsByOwnerByRepoByPath, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			assert.Equal(t, "abc", r.URL.Query().Get("ref"))
 			switch r.URL.Path {
-			case "/repos/octocat/hello-world/contents/.woodpecker/a.yaml":
+			case "/repos/octocat/hello-world/contents/.cheetah/a.yaml":
 				writeJSON(t, w, github.RepositoryContent{Type: new("file"), Encoding: new("base64"), Content: encoded("steps: a")})
-			case "/repos/octocat/hello-world/contents/.woodpecker/b.yaml":
+			case "/repos/octocat/hello-world/contents/.cheetah/b.yaml":
 				writeJSON(t, w, github.RepositoryContent{Type: new("file"), Encoding: new("base64"), Content: encoded("steps: b")})
-			case "/repos/octocat/hello-world/contents/.woodpecker":
+			case "/repos/octocat/hello-world/contents/.cheetah":
 				writeJSON(t, w, []github.RepositoryContent{
 					{Type: new("file"), Name: new("a.yaml")},
 					{Type: new("dir"), Name: new("sub")},
@@ -679,14 +679,14 @@ func TestFileAndDir(t *testing.T) {
 	repo := &model.Repo{Owner: "octocat", Name: "hello-world"}
 	pipeline := &model.Pipeline{Commit: "abc"}
 
-	data, err := c.File(ctx, user, repo, pipeline, ".woodpecker/a.yaml")
+	data, err := c.File(ctx, user, repo, pipeline, ".cheetah/a.yaml")
 	require.NoError(t, err)
 	assert.Equal(t, "steps: a", string(data))
 
-	_, err = c.File(ctx, user, repo, pipeline, ".woodpecker.yaml")
+	_, err = c.File(ctx, user, repo, pipeline, ".cheetah.yaml")
 	assert.ErrorIs(t, err, &forge_types.ErrConfigNotFound{})
 
-	_, err = c.File(ctx, user, repo, pipeline, ".woodpecker")
+	_, err = c.File(ctx, user, repo, pipeline, ".cheetah")
 	assert.ErrorContains(t, err, "is a folder not a file")
 
 	// dir fails the test instead of hanging when Dir does not return
@@ -710,11 +710,11 @@ func TestFileAndDir(t *testing.T) {
 	}
 
 	// sub folders and symlinks are skipped, files are loaded with their content
-	metas, err := dir(".woodpecker")
+	metas, err := dir(".cheetah")
 	require.NoError(t, err)
 	assert.ElementsMatch(t, []*forge_types.FileMeta{
-		{Name: ".woodpecker/a.yaml", Data: []byte("steps: a")},
-		{Name: ".woodpecker/b.yaml", Data: []byte("steps: b")},
+		{Name: ".cheetah/a.yaml", Data: []byte("steps: a")},
+		{Name: ".cheetah/b.yaml", Data: []byte("steps: b")},
 	}, metas)
 
 	// a file that can not be loaded fails the folder
@@ -732,7 +732,7 @@ func TestDirLimitsParallelFileFetches(t *testing.T) {
 	var inFlight, maxInFlight atomic.Int32
 	ctx := mockedContext(t, t.Context(),
 		github_mock.WithRequestMatchHandler(github_mock.GetReposContentsByOwnerByRepoByPath, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if r.URL.Path == "/repos/octocat/hello-world/contents/.woodpecker" {
+			if r.URL.Path == "/repos/octocat/hello-world/contents/.cheetah" {
 				list := make([]github.RepositoryContent, 0, files)
 				for i := range files {
 					list = append(list, github.RepositoryContent{Type: new("file"), Name: new(strconv.Itoa(i) + ".yaml")})
@@ -751,13 +751,13 @@ func TestDirLimitsParallelFileFetches(t *testing.T) {
 	)
 	c := &client{API: defaultAPI, url: defaultURL}
 
-	metas, err := c.Dir(ctx, &model.User{AccessToken: "token"}, &model.Repo{Owner: "octocat", Name: "hello-world"}, &model.Pipeline{Commit: "abc"}, ".woodpecker")
+	metas, err := c.Dir(ctx, &model.User{AccessToken: "token"}, &model.Repo{Owner: "octocat", Name: "hello-world"}, &model.Pipeline{Commit: "abc"}, ".cheetah")
 	require.NoError(t, err)
 	assert.LessOrEqual(t, maxInFlight.Load(), int32(maxParallelFileFetches))
 	// files keep the order of the folder listing
 	require.Len(t, metas, files)
 	for i, meta := range metas {
-		name := ".woodpecker/" + strconv.Itoa(i) + ".yaml"
+		name := ".cheetah/" + strconv.Itoa(i) + ".yaml"
 		assert.Equal(t, &forge_types.FileMeta{Name: name, Data: []byte("steps: " + name)}, meta)
 	}
 }

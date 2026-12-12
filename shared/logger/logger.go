@@ -28,25 +28,25 @@ import (
 
 var GlobalLoggerFlags = []cli.Flag{
 	&cli.StringFlag{
-		Sources: cli.EnvVars("WOODPECKER_LOG_LEVEL"),
+		Sources: cli.EnvVars("CHEETAH_LOG_LEVEL", "WOODPECKER_LOG_LEVEL"),
 		Name:    "log-level",
 		Usage:   "set logging level",
 		Value:   "info",
 	},
 	&cli.StringFlag{
-		Sources: cli.EnvVars("WOODPECKER_LOG_FILE"),
+		Sources: cli.EnvVars("CHEETAH_LOG_FILE", "WOODPECKER_LOG_FILE"),
 		Name:    "log-file",
 		Usage:   "Output destination for logs. 'stdout' and 'stderr' can be used as special keywords.",
 		Value:   "stderr",
 	},
 	&cli.BoolFlag{
-		Sources: cli.EnvVars("WOODPECKER_DEBUG_PRETTY"),
+		Sources: cli.EnvVars("CHEETAH_DEBUG_PRETTY", "WOODPECKER_DEBUG_PRETTY"),
 		Name:    "pretty",
 		Usage:   "enable pretty-printed debug output",
 		Value:   IsInteractiveTerminal(), // make pretty on interactive terminal by default
 	},
 	&cli.BoolFlag{
-		Sources: cli.EnvVars("WOODPECKER_DEBUG_NOCOLOR"),
+		Sources: cli.EnvVars("CHEETAH_DEBUG_NOCOLOR", "WOODPECKER_DEBUG_NOCOLOR"),
 		Name:    "nocolor",
 		Usage:   "disable colored debug output, only has effect if pretty output is set too",
 		Value:   !IsInteractiveTerminal(), // do color on interactive terminal by default

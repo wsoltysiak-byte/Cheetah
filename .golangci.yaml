@@ -64,12 +64,12 @@ linters:
             - '**/cmd/agent/*.go'
             - '**/cmd/agent/**/*.go'
           deny:
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/cli
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/cmd/cli
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/cmd/server
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/server
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/web
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/woodpecker-go/woodpecker
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/cli
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/cmd/cli
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/cmd/server
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/server
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/web
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/cheetah-go/cheetah
         cli:
           list-mode: lax
           files:
@@ -78,12 +78,12 @@ linters:
             - '**/cmd/cli/*.go'
             - '**/cmd/cli/**/*.go'
           deny:
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/agent
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/cmd/agent
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/cmd/server
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/rpc
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/server
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/web
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/agent
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/cmd/agent
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/cmd/server
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/rpc
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/server
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/web
         pipeline:
           list-mode: lax
           files:
@@ -94,12 +94,12 @@ linters:
             - '**/pipeline/*.go'
             - '**/pipeline/**/*.go'
           deny:
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/agent
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/cli
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/cmd
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/rpc
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/server
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/web
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/agent
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/cli
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/cmd
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/rpc
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/server
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/web
         server:
           list-mode: lax
           files:
@@ -110,12 +110,12 @@ linters:
             - '**/web/*.go'
             - '**/web/**/*.go'
           deny:
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/agent
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/cli
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/cmd/agent
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/cmd/cli
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/pipeline/backend
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/woodpecker-go/woodpecker
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/agent
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/cli
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/cmd/agent
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/cmd/cli
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/cheetah-go/cheetah
         rpc:
           list-mode: lax
           files:
@@ -126,11 +126,11 @@ linters:
             - '**/rpc/*.go'
             - '**/rpc/**/*.go'
           deny:
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/agent
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/cli
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/cmd
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/server
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/web
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/agent
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/cli
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/cmd
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/server
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/web
         shared:
           list-mode: lax
           files:
@@ -139,27 +139,27 @@ linters:
             - '**/shared/*.go'
             - '**/shared/**/*.go'
           deny:
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/agent
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/cli
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/cmd
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/pipeline
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/rpc
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/server
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/web
-        woodpecker-go:
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/agent
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/cli
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/cmd
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/pipeline
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/rpc
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/server
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/web
+        cheetah-go:
           list-mode: lax
           files:
-            - '**/woodpecker-go/woodpecker/*.go'
-            - '**/woodpecker-go/woodpecker/**/*.go'
+            - '**/cheetah-go/cheetah/*.go'
+            - '**/cheetah-go/cheetah/**/*.go'
           deny:
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/agent
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/cli
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/cmd
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/pipeline
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/rpc
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/server
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/shared
-            - pkg: go.woodpecker-ci.org/woodpecker/v3/web
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/agent
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/cli
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/cmd
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/pipeline
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/rpc
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/server
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/shared
+            - pkg: github.com/wsoltysiak-byte/cheetah/v3/web
     errorlint:
       errorf-multi: true
     forbidigo:
@@ -194,58 +194,58 @@ linters:
         - pkg: google.golang.org/protobuf/proto
           alias: grpc_proto
 
-        # woodpecker internal
-        - pkg: go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/types
+        # cheetah internal
+        - pkg: github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types
           alias: backend_types
-        - pkg: go.woodpecker-ci.org/woodpecker/v3/pipeline/errors
+        - pkg: github.com/wsoltysiak-byte/cheetah/v3/pipeline/errors
           alias: pipeline_errors
-        - pkg: go.woodpecker-ci.org/woodpecker/v3/pipeline/runtime
+        - pkg: github.com/wsoltysiak-byte/cheetah/v3/pipeline/runtime
           alias: pipeline_runtime
-        - pkg: go.woodpecker-ci.org/woodpecker/v3/pipeline/utils
+        - pkg: github.com/wsoltysiak-byte/cheetah/v3/pipeline/utils
           alias: pipeline_utils
-        - pkg: go.woodpecker-ci.org/woodpecker/v3/server/store/types
+        - pkg: github.com/wsoltysiak-byte/cheetah/v3/server/store/types
           alias: store_types
-        - pkg: go.woodpecker-ci.org/woodpecker/v3/server/forge/types
+        - pkg: github.com/wsoltysiak-byte/cheetah/v3/server/forge/types
           alias: forge_types
-        - pkg: go.woodpecker-ci.org/woodpecker/v3/server/services/log
+        - pkg: github.com/wsoltysiak-byte/cheetah/v3/server/services/log
           alias: service_log
-        - pkg: go.woodpecker-ci.org/woodpecker/v3/server/rpc
+        - pkg: github.com/wsoltysiak-byte/cheetah/v3/server/rpc
           alias: server_rpc
-        - pkg: go.woodpecker-ci.org/woodpecker/v3/agent/rpc
+        - pkg: github.com/wsoltysiak-byte/cheetah/v3/agent/rpc
           alias: agent_rpc
-        - pkg: go.woodpecker-ci.org/woodpecker/v3/shared/utils
+        - pkg: github.com/wsoltysiak-byte/cheetah/v3/shared/utils
           alias: shared_utils
-        - pkg: go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/metadata
+        - pkg: github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata
           alias: pipeline_metadata
-        - pkg: go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/yaml/types/base
+        - pkg: github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/types/base
           alias: yaml_base_types
-        - pkg: go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/yaml/types
+        - pkg: github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/types
           alias: yaml_types
-        - pkg: go.woodpecker-ci.org/woodpecker/v3/server/cron
+        - pkg: github.com/wsoltysiak-byte/cheetah/v3/server/cron
           alias: cron_scheduler
 
         # mocks
-        - pkg: go.woodpecker-ci.org/woodpecker/v3/server/services/secret/mocks
+        - pkg: github.com/wsoltysiak-byte/cheetah/v3/server/services/secret/mocks
           alias: secret_service_mocks
-        - pkg: go.woodpecker-ci.org/woodpecker/v3/server/services/registry/mocks
+        - pkg: github.com/wsoltysiak-byte/cheetah/v3/server/services/registry/mocks
           alias: registry_service_mocks
-        - pkg: go.woodpecker-ci.org/woodpecker/v3/server/services/mocks
+        - pkg: github.com/wsoltysiak-byte/cheetah/v3/server/services/mocks
           alias: manager_mocks
-        - pkg: go.woodpecker-ci.org/woodpecker/v3/server/forge/mocks
+        - pkg: github.com/wsoltysiak-byte/cheetah/v3/server/forge/mocks
           alias: forge_mocks
-        - pkg: go.woodpecker-ci.org/woodpecker/v3/pipeline/tracing/mocks
+        - pkg: github.com/wsoltysiak-byte/cheetah/v3/pipeline/tracing/mocks
           alias: tracer_mocks
-        - pkg: go.woodpecker-ci.org/woodpecker/v3/server/queue/mocks
+        - pkg: github.com/wsoltysiak-byte/cheetah/v3/server/queue/mocks
           alias: queue_mocks
-        - pkg: go.woodpecker-ci.org/woodpecker/v3/server/store/mocks
+        - pkg: github.com/wsoltysiak-byte/cheetah/v3/server/store/mocks
           alias: store_mocks
-        - pkg: go.woodpecker-ci.org/woodpecker/v3/server/services/config/mocks
+        - pkg: github.com/wsoltysiak-byte/cheetah/v3/server/services/config/mocks
           alias: config_service_mocks
-        - pkg: go.woodpecker-ci.org/woodpecker/v3/server/services/log/mocks
+        - pkg: github.com/wsoltysiak-byte/cheetah/v3/server/services/log/mocks
           alias: log_mocks
-        - pkg: go.woodpecker-ci.org/woodpecker/v3/rpc/mocks
+        - pkg: github.com/wsoltysiak-byte/cheetah/v3/rpc/mocks
           alias: rpc_mocks
-        - pkg: go.woodpecker-ci.org/woodpecker/v3/server/scheduler/mocks
+        - pkg: github.com/wsoltysiak-byte/cheetah/v3/server/scheduler/mocks
           alias: scheduler_mocks
 
         # kubernetes
@@ -334,7 +334,7 @@ formatters:
       sections:
         - standard
         - default
-        - prefix(go.woodpecker-ci.org/woodpecker)
+        - prefix(github.com/wsoltysiak-byte/cheetah/cheetah)
       custom-order: true
     gofmt:
       simplify: true

@@ -23,10 +23,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"go.woodpecker-ci.org/woodpecker/v3/e2e/setup"
-	forge_types "go.woodpecker-ci.org/woodpecker/v3/server/forge/types"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/pipeline"
+	"github.com/wsoltysiak-byte/cheetah/v3/e2e/setup"
+	forge_types "github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/pipeline"
 )
 
 // Two workflows in one pipeline:
@@ -77,8 +77,8 @@ func TestWorkflowConcurrencyLimit(t *testing.T) {
 	const rounds = 3
 
 	env := setup.StartServer(t.Context(), t, []*forge_types.FileMeta{
-		{Name: ".woodpecker/a.yaml", Data: concurrencyWorkflowA},
-		{Name: ".woodpecker/b.yaml", Data: concurrencyWorkflowB},
+		{Name: ".cheetah/a.yaml", Data: concurrencyWorkflowA},
+		{Name: ".cheetah/b.yaml", Data: concurrencyWorkflowB},
 	})
 
 	// Six slots: 3 rounds × 2 workflows = 6 workflows could all run at once

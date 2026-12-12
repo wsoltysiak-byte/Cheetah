@@ -16,7 +16,7 @@ function HomepageHeader() {
         <p className="hero__subtitle">{siteConfig.tagline}</p>
         <div className={styles.buttons}>
           <Link className="button button--lg button--secondary" to="/docs/intro">
-            Woodpecker Tutorial - 5min ⏱️
+            Cheetah Tutorial - 5min ⏱️
           </Link>
         </div>
       </div>
@@ -29,7 +29,7 @@ export default function Home() {
   return (
     <Layout
       title={`${siteConfig.title}`}
-      description="Woodpecker is a simple, yet powerful CI/CD engine with great extensibility."
+      description="Cheetah is a simple, yet powerful CI/CD engine with great extensibility."
     >
       <HomepageHeader />
       <main>

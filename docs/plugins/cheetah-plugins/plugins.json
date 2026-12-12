@@ -1,0 +1,409 @@
+{
+  "plugins": [
+    {
+      "name": "Clone plugin",
+      "docs": "https://raw.githubusercontent.com/cheetah-ci/plugin-git/main/docs.md",
+      "verified": true
+    },
+    {
+      "name": "Docker Buildx",
+      "docs": "https://codeberg.org/cheetah-plugins/docker-buildx/raw/branch/main/docs.md",
+      "verified": true
+    },
+    {
+      "name": "Codecov",
+      "docs": "https://raw.githubusercontent.com/cheetah-ci/plugin-codecov/master/docs.md",
+      "verified": true
+    },
+    {
+      "name": "Surge preview",
+      "docs": "https://codeberg.org/cheetah-plugins/plugin-surge-preview/raw/branch/main/docs.md",
+      "verified": true
+    },
+    {
+      "name": "S3 upload",
+      "docs": "https://codeberg.org/cheetah-plugins/plugin-s3/raw/branch/main/docs.md",
+      "verified": true
+    },
+    {
+      "name": "Node PM",
+      "docs": "https://codeberg.org/cheetah-plugins/node-pm/raw/branch/main/docs.md",
+      "verified": true
+    },
+    {
+      "name": "Prettier",
+      "docs": "https://codeberg.org/cheetah-plugins/prettier/raw/branch/main/docs.md",
+      "verified": true
+    },
+    {
+      "name": "Extend env",
+      "docs": "https://raw.githubusercontent.com/cheetah-ci/plugin-extend-env/main/docs.md",
+      "verified": true
+    },
+    {
+      "name": "Regex check",
+      "docs": "https://codeberg.org/qwerty287/cheetah-regex-check/raw/branch/main/docs.md",
+      "verified": false
+    },
+    {
+      "name": "Gitea Create Pull Request",
+      "docs": "https://codeberg.org/cheetah-community/gitea-pull-request-create-plugin/raw/branch/main/docs.md",
+      "verified": false
+    },
+    {
+      "name": "Gitea Pull comment",
+      "docs": "https://raw.githubusercontent.com/markopolo123/gitea-comment-plugin/main/docs.md",
+      "verified": false
+    },
+    {
+      "name": "Gitea publisher-golang",
+      "docs": "https://raw.githubusercontent.com/cheetah-kit/cheetah-gitea-publisher-golang/main/doc/docs.md",
+      "verified": false
+    },
+    {
+      "name": "Git Push",
+      "docs": "https://raw.githubusercontent.com/appleboy/drone-git-push/master/DOCS.md",
+      "verified": false
+    },
+    {
+      "name": "WebDAV",
+      "docs": "https://raw.githubusercontent.com/ViViDboarder/drone-webdav/master/docs.md",
+      "verified": false
+    },
+    {
+      "name": "Aptly publish",
+      "docs": "https://gitea.zionetrix.net/bn8/aptly-publish/raw/branch/master/docs.md",
+      "verified": false
+    },
+    {
+      "name": "Trigger",
+      "docs": "https://codeberg.org/cheetah-plugins/trigger/raw/branch/main/docs.md",
+      "verified": true
+    },
+    {
+      "name": "Release",
+      "docs": "https://codeberg.org/cheetah-plugins/release/raw/branch/main/docs.md",
+      "verified": true
+    },
+    {
+      "name": "Sccache",
+      "docs": "https://seed.radicle.garden/raw/rad:zzmCBDptFLrfUEHSjcFsLJ2Aghav/head/docs.md",
+      "verified": false
+    },
+    {
+      "name": "Cheetah Email",
+      "docs": "https://gitnet.fr/deblan/cheetah-email/raw/branch/develop/DOCS.md",
+      "verified": false
+    },
+    {
+      "name": "Cheetah Feishu Bot",
+      "docs": "https://github.com/wenerme/wode/raw/main/apps/cheetah-feishu-bot/README.md",
+      "verified": false
+    },
+    {
+      "name": "ntfy",
+      "docs": "https://codeberg.org/l-x/cheetah-ntfy/raw/branch/main/docs.md",
+      "verified": false
+    },
+    {
+      "name": "Trivy",
+      "docs": "https://codeberg.org/cheetah-plugins/trivy/raw/branch/main/docs.md",
+      "verified": true
+    },
+    {
+      "name": "MkDocs",
+      "docs": "https://codeberg.org/cheetah-plugins/mkdocs/raw/branch/main/docs.md",
+      "verified": true
+    },
+    {
+      "name": "TODO-Checker",
+      "docs": "https://codeberg.org/Epsilon_02/todo-checker/raw/branch/main/DOCS.md",
+      "verified": false
+    },
+    {
+      "name": "Nextcloud Upload",
+      "docs": "https://raw.githubusercontent.com/Ellpeck/CheetahPlugins/main/nextcloud-upload/README.md",
+      "verified": false
+    },
+    {
+      "name": "Kubernetes Deployment or StatefulSet Update",
+      "docs": "https://raw.githubusercontent.com/euryecetelecom/cheetahci-kubernetes/master/README.md",
+      "verified": false
+    },
+    {
+      "name": "Dockle",
+      "docs": "https://raw.githubusercontent.com/euryecetelecom/cheetahci-dockle/master/README.md",
+      "verified": false
+    },
+    {
+      "name": "NixOS Remote Builder",
+      "docs": "https://codeberg.org/cheetah-community/nix-remote-builder-plugin/raw/branch/main/docs.md",
+      "verified": false
+    },
+    {
+      "name": "Release Helper",
+      "docs": "https://raw.githubusercontent.com/cheetah-ci/plugin-ready-release-go/main/docs.md",
+      "verified": true
+    },
+    {
+      "name": "Nix - Attic",
+      "docs": "https://git.vdx.hu/voidcontext/cheetah-plugin-nix-attic/raw/branch/main/docs.md",
+      "verified": false
+    },
+    {
+      "name": "Reviewdog golangci-lint",
+      "docs": "https://codeberg.org/cheetah-plugins/reviewdog-golangci-lint/raw/branch/main/docs.md",
+      "verified": true
+    },
+    {
+      "name": "Reviewdog ESLint",
+      "docs": "https://codeberg.org/cheetah-plugins/reviewdog-eslint/raw/branch/main/docs.md",
+      "verified": true
+    },
+    {
+      "name": "Ansible",
+      "docs": "https://codeberg.org/cheetah-plugins/ansible/raw/branch/main/docs.md",
+      "verified": true
+    },
+    {
+      "name": "Kaniko",
+      "docs": "https://raw.githubusercontent.com/cheetah-ci/plugin-kaniko/main/docs.md",
+      "verified": true
+    },
+    {
+      "name": "Gradle Wrapper Validation",
+      "docs": "https://codeberg.org/beaks/gradle-wrapper-validation/raw/branch/main/docs.md",
+      "verified": false
+    },
+    {
+      "name": "Sonatype Nexus",
+      "docs": "https://raw.githubusercontent.com/rockdrilla/cheetah-sonatype-nexus/main/docs.md",
+      "verified": false
+    },
+    {
+      "name": "Mastodon Post",
+      "docs": "https://codeberg.org/cheetah-plugins/mastodon-post/raw/branch/main/docs.md",
+      "verified": true
+    },
+    {
+      "name": "Mastodon Profile",
+      "docs": "https://codeberg.org/cheetah-plugins/mastodon-profile/raw/branch/main/docs.md",
+      "verified": true
+    },
+    {
+      "name": "Bluesky Post",
+      "docs": "https://codeberg.org/cheetah-plugins/bluesky-post/raw/branch/main/docs.md",
+      "verified": true
+    },
+    {
+      "name": "Discord",
+      "docs": "https://raw.githubusercontent.com/appleboy/drone-discord/master/DOCS.md",
+      "verified": false
+    },
+    {
+      "name": "Forge deployments",
+      "docs": "https://raw.githubusercontent.com/cheetah-ci/plugin-deployments/main/docs.md",
+      "verified": true
+    },
+    {
+      "name": "Gitea Package",
+      "docs": "https://codeberg.org/cheetah-community/gitea-package/raw/branch/main/docs.md",
+      "verified": false
+    },
+    {
+      "name": "Is It Up Yet?",
+      "docs": "https://raw.githubusercontent.com/dvjn/cheetah-is-it-up-yet-plugin/main/docs.md",
+      "verified": false
+    },
+    {
+      "name": "Docker Tags",
+      "docs": "https://raw.githubusercontent.com/dvjn/cheetah-docker-tags-plugin/main/docs.md",
+      "verified": false
+    },
+    {
+      "name": "SSH SCP",
+      "docs": "https://raw.githubusercontent.com/appleboy/drone-scp/refs/heads/master/DOCS.md",
+      "verified": false
+    },
+    {
+      "name": "Telegram",
+      "docs": "https://raw.githubusercontent.com/appleboy/drone-telegram/refs/heads/master/DOCS.md",
+      "verified": false
+    },
+    {
+      "name": "EditorConfig Checker",
+      "docs": "https://codeberg.org/cheetah-plugins/editorconfig-checker/raw/branch/main/docs.md",
+      "verified": true
+    },
+    {
+      "name": "Microsoft Teams Notify",
+      "docs": "https://raw.githubusercontent.com/GECO-IT/cheetah-plugin-teams-notify/refs/heads/main/docs.md",
+      "verified": false
+    },
+    {
+      "name": "Basic Git Changelog",
+      "docs": "https://raw.githubusercontent.com/GECO-IT/cheetah-plugin-git-basic-changelog/refs/heads/main/docs.md",
+      "verified": false
+    },
+    {
+      "name": "Hugo",
+      "docs": "https://raw.githubusercontent.com/maurerle/cheetah-hugo/refs/heads/main/docs.md",
+      "verified": false
+    },
+    {
+      "name": "Home Assistant Notify",
+      "docs": "https://raw.githubusercontent.com/DHandspikerWade/cheetah-plugin-ha-notify/refs/heads/main/docs.md",
+      "verified": false
+    },
+    {
+      "name": "Microsoft Teams Notification (Advanced)",
+      "docs": "https://raw.githubusercontent.com/mobydeck/ci-teams-notification/refs/heads/main/docs.md",
+      "verified": false
+    },
+    {
+      "name": "Pre-commit Runner",
+      "docs": "https://codeberg.org/sp1thas/cheetah-ci-pre-commit/raw/branch/main/docs.md",
+      "verified": false
+    },
+    {
+      "name": "Portainer Service Update",
+      "docs": "https://codeberg.org/cheetah-community/portainer-service-update/raw/branch/main/docs.md",
+      "verified": false
+    },
+    {
+      "name": "Peckify",
+      "docs": "https://codeberg.org/cheetah-community/peckify/raw/branch/main/docs.md",
+      "verified": false
+    },
+    {
+      "name": "ASCII JUnit Test Report",
+      "docs": "https://raw.githubusercontent.com/brainbaking/cheetah-ascii-junit/refs/heads/main/README.md",
+      "verified": false
+    },
+    {
+      "name": "SonarQube",
+      "docs": "https://raw.githubusercontent.com/j04n-f/cheetah-sonar-plugin/refs/heads/main/docs.md",
+      "verified": false
+    },
+    {
+      "name": "Github App Tokens",
+      "docs": "https://raw.githubusercontent.com/yyewolf/cheetah-plugins/refs/heads/main/github-app-token/docs.md",
+      "verified": false
+    },
+    {
+      "name": "Github Comment",
+      "docs": "https://raw.githubusercontent.com/yyewolf/cheetah-plugins/refs/heads/main/github-comment/docs.md",
+      "verified": false
+    },
+    {
+      "name": "BunnyCDN Cache Purge",
+      "docs": "https://codeberg.org/bentasker/cheetah-ci-bunnycdn-cache-flush/raw/branch/main/docs.md",
+      "verified": false
+    },
+    {
+      "name": "Buildah",
+      "docs": "https://raw.githubusercontent.com/404systems/plugin-buildah/refs/heads/main/docs.md",
+      "verified": false
+    },
+    {
+      "name": "Opengrep",
+      "docs": "https://raw.githubusercontent.com/KalvadTech/cheetah-opengrep/refs/heads/main/docs.md",
+      "verified": false
+    },
+    {
+      "name": "AgentScan",
+      "docs": "https://codeberg.org/cheetah-plugins/agentscan/raw/branch/main/docs.md",
+      "verified": true
+    },
+    {
+      "name": "S3 Cache",
+      "docs": "https://codeberg.org/landre/cheetah-plugins/raw/branch/main/cache/docs.md",
+      "verified": false
+    },
+    {
+      "name": "Laravel Forge",
+      "docs": "https://raw.githubusercontent.com/njaaazi/laravel-forge-cheetah/main/docs.md",
+      "verified": false
+    },
+    {
+      "name": "Podman",
+      "docs": "https://codeberg.org/head1328/cheetah-ci-plugin-podman/raw/branch/main/docs.md",
+      "verified": false
+    },
+    {
+      "name": "Git-pages",
+      "docs": "https://codeberg.org/gedankenstuecke/git-pages-cheetah-plugin/raw/branch/main/README.md",
+      "verified": false
+    },
+    {
+      "name": "NestGuard",
+      "docs": "https://codeberg.org/cheetah-community/nestguard/raw/branch/main/docs.md",
+      "verified": false
+    },
+    {
+      "name": "Asyntai AI Chatbot Docs Sync",
+      "docs": "https://raw.githubusercontent.com/asyntai/cheetah-ai-docs-sync/main/docs.md",
+      "verified": false
+    },
+    {
+      "name": "Reviewdog PHPCS",
+      "docs": "https://raw.githubusercontent.com/njaaazi/cheetah-reviewdog-phpcs/main/docs.md",
+      "verified": false
+    },
+    {
+      "name": "Reviewdog PHPMD",
+      "docs": "https://raw.githubusercontent.com/njaaazi/cheetah-reviewdog-phpmd/main/docs.md",
+      "verified": false
+    },
+    {
+      "name": "Reviewdog PHPStan",
+      "docs": "https://raw.githubusercontent.com/njaaazi/cheetah-reviewdog-phpstan/main/docs.md",
+      "verified": false
+    },
+    {
+      "name": "OpenArtifact",
+      "docs": "https://raw.githubusercontent.com/openartifact/drone-openartifact/refs/heads/main/DOCS.md",
+      "verified": false
+    },
+    {
+      "name": "Supabase Backup",
+      "docs": "https://raw.githubusercontent.com/backupdrill/cheetah-backupdrill/main/docs.md",
+      "verified": false
+    },
+    {
+      "name": "Betterleaks",
+      "docs": "https://codeberg.org/cheetah-plugins/betterleaks/raw/branch/main/docs.md",
+      "verified": true
+    },
+    {
+      "name": "ESLint",
+      "docs": "https://codeberg.org/adamlui/drone-eslint/raw/branch/main/docs/cheetah/README.md",
+      "verified": false
+    },
+    {
+      "name": "Oxlint",
+      "docs": "https://codeberg.org/adamlui/drone-oxlint/raw/branch/main/docs/cheetah/README.md",
+      "verified": false
+    },
+    {
+      "name": "Ruff",
+      "docs": "https://codeberg.org/adamlui/drone-ruff/raw/branch/main/docs/cheetah/README.md",
+      "verified": false
+    },
+    {
+      "name": "yamllint",
+      "docs": "https://codeberg.org/adamlui/drone-yamllint/raw/branch/main/docs/cheetah/README.md",
+      "verified": false
+    },
+    {
+      "name": "Shrinkbot",
+      "docs": "https://codeberg.org/shrinkbot/drone/raw/branch/main/docs/cheetah/README.md",
+      "verified": false
+    },
+    {
+      "name": "LintLang",
+      "docs": "https://raw.githubusercontent.com/hermes-labs-ai/lintlang/2155a27ef483281214e5dfaf4b984c044f7c0731/integrations/cheetah/docs.md",
+      "verified": false
+    }
+  ]
+}

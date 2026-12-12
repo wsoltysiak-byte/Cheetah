@@ -24,8 +24,8 @@ import (
 	"github.com/rs/zerolog/log"
 	"github.com/urfave/cli/v3"
 
-	"go.woodpecker-ci.org/woodpecker/v3/agent"
-	"go.woodpecker-ci.org/woodpecker/v3/version"
+	"github.com/wsoltysiak-byte/cheetah/v3/agent"
+	"github.com/wsoltysiak-byte/cheetah/v3/version"
 )
 
 // The file implements some basic healthcheck logic based on the
@@ -50,7 +50,7 @@ func handleVersion(w http.ResponseWriter, _ *http.Request) {
 	w.WriteHeader(http.StatusOK)
 	w.Header().Add("Content-Type", "text/json")
 	err := json.NewEncoder(w).Encode(versionResp{
-		Source:  "https://github.com/woodpecker-ci/woodpecker",
+		Source:  "https://github.com/wsoltysiak-byte/Cheetah",
 		Version: version.String(),
 	})
 	if err != nil {

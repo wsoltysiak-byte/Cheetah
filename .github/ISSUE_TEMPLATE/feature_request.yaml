@@ -1,6 +1,6 @@
 # Credits to: https://github.com/vitejs/vite/blob/main/.github/ISSUE_TEMPLATE/feature_request.yml
 name: "\U0001F680 New feature proposal"
-description: Propose a new feature to be added to Woodpecker
+description: Propose a new feature to be added to Cheetah
 labels: ['feature']
 body:
   - type: markdown
@@ -11,7 +11,7 @@ body:
     id: feature-description
     attributes:
       label: Clear and concise description of the problem
-      description: 'As a user of Woodpecker I want [goal / wish] so that [benefit]. If you intend to submit a PR for this issue, tell us in the description.'
+      description: 'As a user of Cheetah I want [goal / wish] so that [benefit]. If you intend to submit a PR for this issue, tell us in the description.'
     validations:
       required: true
   - type: textarea
@@ -37,9 +37,9 @@ body:
       label: Validations
       description: Before submitting the issue, please make sure you do the following
       options:
-        - label: Checked that the feature isn't part of the `next` version already [https://woodpecker-ci.org/versions]
+        - label: Checked that the feature isn't part of the `next` version already [https://github.com/wsoltysiak-byte/Cheetah
           required: true
-        - label: Read the [docs](https://woodpecker-ci.org/docs/intro).
+        - label: Read the [docs](https://github.com/wsoltysiak-byte/Cheetah).
           required: true
-        - label: Check that there isn't already an [issue](https://github.com/woodpecker-ci/woodpecker/issues) that request the same feature to avoid creating a duplicate.
+        - label: Check that there isn't already an [issue](https://github.com/wsoltysiak-byte/Cheetah/issues) that request the same feature to avoid creating a duplicate.
           required: true

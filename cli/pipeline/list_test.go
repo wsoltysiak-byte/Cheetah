@@ -24,8 +24,8 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/urfave/cli/v3"
 
-	"go.woodpecker-ci.org/woodpecker/v3/woodpecker-go/woodpecker"
-	"go.woodpecker-ci.org/woodpecker/v3/woodpecker-go/woodpecker/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/cheetah-go/cheetah"
+	"github.com/wsoltysiak-byte/cheetah/v3/cheetah-go/cheetah/mocks"
 )
 
 func TestPipelineList(t *testing.T) {
@@ -33,22 +33,22 @@ func TestPipelineList(t *testing.T) {
 		name        string
 		repoID      int64
 		repoErr     error
-		pipelines   []*woodpecker.Pipeline
+		pipelines   []*cheetah.Pipeline
 		pipelineErr error
 		args        []string
-		expected    []*woodpecker.Pipeline
+		expected    []*cheetah.Pipeline
 		wantErr     error
 	}{
 		{
 			name:   "success",
 			repoID: 1,
-			pipelines: []*woodpecker.Pipeline{
+			pipelines: []*cheetah.Pipeline{
 				{ID: 1, Branch: "main", Event: "push", Status: "success"},
 				{ID: 2, Branch: "develop", Event: "pull_request", Status: "running"},
 				{ID: 3, Branch: "main", Event: "push", Status: "failure"},
 			},
 			args: []string{"ls", "repo/name"},
-			expected: []*woodpecker.Pipeline{
+			expected: []*cheetah.Pipeline{
 				{ID: 1, Branch: "main", Event: "push", Status: "success"},
 				{ID: 2, Branch: "develop", Event: "pull_request", Status: "running"},
 				{ID: 3, Branch: "main", Event: "push", Status: "failure"},
@@ -57,13 +57,13 @@ func TestPipelineList(t *testing.T) {
 		{
 			name:   "limit results",
 			repoID: 1,
-			pipelines: []*woodpecker.Pipeline{
+			pipelines: []*cheetah.Pipeline{
 				{ID: 1, Branch: "main", Event: "push", Status: "success"},
 				{ID: 2, Branch: "develop", Event: "pull_request", Status: "running"},
 				{ID: 3, Branch: "main", Event: "push", Status: "failure"},
 			},
 			args: []string{"ls", "--limit", "2", "repo/name"},
-			expected: []*woodpecker.Pipeline{
+			expected: []*cheetah.Pipeline{
 				{ID: 1, Branch: "main", Event: "push", Status: "success"},
 				{ID: 2, Branch: "develop", Event: "pull_request", Status: "running"},
 			},
@@ -80,16 +80,16 @@ func TestPipelineList(t *testing.T) {
 	for _, tt := range testtases {
 		t.Run(tt.name, func(t *testing.T) {
 			mockClient := mocks.NewMockClient(t)
-			mockClient.On("PipelineList", mock.Anything, mock.Anything).Return(func(_ int64, opt woodpecker.PipelineListOptions) ([]*woodpecker.Pipeline, error) {
+			mockClient.On("PipelineList", mock.Anything, mock.Anything).Return(func(_ int64, opt cheetah.PipelineListOptions) ([]*cheetah.Pipeline, error) {
 				if tt.pipelineErr != nil {
 					return nil, tt.pipelineErr
 				}
 				if opt.Page == 1 {
 					return tt.pipelines, nil
 				}
-				return []*woodpecker.Pipeline{}, nil
+				return []*cheetah.Pipeline{}, nil
 			}).Maybe()
-			mockClient.On("RepoLookup", mock.Anything).Return(&woodpecker.Repo{ID: tt.repoID}, nil)
+			mockClient.On("RepoLookup", mock.Anything).Return(&cheetah.Repo{ID: tt.repoID}, nil)
 
 			command := buildPipelineListCmd()
 			command.Writer = io.Discard

@@ -1,6 +1,6 @@
 {
   "cancel": "Cancel",
-  "login_to_woodpecker_with": "Sign in to Woodpecker with",
+  "login_to_cheetah_with": "Sign in to Cheetah with",
   "login": "Sign in",
   "repos": "Repos",
   "repositories": {
@@ -88,9 +88,9 @@
       "disabled": "Disabled",
       "success": "Repository enabled",
       "new_forge_repo": "new repo on forge",
-      "stale_wp_repo": "outdated Woodpecker repo",
+      "stale_wp_repo": "outdated Cheetah repo",
       "conflict": "Conflict",
-      "conflict_desc": "This repository was recreated on the forge with a new ID, but an outdated entry with the same name still exists in Woodpecker. Delete the outdated to enable the new one or Repair the old.",
+      "conflict_desc": "This repository was recreated on the forge with a new ID, but an outdated entry with the same name still exists in Cheetah. Delete the outdated to enable the new one or Repair the old.",
       "forge_repo_missing": "Forge repo is missing!"
     },
     "open_in_forge": "Open repository in forge",
@@ -106,7 +106,7 @@
       },
       "internal": {
         "internal": "Internal",
-        "desc": "Only authenticated users of the Woodpecker instance can see this project."
+        "desc": "Only authenticated users of the Cheetah instance can see this project."
       },
       "sync": {
         "sync": "Sync visibility with forge",
@@ -313,8 +313,8 @@
       "runtime_errors": "Runtime errors",
       "duration": "Pipeline duration: {duration}",
       "created": "Created: {created}",
-      "version": "The Woodpecker version this pipeline was executed on.",
-      "version_header": "Woodpecker version",
+      "version": "The Cheetah version this pipeline was executed on.",
+      "version_header": "Cheetah version",
       "cancel_info": {
         "superseded_by": "Superseded by #{pipelineId}",
         "canceled_by_user": "Canceled by {user}",
@@ -327,7 +327,7 @@
         "metadata_download_successful": "Metadata downloaded successfully",
         "no_permission": "You are not allowed to access the debug information",
         "metadata_exec_title": "Re-run pipeline locally",
-        "metadata_exec_desc": "Download the metadata of this pipeline to run it locally. This allows you to fix problems and test changes before committing them. The Woodpecker CLI must be installed locally in the same version as the server."
+        "metadata_exec_desc": "Download the metadata of this pipeline to run it locally. This allows you to fix problems and test changes before committing them. The Cheetah CLI must be installed locally in the same version as the server."
       },
       "view": "View pipeline"
     }
@@ -459,11 +459,11 @@
         "admin": {
           "admin": "Admin",
           "placeholder": "User is an admin",
-          "admin_warning": "This user is listed in WOODPECKER_ADMIN environment configuration. Revoking admin here lasts until the next server restart. To revoke it for good, also remove the user from your environment variables.",
+          "admin_warning": "This user is listed in CHEETAH_ADMIN environment configuration. Revoking admin here lasts until the next server restart. To revoke it for good, also remove the user from your environment variables.",
           "admin_env": "Admin (env)",
-          "admin_env_desc": "Admin because the user is listed in WOODPECKER_ADMIN.",
+          "admin_env_desc": "Admin because the user is listed in CHEETAH_ADMIN.",
           "admin_revoked": "Admin temporarily revoked",
-          "admin_revoked_desc": "The user is listed in WOODPECKER_ADMIN environment configuration, but admin was revoked here. They are admin again at their first sign in after the next server restart, unless they are removed from WOODPECKER_ADMIN."
+          "admin_revoked_desc": "The user is listed in CHEETAH_ADMIN environment configuration, but admin was revoked here. They are admin again at their first sign in after the next server restart, unless they are removed from CHEETAH_ADMIN."
         },
         "delete_user": "Delete user",
         "edit_user": "Edit user",
@@ -586,8 +586,8 @@
   },
   "default": "default",
   "info": "Info",
-  "running_version": "You are running Woodpecker {0}",
-  "update_woodpecker": "Please update your Woodpecker instance to {0}",
+  "running_version": "You are running Cheetah {0}",
+  "update_cheetah": "Please update your Cheetah instance to {0}",
   "global_level_secret": "global secret",
   "org_level_secret": "organization secret",
   "global_level_registry": "global registry",
@@ -607,7 +607,7 @@
   "org_access_denied": "You are not allowed to access this organization",
   "invalid_state": "The OAuth state is invalid",
   "extensions": "Extensions",
-  "extensions_description": "Extensions are HTTP services that can be called by Woodpecker instead of using the builtin ones.",
+  "extensions_description": "Extensions are HTTP services that can be called by Cheetah instead of using the builtin ones.",
   "extension_endpoint_placeholder": "e.g. https://example.com/api",
   "config_extension_endpoint": "Config extension endpoint",
   "registry_extension_endpoint": "Registry extension endpoint",
@@ -617,7 +617,7 @@
   "extension_netrc": "Include netrc credentials",
   "extension_netrc_desc": "Send forge netrc credentials to the extension.",
   "extensions_signatures_public_key": "Public key for signatures",
-  "extensions_signatures_public_key_description": "This public key should be used by your extensions to verify webhook calls from Woodpecker.",
+  "extensions_signatures_public_key_description": "This public key should be used by your extensions to verify webhook calls from Cheetah.",
   "extensions_configuration_saved": "Extensions configuration saved",
   "require_approval": {
     "desc": "Prevent malicious pipelines from exposing secrets or running harmful tasks by approving them before execution.",
@@ -634,7 +634,7 @@
   },
   "no_search_results": "No results found",
   "forges": "Forges",
-  "forges_desc": "Configure forges hosting repositories Woodpecker should run for.",
+  "forges_desc": "Configure forges hosting repositories Cheetah should run for.",
   "add_forge": "Add forge",
   "show_forges": "Show forges",
   "github": "GitHub",
@@ -664,7 +664,7 @@
   "add": "Add",
   "delete": "Delete",
   "allowed_orgs": "Allowed organizations",
-  "allowed_orgs_desc": "Organizations whose members may log in using this forge, in addition to the global WOODPECKER_ORGS setting.",
+  "allowed_orgs_desc": "Organizations whose members may log in using this forge, in addition to the global CHEETAH_ORGS setting.",
   "allowed_orgs_placeholder": "Organization name",
   "skip_verify": "Skip SSL verification",
   "skip_verify_desc": "Skip SSL verification for the API connection. This is not recommended for production use.",
@@ -686,7 +686,7 @@
   "forge_saved": "Forge saved",
   "fullscreen": "Fullscreen",
   "exit_fullscreen": "Exit fullscreen",
-  "help_translating": "You can help translate Woodpecker into your language on {0}.",
+  "help_translating": "You can help translate Cheetah into your language on {0}.",
   "weblate": "our Weblate",
   "disabled": "Disabled"
 }

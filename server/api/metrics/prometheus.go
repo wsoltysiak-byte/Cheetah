@@ -23,7 +23,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server"
+	"github.com/wsoltysiak-byte/cheetah/v3/server"
 )
 
 // errInvalidToken is returned when the api request token is invalid.

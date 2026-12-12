@@ -22,17 +22,17 @@ import (
 	"github.com/rs/zerolog/log"
 	"github.com/urfave/cli/v3"
 
-	"go.woodpecker-ci.org/woodpecker/v3/cmd/shared"
-	backend_types "go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/types"
-	"go.woodpecker-ci.org/woodpecker/v3/shared/logger"
-	"go.woodpecker-ci.org/woodpecker/v3/version"
+	"github.com/wsoltysiak-byte/cheetah/v3/cmd/shared"
+	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/logger"
+	"github.com/wsoltysiak-byte/cheetah/v3/version"
 )
 
 func GenApp(backends []backend_types.Backend) *cli.Command {
 	app := &cli.Command{}
-	app.Name = "woodpecker-agent"
+	app.Name = "cheetah-agent"
 	app.Version = version.String()
-	app.Usage = "woodpecker agent"
+	app.Usage = "cheetah agent"
 	app.Action = runWithRetry(backends)
 	app.Commands = []*cli.Command{
 		{

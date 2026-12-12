@@ -27,30 +27,21 @@ versions.forEach((v, index) => {
 });
 
 const config = {
-  title: 'Woodpecker CI',
-  tagline: 'Woodpecker is a simple, yet powerful CI/CD engine with great extensibility.',
-  url: 'https://woodpecker-ci.org',
+  title: 'Cheetah CI',
+  tagline: 'Cheetah is a simple, yet powerful CI/CD engine with great extensibility.',
+  url: 'https://github.com/wsoltysiak-byte/Cheetah',
   baseUrl: '/',
   onBrokenLinks: 'throw',
   onBrokenAnchors: 'throw',
   onDuplicateRoutes: 'throw',
-  organizationName: 'woodpecker-ci',
-  projectName: 'woodpecker-ci.github.io',
+  organizationName: 'wsoltysiak-byte',
+  projectName: 'Cheetah',
   trailingSlash: false,
-  headTags: [
-    {
-      tagName: 'link',
-      attributes: {
-        href: 'https://floss.social/@WoodpeckerCI',
-        rel: 'me',
-      },
-    },
-  ],
   themeConfig: {
     navbar: {
-      title: 'Woodpecker',
+      title: 'Cheetah',
       logo: {
-        alt: 'Woodpecker Logo',
+        alt: 'Cheetah Logo',
         src: 'img/logo.svg',
       },
       items: [
@@ -105,10 +96,10 @@ const config = {
           label: 'Sponsor Us',
           position: 'right',
           className: 'header-sponsor-link',
-          href: 'https://opencollective.com/woodpecker-ci',
+          href: 'https://opencollective.com/cheetah-ci',
         },
         {
-          href: 'https://github.com/woodpecker-ci/woodpecker',
+          href: 'https://github.com/wsoltysiak-byte/Cheetah',
           position: 'right',
           className: 'header-github-link',
           'aria-label': 'GitHub repository',
@@ -122,7 +113,7 @@ const config = {
           title: 'Docs',
           items: [
             {
-              label: 'Welcome to Woodpecker',
+              label: 'Welcome to Cheetah',
               to: '/docs/intro',
             },
             {
@@ -158,15 +149,15 @@ const config = {
           items: [
             {
               label: 'Matrix',
-              href: 'https://matrix.to/#/#woodpecker:matrix.org',
+              href: 'https://matrix.to/#/#cheetah:matrix.org',
             },
             {
               label: 'Mastodon',
-              href: 'https://floss.social/@WoodpeckerCI',
+              href: 'https://floss.social/@CheetahCI',
             },
             {
               label: 'Bluesky',
-              href: 'https://bsky.app/profile/woodpecker-ci.org',
+              href: 'https://bsky.app/profile/github.com/wsoltysiak-byte/Cheetah',
             },
           ],
         },
@@ -175,18 +166,18 @@ const config = {
           items: [
             {
               label: 'Translate',
-              href: 'https://translate.woodpecker-ci.org/engage/woodpecker-ci/',
+              href: 'https://github.com/wsoltysiak-byte/Cheetah',
             },
             {
               label: 'GitHub',
-              href: 'https://github.com/woodpecker-ci/woodpecker',
+              href: 'https://github.com/wsoltysiak-byte/Cheetah',
             },
             {
-              href: 'https://ci.woodpecker-ci.org/repos/3780',
+              href: 'https://github.com/wsoltysiak-byte/Cheetah',
               label: 'CI',
             },
             {
-              href: 'https://opencollective.com/woodpecker-ci',
+              href: 'https://opencollective.com/cheetah-ci',
               label: 'Open Collective',
             },
           ],
@@ -216,7 +207,7 @@ const config = {
     },
     announcementBar: {
       id: 'github-star',
-      content: `If you like Woodpecker-CI, <a href=https://github.com/woodpecker-ci/woodpecker rel="noopener noreferrer" target="_blank">give us a star on GitHub</a> ! ⭐️`,
+      content: `If you like Cheetah-CI, <a href=https://github.com/wsoltysiak-byte/Cheetah rel="noopener noreferrer" target="_blank">give us a star on GitHub</a> ! ⭐️`,
       backgroundColor: 'var(--ifm-color-primary)',
       textColor: 'var(--ifm-color-gray-900)',
     },
@@ -268,7 +259,7 @@ const config = {
     }),
   ],
   themes: [
-    path.resolve(__dirname, 'plugins', 'woodpecker-plugins', 'dist'),
+    path.resolve(__dirname, 'plugins', 'cheetah-plugins', 'dist'),
     [
       require.resolve('@easyops-cn/docusaurus-search-local'),
       {
@@ -282,7 +273,7 @@ const config = {
       {
         docs: {
           sidebarPath: require.resolve('./sidebars.js'),
-          editUrl: 'https://github.com/woodpecker-ci/woodpecker/edit/main/docs/',
+          editUrl: 'https://github.com/wsoltysiak-byte/Cheetah/edit/main/docs/',
           includeCurrentVersion: true,
           lastVersion: versions[0],
           onlyIncludeVersions: includeVersions,

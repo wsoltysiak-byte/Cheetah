@@ -3,7 +3,7 @@
   "number": 7,
   "changes": {
     "title": {
-      "from": "Update .woodpecker.yml"
+      "from": "Update .cheetah.yml"
     }
   },
   "pull_request": {

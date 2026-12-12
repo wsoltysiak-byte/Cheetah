@@ -20,7 +20,7 @@ import (
 	"path"
 	"strings"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/metadata"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"
 )
 
 // Option configures a compiler option.

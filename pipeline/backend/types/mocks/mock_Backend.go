@@ -10,7 +10,7 @@ import (
 
 	mock "github.com/stretchr/testify/mock"
 	"github.com/urfave/cli/v3"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
 
 // NewMockBackend creates a new instance of MockBackend. It also registers a testing interface on the mock and a cleanup function to assert the mocks expectations.

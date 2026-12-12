@@ -21,8 +21,8 @@ import (
 
 	"github.com/urfave/cli/v3"
 
-	"go.woodpecker-ci.org/woodpecker/v3/cli/internal"
-	"go.woodpecker-ci.org/woodpecker/v3/woodpecker-go/woodpecker"
+	"github.com/wsoltysiak-byte/cheetah/v3/cheetah-go/cheetah"
+	"github.com/wsoltysiak-byte/cheetah/v3/cli/internal"
 )
 
 var secretCreateCmd = &cli.Command{
@@ -61,7 +61,7 @@ func secretCreate(ctx context.Context, c *cli.Command) error {
 		return err
 	}
 
-	secret := &woodpecker.Secret{
+	secret := &cheetah.Secret{
 		Name:   strings.ToLower(c.String("name")),
 		Value:  c.String("value"),
 		Images: c.StringSlice("image"),
@@ -84,8 +84,8 @@ func secretCreate(ctx context.Context, c *cli.Command) error {
 }
 
 var defaultSecretEvents = []string{
-	woodpecker.EventPush,
-	woodpecker.EventTag,
-	woodpecker.EventRelease,
-	woodpecker.EventDeploy,
+	cheetah.EventPush,
+	cheetah.EventTag,
+	cheetah.EventRelease,
+	cheetah.EventDeploy,
 }

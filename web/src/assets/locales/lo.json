@@ -1,6 +1,6 @@
 {
     "cancel": "ຍົກເລີກ",
-    "login_to_woodpecker_with": "ເຂົ້າສູ່ລະບົບ Woodpecker ດ້ວຍ",
+    "login_to_cheetah_with": "ເຂົ້າສູ່ລະບົບ Cheetah ດ້ວຍ",
     "login": "ເຂົ້າສູ່ລະບົບ",
     "repos": "ຄັງເກັບ",
     "repositories": {
@@ -81,9 +81,9 @@
             "disabled": "ປິດໃຊ້ງານ",
             "success": "ເປີດໃຊ້ງານຄັງເກັບແລ້ວ",
             "new_forge_repo": "ຄັງເກັບໃໝ່ໃນ forge",
-            "stale_wp_repo": "ຄັງເກັບ Woodpecker ທີ່ເກົ່າແລ້ວ",
+            "stale_wp_repo": "ຄັງເກັບ Cheetah ທີ່ເກົ່າແລ້ວ",
             "conflict": "ເກີດການຂັດແຍ້ງ",
-            "conflict_desc": "ຄັງເກັບນີ້ຖືກສ້າງໃໝ່ໃນ forge ດ້ວຍ ID ໃໝ່, ແຕ່ຍັງມີຂໍ້ມູນເກົ່າທີ່ມີຊື່ດຽວກັນຢູ່ໃນ Woodpecker. ລົບຂໍ້ມູນເກົ່າເພື່ອເປີດໃຊ້ງານອັນໃໝ່ ຫຼື ຊ່ອມແຊມອັນເກົ່າ.",
+            "conflict_desc": "ຄັງເກັບນີ້ຖືກສ້າງໃໝ່ໃນ forge ດ້ວຍ ID ໃໝ່, ແຕ່ຍັງມີຂໍ້ມູນເກົ່າທີ່ມີຊື່ດຽວກັນຢູ່ໃນ Cheetah. ລົບຂໍ້ມູນເກົ່າເພື່ອເປີດໃຊ້ງານອັນໃໝ່ ຫຼື ຊ່ອມແຊມອັນເກົ່າ.",
             "forge_repo_missing": "ບໍ່ພົບຄັງເກັບໃນ Forge!"
         },
         "open_in_forge": "ເປີດຄັງເກັບໃນ forge",
@@ -99,7 +99,7 @@
             },
             "internal": {
                 "internal": "ພາຍໃນ",
-                "desc": "ສະເພາະຜູ້ໃຊ້ທີ່ຢືນຢັນຕົວຕົນຂອງ Woodpecker ເທົ່ານັ້ນທີ່ສາມາດເຫັນໂປຣເຈັກນີ້ໄດ້."
+                "desc": "ສະເພາະຜູ້ໃຊ້ທີ່ຢືນຢັນຕົວຕົນຂອງ Cheetah ເທົ່ານັ້ນທີ່ສາມາດເຫັນໂປຣເຈັກນີ້ໄດ້."
             }
         },
         "settings": {
@@ -289,8 +289,8 @@
             "runtime_errors": "ຂໍ້ຜິດພາດໃນຂະນະເຮັດວຽກ",
             "duration": "ໄລຍະເວລາຂອງພາຍລາຍນ໌: {duration}",
             "created": "ສ້າງເມື່ອ: {created}",
-            "version": "ເວີຊັນຂອງ Woodpecker ທີ່ພາຍລາຍນ໌ນີ້ເຮັດວຽກ.",
-            "version_header": "ເວີຊັນຂອງ Woodpecker",
+            "version": "ເວີຊັນຂອງ Cheetah ທີ່ພາຍລາຍນ໌ນີ້ເຮັດວຽກ.",
+            "version_header": "ເວີຊັນຂອງ Cheetah",
             "cancel_info": {
                 "superseded_by": "ຖືກແທນທີ່ໂດຍ #{pipelineId}",
                 "canceled_by_user": "ຍົກເລີກໂດຍ {user}",
@@ -303,7 +303,7 @@
                 "metadata_download_successful": "ດາວໂຫຼດຂໍ້ມູນເມຕາສຳເລັດແລ້ວ",
                 "no_permission": "ທ່ານບໍ່ໄດ້ຮັບອະນຸຍາດໃຫ້ເຂົ້າເຖິງຂໍ້ມູນດີບັກ",
                 "metadata_exec_title": "ເລີ່ມພາຍລາຍນ໌ໃໝ່ໃນເຄື່ອງທ້ອງຖິ່ນ",
-                "metadata_exec_desc": "ດາວໂຫຼດຂໍ້ມູນເມຕາຂອງພາຍລາຍນ໌ນີ້ເພື່ອເອົາມາລັນໃນເຄື່ອງທ້ອງຖິ່ນ. ສິ່ງນີ້ຊ່ວຍໃຫ້ທ່ານແກ້ໄຂບັນຫາ ແລະ ທົດສອບການປ່ຽນແປງກ່ອນທີ່ຈະທຳການຄອມມິດ. Woodpecker CLI ຕ້ອງຖືກຕິດຕັ້ງໃນເຄື່ອງຂອງທ່ານໃນເວີຊັນດຽວກັນກັບເຊີເວີ."
+                "metadata_exec_desc": "ດາວໂຫຼດຂໍ້ມູນເມຕາຂອງພາຍລາຍນ໌ນີ້ເພື່ອເອົາມາລັນໃນເຄື່ອງທ້ອງຖິ່ນ. ສິ່ງນີ້ຊ່ວຍໃຫ້ທ່ານແກ້ໄຂບັນຫາ ແລະ ທົດສອບການປ່ຽນແປງກ່ອນທີ່ຈະທຳການຄອມມິດ. Cheetah CLI ຕ້ອງຖືກຕິດຕັ້ງໃນເຄື່ອງຂອງທ່ານໃນເວີຊັນດຽວກັນກັບເຊີເວີ."
             },
             "view": "ເບິ່ງພາຍລາຍນ໌"
         }
@@ -541,8 +541,8 @@
     },
     "default": "ຄ່າເລີ່ມຕົ້ນ",
     "info": "ຂໍ້ມູນ",
-    "running_version": "ທ່ານກຳລັງໃຊ້ Woodpecker ເວີຊັນ {0}",
-    "update_woodpecker": "ກະລຸນາອັບເດດ Woodpecker ຂອງທ່ານໃຫ້ເປັນເວີຊັນ {0}",
+    "running_version": "ທ່ານກຳລັງໃຊ້ Cheetah ເວີຊັນ {0}",
+    "update_cheetah": "ກະລຸນາອັບເດດ Cheetah ຂອງທ່ານໃຫ້ເປັນເວີຊັນ {0}",
     "global_level_secret": "ຄວາມລັບລະດັບໂລກ",
     "org_level_secret": "ຄວາມລັບລະດັບອົງກອນ",
     "global_level_registry": "ຄັງເກັບອິເມຈລະດັບໂລກ",
@@ -562,7 +562,7 @@
     "org_access_denied": "ທ່ານບໍ່ໄດ້ຮັບອະນຸຍາດໃຫ້ເຂົ້າເຖິງອົງກອນນີ້",
     "invalid_state": "ສະຖານະ OAuth ບໍ່ຖືກຕ້ອງ",
     "extensions": "ສ່ວນເສີມ (Extensions)",
-    "extensions_description": "ສ່ວນເສີມແມ່ນບໍລິການ HTTP ທີ່ Woodpecker ສາມາດເອີ້ນໃຊ້ແທນການໃຊ້ງານລະບົບທີ່ມີມາໃຫ້.",
+    "extensions_description": "ສ່ວນເສີມແມ່ນບໍລິການ HTTP ທີ່ Cheetah ສາມາດເອີ້ນໃຊ້ແທນການໃຊ້ງານລະບົບທີ່ມີມາໃຫ້.",
     "extension_endpoint_placeholder": "ຕົວຢ່າງ: https://example.com/api",
     "config_extension_endpoint": "ຈຸດເຊື່ອມຕໍ່ສ່ວນເສີມການຕັ້ງຄ່າ",
     "registry_extension_endpoint": "ຈຸດເຊື່ອມຕໍ່ສ່ວນເສີມຄັງເກັບອິເມຈ",
@@ -572,7 +572,7 @@
     "extension_netrc": "ລວມຂໍ້ມູນຢືນຢັນຕົວຕົນ netrc",
     "extension_netrc_desc": "ສົ່ງຂໍ້ມູນຢືນຢັນຕົວຕົນ netrc ຂອງຟໍຈ໌ໄປຫາສ່ວນເສີມ.",
     "extensions_signatures_public_key": "ຄີສາທາລະນະ (Public Key) ສຳລັບການລົງລາຍເຊັນ",
-    "extensions_signatures_public_key_description": "ຄີສາທາລະນະນີ້ຄວນຖືກໃຊ້ໂດຍສ່ວນເສີມຂອງທ່ານເພື່ອຢືນຢັນການເອີ້ນ Webhook ຈາກ Woodpecker.",
+    "extensions_signatures_public_key_description": "ຄີສາທາລະນະນີ້ຄວນຖືກໃຊ້ໂດຍສ່ວນເສີມຂອງທ່ານເພື່ອຢືນຢັນການເອີ້ນ Webhook ຈາກ Cheetah.",
     "extensions_configuration_saved": "ບັນທຶກການຕັ້ງຄ່າສ່ວນເສີມແລ້ວ",
     "require_approval": {
         "desc": "ປ້ອງກັນໄພພ໌ລາຍທີ່ເປັນອັນຕະລາຍຈາກການເປີດເຜີຍຄວາມລັບ ຫຼື ການເຮັດວຽກທີ່ເປັນຜົນເສຍ ໂດຍການອະນຸມັດກ່ອນການປະມວນຜົນ.",
@@ -589,7 +589,7 @@
     },
     "no_search_results": "ບໍ່ພົບຜົນການຄົ້ນຫາ",
     "forges": "ຟໍຈ໌ (Forges)",
-    "forges_desc": "ຕັ້ງຄ່າຟໍຈ໌ທີ່ເກັບຄັງເກັບໂຄ້ດທີ່ Woodpecker ຄວນເຮັດວຽກໃຫ້.",
+    "forges_desc": "ຕັ້ງຄ່າຟໍຈ໌ທີ່ເກັບຄັງເກັບໂຄ້ດທີ່ Cheetah ຄວນເຮັດວຽກໃຫ້.",
     "add_forge": "ເພີ່ມຟໍຈ໌",
     "show_forges": "ສະແດງຟໍຈ໌",
     "github": "GitHub",
@@ -617,7 +617,7 @@
     "add": "ເພີ່ມ",
     "delete": "ລຶບ",
     "allowed_orgs": "ອົງກອນທີ່ໄດ້ຮັບອະນຸຍາດ",
-    "allowed_orgs_desc": "ອົງກອນທີ່ສະມາຊິກສາມາດເຂົ້າສູ່ລະບົບໂດຍໃຊ້ຟໍຈ໌ນີ້, ເພີ່ມເຕີມຈາກການຕັ້ງຄ່າ WOODPECKER_ORGS ແບບທົ່ວໄປ.",
+    "allowed_orgs_desc": "ອົງກອນທີ່ສະມາຊິກສາມາດເຂົ້າສູ່ລະບົບໂດຍໃຊ້ຟໍຈ໌ນີ້, ເພີ່ມເຕີມຈາກການຕັ້ງຄ່າ CHEETAH_ORGS ແບບທົ່ວໄປ.",
     "allowed_orgs_placeholder": "ຊື່ອົງກອນ",
     "skip_verify": "ຂ້າມການກວດສອບ SSL",
     "skip_verify_desc": "ຂ້າມການກວດສອບ SSL ສຳລັບການເຊື່ອມຕໍ່ API. ບໍ່ແນະນຳໃຫ້ໃຊ້ໃນການໃຊ້ງານຈິງ.",
@@ -639,7 +639,7 @@
     "forge_saved": "ບັນທຶກຟໍຈ໌ແລ້ວ",
     "fullscreen": "ເຕັມຈໍ",
     "exit_fullscreen": "ອອກຈາກໂໝດເຕັມຈໍ",
-    "help_translating": "ທ່ານສາມາດຊ່ວຍແປ Woodpecker ເປັນພາສາຂອງທ່ານໄດ້ທີ່ {0}.",
+    "help_translating": "ທ່ານສາມາດຊ່ວຍແປ Cheetah ເປັນພາສາຂອງທ່ານໄດ້ທີ່ {0}.",
     "weblate": "Weblate ຂອງພວກເຮົາ",
     "disabled": "ປິດໃຊ້ງານແລ້ວ"
 }

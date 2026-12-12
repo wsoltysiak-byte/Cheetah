@@ -21,15 +21,15 @@ import (
 
 	"github.com/rs/zerolog/log"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge"
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge/addon"
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge/bitbucket"
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge/bitbucketdatacenter"
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge/forgejo"
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge/gitea"
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge/github"
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge/gitlab"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/addon"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/bitbucket"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/bitbucketdatacenter"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/forgejo"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/gitea"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/github"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/gitlab"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
 func Forge(forge *model.Forge) (forge.Forge, error) {
@@ -81,7 +81,7 @@ func setupGitea(forge *model.Forge) (forge.Forge, error) {
 		OAuthHost:         forge.OAuthHost,
 	}
 	if len(opts.URL) == 0 {
-		return nil, fmt.Errorf("WOODPECKER_GITEA_URL must be set")
+		return nil, fmt.Errorf("CHEETAH_GITEA_URL must be set")
 	}
 	log.Debug().
 		Str("url", opts.URL).
@@ -108,7 +108,7 @@ func setupForgejo(forge *model.Forge) (forge.Forge, error) {
 		OAuth2URL:         forge.OAuthHost,
 	}
 	if len(opts.URL) == 0 {
-		return nil, fmt.Errorf("WOODPECKER_FORGEJO_URL must be set")
+		return nil, fmt.Errorf("CHEETAH_FORGEJO_URL must be set")
 	}
 	log.Debug().
 		Str("url", opts.URL).

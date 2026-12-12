@@ -17,7 +17,7 @@ package schema_test
 import (
 	"testing"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/yaml/linter/schema"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/linter/schema"
 )
 
 // FuzzLintString feeds untrusted yaml through the json-schema based linter

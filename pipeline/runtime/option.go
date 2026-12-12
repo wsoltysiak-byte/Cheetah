@@ -17,8 +17,8 @@ package runtime
 import (
 	"context"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/logging"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/tracing"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/logging"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/tracing"
 )
 
 // Option configures a Runtime.

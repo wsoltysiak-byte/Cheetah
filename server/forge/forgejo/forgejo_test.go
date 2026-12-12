@@ -34,11 +34,11 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge/forgejo/fixtures"
-	forge_types "go.woodpecker-ci.org/woodpecker/v3/server/forge/types"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store"
-	store_mocks "go.woodpecker-ci.org/woodpecker/v3/server/store/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/forgejo/fixtures"
+	forge_types "github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
+	store_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/store/mocks"
 )
 
 func TestNew(t *testing.T) {
@@ -133,7 +133,7 @@ func TestForgejo(t *testing.T) {
 	})
 
 	t.Run("repository file", func(t *testing.T) {
-		raw, err := c.File(ctx, fakeUser, fakeRepo, fakePipeline, ".woodpecker.yml")
+		raw, err := c.File(ctx, fakeUser, fakeRepo, fakePipeline, ".cheetah.yml")
 		assert.NoError(t, err)
 		assert.Equal(t, "{ platform: linux/amd64 }", string(raw))
 	})
@@ -469,20 +469,20 @@ func TestTeams(t *testing.T) {
 
 func TestFileAndDir(t *testing.T) {
 	g := newTestForge(t, map[string]http.HandlerFunc{
-		"/api/v1/repos/owner/repo/contents/.woodpecker": func(w http.ResponseWriter, r *http.Request) {
+		"/api/v1/repos/owner/repo/contents/.cheetah": func(w http.ResponseWriter, r *http.Request) {
 			assert.Equal(t, "abc", r.URL.Query().Get("ref"))
 			_, _ = w.Write([]byte(`[` +
-				`{"type":"file","path":".woodpecker/a.yaml"},` +
-				`{"type":"dir","path":".woodpecker/sub"},` +
-				`{"type":"file","path":".woodpecker/b.yaml"}]`))
+				`{"type":"file","path":".cheetah/a.yaml"},` +
+				`{"type":"dir","path":".cheetah/sub"},` +
+				`{"type":"file","path":".cheetah/b.yaml"}]`))
 		},
 		"/api/v1/repos/owner/repo/contents/": respond(http.StatusNotFound, `{"message":"not found"}`),
 		"/api/v1/repos/owner/repo/raw/": func(w http.ResponseWriter, r *http.Request) {
 			assert.Equal(t, "abc", r.URL.Query().Get("ref"))
 			switch strings.TrimPrefix(r.URL.Path, "/api/v1/repos/owner/repo/raw/") {
-			case ".woodpecker/a.yaml":
+			case ".cheetah/a.yaml":
 				_, _ = w.Write([]byte("steps: a"))
-			case ".woodpecker/b.yaml":
+			case ".cheetah/b.yaml":
 				_, _ = w.Write([]byte("steps: b"))
 			default:
 				http.NotFound(w, r)
@@ -493,15 +493,15 @@ func TestFileAndDir(t *testing.T) {
 	repo := &model.Repo{Owner: "owner", Name: "repo"}
 	pipeline := &model.Pipeline{Commit: "abc"}
 
-	_, err := g.File(t.Context(), user, repo, pipeline, ".woodpecker.yaml")
+	_, err := g.File(t.Context(), user, repo, pipeline, ".cheetah.yaml")
 	assert.ErrorIs(t, err, &forge_types.ErrConfigNotFound{})
 
 	// sub directories are skipped, files are loaded with their content
-	metas, err := g.Dir(t.Context(), user, repo, pipeline, ".woodpecker")
+	metas, err := g.Dir(t.Context(), user, repo, pipeline, ".cheetah")
 	require.NoError(t, err)
 	assert.Equal(t, []*forge_types.FileMeta{
-		{Name: ".woodpecker/a.yaml", Data: []byte("steps: a")},
-		{Name: ".woodpecker/b.yaml", Data: []byte("steps: b")},
+		{Name: ".cheetah/a.yaml", Data: []byte("steps: a")},
+		{Name: ".cheetah/b.yaml", Data: []byte("steps: b")},
 	}, metas)
 
 	_, err = g.Dir(t.Context(), user, repo, pipeline, ".missing")

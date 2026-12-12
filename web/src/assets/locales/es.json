@@ -356,7 +356,7 @@
                     "netrc_only_trusted": "Sólo inyectar credenciales netrc en contenedores de confianza"
                 },
                 "pipeline_path": {
-                    "default": "Por defecto: .woodpecker/*.yml -> .woodpecker.yml",
+                    "default": "Por defecto: .cheetah/*.yml -> .cheetah.yml",
                     "desc": "Ruta a la configuración de su pipeline (por ejemplo {0}). Las carpetas deben terminar en {1}.",
                     "desc_path_example": "mi/directorie/",
                     "path": "Pasos del pipeline"
@@ -384,7 +384,7 @@
                 },
                 "visibility": {
                     "internal": {
-                        "desc": "Sólo los usuarios autentificados de la instancia Woodpecker pueden ver este proyecto.",
+                        "desc": "Sólo los usuarios autentificados de la instancia Cheetah pueden ver este proyecto.",
                         "internal": "Interno"
                     },
                     "private": {
@@ -460,7 +460,7 @@
             },
             "internal": {
                 "internal": "Interno",
-                "desc": "Solo los usuarios autenticados de la instancia de Woodpecker pueden ver el proyecto."
+                "desc": "Solo los usuarios autenticados de la instancia de Cheetah pueden ver el proyecto."
             }
         }
     },
@@ -476,7 +476,7 @@
             "desc": "Repositorios visitados recientemente ordenados por tiempo de acceso"
         }
     },
-    "running_version": "Está ejecutando Woodpecker {0}",
+    "running_version": "Está ejecutando Cheetah {0}",
     "search": "Buscar…",
     "time": {
         "days_short": "d",
@@ -489,7 +489,7 @@
         "just_now": "Justo ahora"
     },
     "unknown_error": "Se ha producido un error desconocido",
-    "update_woodpecker": "Por favor, actualice su instancia de Woodpecker a {0}",
+    "update_cheetah": "Por favor, actualice su instancia de Cheetah a {0}",
     "url": "URL",
     "user": {
         "access_denied": "No puede iniciar sesión",
@@ -544,7 +544,7 @@
         }
     },
     "username": "Nombre de usuario",
-    "welcome": "Bienvenido a Woodpecker",
+    "welcome": "Bienvenido a Cheetah",
     "empty_list": "¡No se ha encontrado {entidad}!",
     "org_level_secret": "secreto de organización",
     "global_level_secret": "secreto global",
@@ -565,5 +565,5 @@
     "gitea": "Gitea",
     "public_only": "Solo público",
     "extensions_signatures_public_key": "Clave pública para la firma",
-    "login_to_woodpecker_with": "Iniciar sesión en Woodpecker con"
+    "login_to_cheetah_with": "Iniciar sesión en Cheetah con"
 }

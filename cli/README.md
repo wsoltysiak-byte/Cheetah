@@ -1,5 +1,5 @@
-# Woodpecker CLI
+# Cheetah CLI
 
-Command line client for the Woodpecker continuous integration server.
+Command line client for the Cheetah continuous integration server.
 
-Please see the official documentation at <https://woodpecker-ci.org/docs/cli/installation>
+Please see the official documentation at <https://github.com/wsoltysiak-byte/Cheetah>

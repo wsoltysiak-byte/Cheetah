@@ -26,7 +26,7 @@ import (
 	"github.com/xeipuuv/gojsonschema"
 	go_yaml "go.yaml.in/yaml/v4"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/yaml"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml"
 )
 
 //go:embed schema.json
@@ -48,7 +48,7 @@ func getCompiledSchema() (*gojsonschema.Schema, error) {
 	return compiledSchema, schemaCompileErr
 }
 
-// Lint lints an io.Reader against the Woodpecker `schema.json`.
+// Lint lints an io.Reader against the Cheetah `schema.json`.
 func Lint(r io.Reader) ([]gojsonschema.ResultError, error) {
 	// Read the YAML configuration.
 	rBytes, err := io.ReadAll(r)

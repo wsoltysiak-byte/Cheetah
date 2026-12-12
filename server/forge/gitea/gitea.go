@@ -31,22 +31,22 @@ import (
 	"github.com/rs/zerolog/log"
 	"golang.org/x/oauth2"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/metadata"
-	"go.woodpecker-ci.org/woodpecker/v3/server"
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge"
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge/common"
-	forge_types "go.woodpecker-ci.org/woodpecker/v3/server/forge/types"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store"
-	"go.woodpecker-ci.org/woodpecker/v3/shared/httputil"
-	shared_utils "go.woodpecker-ci.org/woodpecker/v3/shared/utils"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"
+	"github.com/wsoltysiak-byte/cheetah/v3/server"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/common"
+	forge_types "github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/httputil"
+	shared_utils "github.com/wsoltysiak-byte/cheetah/v3/shared/utils"
 )
 
 const (
 	authorizeTokenURL = "%s/login/oauth/authorize"
 	accessTokenURL    = "%s/login/oauth/access_token"
 	defaultPageSize   = 50
-	cloneTokenName    = "woodpecker-clone"
+	cloneTokenName    = "cheetah-clone"
 )
 
 type Gitea struct {
@@ -182,7 +182,7 @@ func (c *Gitea) Refresh(ctx context.Context, user *model.User) (bool, error) {
 
 // Teams is supported by the Gitea driver.
 func (c *Gitea) Teams(ctx context.Context, u *model.User, p *model.ListOptions) ([]*model.Team, error) {
-	// we paginate internally (https://github.com/woodpecker-ci/woodpecker/issues/5667)
+	// we paginate internally (https://github.com/wsoltysiak-byte/Cheetah/issues/5667)
 	if p.Page != 1 {
 		return nil, nil
 	}
@@ -247,7 +247,7 @@ func (c *Gitea) Repo(ctx context.Context, u *model.User, remoteID model.ForgeRem
 // Repos returns a list of all repositories for the Gitea account, including
 // organization repositories.
 func (c *Gitea) Repos(ctx context.Context, u *model.User, p *model.ListOptions) ([]*model.Repo, error) {
-	// we paginate internally (https://github.com/woodpecker-ci/woodpecker/issues/5667)
+	// we paginate internally (https://github.com/wsoltysiak-byte/Cheetah/issues/5667)
 	if p.Page != 1 {
 		return nil, nil
 	}
@@ -473,7 +473,7 @@ func (c *Gitea) Deactivate(ctx context.Context, u *model.User, r *model.Repo, li
 	return nil
 }
 
-// deleteCloneTokens deletes the deploy tokens Woodpecker created to clone the repository.
+// deleteCloneTokens deletes the deploy tokens Cheetah created to clone the repository.
 func (c *Gitea) deleteCloneTokens(ctx context.Context, client *gitea.Client, owner, name string) error {
 	keys, err := shared_utils.Paginate(func(page int) ([]*gitea.DeployKey, error) {
 		keys, _, err := client.Repositories.ListDeployKeys(ctx, owner, name, gitea.ListDeployKeysOptions{
@@ -676,7 +676,7 @@ func (c *Gitea) newClientToken(token string) (*gitea.Client, error) {
 	return gitea.NewClient(c.url, gitea.SetToken(token), gitea.SetHTTPClient(wrappedClient))
 }
 
-// getStatus is a helper function that converts a Woodpecker
+// getStatus is a helper function that converts a Cheetah
 // status to a Gitea status.
 func getStatus(status model.StatusValue, canSkip bool) gitea.StatusState {
 	switch status {

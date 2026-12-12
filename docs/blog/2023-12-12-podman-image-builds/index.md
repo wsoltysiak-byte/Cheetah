@@ -12,7 +12,7 @@ tags: [community, image, podman]
 
 <!-- cspell:ignore buildah Containerfile roundcube -->
 
-I run Woodpecker CI with podman backend instead of docker and just figured out how to build images with buildah. Since I couldn't find this anywhere documented, I thought I might as well just share it here.
+I run Cheetah CI with podman backend instead of docker and just figured out how to build images with buildah. Since I couldn't find this anywhere documented, I thought I might as well just share it here.
 
 <!-- truncate -->
 
@@ -24,13 +24,13 @@ It's actually pretty straight forward. Here's what my repository structure looks
 │   ├── Containerfile
 │   ├── docker-entrypoint.sh
 │   └── php.ini
-└── .woodpecker
+└── .cheetah
     └── .build_roundcube.yml
 ```
 
 As you can see I'm building a roundcube mail image.
 
-This is the `.woodpecker/.build_roundcube.yaml`
+This is the `.cheetah/.build_roundcube.yaml`
 
 ```yaml
 when:

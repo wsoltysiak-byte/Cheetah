@@ -10,7 +10,7 @@ export function getUserLanguage(): string {
   if (!SUPPORTED_LOCALES.includes(browserLocale)) {
     browserLocale = browserLocale.split('-')[0];
   }
-  const selectedLocale = useStorage('woodpecker:locale', browserLocale).value;
+  const selectedLocale = useStorage('cheetah:locale', browserLocale).value;
 
   return selectedLocale;
 }

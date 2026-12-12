@@ -22,7 +22,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"go.woodpecker-ci.org/woodpecker/v3/version"
+	"github.com/wsoltysiak-byte/cheetah/v3/version"
 )
 
 func TestNewUserAgentRoundTripper(t *testing.T) {
@@ -30,14 +30,14 @@ func TestNewUserAgentRoundTripper(t *testing.T) {
 		rt := NewUserAgentRoundTripper(nil, "test-component")
 		assert.NotNil(t, rt)
 		assert.NotNil(t, rt.base)
-		expectedUA := fmt.Sprintf("Woodpecker/%s (test-component)", version.String())
+		expectedUA := fmt.Sprintf("Cheetah/%s (test-component)", version.String())
 		assert.Equal(t, expectedUA, rt.userAgent)
 	})
 
 	t.Run("without component", func(t *testing.T) {
 		rt := NewUserAgentRoundTripper(nil, "")
 		assert.NotNil(t, rt)
-		expectedUA := fmt.Sprintf("Woodpecker/%s", version.String())
+		expectedUA := fmt.Sprintf("Cheetah/%s", version.String())
 		assert.Equal(t, expectedUA, rt.userAgent)
 	})
 
@@ -71,7 +71,7 @@ func TestUserAgentRoundTripper_RoundTrip(t *testing.T) {
 		assert.NotNil(t, resp)
 		defer resp.Body.Close()
 
-		expectedUA := fmt.Sprintf("Woodpecker/%s (agent)", version.String())
+		expectedUA := fmt.Sprintf("Cheetah/%s (agent)", version.String())
 		assert.Equal(t, expectedUA, capturedUserAgent)
 	})
 
@@ -164,11 +164,11 @@ func TestIntegration_UserAgentInRealRequest(t *testing.T) {
 
 	userAgent := receivedHeaders.Get("User-Agent")
 	assert.NotEmpty(t, userAgent)
-	assert.Contains(t, userAgent, "Woodpecker/")
+	assert.Contains(t, userAgent, "Cheetah/")
 	assert.Contains(t, userAgent, "(integration-test)")
 }
 
 func TestUserAgent(t *testing.T) {
-	assert.Equal(t, fmt.Sprintf("Woodpecker/%s (backend-docker)", version.String()), UserAgent("backend-docker"))
-	assert.Equal(t, fmt.Sprintf("Woodpecker/%s", version.String()), UserAgent(""))
+	assert.Equal(t, fmt.Sprintf("Cheetah/%s (backend-docker)", version.String()), UserAgent("backend-docker"))
+	assert.Equal(t, fmt.Sprintf("Cheetah/%s", version.String()), UserAgent(""))
 }

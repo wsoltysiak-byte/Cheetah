@@ -19,9 +19,9 @@
             "enabled": "Is scho o",
             "disabled": "Is aus",
             "new_forge_repo": "Neis Repo auf da Forge",
-            "stale_wp_repo": "Oids Woodpecker Repo",
+            "stale_wp_repo": "Oids Cheetah Repo",
             "conflict": "Konflikt",
-            "conflict_desc": "Des Repo is auf da Forge mid na nein ID erstäid woan, aba in Woodpecker is no a oids repo mim selbn Nama gspeichert. Entweda schmeist's oide weg und aktivierst's neue, oda du reparierst's alte.",
+            "conflict_desc": "Des Repo is auf da Forge mid na nein ID erstäid woan, aba in Cheetah is no a oids repo mim selbn Nama gspeichert. Entweda schmeist's oide weg und aktivierst's neue, oda du reparierst's alte.",
             "forge_repo_missing": "Forge repo is ned do!"
         },
         "visibility": {
@@ -36,7 +36,7 @@
             },
             "internal": {
                 "internal": "Intern",
-                "desc": "Nur eigloggte Leit vo da Woodpecker-Instanz kennan des seng."
+                "desc": "Nur eigloggte Leit vo da Cheetah-Instanz kennan des seng."
             },
             "sync": {
                 "sync": "Gleich wia auf da Forge",
@@ -121,7 +121,7 @@
                 "metadata_download_successful": "Metadaten erfoigreich runtergladen",
                 "no_permission": "Du deafst de Debug-Infos ned oseng",
                 "metadata_exec_title": "Pipeline lokal neistarten",
-                "metadata_exec_desc": "Load de Metadaten vo dera Pipeline runter um se lokal laufa zu lassn. So kost Probleme fixen und Änderunga testn bevors'd sie commitest. De Woodpecker CLI muas lokal in da gleichn Version wia da Server sei."
+                "metadata_exec_desc": "Load de Metadaten vo dera Pipeline runter um se lokal laufa zu lassn. So kost Probleme fixen und Änderunga testn bevors'd sie commitest. De Cheetah CLI muas lokal in da gleichn Version wia da Server sei."
             },
             "view": "Pipeline oschaun",
             "load_more": "Zoag mea o",
@@ -130,8 +130,8 @@
                 "canceled_by_user": "Abgewürgt duach {user}",
                 "canceled_by_step": "Abgwürgt wenga {step}"
             },
-            "version": "De Woodpecker-Version, auf dera de Pipeline glaffa is.",
-            "version_header": "Woodpecker Version",
+            "version": "De Cheetah-Version, auf dera de Pipeline glaffa is.",
+            "version_header": "Cheetah Version",
             "parse_errors": "Fella beim Eilesn",
             "runtime_errors": "Fella beim Laffa"
         },
@@ -175,7 +175,7 @@
                 "success": "Repo-Eistellunga gändert",
                 "pipeline_path": {
                     "path": "Pipeline-Pfad",
-                    "default": "Standardmäßig: .woodpecker/*.{'{yaml,yml}'} -> .woodpecker.yaml -> .woodpecker.yml",
+                    "default": "Standardmäßig: .cheetah/*.{'{yaml,yml}'} -> .cheetah.yaml -> .cheetah.yml",
                     "desc": "Pfad zu deina Pipeline-Config (zum Beispui {0}). Ordner soin mit am {1} aufhörn.",
                     "desc_path_example": "mei/pfad/",
                     "by_default": "Normalerweis: {paths}"
@@ -405,11 +405,11 @@
                 "admin": {
                     "admin": "Moa",
                     "placeholder": "Benutza is a Moa",
-                    "admin_warning": "Dea Benutza is in da WOODPECKER_ADMIN-Umgebungsvariable. Wennsd eam do an Moa wegnimmst, hoit des nur bis zum nächstn Neistart vom Server. Wennsd n fia imma zum Hiabe macha mechst, muasd eam a aus de Umgebungsvariablen aussanehma.",
+                    "admin_warning": "Dea Benutza is in da CHEETAH_ADMIN-Umgebungsvariable. Wennsd eam do an Moa wegnimmst, hoit des nur bis zum nächstn Neistart vom Server. Wennsd n fia imma zum Hiabe macha mechst, muasd eam a aus de Umgebungsvariablen aussanehma.",
                     "admin_env": "Moa (env)",
-                    "admin_env_desc": "Moa, weil dea Benutza in WOODPECKER_ADMIN steht.",
+                    "admin_env_desc": "Moa, weil dea Benutza in CHEETAH_ADMIN steht.",
                     "admin_revoked": "Moa derweil weggnumma",
-                    "admin_revoked_desc": "Dea Benutza is in da WOODPECKER_ADMIN-Umgebungsvariable, aba Moa is a ez nimma. Nachm nächstn Neistart vom Server is'as wieda Moa, außa ma nimmt eam aus WOODPECKER_ADMIN aussa."
+                    "admin_revoked_desc": "Dea Benutza is in da CHEETAH_ADMIN-Umgebungsvariable, aba Moa is a ez nimma. Nachm nächstn Neistart vom Server is'as wieda Moa, außa ma nimmt eam aus CHEETAH_ADMIN aussa."
                 },
                 "delete_user": "Benutza löschn",
                 "edit_user": "Benutza beabadn",
@@ -478,7 +478,7 @@
         }
     },
     "cancel": "Los ma's bleim",
-    "login_to_woodpecker_with": "Bei Woodpecker eilogga mid",
+    "login_to_cheetah_with": "Bei Cheetah eilogga mid",
     "login": "Eilogga",
     "repos": "Repositorys",
     "docs": "Doku",
@@ -589,8 +589,8 @@
         "deleted": "Registry-Credentials glöscht"
     },
     "default": "standard",
-    "running_version": "Du host Woodpecker {0} am Laufa",
-    "update_woodpecker": "Bitte update dei Woodpecker-Instanz auf {0}",
+    "running_version": "Du host Cheetah {0} am Laufa",
+    "update_cheetah": "Bitte update dei Cheetah-Instanz auf {0}",
     "global_level_secret": "globales Secret",
     "org_level_secret": "Organisations-Secret",
     "login_to_cli": "Bei da CLI eilogga",
@@ -605,11 +605,11 @@
     "org_access_denied": "Du deafst auf de Organisation ned zuagreifen",
     "invalid_state": "Da OAuth-State is ungültig",
     "extensions": "Erweiterunga",
-    "extensions_description": "Erweiterunga san HTTP-Services de wo von Woodpecker aufgruafa wern kennan anstatt de mitglifadn zu nutzn.",
+    "extensions_description": "Erweiterunga san HTTP-Services de wo von Cheetah aufgruafa wern kennan anstatt de mitglifadn zu nutzn.",
     "extension_endpoint_placeholder": "z.B. https://example.com/api",
     "config_extension_endpoint": "Config-Erweiterungs-Endpunkt",
     "extensions_signatures_public_key": "Öffentlicher Schlüssl fia Signaturen",
-    "extensions_signatures_public_key_description": "Der öffentliche Schlüssl soi vo deine Erweiterunga verwendt wern zum Webhook-Aufruaf vo Woodpecker verifizieren.",
+    "extensions_signatures_public_key_description": "Der öffentliche Schlüssl soi vo deine Erweiterunga verwendt wern zum Webhook-Aufruaf vo Cheetah verifizieren.",
     "extensions_configuration_saved": "Erweiterunga-Konfiguration gspeichert",
     "require_approval": {
         "desc": "Vahindere dass böswillige Pipelines Secrets ausplaudern oda schädliche Sachen macha durch Freigab vor da Ausführung.",
@@ -626,7 +626,7 @@
     },
     "no_search_results": "Nix gfundn",
     "forges": "Forges",
-    "forges_desc": "Forges konfigurieren de wo Repos hostn füa de wo Woodpecker laufa soi.",
+    "forges_desc": "Forges konfigurieren de wo Repos hostn füa de wo Cheetah laufa soi.",
     "add_forge": "Forge dazua doa",
     "show_forges": "Forges zoang",
     "github": "GitHub",
@@ -662,7 +662,7 @@
     "forge_saved": "Forge gspeichert",
     "fullscreen": "Vollbild",
     "exit_fullscreen": "Vollbild verlassn",
-    "help_translating": "Du kost helfa Woodpecker in dei Sproch zu übersetzen auf {0}.",
+    "help_translating": "Du kost helfa Cheetah in dei Sproch zu übersetzen auf {0}.",
     "weblate": "unserm Weblate",
     "disabled": "Abgschoidn",
     "config_extension_exclusive": "Ganz Alloa",
@@ -677,6 +677,6 @@
     "forge_name_placeholder": "Optional, wird auf da Login-Seitn ozeigt",
     "delete": "Löschn",
     "allowed_orgs": "Erlaubte Organisationa",
-    "allowed_orgs_desc": "Organisationa, wo d'Mitglieder se üba de Forge eiloggn deafn, zuasätzlich zu da globaln WOODPECKER_ORGS-Eistellung.",
+    "allowed_orgs_desc": "Organisationa, wo d'Mitglieder se üba de Forge eiloggn deafn, zuasätzlich zu da globaln CHEETAH_ORGS-Eistellung.",
     "allowed_orgs_placeholder": "Nama vo da Organisation"
 }

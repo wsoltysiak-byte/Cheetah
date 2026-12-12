@@ -23,10 +23,10 @@ import (
 
 	"github.com/stretchr/testify/mock"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/types"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/logging"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/state"
-	tracer_mocks "go.woodpecker-ci.org/woodpecker/v3/pipeline/tracing/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/logging"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/state"
+	tracer_mocks "github.com/wsoltysiak-byte/cheetah/v3/pipeline/tracing/mocks"
 )
 
 // newTestTracer creates a MockTracer that accepts any number of Trace calls.

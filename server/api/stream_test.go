@@ -32,13 +32,13 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server"
-	"go.woodpecker-ci.org/woodpecker/v3/server/logging"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/pubsub"
-	"go.woodpecker-ci.org/woodpecker/v3/server/pubsub/memory"
-	"go.woodpecker-ci.org/woodpecker/v3/server/scheduler"
-	store_mocks "go.woodpecker-ci.org/woodpecker/v3/server/store/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/server"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/logging"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/pubsub"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/pubsub/memory"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/scheduler"
+	store_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/store/mocks"
 )
 
 func TestEventStreamSSEConcurrentDisconnect(t *testing.T) {

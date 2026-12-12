@@ -33,7 +33,7 @@ import (
 	"k8s.io/client-go/kubernetes/fake"
 	kube_testing "k8s.io/client-go/testing"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
 
 func TestGettingConfig(t *testing.T) {
@@ -71,7 +71,7 @@ func TestGettingConfig(t *testing.T) {
 func TestSetupWorkflow(t *testing.T) {
 	namespace := "foo"
 	volumeName := "volume-name"
-	volumePath := volumeName + ":/woodpecker"
+	volumePath := volumeName + ":/cheetah"
 	networkName := "test-network"
 	taskUUID := "11301"
 
@@ -143,21 +143,21 @@ func TestSetupWorkflow(t *testing.T) {
 }
 
 func TestAffinityFromCliContext(t *testing.T) {
-	t.Setenv("WOODPECKER_BACKEND_K8S_NAMESPACE", "")
-	t.Setenv("WOODPECKER_BACKEND_K8S_POD_AFFINITY", `{
+	t.Setenv("CHEETAH_BACKEND_K8S_NAMESPACE", "")
+	t.Setenv("CHEETAH_BACKEND_K8S_POD_AFFINITY", `{
 		"podAffinity": {
 			"requiredDuringSchedulingIgnoredDuringExecution": [
 			{
 				"labelSelector": {},
 				"matchLabelKeys": [
-				"woodpecker-ci.org/task-uuid"
+				"wsoltysiak-byte.github.io/task-uuid"
 				],
 				"topologyKey": "kubernetes.io/hostname"
 			}
 			]
 		}
 		}`)
-	t.Setenv("WOODPECKER_BACKEND_K8S_POD_AFFINITY_ALLOW_FROM_STEP", "false")
+	t.Setenv("CHEETAH_BACKEND_K8S_POD_AFFINITY_ALLOW_FROM_STEP", "false")
 
 	cmd := &cli.Command{
 		Flags: Flags,
@@ -176,7 +176,7 @@ func TestAffinityFromCliContext(t *testing.T) {
 
 			term := config.PodAffinity.PodAffinity.RequiredDuringSchedulingIgnoredDuringExecution[0]
 			assert.Equal(t, "kubernetes.io/hostname", term.TopologyKey)
-			assert.Equal(t, []string{"woodpecker-ci.org/task-uuid"}, term.MatchLabelKeys)
+			assert.Equal(t, []string{"wsoltysiak-byte.github.io/task-uuid"}, term.MatchLabelKeys)
 
 			return nil
 		},

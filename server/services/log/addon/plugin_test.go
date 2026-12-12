@@ -25,9 +25,9 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	service_log "go.woodpecker-ci.org/woodpecker/v3/server/services/log"
-	log_mocks "go.woodpecker-ci.org/woodpecker/v3/server/services/log/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	service_log "github.com/wsoltysiak-byte/cheetah/v3/server/services/log"
+	log_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/services/log/mocks"
 )
 
 // newRPCService connects the addon RPC client to an RPC server backed by impl

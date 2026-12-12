@@ -25,8 +25,8 @@ import (
 	"github.com/go-sql-driver/mysql"
 	"xorm.io/xorm"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
 )
 
 // maxRetries is the number of retry attempts for transient database errors.

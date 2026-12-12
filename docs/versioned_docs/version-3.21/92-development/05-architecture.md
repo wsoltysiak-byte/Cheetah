@@ -2,14 +2,14 @@
 
 ## Module Interactions
 
-![Woodpecker architecture](./woodpecker-architecture.svg)
+![Cheetah architecture](./cheetah-architecture.svg)
 
 <!--
   To update the graph, first look at a simple svg of all module imports:
-  `go run github.com/loov/goda@latest graph 'go.woodpecker-ci.org/woodpecker/v3/...' | dot -Tsvg -o graph.svg`
+  `go run github.com/loov/goda@latest graph 'github.com/wsoltysiak-byte/cheetah/v3/...' | dot -Tsvg -o graph.svg`
 
   generate a new svg of the graph using:
-  `dot -Tsvg woodpecker-architecture.dot -o woodpecker-architecture.svg`
+  `dot -Tsvg cheetah-architecture.dot -o cheetah-architecture.svg`
 -->
 
 ## System architecture
@@ -20,12 +20,12 @@
 | ------------------ | -------------------------------------------------------------- | ------------------------------------- |
 | `cmd/**`           | parse command-line args & environment to stat server/cli/agent | all other                             |
 | `agent/**`         | code only agent (remote worker) will need                      | `pipeline`, `rpc`, `shared`           |
-| `cli/**`           | code only cli tool does need                                   | `pipeline`, `shared`, `woodpecker-go` |
+| `cli/**`           | code only cli tool does need                                   | `pipeline`, `shared`, `cheetah-go` |
 | `server/**`        | code only server will need                                     | `pipeline`, `rpc`, `shared`           |
 | `pipeline/**`      | core ci/cd engine from parsing to execution                    | `shared`                              |
 | `rpc/**`           | RPC interface for agent-server communication                   | `pipeline`                            |
 | `shared/**`        | code shared for all three main tools (go help utils)           | only std and external libs            |
-| `woodpecker-go/**` | go client for server rest api                                  | std                                   |
+| `cheetah-go/**` | go client for server rest api                                  | std                                   |
 
 ### Server
 
@@ -64,23 +64,23 @@ TODO: Review cmd/agent/core to determine if any logic should be moved into the a
 
 | package                  | meaning                                                                 | imports                                                                          |
 | ------------------------ | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `cli/admin/**`           | admin commands for server management (users, secrets, registries, etc.) | `../common`, `../internal`, `woodpecker-go`                                      |
+| `cli/admin/**`           | admin commands for server management (users, secrets, registries, etc.) | `../common`, `../internal`, `cheetah-go`                                      |
 | `cli/common/**`          | shared utilities and helpers used across all CLI subcommands            | `../internal/config`, `../update`, `shared`                                      |
 | `cli/context/**`         | manage multiple server contexts (connections to different servers)      | `../common`, `../internal/config`, `../output`                                   |
 | `cli/exec/**`            | execute pipelines locally without server orchestration                  | `pipeline`, `../common`, `../lint`, `shared`                                     |
 | `cli/info/**`            | display information about the current user                              | `../common`, `../internal`                                                       |
-| `cli/internal/**`        | internal utilities for HTTP client, auth, and server communication      | `../internal/config`, `woodpecker-go`, `shared`                                  |
+| `cli/internal/**`        | internal utilities for HTTP client, auth, and server communication      | `../internal/config`, `cheetah-go`, `shared`                                  |
 | `cli/internal/config/**` | configuration file management (load, store, credentials)                | std and external libs                                                            |
 | `cli/lint/**`            | validate pipeline configuration files                                   | `pipeline/frontend/yaml`, `pipeline/frontend/yaml/linter`, `../common`, `shared` |
-| `cli/org/**`             | manage organization-level resources (secrets, registries)               | `../common`, `../internal`, `woodpecker-go`                                      |
+| `cli/org/**`             | manage organization-level resources (secrets, registries)               | `../common`, `../internal`, `cheetah-go`                                      |
 | `cli/output/**`          | formatting utilities for CLI output (tables, etc.)                      | std and external libs                                                            |
-| `cli/pipeline/**`        | manage pipeline operations (start, stop, approve, logs, etc.)           | `../common`, `../internal`, `../output`, `woodpecker-go`, `shared`               |
-| `cli/repo/**`            | manage repository-level resources (repos, crons, secrets, registries)   | `../common`, `../internal`, `../output`, `woodpecker-go`                         |
+| `cli/pipeline/**`        | manage pipeline operations (start, stop, approve, logs, etc.)           | `../common`, `../internal`, `../output`, `cheetah-go`, `shared`               |
+| `cli/repo/**`            | manage repository-level resources (repos, crons, secrets, registries)   | `../common`, `../internal`, `../output`, `cheetah-go`                         |
 | `cli/setup/**`           | interactive first-time setup wizard for CLI configuration               | `../internal/config`                                                             |
 | `cli/update/**`          | self-updater for the CLI binary                                         | std and external libs                                                            |
 | `cmd/cli/**`             | CLI entry point and command structure                                   | `cli/**`                                                                         |
 
-The CLI provides a command-line interface for interacting with Woodpecker servers.
+The CLI provides a command-line interface for interacting with Cheetah servers.
 Each subcommand is organized into its own package under `cli/<subcommand>/`.
 
 The `cli/exec` subcommand allows local pipeline execution for testing and development by combining pipeline parsing and execution without requiring a running server or agent.
@@ -95,4 +95,4 @@ The engine is the shared kernel that validates, parses frontend facing config fi
 
 The runtime is the package controlling how a workflow is executed, and can be found at `pipeline/runtime`.
 
-<img src="/svg/woodpecker-workflow-run-flowchart.svg" alt="Pipeline/runtime flow diagram" style="max-width: 600px; width: 100%;" />
+<img src="/svg/cheetah-workflow-run-flowchart.svg" alt="Pipeline/runtime flow diagram" style="max-width: 600px; width: 100%;" />

@@ -31,7 +31,7 @@ func TestGenerateScriptWin(t *testing.T) {
 			want: `
 $LASTEXITCODE = 0
 $ErrorActionPreference = 'Stop';
-if (-not (Test-Path "/woodpecker/some")) { New-Item -Path "/woodpecker/some" -ItemType Directory -Force };
+if (-not (Test-Path "/cheetah/some")) { New-Item -Path "/cheetah/some" -ItemType Directory -Force };
 if (-not [Environment]::GetEnvironmentVariable('HOME')) { [Environment]::SetEnvironmentVariable('HOME', 'c:\root') };
 if (-not (Test-Path "$env:HOME")) { New-Item -Path "$env:HOME" -ItemType Directory -Force };
 if ($Env:CI_NETRC_MACHINE) {
@@ -42,7 +42,7 @@ $netrc=[string]::Format("{0}\_netrc",$Env:HOME);
 };
 [Environment]::SetEnvironmentVariable("CI_NETRC_PASSWORD",$null);
 [Environment]::SetEnvironmentVariable("CI_SCRIPT",$null);
-cd "/woodpecker/some";
+cd "/cheetah/some";
 
 Write-Output ('▶  echo %PATH%');
 & echo %PATH%; if ($LASTEXITCODE -ne 0) {exit $LASTEXITCODE}
@@ -59,7 +59,7 @@ Write-Output ('▶  echo ''it''''s'' "$HOME" ‘‘a’’ ‚‚b‛‛');
 		},
 	}
 	for _, tt := range testdata {
-		script := generateScriptWindows(tt.from, "/woodpecker/some")
+		script := generateScriptWindows(tt.from, "/cheetah/some")
 		assert.EqualValues(t, tt.want, script, "Want encoded script for %s", tt.from)
 	}
 }

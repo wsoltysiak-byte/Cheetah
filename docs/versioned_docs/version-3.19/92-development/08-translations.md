@@ -1,9 +1,9 @@
 # Translations
 
-To translate the web UI into your language, we have [our own Weblate instance](https://translate.woodpecker-ci.org/). Please register there and translate Woodpecker into your language. **We won't accept PRs changing any language except English.**
+To translate the web UI into your language, we have [our own Weblate instance](https://github.com/wsoltysiak-byte/Cheetah). Please register there and translate Cheetah into your language. **We won't accept PRs changing any language except English.**
 
-<a href="https://translate.woodpecker-ci.org/engage/woodpecker-ci/">
-  <img src="https://translate.woodpecker-ci.org/widgets/woodpecker-ci/-/ui/multi-blue.svg" alt="Translation status" />
+<a href="https://github.com/wsoltysiak-byte/Cheetah">
+  <img src="https://github.com/wsoltysiak-byte/Cheetah" alt="Translation status" />
 </a>
 
-Woodpecker uses [Vue I18n](https://vue-i18n.intlify.dev/) as translation library.
+Cheetah uses [Vue I18n](https://vue-i18n.intlify.dev/) as translation library.

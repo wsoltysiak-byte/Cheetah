@@ -15,7 +15,7 @@
 package rpc
 
 import (
-	backend_types "go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/types"
+	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
 
 type (

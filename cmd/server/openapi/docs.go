@@ -10,8 +10,8 @@ const docTemplate = `{
         "description": "{{escape .Description}}",
         "title": "{{.Title}}",
         "contact": {
-            "name": "Woodpecker CI",
-            "url": "https://woodpecker-ci.org/"
+            "name": "Cheetah CI",
+            "url": "https://github.com/wsoltysiak-byte/Cheetah"
         },
         "version": "{{.Version}}"
     },
@@ -303,7 +303,7 @@ const docTemplate = `{
         },
         "/debug/pprof": {
             "get": {
-                "description": "Only available, when server was started with WOODPECKER_LOG_LEVEL=debug",
+                "description": "Only available, when server was started with CHEETAH_LOG_LEVEL=debug",
                 "produces": [
                     "text/html"
                 ],
@@ -330,7 +330,7 @@ const docTemplate = `{
         },
         "/debug/pprof/block": {
             "get": {
-                "description": "Only available, when server was started with WOODPECKER_LOG_LEVEL=debug",
+                "description": "Only available, when server was started with CHEETAH_LOG_LEVEL=debug",
                 "produces": [
                     "text/plain"
                 ],
@@ -357,7 +357,7 @@ const docTemplate = `{
         },
         "/debug/pprof/cmdline": {
             "get": {
-                "description": "Only available, when server was started with WOODPECKER_LOG_LEVEL=debug",
+                "description": "Only available, when server was started with CHEETAH_LOG_LEVEL=debug",
                 "produces": [
                     "text/plain"
                 ],
@@ -384,7 +384,7 @@ const docTemplate = `{
         },
         "/debug/pprof/goroutine": {
             "get": {
-                "description": "Only available, when server was started with WOODPECKER_LOG_LEVEL=debug",
+                "description": "Only available, when server was started with CHEETAH_LOG_LEVEL=debug",
                 "produces": [
                     "text/plain"
                 ],
@@ -418,7 +418,7 @@ const docTemplate = `{
         },
         "/debug/pprof/heap": {
             "get": {
-                "description": "Only available, when server was started with WOODPECKER_LOG_LEVEL=debug",
+                "description": "Only available, when server was started with CHEETAH_LOG_LEVEL=debug",
                 "produces": [
                     "text/plain"
                 ],
@@ -452,7 +452,7 @@ const docTemplate = `{
         },
         "/debug/pprof/profile": {
             "get": {
-                "description": "Only available, when server was started with WOODPECKER_LOG_LEVEL=debug\nAfter you get the profile file, use the go tool pprof command to investigate the profile.",
+                "description": "Only available, when server was started with CHEETAH_LOG_LEVEL=debug\nAfter you get the profile file, use the go tool pprof command to investigate the profile.",
                 "produces": [
                     "text/plain"
                 ],
@@ -486,7 +486,7 @@ const docTemplate = `{
         },
         "/debug/pprof/symbol": {
             "get": {
-                "description": "Only available, when server was started with WOODPECKER_LOG_LEVEL=debug\nLooks up the program counters listed in the request,\nresponding with a table mapping program counters to function names.\nThe requested program counters can be provided via GET + query parameters,\nor POST + body parameters. Program counters shall be space delimited.",
+                "description": "Only available, when server was started with CHEETAH_LOG_LEVEL=debug\nLooks up the program counters listed in the request,\nresponding with a table mapping program counters to function names.\nThe requested program counters can be provided via GET + query parameters,\nor POST + body parameters. Program counters shall be space delimited.",
                 "produces": [
                     "text/plain"
                 ],
@@ -511,7 +511,7 @@ const docTemplate = `{
                 }
             },
             "post": {
-                "description": "Only available, when server was started with WOODPECKER_LOG_LEVEL=debug\nLooks up the program counters listed in the request,\nresponding with a table mapping program counters to function names.\nThe requested program counters can be provided via GET + query parameters,\nor POST + body parameters. Program counters shall be space delimited.",
+                "description": "Only available, when server was started with CHEETAH_LOG_LEVEL=debug\nLooks up the program counters listed in the request,\nresponding with a table mapping program counters to function names.\nThe requested program counters can be provided via GET + query parameters,\nor POST + body parameters. Program counters shall be space delimited.",
                 "produces": [
                     "text/plain"
                 ],
@@ -538,7 +538,7 @@ const docTemplate = `{
         },
         "/debug/pprof/threadcreate": {
             "get": {
-                "description": "Only available, when server was started with WOODPECKER_LOG_LEVEL=debug",
+                "description": "Only available, when server was started with CHEETAH_LOG_LEVEL=debug",
                 "produces": [
                     "text/plain"
                 ],
@@ -565,7 +565,7 @@ const docTemplate = `{
         },
         "/debug/pprof/trace": {
             "get": {
-                "description": "Only available, when server was started with WOODPECKER_LOG_LEVEL=debug\nAfter you get the profile file, use the go tool pprof command to investigate the profile.",
+                "description": "Only available, when server was started with CHEETAH_LOG_LEVEL=debug\nAfter you get the profile file, use the go tool pprof command to investigate the profile.",
                 "produces": [
                     "text/plain"
                 ],
@@ -5045,7 +5045,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "release": {
-                    "description": "Ongoing Work: https://github.com/woodpecker-ci/woodpecker/pull/4626\n// New",
+                    "description": "Ongoing Work: https://github.com/wsoltysiak-byte/Cheetah/pull/4626\n// New",
                     "allOf": [
                         {
                             "$ref": "#/definitions/Release"
@@ -5355,7 +5355,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "release": {
-                    "description": "Ongoing Work: https://github.com/woodpecker-ci/woodpecker/pull/4626\n// New",
+                    "description": "Ongoing Work: https://github.com/wsoltysiak-byte/Cheetah/pull/4626\n// New",
                     "allOf": [
                         {
                             "$ref": "#/definitions/Release"
@@ -5596,7 +5596,7 @@ const docTemplate = `{
                     "type": "boolean"
                 },
                 "has_no_forge_repo": {
-                    "description": "HasNoForgeRepo is true if repo only exist in the woodpecker store and not at the forge anymore",
+                    "description": "HasNoForgeRepo is true if repo only exist in the cheetah store and not at the forge anymore",
                     "type": "boolean"
                 },
                 "id": {
@@ -5718,7 +5718,7 @@ const docTemplate = `{
                     "type": "boolean"
                 },
                 "has_no_forge_repo": {
-                    "description": "HasNoForgeRepo is true if repo only exist in the woodpecker store and not at the forge anymore",
+                    "description": "HasNoForgeRepo is true if repo only exist in the cheetah store and not at the forge anymore",
                     "type": "boolean"
                 },
                 "id": {
@@ -6101,14 +6101,14 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "admin": {
-                    "description": "Admin indicates the user is a system administrator.\n\nNOTE: If the username is part of the WOODPECKER_ADMIN\nenvironment variable, this value will be set to true on login.",
+                    "description": "Admin indicates the user is a system administrator.\n\nNOTE: If the username is part of the CHEETAH_ADMIN\nenvironment variable, this value will be set to true on login.",
                     "type": "boolean"
                 },
                 "admin_env": {
                     "type": "boolean"
                 },
                 "admin_revoked": {
-                    "description": "AdminRevoked is set when the user is listed in WOODPECKER_ADMIN, but admin\nwas revoked and is not granted again before the next server restart.",
+                    "description": "AdminRevoked is set when the user is listed in CHEETAH_ADMIN, but admin\nwas revoked and is not granted again before the next server restart.",
                     "type": "boolean"
                 },
                 "avatar_url": {
@@ -6720,8 +6720,8 @@ var SwaggerInfo = &swag.Spec{
 	Host:             "",
 	BasePath:         "/api",
 	Schemes:          []string{},
-	Title:            "Woodpecker CI API",
-	Description:      "Woodpecker is a simple, yet powerful CI/CD engine with great extensibility.\nTo get a personal access token (PAT) for authentication, please log in your Woodpecker server,\nand go to you personal profile page, by clicking the user icon at the top right.",
+	Title:            "Cheetah CI API",
+	Description:      "Cheetah is a simple, yet powerful CI/CD engine with great extensibility.\nTo get a personal access token (PAT) for authentication, please log in your Cheetah server,\nand go to you personal profile page, by clicking the user icon at the top right.",
 	InfoInstanceName: "swagger",
 	SwaggerTemplate:  docTemplate,
 	LeftDelim:        "{{",

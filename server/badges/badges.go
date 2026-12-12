@@ -17,7 +17,7 @@ package badges
 import (
 	"github.com/rs/zerolog/log"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
 var (

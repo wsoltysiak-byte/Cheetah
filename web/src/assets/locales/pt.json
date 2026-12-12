@@ -38,9 +38,9 @@
             "success": "Repositório habilitado",
             "disabled": "Desativado",
             "new_forge_repo": "novo repositório na forja",
-            "stale_wp_repo": "repositório Woodpecker desatualizado",
+            "stale_wp_repo": "repositório Cheetah desatualizado",
             "conflict": "Conflito",
-            "conflict_desc": "Este repositório foi recriado na forja com um novo ID, mas uma entrada desatualizada com o mesmo nome ainda existe no Woodpecker. Exclua o desatualizado para habilitar o novo, ou corrija o antigo.",
+            "conflict_desc": "Este repositório foi recriado na forja com um novo ID, mas uma entrada desatualizada com o mesmo nome ainda existe no Cheetah. Exclua o desatualizado para habilitar o novo, ou corrija o antigo.",
             "forge_repo_missing": "O repositório da forja está faltando!"
         },
         "manual_pipeline": {
@@ -110,7 +110,7 @@
                 },
                 "visibility": {
                     "internal": {
-                        "desc": "Somente usuários autenticados na instância Woodpecker podem ver este projeto.",
+                        "desc": "Somente usuários autenticados na instância Cheetah podem ver este projeto.",
                         "internal": "Interno"
                     },
                     "private": {
@@ -130,7 +130,7 @@
                 },
                 "pipeline_path": {
                     "path": "Caminho do pipeline",
-                    "default": "Por padrão: .woodpecker/*.{'{yaml,yml}'} -> .woodpecker.yaml -> .woodpecker.yml",
+                    "default": "Por padrão: .cheetah/*.{'{yaml,yml}'} -> .cheetah.yaml -> .cheetah.yml",
                     "desc": "Caminho para a configuração do pipeline (por exemplo, {0}). As pastas devem terminar com {1}.",
                     "desc_path_example": "meu/caminho/",
                     "by_default": "Por padrão: {paths}"
@@ -325,7 +325,7 @@
             "debug": {
                 "download_metadata": "Download dos metadados",
                 "metadata_exec_title": "Executar novamente o pipeline localmente",
-                "metadata_exec_desc": "Faz download dos metadados deste pipeline para executá-lo localmente. Isso permite corrigir problemas e testar alterações antes de enviá-las. O Woodpecker CLI deve ser instalado localmente na mesma versão do servidor.",
+                "metadata_exec_desc": "Faz download dos metadados deste pipeline para executá-lo localmente. Isso permite corrigir problemas e testar alterações antes de enviá-las. O Cheetah CLI deve ser instalado localmente na mesma versão do servidor.",
                 "metadata_download_error": "Erro ao fazer download dos metadados",
                 "metadata_download_successful": "Download dos metadados bem-sucedido",
                 "no_permission": "Você não tem permissão para acessar as informações de depuração",
@@ -340,8 +340,8 @@
                 "canceled_by_step": "Cancelada por causa de {step}"
             },
             "load_more": "Carregar mais",
-            "version": "A versão do Woodpecker na qual este pipeline foi executado.",
-            "version_header": "Versão do Woodpecker",
+            "version": "A versão do Cheetah na qual este pipeline foi executado.",
+            "version_header": "Versão do Cheetah",
             "parse_errors": "Erros de análise",
             "runtime_errors": "Erros em tempo de execução",
             "agent": {
@@ -371,7 +371,7 @@
                 "desc": "Qualquer pessoa pode ver seu projeto sem estar autenticado."
             },
             "internal": {
-                "desc": "Apenas usuários autenticados da instância Woodpecker podem ver este projeto.",
+                "desc": "Apenas usuários autenticados da instância Cheetah podem ver este projeto.",
                 "internal": "Interno"
             },
             "sync": {
@@ -408,7 +408,7 @@
     "unknown_error": "Ocorreu um erro desconhecido",
     "url": "URL",
     "username": "Nome de usuário",
-    "welcome": "Bem-vindo ao Woodpecker",
+    "welcome": "Bem-vindo ao Cheetah",
     "admin": {
         "settings": {
             "queue": {
@@ -451,11 +451,11 @@
                 "admin": {
                     "admin": "Admin",
                     "placeholder": "O usuário é um administrador",
-                    "admin_warning": "Este usuário está listado na configuração de ambiente WOODPECKER_ADMIN. A revogação do status de administrador aqui permanece em vigor apenas até a próxima reinicialização do servidor. Para revogá-lo permanentemente, remova também o usuário das suas variáveis de ambiente.",
+                    "admin_warning": "Este usuário está listado na configuração de ambiente CHEETAH_ADMIN. A revogação do status de administrador aqui permanece em vigor apenas até a próxima reinicialização do servidor. Para revogá-lo permanentemente, remova também o usuário das suas variáveis de ambiente.",
                     "admin_env": "Admin (env)",
-                    "admin_env_desc": "Admin porque o usuário está listado em WOODPECKER_ADMIN.",
+                    "admin_env_desc": "Admin porque o usuário está listado em CHEETAH_ADMIN.",
                     "admin_revoked": "Status de administrador temporariamente revogado",
-                    "admin_revoked_desc": "O usuário consta na configuração de ambiente WOODPECKER_ADMIN, mas seu status de administrador foi revogado. Ele voltará a ser administrador no primeiro acesso que realizar após a próxima reinicialização do servidor, a menos que seja removido de WOODPECKER_ADMIN."
+                    "admin_revoked_desc": "O usuário consta na configuração de ambiente CHEETAH_ADMIN, mas seu status de administrador foi revogado. Ele voltará a ser administrador no primeiro acesso que realizar após a próxima reinicialização do servidor, a menos que seja removido de CHEETAH_ADMIN."
                 },
                 "delete_user": "Excluir usuário",
                 "forge": "Forja"
@@ -692,10 +692,10 @@
         "internal_error": "Ocorreu um erro interno",
         "access_denied": "Você não tem permissão para fazer login"
     },
-    "update_woodpecker": "Atualize sua instância do Woodpecker para {0}",
+    "update_cheetah": "Atualize sua instância do Cheetah para {0}",
     "default": "padrão",
     "info": "Info",
-    "running_version": "Você está executando Woodpecker {0}",
+    "running_version": "Você está executando Cheetah {0}",
     "global_level_secret": "segredo global",
     "org_level_secret": "segredo da organização",
     "registries": {
@@ -806,7 +806,7 @@
     "developer_settings": "configurações do desenvolvedor",
     "public_url_for_oauth_if": "URL pública para OAuth se diferente da URL ({0})",
     "forge_saved": "Forja salva",
-    "forges_desc": "Configura forjas hospedando repositórios para os quais Woodpecker deve ser executado.",
+    "forges_desc": "Configura forjas hospedando repositórios para os quais Cheetah deve ser executado.",
     "executable_desc": "Caminho do executável do complemento.",
     "forge_delete_confirm": "Você realmente deseja excluir esta forja? Isso também excluirá todos os repositórios, usuários e pipelines relacionados a esta forja.",
     "oauth_client_id": "ID de cliente OAuth",
@@ -815,20 +815,20 @@
     "leave_empty_to_keep_current_value": "Deixe em branco para manter o valor",
     "merge_ref_desc": "Referência a ser usada para mesclar a base. Isso é usado para determinar a diferença entre pull requests.",
     "skip_verify_desc": "Pula verificação SSL para a conexão API. Isso não é recomendado para uso em produção.",
-    "login_to_woodpecker_with": "Entrar no Woodpecker com",
+    "login_to_cheetah_with": "Entrar no Cheetah com",
     "fullscreen": "Tela cheia",
     "exit_fullscreen": "Sair de tela cheia",
     "oauth_redirect_url": "URL de redirecionamento de OAuth",
     "use_this_redirect_url_to_create": "Use esta URL de redirecionamento para criar ou atualizar o aplicativo OAuth.",
     "developer_settings_to_create": "Vá para {0} e configure o aplicativo OAuth.",
     "weblate": "nosso Weblate",
-    "help_translating": "Você pode ajudar a traduzir Woodpecker para o seu idioma em {0}.",
+    "help_translating": "Você pode ajudar a traduzir Cheetah para o seu idioma em {0}.",
     "extensions": "Extensões",
-    "extensions_description": "Extensões são serviços HTTP que podem ser chamados pelo Woodpecker em vez de usar os nativos.",
+    "extensions_description": "Extensões são serviços HTTP que podem ser chamados pelo Cheetah em vez de usar os nativos.",
     "extension_endpoint_placeholder": "p.ex., https://example.com/api",
     "config_extension_endpoint": "Endpoint da extensão de configuração",
     "extensions_signatures_public_key": "Chave pública para assinaturas",
-    "extensions_signatures_public_key_description": "Esta chave pública deve ser usada por suas extensões para verificar se o chamadas de webhook do Woodpecker.",
+    "extensions_signatures_public_key_description": "Esta chave pública deve ser usada por suas extensões para verificar se o chamadas de webhook do Cheetah.",
     "extensions_configuration_saved": "Configuração de extensões salva",
     "disabled": "Desativado",
     "config_extension_exclusive": "Exclusiva",
@@ -843,7 +843,7 @@
     "extension_netrc_desc": "Envia credenciais netrc da forja para a extensão.",
     "delete": "Excluir",
     "allowed_orgs": "Organizações permitidas",
-    "allowed_orgs_desc": "Organizações cujos membros podem fazer login usando esta forja, além da configuração global WOODPECKER_ORGS.",
+    "allowed_orgs_desc": "Organizações cujos membros podem fazer login usando esta forja, além da configuração global CHEETAH_ORGS.",
     "allowed_orgs_placeholder": "Nome da organização",
     "forge_name": "Nome de exibição",
     "forge_name_placeholder": "Etiqueta opcional mostrada na página de login"

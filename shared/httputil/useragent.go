@@ -18,7 +18,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"go.woodpecker-ci.org/woodpecker/v3/version"
+	"github.com/wsoltysiak-byte/cheetah/v3/version"
 )
 
 // UserAgentRoundTripper is an http.RoundTripper that sets a custom User-Agent header
@@ -28,7 +28,7 @@ type UserAgentRoundTripper struct {
 	userAgent string
 }
 
-// NewUserAgentRoundTripper creates a new RoundTripper that adds the Woodpecker User-Agent
+// NewUserAgentRoundTripper creates a new RoundTripper that adds the Cheetah User-Agent
 // to all requests. If base is nil, http.DefaultTransport is used.
 func NewUserAgentRoundTripper(base http.RoundTripper, component string) *UserAgentRoundTripper {
 	if base == nil {
@@ -41,9 +41,9 @@ func NewUserAgentRoundTripper(base http.RoundTripper, component string) *UserAge
 	}
 }
 
-// UserAgent returns the Woodpecker User-Agent, with the component appended if given.
+// UserAgent returns the Cheetah User-Agent, with the component appended if given.
 func UserAgent(component string) string {
-	userAgent := fmt.Sprintf("Woodpecker/%s", version.String())
+	userAgent := fmt.Sprintf("Cheetah/%s", version.String())
 	if component != "" {
 		userAgent = fmt.Sprintf("%s (%s)", userAgent, component)
 	}

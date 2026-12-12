@@ -24,8 +24,8 @@ import (
 	"github.com/rs/zerolog/log"
 	"github.com/urfave/cli/v3"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store"
+	"github.com/wsoltysiak-byte/cheetah/v3/server"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
 )
 
 const (
@@ -41,37 +41,37 @@ var (
 func StartMetricsCollector(ctx context.Context, c *cli.Command, _store store.Store) {
 	detailedMetricsEnabled := c.Bool("step-level-metrics")
 	pendingSteps := promauto.NewGauge(prometheus.GaugeOpts{
-		Namespace: "woodpecker",
+		Namespace: "cheetah",
 		Name:      "pending_steps",
 		Help:      "Total number of pending pipeline steps.",
 	})
 	waitingSteps := promauto.NewGauge(prometheus.GaugeOpts{
-		Namespace: "woodpecker",
+		Namespace: "cheetah",
 		Name:      "waiting_steps",
 		Help:      "Total number of pipeline waiting on deps.",
 	})
 	runningSteps := promauto.NewGauge(prometheus.GaugeOpts{
-		Namespace: "woodpecker",
+		Namespace: "cheetah",
 		Name:      "running_steps",
 		Help:      "Total number of running pipeline steps.",
 	})
 	workers := promauto.NewGauge(prometheus.GaugeOpts{
-		Namespace: "woodpecker",
+		Namespace: "cheetah",
 		Name:      "worker_count",
 		Help:      "Total number of workers.",
 	})
 	pipelines := promauto.NewGauge(prometheus.GaugeOpts{
-		Namespace: "woodpecker",
+		Namespace: "cheetah",
 		Name:      "pipeline_total_count",
 		Help:      "Total number of pipelines.",
 	})
 	users := promauto.NewGauge(prometheus.GaugeOpts{
-		Namespace: "woodpecker",
+		Namespace: "cheetah",
 		Name:      "user_count",
 		Help:      "Total number of users.",
 	})
 	repos := promauto.NewGauge(prometheus.GaugeOpts{
-		Namespace: "woodpecker",
+		Namespace: "cheetah",
 		Name:      "repo_count",
 		Help:      "Total number of repos.",
 	})
@@ -79,7 +79,7 @@ func StartMetricsCollector(ctx context.Context, c *cli.Command, _store store.Sto
 	if detailedMetricsEnabled {
 		FailurePipelineStepInfoCount = promauto.NewCounterVec(
 			prometheus.CounterOpts{
-				Namespace: "woodpecker",
+				Namespace: "cheetah",
 				Name:      "step_failures_total",
 				Help:      "Total number of pipeline step failures.",
 			},
@@ -88,7 +88,7 @@ func StartMetricsCollector(ctx context.Context, c *cli.Command, _store store.Sto
 
 		StepDurationRecord = promauto.NewHistogramVec(
 			prometheus.HistogramOpts{
-				Namespace: "woodpecker",
+				Namespace: "cheetah",
 				Name:      "step_duration_seconds",
 				Help:      "Step duration in seconds.",
 				Buckets:   []float64{1, 5, 10, 30, 60, 300, 600, 1800, 3600},

@@ -168,8 +168,8 @@
       "added": [
         ".clippy.toml",
         ".gitignore",
-        ".woodpecker/build.yml",
-        ".woodpecker/lint.yml",
+        ".cheetah/build.yml",
+        ".cheetah/lint.yml",
         "Cargo.lock",
         "Cargo.toml",
         "LICENSE",
@@ -210,8 +210,8 @@
     "added": [
       ".clippy.toml",
       ".gitignore",
-      ".woodpecker/build.yml",
-      ".woodpecker/lint.yml",
+      ".cheetah/build.yml",
+      ".cheetah/lint.yml",
       "Cargo.lock",
       "Cargo.toml",
       "LICENSE",

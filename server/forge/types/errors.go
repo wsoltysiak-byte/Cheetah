@@ -74,7 +74,7 @@ func (m *ErrConfigFetchTimeout) Error() string {
 	}
 
 	return fmt.Sprintf("forge did not answer within %s (tried %d times) while fetching %s; "+
-		"the forge may be overloaded, try again later. Admins can raise WOODPECKER_FORGE_TIMEOUT",
+		"the forge may be overloaded, try again later. Admins can raise CHEETAH_FORGE_TIMEOUT",
 		m.Timeout, m.Attempts, strings.Join(configs, ", "))
 }
 

@@ -19,9 +19,9 @@ import (
 
 	"github.com/urfave/cli/v3"
 
-	"go.woodpecker-ci.org/woodpecker/v3/cli/common"
-	"go.woodpecker-ci.org/woodpecker/v3/cli/internal"
-	"go.woodpecker-ci.org/woodpecker/v3/woodpecker-go/woodpecker"
+	"github.com/wsoltysiak-byte/cheetah/v3/cheetah-go/cheetah"
+	"github.com/wsoltysiak-byte/cheetah/v3/cli/common"
+	"github.com/wsoltysiak-byte/cheetah/v3/cli/internal"
 )
 
 var repoShowCmd = &cli.Command{
@@ -41,10 +41,10 @@ func Show(ctx context.Context, c *cli.Command) error {
 	if err != nil {
 		return err
 	}
-	return repoOutput(c, []*woodpecker.Repo{repo})
+	return repoOutput(c, []*cheetah.Repo{repo})
 }
 
-func repoShow(c *cli.Command, client woodpecker.Client) (*woodpecker.Repo, error) {
+func repoShow(c *cli.Command, client cheetah.Client) (*cheetah.Repo, error) {
 	repoIDOrFullName := c.Args().First()
 	repoID, err := internal.ParseRepo(client, repoIDOrFullName)
 	if err != nil {

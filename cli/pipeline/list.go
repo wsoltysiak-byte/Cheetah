@@ -20,10 +20,10 @@ import (
 
 	"github.com/urfave/cli/v3"
 
-	"go.woodpecker-ci.org/woodpecker/v3/cli/common"
-	"go.woodpecker-ci.org/woodpecker/v3/cli/internal"
-	shared_utils "go.woodpecker-ci.org/woodpecker/v3/shared/utils"
-	"go.woodpecker-ci.org/woodpecker/v3/woodpecker-go/woodpecker"
+	"github.com/wsoltysiak-byte/cheetah/v3/cheetah-go/cheetah"
+	"github.com/wsoltysiak-byte/cheetah/v3/cli/common"
+	"github.com/wsoltysiak-byte/cheetah/v3/cli/internal"
+	shared_utils "github.com/wsoltysiak-byte/cheetah/v3/shared/utils"
 )
 
 //nolint:mnd
@@ -85,14 +85,14 @@ func List(ctx context.Context, c *cli.Command) error {
 	return pipelineOutput(c, pipelines)
 }
 
-func pipelineList(c *cli.Command, client woodpecker.Client) ([]*woodpecker.Pipeline, error) {
+func pipelineList(c *cli.Command, client cheetah.Client) ([]*cheetah.Pipeline, error) {
 	repoIDOrFullName := c.Args().First()
 	repoID, err := internal.ParseRepo(client, repoIDOrFullName)
 	if err != nil {
 		return nil, err
 	}
 
-	opt := woodpecker.PipelineListOptions{}
+	opt := cheetah.PipelineListOptions{}
 
 	if before := c.Timestamp("before"); !before.IsZero() {
 		opt.Before = before
@@ -106,10 +106,10 @@ func pipelineList(c *cli.Command, client woodpecker.Client) ([]*woodpecker.Pipel
 	status := c.String("status")
 	limit := c.Int("limit")
 
-	pipelines, err := shared_utils.Paginate(func(page int) ([]*woodpecker.Pipeline, error) {
+	pipelines, err := shared_utils.Paginate(func(page int) ([]*cheetah.Pipeline, error) {
 		return client.PipelineList(
 			repoID,
-			woodpecker.PipelineListOptions{
+			cheetah.PipelineListOptions{
 				Page:   page,
 				Before: opt.Before,
 				After:  opt.After,

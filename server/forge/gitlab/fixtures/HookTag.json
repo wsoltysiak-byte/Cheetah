@@ -14,21 +14,21 @@
   "project_id": 2,
   "project": {
     "id": 2,
-    "name": "Woodpecker",
+    "name": "Cheetah",
     "description": "",
-    "web_url": "http://10.40.8.5:3200/test/woodpecker",
+    "web_url": "http://10.40.8.5:3200/test/cheetah",
     "avatar_url": "http://example.com/uploads/project/avatar/555/Outh-20-Logo.jpg",
-    "git_ssh_url": "git@10.40.8.5:test/woodpecker.git",
-    "git_http_url": "http://10.40.8.5:3200/test/woodpecker.git",
+    "git_ssh_url": "git@10.40.8.5:test/cheetah.git",
+    "git_http_url": "http://10.40.8.5:3200/test/cheetah.git",
     "namespace": "the test",
     "visibility_level": 20,
-    "path_with_namespace": "test/woodpecker",
+    "path_with_namespace": "test/cheetah",
     "default_branch": "develop",
     "ci_config_path": null,
-    "homepage": "http://10.40.8.5:3200/test/woodpecker",
-    "url": "git@10.40.8.5:test/woodpecker.git",
-    "ssh_url": "git@10.40.8.5:test/woodpecker.git",
-    "http_url": "http://10.40.8.5:3200/test/woodpecker.git"
+    "homepage": "http://10.40.8.5:3200/test/cheetah",
+    "url": "git@10.40.8.5:test/cheetah.git",
+    "ssh_url": "git@10.40.8.5:test/cheetah.git",
+    "http_url": "http://10.40.8.5:3200/test/cheetah.git"
   },
   "commits": [
     {
@@ -36,7 +36,7 @@
       "message": "Update main.go",
       "title": "Update main.go",
       "timestamp": "2021-09-27T04:46:14+00:00",
-      "url": "http://10.40.8.5:3200/test/woodpecker/-/commit/16862e368d8ab812e48833b741dad720d6e2cb7f",
+      "url": "http://10.40.8.5:3200/test/cheetah/-/commit/16862e368d8ab812e48833b741dad720d6e2cb7f",
       "author": {
         "name": "the test",
         "email": "test@test.test"
@@ -49,12 +49,12 @@
   "total_commits_count": 1,
   "push_options": {},
   "repository": {
-    "name": "Woodpecker",
-    "url": "git@10.40.8.5:test/woodpecker.git",
+    "name": "Cheetah",
+    "url": "git@10.40.8.5:test/cheetah.git",
     "description": "",
-    "homepage": "http://10.40.8.5:3200/test/woodpecker",
-    "git_http_url": "http://10.40.8.5:3200/test/woodpecker.git",
-    "git_ssh_url": "git@10.40.8.5:test/woodpecker.git",
+    "homepage": "http://10.40.8.5:3200/test/cheetah",
+    "git_http_url": "http://10.40.8.5:3200/test/cheetah.git",
+    "git_ssh_url": "git@10.40.8.5:test/cheetah.git",
     "visibility_level": 20
   }
 }

@@ -22,8 +22,8 @@ import (
 	"xorm.io/builder"
 	"xorm.io/xorm"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
 )
 
 func (s storage) ConfigsForPipeline(pipelineID int64) ([]*model.Config, error) {
@@ -64,7 +64,7 @@ func (s storage) ConfigPersist(conf *model.Config) (*model.Config, error) {
 	err = s.configCreate(sess, conf)
 	if errors.Is(err, types.ErrInsertDuplicateDetected) {
 		// a concurrent request persisted the identical config after our lookup,
-		// so use that one (see https://github.com/woodpecker-ci/woodpecker/issues/7173)
+		// so use that one (see https://github.com/wsoltysiak-byte/Cheetah/issues/7173)
 		return s.configFindIdentical(sess, conf.RepoID, conf.Hash, conf.Name)
 	}
 	if err != nil {

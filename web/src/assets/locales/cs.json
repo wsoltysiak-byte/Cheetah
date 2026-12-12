@@ -341,7 +341,7 @@
                     "netrc_only_trusted": "Pověření netrc vkládat pouze do důvěryhodných kontejnerů"
                 },
                 "pipeline_path": {
-                    "default": "Ve výchozím nastavení: .woodpecker/*.{'{yaml,yml}'} -> .woodpecker.yaml -> .woodpecker.yml",
+                    "default": "Ve výchozím nastavení: .cheetah/*.{'{yaml,yml}'} -> .cheetah.yaml -> .cheetah.yml",
                     "desc": "Cesta ke konfiguraci potrubí (například {0}). Složky by měly končit znakem {1}.",
                     "desc_path_example": "moje/cesta/",
                     "path": "Cesta potrubí"
@@ -363,7 +363,7 @@
                 },
                 "visibility": {
                     "internal": {
-                        "desc": "Tento projekt mohou vidět pouze ověření uživatelé instance programu Woodpecker.",
+                        "desc": "Tento projekt mohou vidět pouze ověření uživatelé instance programu Cheetah.",
                         "internal": "Interní"
                     },
                     "private": {
@@ -486,5 +486,5 @@
         }
     },
     "username": "Uživatelské jméno",
-    "welcome": "Vítejte ve Woodpecker"
+    "welcome": "Vítejte ve Cheetah"
 }

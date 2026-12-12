@@ -27,9 +27,9 @@ import (
 	"github.com/tink-crypto/tink-go/v2/subtle/random"
 	"github.com/urfave/cli/v3"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/services/encryption/types"
-	store_mocks "go.woodpecker-ci.org/woodpecker/v3/server/store/mocks"
-	store_types "go.woodpecker-ci.org/woodpecker/v3/server/store/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/services/encryption/types"
+	store_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/store/mocks"
+	store_types "github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
 )
 
 // fakeClient is a minimal EncryptionClient that records whether the service was
@@ -100,12 +100,12 @@ func TestDetectKeyType(t *testing.T) {
 		want    string
 		wantErr bool
 	}{
-		{name: "no keys", args: []string{"woodpecker"}, want: keyTypeNone},
-		{name: "raw key", args: []string{"woodpecker", "--encryption-raw-key", "secret"}, want: keyTypeRaw},
-		{name: "tink keyset", args: []string{"woodpecker", "--encryption-tink-keyset", "/tmp/keyset"}, want: keyTypeTink},
+		{name: "no keys", args: []string{"cheetah"}, want: keyTypeNone},
+		{name: "raw key", args: []string{"cheetah", "--encryption-raw-key", "secret"}, want: keyTypeRaw},
+		{name: "tink keyset", args: []string{"cheetah", "--encryption-tink-keyset", "/tmp/keyset"}, want: keyTypeTink},
 		{
 			name:    "both keys is an error",
-			args:    []string{"woodpecker", "--encryption-raw-key", "secret", "--encryption-tink-keyset", "/tmp/keyset"},
+			args:    []string{"cheetah", "--encryption-raw-key", "secret", "--encryption-tink-keyset", "/tmp/keyset"},
 			wantErr: true,
 		},
 	}
@@ -166,7 +166,7 @@ func TestServiceBuilder(t *testing.T) {
 			return nil
 		},
 	}
-	require.NoError(t, cmd.Run(t.Context(), []string{"woodpecker"}))
+	require.NoError(t, cmd.Run(t.Context(), []string{"cheetah"}))
 }
 
 func TestGetServiceNoKeysIsError(t *testing.T) {
@@ -183,8 +183,8 @@ func TestBuildWhileNotEnabled(t *testing.T) {
 		name string
 		args []string
 	}{
-		{name: "without a key", args: []string{"woodpecker"}},
-		{name: "disable flag with a key", args: []string{"woodpecker", "--encryption-raw-key", "secret", "--encryption-disable-flag"}},
+		{name: "without a key", args: []string{"cheetah"}},
+		{name: "disable flag with a key", args: []string{"cheetah", "--encryption-raw-key", "secret", "--encryption-disable-flag"}},
 	}
 
 	for _, tt := range tests {

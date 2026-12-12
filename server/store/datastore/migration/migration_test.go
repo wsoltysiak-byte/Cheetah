@@ -27,6 +27,7 @@ import (
 	_ "github.com/mattn/go-sqlite3"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/envx"
 	"xorm.io/xorm"
 	"xorm.io/xorm/schemas"
 )
@@ -37,7 +38,7 @@ const (
 )
 
 func testDriver() string {
-	driver := os.Getenv("WOODPECKER_DATABASE_DRIVER")
+	driver := envx.Get("CHEETAH_DATABASE_DRIVER")
 	if len(driver) == 0 {
 		return "sqlite3"
 	}
@@ -71,7 +72,7 @@ func testDB(t *testing.T, initNewDB bool) (engine *xorm.Engine, closeDB func()) 
 		require.NoError(t, err)
 		return engine, closeDB
 	case "mysql":
-		config := os.Getenv("WOODPECKER_DATABASE_DATASOURCE")
+		config := envx.Get("CHEETAH_DATABASE_DATASOURCE")
 		if !initNewDB {
 			t.Logf("do not have dump to test against")
 			t.SkipNow()
@@ -80,7 +81,7 @@ func testDB(t *testing.T, initNewDB bool) (engine *xorm.Engine, closeDB func()) 
 		require.NoError(t, err)
 		return engine, closeDB
 	case "postgres":
-		config := os.Getenv("WOODPECKER_DATABASE_DATASOURCE")
+		config := envx.Get("CHEETAH_DATABASE_DATASOURCE")
 		closeDB = func() {
 			cleanPostgresDB(t, config)
 		}

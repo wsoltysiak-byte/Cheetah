@@ -19,8 +19,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
 func TestGetPipelineStatusContext(t *testing.T) {
@@ -37,11 +37,11 @@ func TestGetPipelineStatusContext(t *testing.T) {
 
 	assert.EqualValues(t, "", GetPipelineStatusContext(repo, pipeline, workflow))
 
-	server.Config.Server.StatusContext = "ci/woodpecker"
+	server.Config.Server.StatusContext = "ci/cheetah"
 	server.Config.Server.StatusContextFormat = "{{ .context }}/{{ .event }}/{{ .workflow }}"
-	assert.EqualValues(t, "ci/woodpecker/pr/lint", GetPipelineStatusContext(repo, pipeline, workflow))
+	assert.EqualValues(t, "ci/cheetah/pr/lint", GetPipelineStatusContext(repo, pipeline, workflow))
 	pipeline.Event = model.EventPush
-	assert.EqualValues(t, "ci/woodpecker/push/lint", GetPipelineStatusContext(repo, pipeline, workflow))
+	assert.EqualValues(t, "ci/cheetah/push/lint", GetPipelineStatusContext(repo, pipeline, workflow))
 
 	server.Config.Server.StatusContext = "ci"
 	server.Config.Server.StatusContextFormat = "{{ .context }}:{{ .owner }}/{{ .repo }}:{{ .event }}:{{ .workflow }}"

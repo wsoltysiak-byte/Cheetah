@@ -256,7 +256,7 @@ const hasLogs = computed(
     // we do not have logs for skipped/canceled steps
     repo?.value && pipeline.value && step.value && step.value.state !== 'skipped' && step.value.state !== 'canceled',
 );
-const autoScroll = useStorage('woodpecker:log-auto-scroll', true);
+const autoScroll = useStorage('cheetah:log-auto-scroll', true);
 const showActions = ref(false);
 const ansiUp = ref(new AnsiUp());
 ansiUp.value.use_classes = true;

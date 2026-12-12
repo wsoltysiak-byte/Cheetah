@@ -26,21 +26,21 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/urfave/cli/v3"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server"
-	"go.woodpecker-ci.org/woodpecker/v3/server/cache"
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge"
-	forge_mocks "go.woodpecker-ci.org/woodpecker/v3/server/forge/mocks"
-	forge_types "go.woodpecker-ci.org/woodpecker/v3/server/forge/types"
-	"go.woodpecker-ci.org/woodpecker/v3/server/logging"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/pubsub/memory"
-	"go.woodpecker-ci.org/woodpecker/v3/server/queue"
-	server_rpc "go.woodpecker-ci.org/woodpecker/v3/server/rpc"
-	"go.woodpecker-ci.org/woodpecker/v3/server/scheduler"
-	"go.woodpecker-ci.org/woodpecker/v3/server/services"
-	"go.woodpecker-ci.org/woodpecker/v3/server/services/permissions"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store"
-	"go.woodpecker-ci.org/woodpecker/v3/shared/constant"
+	"github.com/wsoltysiak-byte/cheetah/v3/server"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/cache"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge"
+	forge_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/forge/mocks"
+	forge_types "github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/logging"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/pubsub/memory"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/queue"
+	server_rpc "github.com/wsoltysiak-byte/cheetah/v3/server/rpc"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/scheduler"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/services"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/services/permissions"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/constant"
 )
 
 const (
@@ -85,8 +85,8 @@ func (env *ServerEnv) DummyPipeline(event model.WebhookEvent) *model.Pipeline {
 //   - gRPC server on a random TCP port
 //
 // files must contain at least one entry. Single-workflow scenarios pass one
-// file named ".woodpecker.yaml"; multi-workflow scenarios pass multiple files
-// named ".woodpecker/foo.yaml" etc. The repo's Config path is set accordingly.
+// file named ".cheetah.yaml"; multi-workflow scenarios pass multiple files
+// named ".cheetah/foo.yaml" etc. The repo's Config path is set accordingly.
 //
 // All resources are cleaned up via t.Cleanup.
 func StartServer(ctx context.Context, t *testing.T, files []*forge_types.FileMeta) *ServerEnv {
@@ -175,7 +175,7 @@ func newTestManager(s store.Store, mockForge *forge_mocks.MockForge) (services.M
 	return services.NewManager(cmd, s, setupForge)
 }
 
-// startGRPCServer binds to a random TCP port and serves Woodpecker's gRPC
+// startGRPCServer binds to a random TCP port and serves Cheetah's gRPC
 // services via the shared server_rpc.Serve helper. A fresh prometheus.Registry
 // is passed so subtests don't collide on metric names.
 //

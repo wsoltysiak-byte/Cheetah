@@ -26,24 +26,24 @@ import (
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/peer"
 
-	"go.woodpecker-ci.org/woodpecker/v3/rpc/proto"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/rpc/proto"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
 )
 
-type WoodpeckerAuthServer struct {
-	proto.UnimplementedWoodpeckerAuthServer
+type CheetahAuthServer struct {
+	proto.UnimplementedCheetahAuthServer
 	jwtManager       *JWTManager
 	agentMasterToken string
 	store            store.Store
 }
 
-func NewWoodpeckerAuthServer(jwtManager *JWTManager, agentMasterToken string, store store.Store) *WoodpeckerAuthServer {
-	return &WoodpeckerAuthServer{jwtManager: jwtManager, agentMasterToken: agentMasterToken, store: store}
+func NewCheetahAuthServer(jwtManager *JWTManager, agentMasterToken string, store store.Store) *CheetahAuthServer {
+	return &CheetahAuthServer{jwtManager: jwtManager, agentMasterToken: agentMasterToken, store: store}
 }
 
-func (s *WoodpeckerAuthServer) Auth(ctx context.Context, req *proto.AuthRequest) (*proto.AuthResponse, error) {
+func (s *CheetahAuthServer) Auth(ctx context.Context, req *proto.AuthRequest) (*proto.AuthResponse, error) {
 	agent, err := s.getAgent(req.AgentId, req.AgentToken)
 	if err != nil {
 		logAuthFailure(ctx, err)
@@ -62,7 +62,7 @@ func (s *WoodpeckerAuthServer) Auth(ctx context.Context, req *proto.AuthRequest)
 	}, nil
 }
 
-func (s *WoodpeckerAuthServer) getAgent(agentID int64, agentToken string) (*model.Agent, error) {
+func (s *CheetahAuthServer) getAgent(agentID int64, agentToken string) (*model.Agent, error) {
 	// global agent secret auth
 	if s.agentMasterToken != "" {
 		isMaster := subtle.ConstantTimeCompare([]byte(agentToken), []byte(s.agentMasterToken)) == 1

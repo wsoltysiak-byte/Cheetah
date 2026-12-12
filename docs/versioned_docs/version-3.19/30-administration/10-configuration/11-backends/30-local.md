@@ -10,12 +10,12 @@ The local backend executes pipelines on the local system without any isolation.
 
 :::note
 Currently we do not support [services](../../../20-usage/60-services.md) for this backend.
-[Read more here](https://github.com/woodpecker-ci/woodpecker/issues/3095).
+[Read more here](https://github.com/wsoltysiak-byte/Cheetah/issues/3095).
 :::
 
 Since the commands run directly in the same context as the agent (same user, same
 filesystem), a malicious pipeline could be used to access the agent
-configuration especially the `WOODPECKER_AGENT_SECRET` variable.
+configuration especially the `CHEETAH_AGENT_SECRET` variable.
 
 It is recommended to use this backend only for private setup where the code and
 pipeline can be trusted. It should not be used in a public instance where
@@ -25,7 +25,7 @@ The local backend will use a random directory in `$TMPDIR` to store the cloned
 code and execute commands.
 
 In order to use this backend, you need to download (or build) the
-[agent](https://github.com/woodpecker-ci/woodpecker/releases/latest), configure it and run it on the host machine.
+[agent](https://github.com/wsoltysiak-byte/Cheetah/releases/latest), configure it and run it on the host machine.
 
 The local backend is supported on Windows, macOS, FreeBSD and OpenBSD; see [Supported platforms](../../05-installation/05-supported-platforms.md) for the full component and backend matrix.
 
@@ -36,7 +36,7 @@ The local backend is supported on Windows, macOS, FreeBSD and OpenBSD; see [Supp
 The `image` entrypoint is used to specify the shell, such as `bash` or `fish`, that is
 used to run the commands.
 
-```yaml title=".woodpecker.yaml"
+```yaml title=".cheetah.yaml"
 steps:
   - name: build
     image: bash
@@ -45,12 +45,12 @@ steps:
 
 By default, the shell executable is resolved using its name from `PATH`.
 The executable path can be overridden with an environment variable named
-`WOODPECKER_SHELL_PATH_<shell>`.
+`CHEETAH_SHELL_PATH_<shell>`.
 
 For example, to use Bash from a custom location:
 
 ```bash
-WOODPECKER_SHELL_PATH_bash=/custom/path/bash
+CHEETAH_SHELL_PATH_bash=/custom/path/bash
 ```
 
 ### Plugins
@@ -68,7 +68,7 @@ In the context of the local backend, plugins are simply executable binaries, whi
 
 ### BACKEND_LOCAL_TEMP_DIR
 
-- Name: `WOODPECKER_BACKEND_LOCAL_TEMP_DIR`
+- Name: `CHEETAH_BACKEND_LOCAL_TEMP_DIR`
 - Default: default temp directory
 
 Directory to create folders for workflows.

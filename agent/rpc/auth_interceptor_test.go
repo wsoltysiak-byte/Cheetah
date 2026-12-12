@@ -29,7 +29,7 @@ import (
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 
-	"go.woodpecker-ci.org/woodpecker/v3/rpc/proto"
+	"github.com/wsoltysiak-byte/cheetah/v3/rpc/proto"
 )
 
 type authClientFunc func(context.Context, *proto.AuthRequest, ...grpc.CallOption) (*proto.AuthResponse, error)
@@ -86,7 +86,7 @@ func TestAuthInterceptorRefreshesRejectedTokenForCallerRetry(t *testing.T) {
 	}
 
 	_, err := retryRPC(ctx, &client{connectionRetryTimeout: time.Second}, "test", func() (struct{}, error) {
-		err := interceptor.Unary()(ctx, "/proto.Woodpecker/Next", nil, nil, nil, invoker)
+		err := interceptor.Unary()(ctx, "/proto.Cheetah/Next", nil, nil, nil, invoker)
 		return struct{}{}, classifyRPCErr(ctx, err)
 	})
 
@@ -105,7 +105,7 @@ func TestAuthInterceptorPreservesErrors(t *testing.T) {
 		permissionErr := status.Error(codes.PermissionDenied, "denied")
 
 		err := interceptor.Unary()(
-			t.Context(), "/proto.Woodpecker/Next", nil, nil, nil,
+			t.Context(), "/proto.Cheetah/Next", nil, nil, nil,
 			func(context.Context, string, any, any, *grpc.ClientConn, ...grpc.CallOption) error {
 				return permissionErr
 			},
@@ -123,7 +123,7 @@ func TestAuthInterceptorPreservesErrors(t *testing.T) {
 		unauthenticatedErr := status.Error(codes.Unauthenticated, "expired token")
 
 		err := interceptor.Unary()(
-			t.Context(), "/proto.Woodpecker/Next", nil, nil, nil,
+			t.Context(), "/proto.Cheetah/Next", nil, nil, nil,
 			func(context.Context, string, any, any, *grpc.ClientConn, ...grpc.CallOption) error {
 				return unauthenticatedErr
 			},

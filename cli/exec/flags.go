@@ -22,29 +22,29 @@ import (
 
 var flags = []cli.Flag{
 	&cli.BoolFlag{
-		Sources: cli.EnvVars("WOODPECKER_LOCAL"),
+		Sources: cli.EnvVars("CHEETAH_LOCAL", "WOODPECKER_LOCAL"),
 		Name:    "local",
 		Usage:   "run from local directory",
 		Value:   true,
 	},
 	&cli.StringFlag{
-		Sources: cli.EnvVars("WOODPECKER_REPO_PATH"),
+		Sources: cli.EnvVars("CHEETAH_REPO_PATH", "WOODPECKER_REPO_PATH"),
 		Name:    "repo-path",
 		Usage:   "path to local repository",
 	},
 	&cli.StringFlag{
-		Sources: cli.EnvVars("WOODPECKER_METADATA_FILE"),
+		Sources: cli.EnvVars("CHEETAH_METADATA_FILE", "WOODPECKER_METADATA_FILE"),
 		Name:    "metadata-file",
-		Usage:   "path to pipeline metadata file (normally downloaded from UI). Parameters can be adjusted by applying additional cli flags. The metadata format is only expected to work with the same Woodpecker version it was downloaded from and is not intended to be portable between versions",
+		Usage:   "path to pipeline metadata file (normally downloaded from UI). Parameters can be adjusted by applying additional cli flags. The metadata format is only expected to work with the same Cheetah version it was downloaded from and is not intended to be portable between versions",
 	},
 	&cli.DurationFlag{
-		Sources: cli.EnvVars("WOODPECKER_TIMEOUT"),
+		Sources: cli.EnvVars("CHEETAH_TIMEOUT", "WOODPECKER_TIMEOUT"),
 		Name:    "timeout",
 		Usage:   "pipeline timeout",
 		Value:   time.Hour,
 	},
 	&cli.StringSliceFlag{
-		Sources: cli.EnvVars("WOODPECKER_VOLUMES"),
+		Sources: cli.EnvVars("CHEETAH_VOLUMES", "WOODPECKER_VOLUMES"),
 		Name:    "volumes",
 		Usage:   "pipeline volumes",
 		Config: cli.StringConfig{
@@ -52,7 +52,7 @@ var flags = []cli.Flag{
 		},
 	},
 	&cli.StringSliceFlag{
-		Sources: cli.EnvVars("WOODPECKER_NETWORKS"),
+		Sources: cli.EnvVars("CHEETAH_NETWORKS", "WOODPECKER_NETWORKS"),
 		Name:    "network",
 		Usage:   "external networks",
 		Config: cli.StringConfig{
@@ -60,7 +60,7 @@ var flags = []cli.Flag{
 		},
 	},
 	&cli.StringSliceFlag{
-		Sources: cli.EnvVars("WOODPECKER_PLUGINS_PRIVILEGED"),
+		Sources: cli.EnvVars("CHEETAH_PLUGINS_PRIVILEGED", "WOODPECKER_PLUGINS_PRIVILEGED"),
 		Name:    "plugins-privileged",
 		Usage:   "Allow plugins to run in privileged mode, if environment variable is defined but empty there will be none",
 		Config: cli.StringConfig{
@@ -68,18 +68,18 @@ var flags = []cli.Flag{
 		},
 	},
 	&cli.StringFlag{
-		Sources: cli.EnvVars("WOODPECKER_BACKEND"),
+		Sources: cli.EnvVars("CHEETAH_BACKEND", "WOODPECKER_BACKEND"),
 		Name:    "backend-engine",
 		Usage:   "backend engine to run pipelines on",
 		Value:   "auto-detect",
 	},
 	&cli.StringMapFlag{
-		Sources: cli.EnvVars("WOODPECKER_SECRETS"),
+		Sources: cli.EnvVars("CHEETAH_SECRETS", "WOODPECKER_SECRETS"),
 		Name:    "secrets",
 		Usage:   "map of secrets, ex. 'secret=\"val\",secret2=\"value2\"'",
 	},
 	&cli.StringFlag{
-		Sources: cli.EnvVars("WOODPECKER_SECRETS_FILE"),
+		Sources: cli.EnvVars("CHEETAH_SECRETS_FILE", "WOODPECKER_SECRETS_FILE"),
 		Name:    "secrets-file",
 		Usage:   "path to yaml file with secrets map",
 	},
@@ -88,17 +88,17 @@ var flags = []cli.Flag{
 	// backend options for pipeline compiler
 	//
 	&cli.StringFlag{
-		Sources: cli.EnvVars("WOODPECKER_BACKEND_NO_PROXY", "NO_PROXY", "no_proxy"),
+		Sources: cli.EnvVars("CHEETAH_BACKEND_NO_PROXY", "WOODPECKER_BACKEND_NO_PROXY", "NO_PROXY", "no_proxy"),
 		Usage:   "if set, pass the environment variable down as \"NO_PROXY\" to steps",
 		Name:    "backend-no-proxy",
 	},
 	&cli.StringFlag{
-		Sources: cli.EnvVars("WOODPECKER_BACKEND_HTTP_PROXY", "HTTP_PROXY", "http_proxy"),
+		Sources: cli.EnvVars("CHEETAH_BACKEND_HTTP_PROXY", "WOODPECKER_BACKEND_HTTP_PROXY", "HTTP_PROXY", "http_proxy"),
 		Usage:   "if set, pass the environment variable down as \"HTTP_PROXY\" to steps",
 		Name:    "backend-http-proxy",
 	},
 	&cli.StringFlag{
-		Sources: cli.EnvVars("WOODPECKER_BACKEND_HTTPS_PROXY", "HTTPS_PROXY", "https_proxy"),
+		Sources: cli.EnvVars("CHEETAH_BACKEND_HTTPS_PROXY", "WOODPECKER_BACKEND_HTTPS_PROXY", "HTTPS_PROXY", "https_proxy"),
 		Usage:   "if set, pass the environment variable down as \"HTTPS_PROXY\" to steps",
 		Name:    "backend-https-proxy",
 	},
@@ -114,7 +114,7 @@ var flags = []cli.Flag{
 	&cli.StringFlag{
 		Sources: cli.EnvVars("CI_WORKSPACE_BASE"),
 		Name:    "workspace-base",
-		Value:   "/woodpecker",
+		Value:   "/cheetah",
 	},
 	&cli.StringFlag{
 		Sources: cli.EnvVars("CI_WORKSPACE_PATH"),
@@ -153,13 +153,13 @@ var flags = []cli.Flag{
 		Sources: cli.EnvVars("CI_SYSTEM_NAME"),
 		Name:    "system-name",
 		Usage:   "Set the metadata environment variable \"CI_SYSTEM_NAME\".",
-		Value:   "woodpecker",
+		Value:   "cheetah",
 	},
 	&cli.StringFlag{
 		Sources: cli.EnvVars("CI_SYSTEM_URL"),
 		Name:    "system-url",
 		Usage:   "Set the metadata environment variable \"CI_SYSTEM_URL\".",
-		Value:   "https://github.com/woodpecker-ci/woodpecker",
+		Value:   "https://github.com/wsoltysiak-byte/Cheetah",
 	},
 	&cli.StringFlag{
 		Sources: cli.EnvVars("CI_REPO"),

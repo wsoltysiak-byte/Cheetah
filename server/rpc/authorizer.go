@@ -18,7 +18,7 @@
 //
 // Uses a two-token approach:
 //
-//  1. Agent Token (long-lived): Configured via WOODPECKER_AGENT_SECRET, used only for initial Auth() call
+//  1. Agent Token (long-lived): Configured via CHEETAH_AGENT_SECRET, used only for initial Auth() call
 //  2. JWT Access Token (short-lived, 1 hour): Obtained from Auth(), included in metadata["token"] for all service calls
 //
 // # Interceptor Architecture
@@ -28,7 +28,7 @@
 //  2. Verify signature and expiration
 //  3. Extract agent_id from JWT claims and store in context
 //
-// Auth endpoint (/proto.WoodpeckerAuth/Auth) bypasses validation to allow initial authentication.
+// Auth endpoint (/proto.CheetahAuth/Auth) bypasses validation to allow initial authentication.
 //
 // # Usage
 //
@@ -43,7 +43,7 @@
 //	// Client usage
 //	resp, _ := authClient.Auth(ctx, &proto.AuthRequest{AgentToken: "secret", AgentId: -1})
 //	ctx = metadata.AppendToOutgoingContext(ctx, "token", resp.AccessToken)
-//	workflow, _ := woodpeckerClient.Next(ctx, &proto.NextRequest{...})
+//	workflow, _ := cheetahClient.Next(ctx, &proto.NextRequest{...})
 package rpc
 
 import (
@@ -56,7 +56,7 @@ import (
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 
-	"go.woodpecker-ci.org/woodpecker/v3/rpc/proto"
+	"github.com/wsoltysiak-byte/cheetah/v3/rpc/proto"
 )
 
 // StreamContextWrapper wraps gRPC ServerStream to allow context modification.
@@ -120,10 +120,10 @@ func (a *Authorizer) UnaryInterceptor(ctx context.Context, req any, info *grpc.U
 }
 
 // authorize validates JWT and injects verified agent_id into the context.
-// Bypasses validation for /proto.WoodpeckerAuth/Auth endpoint.
+// Bypasses validation for /proto.CheetahAuth/Auth endpoint.
 func (a *Authorizer) authorize(ctx context.Context, fullMethod string) (context.Context, error) {
 	// bypass auth for token endpoint
-	if fullMethod == "/proto.WoodpeckerAuth/Auth" {
+	if fullMethod == "/proto.CheetahAuth/Auth" {
 		return ctx, nil
 	}
 

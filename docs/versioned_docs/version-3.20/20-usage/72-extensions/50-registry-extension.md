@@ -1,40 +1,40 @@
 # Registry extension
 
-Woodpecker uses the registry extension to get registry credentials. You can configure an HTTP endpoint in the repository settings in the extensions tab.
+Cheetah uses the registry extension to get registry credentials. You can configure an HTTP endpoint in the repository settings in the extensions tab.
 
 Using such an extension can be useful if you want to:
 
 - Centralize registry credential management
 - Use an external storage for credentials
-- Dynamically manage which credentials Woodpecker should use
+- Dynamically manage which credentials Cheetah should use
 
 ## Security
 
 :::warning
-As Woodpecker will pass private information like tokens and will execute the returned configuration, it is extremely important to secure the external extension. Therefore Woodpecker signs every request. Read more about it in the [security section](./index.md#security).
+As Cheetah will pass private information like tokens and will execute the returned configuration, it is extremely important to secure the external extension. Therefore Cheetah signs every request. Read more about it in the [security section](./index.md#security).
 :::
 
 ## Global configuration
 
-In addition to the ability to configure the extension per repository, you can also configure a global endpoint in the Woodpecker server configuration. This can be useful if you want to use the extension for all repositories. Be careful if
-you share your Woodpecker server with others as they will also use your registry extension.
+In addition to the ability to configure the extension per repository, you can also configure a global endpoint in the Cheetah server configuration. This can be useful if you want to use the extension for all repositories. Be careful if
+you share your Cheetah server with others as they will also use your registry extension.
 
 If both the global and the repo-level extension return credentials for a registry, it will use the credentials from the repo extension.
 
 ```ini title="Server"
-WOODPECKER_REGISTRY_EXTENSION_ENDPOINT=https://example.com/ciconfig
+CHEETAH_REGISTRY_EXTENSION_ENDPOINT=https://example.com/ciconfig
 ```
 
 ## How it works
 
-When a pipeline is triggered, Woodpecker will fetch the credentials from your service. As fallback, it uses the credentials configured directly in Woodpecker.
+When a pipeline is triggered, Cheetah will fetch the credentials from your service. As fallback, it uses the credentials configured directly in Cheetah.
 
 ### Request
 
 The extension receives an HTTP POST request with the following JSON payload:
 
 :::info
-The `netrc` field is only included in the request when the global `WOODPECKER_REGISTRY_EXTENSION_NETRC` is set to `true` (default: `false`) or the per-repo "Send netrc credentials" is checked.
+The `netrc` field is only included in the request when the global `CHEETAH_REGISTRY_EXTENSION_NETRC` is set to `true` (default: `false`) or the per-repo "Send netrc credentials" is checked.
 :::
 
 ```ts
@@ -47,9 +47,9 @@ class Request {
 
 Checkout the following models for more information:
 
-- [repo model](https://github.com/woodpecker-ci/woodpecker/blob/main/server/model/repo.go)
-- [pipeline model](https://github.com/woodpecker-ci/woodpecker/blob/main/server/model/pipeline.go)
-- [netrc model](https://github.com/woodpecker-ci/woodpecker/blob/main/server/model/netrc.go)
+- [repo model](https://github.com/wsoltysiak-byte/Cheetah/blob/main/server/model/repo.go)
+- [pipeline model](https://github.com/wsoltysiak-byte/Cheetah/blob/main/server/model/pipeline.go)
+- [netrc model](https://github.com/wsoltysiak-byte/Cheetah/blob/main/server/model/netrc.go)
 
 :::tip
 The `netrc` data is pretty powerful as it contains credentials to access the repository. You can use this to clone the repository or even use the forge (Github or Gitlab, ...) API to get more information about the repository.
@@ -67,7 +67,7 @@ Example request:
     "uid": "",
     "user_id": 0,
     "namespace": "",
-    "name": "woodpecker-test-pipeline",
+    "name": "cheetah-test-pipeline",
     "slug": "",
     "scm": "git",
     "git_http_url": "",
@@ -104,7 +104,7 @@ Example request:
     "event": "push",
     "finished_at": 0,
     "id": 0,
-    "link_url": "https://myforge.com/myUser/woodpecker-testpipe/commit/2fff90f8d288a4640e90f05049fe30e61a14fd50",
+    "link_url": "https://myforge.com/myUser/cheetah-testpipe/commit/2fff90f8d288a4640e90f05049fe30e61a14fd50",
     "message": "test old config\n",
     "number": 0,
     "parent": 0,
@@ -132,7 +132,7 @@ Example request:
 
 ### Response
 
-The extension should respond with a JSON payload containing the new configuration files in Woodpecker's official YAML format.
+The extension should respond with a JSON payload containing the new configuration files in Cheetah's official YAML format.
 If the extension wants to keep the existing configuration files, it can respond with HTTP status `204 No Content`.
 
 ```ts
@@ -152,7 +152,7 @@ Example response:
   "registries": [
     {
       "address": "docker.io",
-      "username": "woodpecker-bot",
+      "username": "cheetah-bot",
       "password": "your-pass-word-123"
     }
   ]

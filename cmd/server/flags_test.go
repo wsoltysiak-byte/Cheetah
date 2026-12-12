@@ -24,19 +24,19 @@ import (
 
 func TestDatasourceDefaultValue(t *testing.T) {
 	t.Run("outside container", func(t *testing.T) {
-		unsetEnvForTest(t, "WOODPECKER_IN_CONTAINER")
-		assert.Equal(t, "woodpecker.sqlite", datasourceDefaultValue())
+		unsetEnvForTest(t, "CHEETAH_IN_CONTAINER")
+		assert.Equal(t, "cheetah.sqlite", datasourceDefaultValue())
 	})
 
 	t.Run("inside container", func(t *testing.T) {
-		t.Setenv("WOODPECKER_IN_CONTAINER", "true")
-		assert.Equal(t, "/var/lib/woodpecker/woodpecker.sqlite", datasourceDefaultValue())
+		t.Setenv("CHEETAH_IN_CONTAINER", "true")
+		assert.Equal(t, "/var/lib/cheetah/cheetah.sqlite", datasourceDefaultValue())
 	})
 
 	t.Run("inside container with empty value still counts as set", func(t *testing.T) {
 		// LookupEnv reports an empty-but-present var as found
-		t.Setenv("WOODPECKER_IN_CONTAINER", "")
-		assert.Equal(t, "/var/lib/woodpecker/woodpecker.sqlite", datasourceDefaultValue())
+		t.Setenv("CHEETAH_IN_CONTAINER", "")
+		assert.Equal(t, "/var/lib/cheetah/cheetah.sqlite", datasourceDefaultValue())
 	})
 }
 

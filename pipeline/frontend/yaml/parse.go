@@ -17,7 +17,7 @@ package yaml
 import (
 	"codeberg.org/6543/xyaml/v2"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/yaml/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/types"
 )
 
 const (
@@ -35,7 +35,7 @@ func ParseBytes(b []byte) (*types.Workflow, error) {
 	return out, nil
 }
 
-// Unmarshal resolves YAML sequence merges with Woodpecker's supported maximum
+// Unmarshal resolves YAML sequence merges with Cheetah's supported maximum
 // nesting depth before unmarshalling into out.
 func Unmarshal(b []byte, out any) error {
 	return xyaml.NewParser(xyaml.WithDepth(maxMergeDepth)).Unmarshal(b, out)

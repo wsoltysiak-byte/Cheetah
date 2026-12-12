@@ -18,8 +18,8 @@ package model
 import (
 	"fmt"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/errors"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/metadata"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/errors"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"
 )
 
 type Pipeline struct {
@@ -59,7 +59,7 @@ type Pipeline struct {
 	SelectedWorkflow     string                  `json:"selected_workflow,omitempty" xorm:"selected_workflow"` // only run this workflow and its hard dependencies
 	Version              string                  `json:"version"                     xorm:"'version'"`
 
-	// Ongoing Work: https://github.com/woodpecker-ci/woodpecker/pull/4626
+	// Ongoing Work: https://github.com/wsoltysiak-byte/Cheetah/pull/4626
 	// // New
 	Release  *Release `json:"release,omitempty"   xorm:"json 'release'"`
 	TagTitle string   `json:"tag_title,omitempty" xorm:"tag_title"`

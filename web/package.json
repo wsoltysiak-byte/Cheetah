@@ -1,6 +1,6 @@
 {
-  "name": "woodpecker-ci",
-  "author": "Woodpecker CI",
+  "name": "cheetah-ci",
+  "author": "Cheetah CI",
   "version": "0.0.0",
   "license": "Apache-2.0",
   "packageManager": "pnpm@12.26.0",

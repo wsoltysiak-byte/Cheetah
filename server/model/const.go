@@ -51,7 +51,7 @@ func (s WebhookEvent) Validate() error {
 	}
 }
 
-// StatusValue represent pipeline states woodpecker know.
+// StatusValue represent pipeline states cheetah know.
 type StatusValue string //	@name	StatusValue
 
 const (
@@ -79,7 +79,7 @@ func (s StatusValue) Validate() error {
 	}
 }
 
-// RepoVisibility represent to what state a repo in woodpecker is visible to others.
+// RepoVisibility represent to what state a repo in cheetah is visible to others.
 type RepoVisibility string //	@name	RepoVisibility
 
 const (

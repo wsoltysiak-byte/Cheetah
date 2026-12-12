@@ -13,7 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"go.yaml.in/yaml/v4"
 
-	"go.woodpecker-ci.org/woodpecker/v3/shared/optional"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/optional"
 )
 
 type testSerializationStruct struct {

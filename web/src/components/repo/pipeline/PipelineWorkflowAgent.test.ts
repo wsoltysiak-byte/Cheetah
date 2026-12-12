@@ -70,21 +70,21 @@ enableAutoUnmount(afterEach);
 
 beforeEach(() => {
   vi.clearAllMocks();
-  window.WOODPECKER_USER = { id: 1, login: 'admin', admin: true, org_id: 1 } as User;
-  window.WOODPECKER_USER_REGISTERED_AGENTS = true;
+  window.CHEETAH_USER = { id: 1, login: 'admin', admin: true, org_id: 1 } as User;
+  window.CHEETAH_USER_REGISTERED_AGENTS = true;
   getWorkflowAgent.mockResolvedValue(makeAgent());
   getOrgPermissions.mockResolvedValue({ member: false, admin: false });
 });
 
 afterEach(() => {
-  window.WOODPECKER_USER = undefined;
-  window.WOODPECKER_USER_REGISTERED_AGENTS = undefined;
+  window.CHEETAH_USER = undefined;
+  window.CHEETAH_USER_REGISTERED_AGENTS = undefined;
 });
 
 describe('pipelineWorkflowAgent', () => {
   describe('permissions', () => {
     it('grays out the icon for anonymous users without asking the server', async () => {
-      window.WOODPECKER_USER = undefined;
+      window.CHEETAH_USER = undefined;
       const wrapper = mountAgent();
       await flushPromises();
 
@@ -94,7 +94,7 @@ describe('pipelineWorkflowAgent', () => {
     });
 
     it('shows the agent to every logged in user', async () => {
-      window.WOODPECKER_USER = { id: 2, login: 'dev', admin: false } as User;
+      window.CHEETAH_USER = { id: 2, login: 'dev', admin: false } as User;
       getWorkflowAgent.mockResolvedValue(makeAgent({ org_id: 6, name: 'other-org-builder' }));
       const wrapper = mountAgent();
       await flushPromises();
@@ -325,7 +325,7 @@ describe('pipelineWorkflowAgent', () => {
       [5, true],
       [5, false],
     ] as const)('links agent org %i to admin settings when user registration is %s', async (orgId, registration) => {
-      window.WOODPECKER_USER_REGISTERED_AGENTS = registration;
+      window.CHEETAH_USER_REGISTERED_AGENTS = registration;
       const wrapper = await openPopover(makeAgent({ org_id: orgId }));
 
       expect(agentLink(wrapper).props('to')).toStrictEqual({ name: 'admin-settings-agents', query: { agent: 3 } });
@@ -335,7 +335,7 @@ describe('pipelineWorkflowAgent', () => {
     });
 
     it('does not link a global agent for other users', async () => {
-      window.WOODPECKER_USER = { id: 2, login: 'dev', admin: false, org_id: 2 } as User;
+      window.CHEETAH_USER = { id: 2, login: 'dev', admin: false, org_id: 2 } as User;
       const wrapper = await openPopover(makeAgent());
 
       expect(agentLink(wrapper).exists()).toBe(false);
@@ -343,7 +343,7 @@ describe('pipelineWorkflowAgent', () => {
     });
 
     it('links an org agent to the org agents settings for org admins', async () => {
-      window.WOODPECKER_USER = { id: 2, login: 'dev', admin: false, org_id: 2 } as User;
+      window.CHEETAH_USER = { id: 2, login: 'dev', admin: false, org_id: 2 } as User;
       getOrgPermissions.mockResolvedValue({ member: true, admin: true });
       const wrapper = await openPopover(makeAgent({ org_id: 5 }));
 
@@ -357,7 +357,7 @@ describe('pipelineWorkflowAgent', () => {
     });
 
     it('does not link an org agent for org members without admin', async () => {
-      window.WOODPECKER_USER = { id: 2, login: 'dev', admin: false, org_id: 2 } as User;
+      window.CHEETAH_USER = { id: 2, login: 'dev', admin: false, org_id: 2 } as User;
       getOrgPermissions.mockResolvedValue({ member: true, admin: false });
       const wrapper = await openPopover(makeAgent({ org_id: 5 }));
 
@@ -365,7 +365,7 @@ describe('pipelineWorkflowAgent', () => {
     });
 
     it('links an agent of the own user org to the user agents settings', async () => {
-      window.WOODPECKER_USER = { id: 2, login: 'dev', admin: false, org_id: 2 } as User;
+      window.CHEETAH_USER = { id: 2, login: 'dev', admin: false, org_id: 2 } as User;
       const wrapper = await openPopover(makeAgent({ org_id: 2 }));
 
       expect(getOrgPermissions).not.toHaveBeenCalled();
@@ -373,8 +373,8 @@ describe('pipelineWorkflowAgent', () => {
     });
 
     it('does not link org or user agents when user agent registration is disabled, like the settings tabs', async () => {
-      window.WOODPECKER_USER = { id: 2, login: 'dev', admin: false, org_id: 2 } as User;
-      window.WOODPECKER_USER_REGISTERED_AGENTS = false;
+      window.CHEETAH_USER = { id: 2, login: 'dev', admin: false, org_id: 2 } as User;
+      window.CHEETAH_USER_REGISTERED_AGENTS = false;
       getOrgPermissions.mockResolvedValue({ member: true, admin: true });
       const wrapper = await openPopover(makeAgent({ org_id: 2 }));
       expect(agentLink(wrapper).exists()).toBe(false);

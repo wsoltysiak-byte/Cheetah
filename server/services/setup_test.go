@@ -23,11 +23,11 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/urfave/cli/v3"
 
-	forge_mocks "go.woodpecker-ci.org/woodpecker/v3/server/forge/mocks"
-	forge_types "go.woodpecker-ci.org/woodpecker/v3/server/forge/types"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	store_mocks "go.woodpecker-ci.org/woodpecker/v3/server/store/mocks"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store/types"
+	forge_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/forge/mocks"
+	forge_types "github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	store_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/store/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
 )
 
 // TestSetupForgeServiceKeepsOrgs ensures the allowed orgs of the forge
@@ -271,11 +271,11 @@ func TestSetupConfigService(t *testing.T) {
 	}
 
 	_, err := setupConfigService(command(&cli.UintFlag{Name: "forge-retry"}, &cli.StringFlag{Name: "config-extension-endpoint"}, &cli.BoolFlag{Name: "config-extension-exclusive"}), nil)
-	assert.EqualError(t, err, "WOODPECKER_FORGE_RETRY can not be 0")
+	assert.EqualError(t, err, "CHEETAH_FORGE_RETRY can not be 0")
 
 	server := extensionServer(t)
 	client := testClient(t)
-	forgeConfigs := []*forge_types.FileMeta{{Name: ".woodpecker.yaml", Data: []byte("steps: [forge]")}}
+	forgeConfigs := []*forge_types.FileMeta{{Name: ".cheetah.yaml", Data: []byte("steps: [forge]")}}
 	extensionConfigs := []*forge_types.FileMeta{{Name: "extension.yaml", Data: []byte("steps: []")}}
 
 	newForge := func(t *testing.T, calls int) *forge_mocks.MockForge {
@@ -305,7 +305,7 @@ func TestSetupConfigService(t *testing.T) {
 			), client)
 			require.NoError(t, err)
 
-			configs, err := service.Fetch(t.Context(), newForge(t, tc.forgeCalls), &model.User{}, &model.Repo{Config: ".woodpecker.yaml"}, &model.Pipeline{}, nil, false)
+			configs, err := service.Fetch(t.Context(), newForge(t, tc.forgeCalls), &model.User{}, &model.Repo{Config: ".cheetah.yaml"}, &model.Pipeline{}, nil, false)
 			require.NoError(t, err)
 			assert.Equal(t, tc.want, configs)
 		})

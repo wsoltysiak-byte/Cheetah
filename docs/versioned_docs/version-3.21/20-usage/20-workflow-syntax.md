@@ -51,7 +51,7 @@ steps:
 
 ## Skip Commits
 
-Woodpecker gives the ability to skip individual commits by adding `[SKIP CI]` or `[CI SKIP]` to the commit message. Note this is case-insensitive.
+Cheetah gives the ability to skip individual commits by adding `[SKIP CI]` or `[CI SKIP]` to the commit message. Note this is case-insensitive.
 
 ```bash
 git commit -m "updated README [CI SKIP]"
@@ -74,10 +74,10 @@ The associated commit is checked out with git to a workspace which is mounted to
 
 ### File changes are incremental
 
-- Woodpecker clones the source code in the beginning of the workflow
+- Cheetah clones the source code in the beginning of the workflow
 - Changes to files are persisted through steps as the same volume is mounted to all steps
 
-```yaml title=".woodpecker.yaml"
+```yaml title=".cheetah.yaml"
 steps:
   - name: build
     image: debian
@@ -91,7 +91,7 @@ steps:
 
 ### `image`
 
-Woodpecker pulls the defined image and uses it as environment to execute the workflow step commands, for plugins and for service containers.
+Cheetah pulls the defined image and uses it as environment to execute the workflow step commands, for plugins and for service containers.
 
 When using the `local` backend, the `image` entry is used to specify the shell, such as Bash or Fish, that is used to run the commands.
 
@@ -111,7 +111,7 @@ When using the `local` backend, the `image` entry is used to specify the shell, 
 +    image: mysql
 ```
 
-Woodpecker supports any valid Docker image from any Docker registry:
+Cheetah supports any valid Docker image from any Docker registry:
 
 ```yaml
 image: golang
@@ -125,7 +125,7 @@ Learn more how you can use images from [different registries](./41-registries.md
 
 ### `pull`
 
-By default, Woodpecker does not automatically upgrade container images and only pulls them when they are not already present.
+By default, Cheetah does not automatically upgrade container images and only pulls them when they are not already present.
 
 To always pull the latest image when updates are available, use the `pull` option:
 
@@ -178,13 +178,13 @@ You can also use a custom shell with `CI_SCRIPT` (Base64-encoded) if you set `co
 
 ### `environment`
 
-Woodpecker provides the ability to pass environment variables to individual steps.
+Cheetah provides the ability to pass environment variables to individual steps.
 
 For more details, check the [environment docs](./50-environment.md).
 
 ### `failure`
 
-Some of the steps may be allowed to fail without causing the whole workflow and therefore pipeline to report a failure (e.g., a step executing a linting check). To enable this, add `failure: ignore` to your step. If Woodpecker encounters an error while executing the step, it will report it as failed but still executes the next steps of the workflow, if any, without affecting the status of the workflow.
+Some of the steps may be allowed to fail without causing the whole workflow and therefore pipeline to report a failure (e.g., a step executing a linting check). To enable this, add `failure: ignore` to your step. If Cheetah encounters an error while executing the step, it will report it as failed but still executes the next steps of the workflow, if any, without affecting the status of the workflow.
 
 ```diff
  steps:
@@ -200,7 +200,7 @@ If you would like to cancel the full pipeline once the step fails, you can set `
 
 ### `when` - Conditional Execution
 
-Woodpecker supports defining a list of conditions for a step by using a `when` block. If at least one of the conditions in the `when` block evaluate to true the step is executed, otherwise it is skipped. A condition is evaluated to true if _all_ sub-conditions are true.
+Cheetah supports defining a list of conditions for a step by using a `when` block. If at least one of the conditions in the `when` block evaluate to true the step is executed, otherwise it is skipped. A condition is evaluated to true if _all_ sub-conditions are true.
 A condition can be a check like:
 
 ```diff
@@ -289,7 +289,7 @@ The available events are:
 - `pull_request_metadata`: triggered when a pull request metadata has changed (e.g. title, body, label, milestone, ...).
 - `tag`: triggered when a tag is pushed.
 - `release`: triggered when a release, pre-release or draft is created. (You can apply further filters using [evaluate](#evaluate) with [environment variables](./50-environment.md#built-in-environment-variables).)
-- `deployment`: triggered when a deployment is created in the repository. (This event can be triggered from Woodpecker directly. GitHub also supports webhook triggers.)
+- `deployment`: triggered when a deployment is created in the repository. (This event can be triggered from Cheetah directly. GitHub also supports webhook triggers.)
 - `cron`: triggered when a cron job is executed.
 - `manual`: triggered when a user manually triggers a pipeline.
 
@@ -404,11 +404,11 @@ when:
 
 #### `instance`
 
-Execute a step only on a certain Woodpecker instance matching the specified hostname:
+Execute a step only on a certain Cheetah instance matching the specified hostname:
 
 ```yaml
 when:
-  - instance: stage.woodpecker.company.com
+  - instance: stage.cheetah.company.com
 ```
 
 #### `path`
@@ -433,7 +433,7 @@ For pipelines without file changes (empty commits), you can use `on_empty` to se
 ```yaml
 when:
   - path:
-      include: ['.woodpecker/*.yaml', '*.ini']
+      include: ['.cheetah/*.yaml', '*.ini']
       exclude: ['*.md', 'docs/**']
       ignore_message: '[ALL]'
       on_empty: true
@@ -456,11 +456,11 @@ when:
   - evaluate: 'CI_PIPELINE_EVENT == "push" && CI_REPO == "owner/repo" && CI_COMMIT_BRANCH == CI_REPO_DEFAULT_BRANCH'
 ```
 
-Run on commits created by user `woodpecker-ci`:
+Run on commits created by user `cheetah-ci`:
 
 ```yaml
 when:
-  - evaluate: 'CI_COMMIT_AUTHOR == "woodpecker-ci"'
+  - evaluate: 'CI_COMMIT_AUTHOR == "cheetah-ci"'
 ```
 
 Skip all commits containing `please ignore me` in the commit message:
@@ -528,13 +528,13 @@ As soon as one step uses `depends_on`, steps are looked up by name, so all step 
 
 ### `volumes`
 
-Woodpecker gives the ability to define Docker volumes in the YAML. You can use this parameter to mount files or folders on the host machine into your containers.
+Cheetah gives the ability to define Docker volumes in the YAML. You can use this parameter to mount files or folders on the host machine into your containers.
 
 For more details check the [volumes docs](./70-volumes.md).
 
 ### `detach`
 
-Woodpecker gives the ability to detach steps to run them in background until the workflow finishes.
+Cheetah gives the ability to detach steps to run them in background until the workflow finishes.
 
 For more details check the [service docs](./60-services.md#detachment).
 
@@ -553,15 +553,15 @@ Further details can be found in the documentation of the used backend:
 
 ## `services`
 
-Woodpecker can provide service containers. They can for example be used to run databases or cache containers during the execution of workflow.
+Cheetah can provide service containers. They can for example be used to run databases or cache containers during the execution of workflow.
 
 For more details check the [services docs](./60-services.md).
 
 ## `workspace`
 
 The workspace defines the shared volume and working directory shared by all workflow steps.
-The default workspace base is `/woodpecker` and the path is extended with the repository URL (`src/{url-without-schema}`).
-So an example would be `/woodpecker/src/github.com/octocat/hello-world`.
+The default workspace base is `/cheetah` and the path is extended with the repository URL (`src/{url-without-schema}`).
+So an example would be `/cheetah/src/github.com/octocat/hello-world`.
 
 The workspace can be customized using the workspace block in the YAML file:
 
@@ -579,7 +579,7 @@ The workspace can be customized using the workspace block in the YAML file:
 ```
 
 :::note
-Plugins will always have the workspace base at `/woodpecker`
+Plugins will always have the workspace base at `/cheetah`
 :::
 
 The base attribute defines a shared base volume available to all steps. This ensures your source code, dependencies and compiled binaries are persisted and shared between steps.
@@ -629,7 +629,7 @@ git clone https://github.com/octocat/hello-world \
 
 <!-- markdownlint-enable no-duplicate-heading -->
 
-Woodpecker has integrated support for matrix builds. Woodpecker executes a separate build task for each combination in the matrix, allowing you to build and test a single commit against multiple configurations.
+Cheetah has integrated support for matrix builds. Cheetah executes a separate build task for each combination in the matrix, allowing you to build and test a single commit against multiple configurations.
 
 For more details check the [matrix build docs](./30-matrix-workflows.md).
 
@@ -645,7 +645,7 @@ Workflow labels with an empty value are ignored.
 By default, each workflow has at least the label `repo=your-user/your-repo-name`. If you have set the [platform attribute](#platform) for your workflow, it will also have a label such as `platform=your-os/your-arch`.
 
 :::warning
-Labels with the `woodpecker-ci.org` prefix are managed by Woodpecker and cannot be set as part of the pipeline definition.
+Labels with the `wsoltysiak-byte.github.io` prefix are managed by Cheetah and cannot be set as part of the pipeline definition.
 :::
 
 You can add additional labels as a key value map:
@@ -671,7 +671,7 @@ Have a look at the official [go docs](https://go.dev/doc/install/source) for the
 
 Example:
 
-Assuming we have two agents, one `linux/arm` and one `linux/amd64`. Previously this workflow would have executed on **either agent**, as Woodpecker is not fussy about where it runs the workflows. By setting the following option it will only be executed on an agent with the platform `linux/arm64`.
+Assuming we have two agents, one `linux/arm` and one `linux/amd64`. Previously this workflow would have executed on **either agent**, as Cheetah is not fussy about where it runs the workflows. By setting the following option it will only be executed on an agent with the platform `linux/arm64`.
 
 ```diff
 +labels:
@@ -683,15 +683,15 @@ Assuming we have two agents, one `linux/arm` and one `linux/amd64`. Previously t
 
 ## `variables`
 
-Woodpecker supports using [YAML anchors & aliases](https://yaml.org/spec/1.2.2/#3222-anchors-and-aliases) as variables in the workflow configuration.
+Cheetah supports using [YAML anchors & aliases](https://yaml.org/spec/1.2.2/#3222-anchors-and-aliases) as variables in the workflow configuration.
 
 For more details and examples check the [Advanced usage docs](./90-advanced-usage.md)
 
 ## `clone`
 
-Woodpecker automatically configures a default clone step if it is not explicitly defined.
-If you are using the `local` backend, the [plugin-git](https://github.com/woodpecker-ci/plugin-git) binary from your `$PATH` is used for the default clone step.
-If it is not in your `$PATH`, the agent downloads the release set by [`WOODPECKER_BACKEND_LOCAL_PLUGIN_GIT_VERSION`](../30-administration/10-configuration/11-backends/30-local.md#backend_local_plugin_git_version).
+Cheetah automatically configures a default clone step if it is not explicitly defined.
+If you are using the `local` backend, the [plugin-git](https://github.com/wsoltysiak-byte/Cheetah) binary from your `$PATH` is used for the default clone step.
+If it is not in your `$PATH`, the agent downloads the release set by [`CHEETAH_BACKEND_LOCAL_PLUGIN_GIT_VERSION`](../30-administration/10-configuration/11-backends/30-local.md#backend_local_plugin_git_version).
 You can also write a manual clone step.
 
 You can manually configure the clone step in your workflow to customize it:
@@ -739,7 +739,7 @@ To use the credentials used to clone the repository to clone its submodules, upd
 +url = https://github.com/octocat/my-module.git
 ```
 
-To use the ssh git url in `.gitmodules` for users cloning with ssh, and also use the https url in Woodpecker, add `submodule_override`:
+To use the ssh git url in `.gitmodules` for users cloning with ssh, and also use the https url in Cheetah, add `submodule_override`:
 
 ```diff
  clone:
@@ -760,7 +760,7 @@ steps:
 The default clone step is executed as `root` to ensure that the workspace directory can be accessed by any user (`0777`). This is necessary to allow rootless step containers to write to the workspace directory. If a rootless step container is used with `skip_clone`, the user must ensure a suitable workspace directory that can be accessed by the unprivileged container use, e.g. `/tmp`.
 :::
 
-By default Woodpecker is automatically adding a clone step. This clone step can be configured by the [clone](#clone) property. If you do not need a `clone` step at all you can skip it using:
+By default Cheetah is automatically adding a clone step. This clone step can be configured by the [clone](#clone) property. If you do not need a `clone` step at all you can skip it using:
 
 ```yaml
 skip_clone: true
@@ -768,7 +768,7 @@ skip_clone: true
 
 ## `when` - Global workflow conditions
 
-Woodpecker gives the ability to skip whole workflows ([not just steps](#when---conditional-execution)) based on certain conditions by a `when` block.
+Cheetah gives the ability to skip whole workflows ([not just steps](#when---conditional-execution)) based on certain conditions by a `when` block.
 If all conditions in the `when` block evaluate to true the workflow is executed, otherwise it is not included in the pipeline.
 Other workflows that have a `depends_on` referencing a skipped workflow will also be excluded.
 Use [`optional: true` on a dependency](./25-workflows.md#optional-dependencies) if you want it to be ignored when the referenced workflow is not part of the pipeline.
@@ -794,7 +794,7 @@ The workflow now triggers on `main`, but also if the target branch of a pull req
 
 <!-- markdownlint-enable no-duplicate-heading -->
 
-Woodpecker supports to define multiple workflows for a repository. Those workflows will run independent from each other. To depend them on each other you can use the [`depends_on`](./25-workflows.md#flow-control) keyword.
+Cheetah supports to define multiple workflows for a repository. Those workflows will run independent from each other. To depend them on each other you can use the [`depends_on`](./25-workflows.md#flow-control) keyword.
 
 ### Optional dependencies in `depends_on`
 
@@ -834,7 +834,7 @@ steps:
 
 ## Privileged mode
 
-Woodpecker gives the ability to configure privileged mode in the YAML. You can use this parameter to launch containers with escalated capabilities.
+Cheetah gives the ability to configure privileged mode in the YAML. You can use this parameter to launch containers with escalated capabilities.
 
 :::info
 Privileged mode is only available to trusted repositories and for security reasons should only be used in private environments. See [project settings](./75-project-settings.md#trusted) to enable trusted mode. Also see [security boundaries](./17-security-boundaries.md#trusted-repositories).

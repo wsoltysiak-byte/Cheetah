@@ -22,10 +22,10 @@ import (
 	"sync"
 	"time"
 
-	backend_types "go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/types"
-	pipeline_errors "go.woodpecker-ci.org/woodpecker/v3/pipeline/errors"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/metadata"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/state"
+	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
+	pipeline_errors "github.com/wsoltysiak-byte/cheetah/v3/pipeline/errors"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/state"
 )
 
 // executeStep is the single entry point called per step from runStage.

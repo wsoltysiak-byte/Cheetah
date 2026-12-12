@@ -28,19 +28,19 @@ import (
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/peer"
 
-	"go.woodpecker-ci.org/woodpecker/v3/rpc/proto"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	store_mocks "go.woodpecker-ci.org/woodpecker/v3/server/store/mocks"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/rpc/proto"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	store_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/store/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
 )
 
-// newAuthServer is a test helper that wires up a WoodpeckerAuthServer with the
+// newAuthServer is a test helper that wires up a CheetahAuthServer with the
 // given master token and a mock store, then returns both so tests can set
 // expectations before calling Auth / getAgent.
-func newAuthServer(t *testing.T, masterToken string, store *store_mocks.MockStore) *WoodpeckerAuthServer {
+func newAuthServer(t *testing.T, masterToken string, store *store_mocks.MockStore) *CheetahAuthServer {
 	t.Helper()
 	jwtManager := NewJWTManager("test-secret")
-	return NewWoodpeckerAuthServer(jwtManager, masterToken, store)
+	return NewCheetahAuthServer(jwtManager, masterToken, store)
 }
 
 func TestAuth(t *testing.T) {

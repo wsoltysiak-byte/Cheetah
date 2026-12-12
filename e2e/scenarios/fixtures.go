@@ -25,8 +25,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	forge_types "go.woodpecker-ci.org/woodpecker/v3/server/forge/types"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
+	forge_types "github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
 //go:embed fixtures/*.yaml fixtures/*.json fixtures/*/*.yaml fixtures/*/*.json
@@ -64,9 +64,9 @@ type Scenario struct {
 	ExpectedWorkflows []ExpectedWorkflow `json:"expected_workflows"`
 
 	// Files is the set of workflow YAML files served by the mock forge.
-	// Single-workflow: one entry named ".woodpecker.yaml".
+	// Single-workflow: one entry named ".cheetah.yaml".
 	// Multi-workflow:  one entry per file in the fixtures subdirectory,
-	//                  with paths like ".woodpecker/workflow-a.yaml".
+	//                  with paths like ".cheetah/workflow-a.yaml".
 	// Populated by LoadScenarios — not present in the JSON.
 	Files []*forge_types.FileMeta `json:"-"`
 }
@@ -137,10 +137,10 @@ func LoadScenarios(t *testing.T) []Scenario {
 		yamlData, ok := yamlByStem[stem]
 		require.True(t, ok, "missing %s.yaml for %s.json", stem, stem)
 
-		// Single-workflow: serve as ".woodpecker.yaml" so the config service
+		// Single-workflow: serve as ".cheetah.yaml" so the config service
 		// calls File() and gets back the YAML directly.
 		s.Files = []*forge_types.FileMeta{
-			{Name: ".woodpecker.yaml", Data: yamlData},
+			{Name: ".cheetah.yaml", Data: yamlData},
 		}
 
 		s.check(t, stem+".json")
@@ -176,9 +176,9 @@ func loadMultiWorkflowScenario(t *testing.T, dirName string) Scenario {
 		case name == "scenario.json":
 			require.NoError(t, json.Unmarshal(data, &s), "parse %s/scenario.json", dirName)
 		case strings.HasSuffix(name, ".yaml"):
-			// Serve under .woodpecker/<filename> so Dir() returns them.
+			// Serve under .cheetah/<filename> so Dir() returns them.
 			files = append(files, &forge_types.FileMeta{
-				Name: ".woodpecker/" + name,
+				Name: ".cheetah/" + name,
 				Data: data,
 			})
 		}

@@ -21,10 +21,10 @@ import (
 
 	"github.com/rs/zerolog"
 
-	pipeline_errors "go.woodpecker-ci.org/woodpecker/v3/pipeline/errors"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/state"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/tracing"
-	"go.woodpecker-ci.org/woodpecker/v3/rpc"
+	pipeline_errors "github.com/wsoltysiak-byte/cheetah/v3/pipeline/errors"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/state"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/tracing"
+	"github.com/wsoltysiak-byte/cheetah/v3/rpc"
 )
 
 func (r *Runner) createTracer(ctxMeta context.Context, logger zerolog.Logger, workflow *rpc.Workflow) tracing.TraceFunc {

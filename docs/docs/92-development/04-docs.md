@@ -10,7 +10,7 @@ cd docs/
 pnpm install
 
 # build plugins used by the docs
-pnpm build:woodpecker-plugins
+pnpm build:cheetah-plugins
 
 # start docs with hot-reloading, so you can change the docs and directly see the changes in the browser without reloading it manually
 pnpm start
@@ -29,7 +29,7 @@ The folder `docs/docs/` contains the documentation of the upcoming version (`nex
 
 ### Creating a new version
 
-The snapshot of a new version is created by a release manager in a dedicated pull request, right before the new version of Woodpecker gets released:
+The snapshot of a new version is created by a release manager in a dedicated pull request, right before the new version of Cheetah gets released:
 
 ```bash
 # generate the CLI docs first

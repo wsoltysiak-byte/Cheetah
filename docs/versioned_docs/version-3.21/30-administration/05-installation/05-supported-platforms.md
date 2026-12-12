@@ -1,19 +1,19 @@
 # Supported platforms
 
-Woodpecker is shipped as container images and as pre-built binaries on the [GitHub releases](https://github.com/woodpecker-ci/woodpecker/releases/latest) page. Not every component is available for every platform: the server and the Docker/Kubernetes backends are Linux-centric, while the agent and CLI run on a wider set of operating systems via the Local backend.
+Cheetah is shipped as container images and as pre-built binaries on the [GitHub releases](https://github.com/wsoltysiak-byte/Cheetah/releases/latest) page. Not every component is available for every platform: the server and the Docker/Kubernetes backends are Linux-centric, while the agent and CLI run on a wider set of operating systems via the Local backend.
 
 ## Components
 
 | Component           | Purpose                                                                                                                                                                                                                   |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `woodpecker-server` | Web UI, API, webhook receiver, pipeline scheduler.                                                                                                                                                                        |
-| `woodpecker-agent`  | Executes pipeline workflows via a backend ([Docker](../10-configuration/11-backends/10-docker.md), [Kubernetes](../10-configuration/11-backends/20-kubernetes.md), [Local](../10-configuration/11-backends/30-local.md)). |
-| `woodpecker-cli`    | Command-line utility for interacting with the server.                                                                                                                                                                     |
+| `cheetah-server` | Web UI, API, webhook receiver, pipeline scheduler.                                                                                                                                                                        |
+| `cheetah-agent`  | Executes pipeline workflows via a backend ([Docker](../10-configuration/11-backends/10-docker.md), [Kubernetes](../10-configuration/11-backends/20-kubernetes.md), [Local](../10-configuration/11-backends/30-local.md)). |
+| `cheetah-cli`    | Command-line utility for interacting with the server.                                                                                                                                                                     |
 | `plugin-git`        | Default clone plugin, invoked automatically by the agent at the start of every workflow. Distributed as a container image; binaries are also published for use with the Local backend.                                    |
 
 ## Component / platform matrix
 
-The table lists what is officially built and published by the Woodpecker project. "Image" means a container image is pushed to DockerHub and Quay. "Binary" means a pre-built tarball or `.exe` is attached to the GitHub release.
+The table lists what is officially built and published by the Cheetah project. "Image" means a container image is pushed to DockerHub and Quay. "Binary" means a pre-built tarball or `.exe` is attached to the GitHub release.
 
 | OS / Architecture                    | server         | agent          | cli            | plugin-git     |
 | ------------------------------------ | -------------- | -------------- | -------------- | -------------- |
@@ -48,10 +48,10 @@ The agent can run on any platform listed above, but the available execution back
 
 [^win-docker]: Works through WSL2 with Docker Desktop, and with native Windows containers.
 
-[^freebsd-docker]: FreeBSD Docker backend support is a work in progress; see [woodpecker-ci/woodpecker#6655](https://github.com/woodpecker-ci/woodpecker/issues/6655).
+[^freebsd-docker]: FreeBSD Docker backend support is a work in progress; see [cheetah-ci/cheetah#6655](https://github.com/wsoltysiak-byte/Cheetah/issues/6655).
 
 Notes:
 
 - The **Docker** and **Kubernetes** backends require a Linux host on the agent because they rely on Linux container runtimes. On Windows, Docker is available via WSL2 or Windows containers (see footnote above). Running the agent on macOS or OpenBSD restricts you to the Local backend.
 - The **Local** backend runs pipeline commands directly on the agent host with no isolation. It is the only backend available on macOS and OpenBSD, and is intended for trusted, private setups only. See the [Local backend documentation](../10-configuration/11-backends/30-local.md) for the full security notes.
-- `plugin-git` is invoked as a container by default. On hosts where the Docker and Kubernetes backends are unavailable, configure the Local backend to use the [`plugin-git` binary](https://github.com/woodpecker-ci/plugin-git/releases/latest) instead, or disable the clone step and clone manually in the pipeline.
+- `plugin-git` is invoked as a container by default. On hosts where the Docker and Kubernetes backends are unavailable, configure the Local backend to use the [`plugin-git` binary](https://github.com/wsoltysiak-byte/Cheetah) instead, or disable the clone step and clone manually in the pipeline.

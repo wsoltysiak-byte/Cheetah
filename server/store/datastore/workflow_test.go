@@ -20,7 +20,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
 func TestWorkflowLoad(t *testing.T) {
@@ -30,7 +30,7 @@ func TestWorkflowLoad(t *testing.T) {
 	wf := &model.Workflow{
 		PipelineID: 1,
 		PID:        1,
-		Name:       "woodpecker",
+		Name:       "cheetah",
 		Children: []*model.Step{
 			{
 				UUID:       "ea6d4008-8ace-4f8a-ad03-53f1756465d9",
@@ -64,7 +64,7 @@ func TestWorkflowGetTree(t *testing.T) {
 	wf := &model.Workflow{
 		PipelineID: 1,
 		PID:        1,
-		Name:       "woodpecker",
+		Name:       "cheetah",
 		DependsOn:  []string{"lint"},
 		Children: []*model.Step{
 			{
@@ -92,7 +92,7 @@ func TestWorkflowGetTree(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Len(t, workflowsGet, 1)
 	workflowGet := workflowsGet[0]
-	assert.Equal(t, "woodpecker", workflowGet.Name)
+	assert.Equal(t, "cheetah", workflowGet.Name)
 	assert.Equal(t, []string{"lint"}, workflowGet.DependsOn)
 	assert.Len(t, workflowGet.Children, 2)
 	assert.Equal(t, 2, workflowGet.Children[0].PID)
@@ -107,7 +107,7 @@ func TestWorkflowUpdate(t *testing.T) {
 	wf := &model.Workflow{
 		PipelineID: 1,
 		PID:        1,
-		Name:       "woodpecker",
+		Name:       "cheetah",
 		State:      "pending",
 	}
 	assert.NoError(t, store.WorkflowsCreate([]*model.Workflow{wf}))

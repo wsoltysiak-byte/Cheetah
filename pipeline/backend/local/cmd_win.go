@@ -26,7 +26,7 @@ func newCmd(ctx context.Context, binary string, args ...string) *exec.Cmd {
 	cmd := exec.CommandContext(ctx, binary, args...)
 
 	// Non perfect workaround till std exec supports JOB_OBJECT
-	// https://github.com/woodpecker-ci/woodpecker/issues/6717 & https://github.com/golang/go/issues/79927
+	// https://github.com/wsoltysiak-byte/Cheetah/issues/6717 & https://github.com/golang/go/issues/79927
 	cmd.Cancel = func() error {
 		// the command can have never been started (e.g. the workflow got canceled
 		// before), so there is no process to kill.

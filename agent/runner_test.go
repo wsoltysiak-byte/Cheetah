@@ -24,10 +24,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 
-	backend_types "go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/types"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/types/mocks"
-	"go.woodpecker-ci.org/woodpecker/v3/rpc"
-	rpc_mocks "go.woodpecker-ci.org/woodpecker/v3/rpc/mocks"
+	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/rpc"
+	rpc_mocks "github.com/wsoltysiak-byte/cheetah/v3/rpc/mocks"
 )
 
 func dummyWorkflow() *rpc.Workflow {

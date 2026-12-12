@@ -17,7 +17,7 @@ package secret
 import (
 	"context"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
 // Service defines a service for managing secrets.

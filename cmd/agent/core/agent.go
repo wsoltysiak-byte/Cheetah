@@ -34,15 +34,15 @@ import (
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 
-	"go.woodpecker-ci.org/woodpecker/v3/agent"
-	agent_rpc "go.woodpecker-ci.org/woodpecker/v3/agent/rpc"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/backend"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/types"
-	"go.woodpecker-ci.org/woodpecker/v3/rpc"
-	"go.woodpecker-ci.org/woodpecker/v3/shared/logger"
-	"go.woodpecker-ci.org/woodpecker/v3/shared/utils"
-	"go.woodpecker-ci.org/woodpecker/v3/version"
+	"github.com/wsoltysiak-byte/cheetah/v3/agent"
+	agent_rpc "github.com/wsoltysiak-byte/cheetah/v3/agent/rpc"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/rpc"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/logger"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/utils"
+	"github.com/wsoltysiak-byte/cheetah/v3/version"
 )
 
 const (
@@ -51,7 +51,7 @@ const (
 )
 
 func run(ctx context.Context, c *cli.Command, backends []types.Backend) error {
-	log.Info().Str("version", version.String()).Msg("Starting Woodpecker agent")
+	log.Info().Str("version", version.String()).Msg("Starting Cheetah agent")
 
 	agentCtx, ctxCancel := context.WithCancelCause(ctx)
 	defer func() {
@@ -114,7 +114,7 @@ func run(ctx context.Context, c *cli.Command, backends []types.Backend) error {
 	skipInsecure := c.Bool("grpc-skip-insecure")
 	if c.IsSet("grpc-skip-insecure-deprecated") && !c.IsSet("grpc-skip-insecure") {
 		skipInsecure = c.Bool("grpc-skip-insecure-deprecated")
-		log.Warn().Msg("WOODPECKER_GRPC_VERIFY is deprecated, use WOODPECKER_GRPC_SKIP_VERIFY")
+		log.Warn().Msg("CHEETAH_GRPC_VERIFY is deprecated, use CHEETAH_GRPC_SKIP_VERIFY")
 	}
 
 	agentConn, err := agent_rpc.Dial(grpcClientCtx, grpcDialConfig(c, agentConfig, skipInsecure)) //nolint:contextcheck
@@ -317,7 +317,7 @@ func run(ctx context.Context, c *cli.Command, backends []types.Backend) error {
 		Str("platform", engInfo.Platform).
 		Int("parallel workflows", maxWorkflows).
 		Bool("single workflow", singleWorkflow).
-		Msg("starting Woodpecker agent")
+		Msg("starting Cheetah agent")
 
 	return serviceWaitingGroup.Wait()
 }

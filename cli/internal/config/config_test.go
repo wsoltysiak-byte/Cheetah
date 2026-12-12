@@ -28,7 +28,7 @@ func TestConfigMerge(t *testing.T) {
 	}
 
 	configFromFile := &Config{
-		ServerURL: "https://ci.woodpecker-ci.org",
+		ServerURL: "https://github.com/wsoltysiak-byte/Cheetah",
 		Token:     "",
 		LogLevel:  "info",
 	}

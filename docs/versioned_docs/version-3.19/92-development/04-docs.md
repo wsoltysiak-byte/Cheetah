@@ -10,7 +10,7 @@ cd docs/
 pnpm install
 
 # build plugins used by the docs
-pnpm build:woodpecker-plugins
+pnpm build:cheetah-plugins
 
 # start docs with hot-reloading, so you can change the docs and directly see the changes in the browser without reloading it manually
 pnpm start

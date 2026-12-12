@@ -20,7 +20,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
 const (
@@ -29,18 +29,18 @@ const (
 )
 
 func TestAdmins(t *testing.T) {
-	a := NewAdmins([]string{"woodpecker-ci"}, false)
-	assert.True(t, a.IsAdmin(&model.User{Login: "woodpecker-ci", ForgeID: anyForgeID}))
-	assert.False(t, a.IsAdmin(&model.User{Login: "not-woodpecker-ci", ForgeID: anyForgeID}))
+	a := NewAdmins([]string{"cheetah-ci"}, false)
+	assert.True(t, a.IsAdmin(&model.User{Login: "cheetah-ci", ForgeID: anyForgeID}))
+	assert.False(t, a.IsAdmin(&model.User{Login: "not-cheetah-ci", ForgeID: anyForgeID}))
 	empty := NewAdmins([]string{}, false)
-	assert.False(t, empty.IsAdmin(&model.User{Login: "woodpecker-ci", ForgeID: anyForgeID}))
-	assert.False(t, empty.IsAdmin(&model.User{Login: "not-woodpecker-ci", ForgeID: anyForgeID}))
+	assert.False(t, empty.IsAdmin(&model.User{Login: "cheetah-ci", ForgeID: anyForgeID}))
+	assert.False(t, empty.IsAdmin(&model.User{Login: "not-cheetah-ci", ForgeID: anyForgeID}))
 }
 
 func TestAdminsPrimaryForgeOnly(t *testing.T) {
-	a := NewAdmins([]string{"woodpecker-ci"}, true)
-	assert.True(t, a.IsAdmin(&model.User{Login: "woodpecker-ci", ForgeID: model.PrimaryForgeID}))
-	assert.False(t, a.IsAdmin(&model.User{Login: "woodpecker-ci", ForgeID: anyForgeID}))
+	a := NewAdmins([]string{"cheetah-ci"}, true)
+	assert.True(t, a.IsAdmin(&model.User{Login: "cheetah-ci", ForgeID: model.PrimaryForgeID}))
+	assert.False(t, a.IsAdmin(&model.User{Login: "cheetah-ci", ForgeID: anyForgeID}))
 }
 
 func TestAdminsRevoke(t *testing.T) {

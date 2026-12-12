@@ -25,11 +25,11 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge/mocks"
-	forge_types "go.woodpecker-ci.org/woodpecker/v3/server/forge/types"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/services/config"
-	"go.woodpecker-ci.org/woodpecker/v3/shared/constant"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/mocks"
+	forge_types "github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/services/config"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/constant"
 )
 
 func TestFetch(t *testing.T) {
@@ -50,75 +50,75 @@ func TestFetch(t *testing.T) {
 		wantErr           bool
 	}{
 		{
-			name:       "Default config - .woodpecker/",
+			name:       "Default config - .cheetah/",
 			repoConfig: "",
 			files: []file{{
-				name: ".woodpecker/text.txt",
+				name: ".cheetah/text.txt",
 				data: dummyData,
 			}, {
-				name: ".woodpecker/release.yml",
+				name: ".cheetah/release.yml",
 				data: dummyData,
 			}, {
-				name: ".woodpecker/image.png",
+				name: ".cheetah/image.png",
 				data: dummyData,
 			}},
 			expectedFileNames: []string{
-				".woodpecker/release.yml",
+				".cheetah/release.yml",
 			},
 			wantErr: false,
 		},
 		{
-			name:       "Default config with .yaml - .woodpecker/",
+			name:       "Default config with .yaml - .cheetah/",
 			repoConfig: "",
 			files: []file{{
-				name: ".woodpecker/text.txt",
+				name: ".cheetah/text.txt",
 				data: dummyData,
 			}, {
-				name: ".woodpecker/release.yaml",
+				name: ".cheetah/release.yaml",
 				data: dummyData,
 			}, {
-				name: ".woodpecker/image.png",
+				name: ".cheetah/image.png",
 				data: dummyData,
 			}},
 			expectedFileNames: []string{
-				".woodpecker/release.yaml",
+				".cheetah/release.yaml",
 			},
 			wantErr: false,
 		},
 		{
-			name:       "Default config with .yaml, .yml mix - .woodpecker/",
+			name:       "Default config with .yaml, .yml mix - .cheetah/",
 			repoConfig: "",
 			files: []file{{
-				name: ".woodpecker/text.txt",
+				name: ".cheetah/text.txt",
 				data: dummyData,
 			}, {
-				name: ".woodpecker/release.yaml",
+				name: ".cheetah/release.yaml",
 				data: dummyData,
 			}, {
-				name: ".woodpecker/other.yml",
+				name: ".cheetah/other.yml",
 				data: dummyData,
 			}, {
-				name: ".woodpecker/image.png",
+				name: ".cheetah/image.png",
 				data: dummyData,
 			}},
 			expectedFileNames: []string{
-				".woodpecker/release.yaml",
-				".woodpecker/other.yml",
+				".cheetah/release.yaml",
+				".cheetah/other.yml",
 			},
 			wantErr: false,
 		},
 		{
-			name:       "Default config check .woodpecker.yaml before .woodpecker.yml",
+			name:       "Default config check .cheetah.yaml before .cheetah.yml",
 			repoConfig: "",
 			files: []file{{
-				name: ".woodpecker.yaml",
+				name: ".cheetah.yaml",
 				data: dummyData,
 			}, {
-				name: ".woodpecker.yml",
+				name: ".cheetah.yml",
 				data: dummyData,
 			}},
 			expectedFileNames: []string{
-				".woodpecker.yaml",
+				".cheetah.yaml",
 			},
 			wantErr: false,
 		},
@@ -126,11 +126,11 @@ func TestFetch(t *testing.T) {
 			name:       "Override via API with custom config",
 			repoConfig: "",
 			files: []file{{
-				name: ".woodpecker.yml",
+				name: ".cheetah.yml",
 				data: dummyData,
 			}},
 			expectedFileNames: []string{
-				".woodpecker.yml",
+				".cheetah.yml",
 			},
 			wantErr: false,
 		},
@@ -138,11 +138,11 @@ func TestFetch(t *testing.T) {
 			name:       "Use old config on 204 response",
 			repoConfig: "",
 			files: []file{{
-				name: ".woodpecker.yaml",
+				name: ".cheetah.yaml",
 				data: dummyData,
 			}},
 			expectedFileNames: []string{
-				".woodpecker.yaml",
+				".cheetah.yaml",
 			},
 			wantErr: false,
 		},
@@ -157,14 +157,14 @@ func TestFetch(t *testing.T) {
 			name:       "Default config - Additional sub-folders",
 			repoConfig: "",
 			files: []file{{
-				name: ".woodpecker/test.yml",
+				name: ".cheetah/test.yml",
 				data: dummyData,
 			}, {
-				name: ".woodpecker/sub-folder/config.yml",
+				name: ".cheetah/sub-folder/config.yml",
 				data: dummyData,
 			}},
 			expectedFileNames: []string{
-				".woodpecker/test.yml",
+				".cheetah/test.yml",
 			},
 			wantErr: false,
 		},
@@ -172,17 +172,17 @@ func TestFetch(t *testing.T) {
 			name:       "Default config - Additional none .yml files",
 			repoConfig: "",
 			files: []file{{
-				name: ".woodpecker/notes.txt",
+				name: ".cheetah/notes.txt",
 				data: dummyData,
 			}, {
-				name: ".woodpecker/image.png",
+				name: ".cheetah/image.png",
 				data: dummyData,
 			}, {
-				name: ".woodpecker/test.yml",
+				name: ".cheetah/test.yml",
 				data: dummyData,
 			}},
 			expectedFileNames: []string{
-				".woodpecker/test.yml",
+				".cheetah/test.yml",
 			},
 			wantErr: false,
 		},
@@ -190,17 +190,17 @@ func TestFetch(t *testing.T) {
 			name:       "Default config - Empty Folder",
 			repoConfig: " ",
 			files: []file{{
-				name: ".woodpecker/.keep",
+				name: ".cheetah/.keep",
 				data: dummyData,
 			}, {
-				name: ".woodpecker.yml",
+				name: ".cheetah.yml",
 				data: nil,
 			}, {
-				name: ".woodpecker.yaml",
+				name: ".cheetah.yaml",
 				data: dummyData,
 			}},
 			expectedFileNames: []string{
-				".woodpecker.yaml",
+				".cheetah.yaml",
 			},
 			wantErr: false,
 		},
@@ -208,13 +208,13 @@ func TestFetch(t *testing.T) {
 			name:       "Special config - folder (ignoring default files)",
 			repoConfig: ".my-ci-folder/",
 			files: []file{{
-				name: ".woodpecker/test.yml",
+				name: ".cheetah/test.yml",
 				data: dummyData,
 			}, {
-				name: ".woodpecker.yml",
+				name: ".cheetah.yml",
 				data: dummyData,
 			}, {
-				name: ".woodpecker.yaml",
+				name: ".cheetah.yaml",
 				data: dummyData,
 			}, {
 				name: ".my-ci-folder/test.yml",
@@ -358,12 +358,12 @@ func TestFetchTimeout(t *testing.T) {
 		{
 			name:       "default config order",
 			repoConfig: "",
-			wantErr:    "forge did not answer within 20ms (tried 2 times) while fetching '.woodpecker/', '.woodpecker.yaml', '.woodpecker.yml'; the forge may be overloaded, try again later. Admins can raise WOODPECKER_FORGE_TIMEOUT",
+			wantErr:    "forge did not answer within 20ms (tried 2 times) while fetching '.cheetah/', '.cheetah.yaml', '.cheetah.yml', '.woodpecker/', '.woodpecker.yaml', '.woodpecker.yml'; the forge may be overloaded, try again later. Admins can raise CHEETAH_FORGE_TIMEOUT",
 		},
 		{
 			name:       "user defined config",
 			repoConfig: "ci/build.yaml",
-			wantErr:    "forge did not answer within 20ms (tried 2 times) while fetching 'ci/build.yaml'; the forge may be overloaded, try again later. Admins can raise WOODPECKER_FORGE_TIMEOUT",
+			wantErr:    "forge did not answer within 20ms (tried 2 times) while fetching 'ci/build.yaml'; the forge may be overloaded, try again later. Admins can raise CHEETAH_FORGE_TIMEOUT",
 		},
 	}
 

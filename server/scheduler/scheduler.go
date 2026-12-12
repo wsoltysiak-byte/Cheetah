@@ -17,11 +17,11 @@ package scheduler
 import (
 	"context"
 
-	"go.woodpecker-ci.org/woodpecker/v3/rpc"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/pubsub"
-	"go.woodpecker-ci.org/woodpecker/v3/server/queue"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store"
+	"github.com/wsoltysiak-byte/cheetah/v3/rpc"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/pubsub"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/queue"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
 )
 
 // FilterFn filters tasks when polling the queue. If it returns false the task

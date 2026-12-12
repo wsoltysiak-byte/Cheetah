@@ -25,8 +25,8 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
-	store_mocks "go.woodpecker-ci.org/woodpecker/v3/server/store/mocks"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store/types"
+	store_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/store/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
 )
 
 func TestCheckSqliteFileExist(t *testing.T) {
@@ -40,7 +40,7 @@ func TestCheckSqliteFileExist(t *testing.T) {
 
 	t.Run("existing file is ok", func(t *testing.T) {
 		t.Parallel()
-		path := filepath.Join(t.TempDir(), "woodpecker.sqlite")
+		path := filepath.Join(t.TempDir(), "cheetah.sqlite")
 		require.NoError(t, os.WriteFile(path, []byte("data"), 0o600))
 		assert.NoError(t, checkSqliteFileExist(path))
 	})
@@ -50,7 +50,7 @@ func TestCheckSqliteFileExist(t *testing.T) {
 		// a path whose parent is a file, not a dir, yields ENOTDIR (not IsNotExist)
 		parent := filepath.Join(t.TempDir(), "file")
 		require.NoError(t, os.WriteFile(parent, []byte("x"), 0o600))
-		path := filepath.Join(parent, "woodpecker.sqlite")
+		path := filepath.Join(parent, "cheetah.sqlite")
 		assert.Error(t, checkSqliteFileExist(path))
 	})
 }

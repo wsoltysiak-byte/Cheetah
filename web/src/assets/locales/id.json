@@ -354,7 +354,7 @@
                     "netrc_only_trusted": "Hanya masukkan kredensial netrc ke kontainer yang terpercaya"
                 },
                 "pipeline_path": {
-                    "default": "Secara bawaan: .woodpecker/*.{'{yaml,yml}'} → .woodpecker.yaml → .woodpecker.yml",
+                    "default": "Secara bawaan: .cheetah/*.{'{yaml,yml}'} → .cheetah.yaml → .cheetah.yml",
                     "desc": "Jalur ke konfigurasi jalur pipa Anda (misalnya {0}). Folder seharusnya berakhir dengan sebuah {1}.",
                     "desc_path_example": "jalur/saya/",
                     "path": "Jalur pipa"
@@ -376,7 +376,7 @@
                 },
                 "visibility": {
                     "internal": {
-                        "desc": "Hanya pengguna yang terotentikasi dengan instansi Woodpecker dapat melihat proyek ini.",
+                        "desc": "Hanya pengguna yang terotentikasi dengan instansi Cheetah dapat melihat proyek ini.",
                         "internal": "Internal"
                     },
                     "private": {
@@ -440,7 +440,7 @@
     },
     "repos": "Repo",
     "repositories": "Repositori",
-    "running_version": "Anda sedang menjalankan Woodpecker {0}",
+    "running_version": "Anda sedang menjalankan Cheetah {0}",
     "search": "Cari…",
     "time": {
         "days_short": "h",
@@ -452,7 +452,7 @@
         "weeks_short": "m"
     },
     "unknown_error": "Terjadi sebuah kesalahan yang tidak diketahui",
-    "update_woodpecker": "Mohon tingkatkan server Woodpecker Anda ke {0}",
+    "update_cheetah": "Mohon tingkatkan server Cheetah Anda ke {0}",
     "url": "URL",
     "user": {
         "access_denied": "Anda tidak diperbolehkan untuk masuk",
@@ -507,5 +507,5 @@
         }
     },
     "username": "Nama pengguna",
-    "welcome": "Selamat datang di Woodpecker"
+    "welcome": "Selamat datang di Cheetah"
 }

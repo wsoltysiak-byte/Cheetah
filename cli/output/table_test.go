@@ -47,16 +47,16 @@ func TestTableOutput(t *testing.T) {
 		assert.True(t, ok)
 	})
 	t.Run("AddFieldAlias", func(t *testing.T) {
-		to.AddFieldAlias("WoodpeckerCI", "wp")
+		to.AddFieldAlias("CheetahCI", "wp")
 		alias, ok := to.fieldAlias["wp"]
 		assert.True(t, ok)
-		assert.Equal(t, "WoodpeckerCI", alias)
+		assert.Equal(t, "CheetahCI", alias)
 	})
 	t.Run("AddFieldOutputFn", func(t *testing.T) {
-		to.AddFieldFn("WoodpeckerCI", FieldFn(func(_ any) string {
-			return "WOODPECKER CI!!!"
+		to.AddFieldFn("CheetahCI", FieldFn(func(_ any) string {
+			return "CHEETAH CI!!!"
 		}))
-		_, ok := to.fieldMapping["woodpeckerci"]
+		_, ok := to.fieldMapping["cheetahci"]
 		assert.True(t, ok)
 	})
 	t.Run("ValidateColumns", func(t *testing.T) {
@@ -77,7 +77,7 @@ func TestTableOutput(t *testing.T) {
 		assert.NoError(t, err)
 		err = to.Write([]string{"wp", "name", "number", "bool"}, &testFieldsStruct{"", 1000000000, false})
 		assert.NoError(t, err)
-		assert.Equal(t, "WOODPECKER CI!!!\ttest123\t1000000000\tyes\nWOODPECKER CI!!!\t-\t1000000000\tno\n", wfs.String())
+		assert.Equal(t, "CHEETAH CI!!!\ttest123\t1000000000\tyes\nCHEETAH CI!!!\t-\t1000000000\tno\n", wfs.String())
 		wfs.Reset()
 	})
 	t.Run("Columns", func(t *testing.T) {

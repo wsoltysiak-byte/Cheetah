@@ -24,7 +24,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"go.woodpecker-ci.org/woodpecker/v3/version"
+	"github.com/wsoltysiak-byte/cheetah/v3/version"
 )
 
 func TestCheckForUpdate(t *testing.T) {
@@ -47,7 +47,7 @@ func TestCheckForUpdate(t *testing.T) {
 }
 
 func TestDownloadNewVersion(t *testing.T) {
-	downloadFilePath := "/woodpecker-cli_linux_amd64.tar.gz"
+	downloadFilePath := "/cheetah-cli_linux_amd64.tar.gz"
 
 	fixtureHandler := func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != downloadFilePath {

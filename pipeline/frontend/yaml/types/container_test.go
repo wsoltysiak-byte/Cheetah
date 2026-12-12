@@ -20,8 +20,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"go.yaml.in/yaml/v4"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/yaml/constraint"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/yaml/types/base"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/constraint"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/types/base"
 )
 
 var containerYaml = []byte(`
@@ -153,7 +153,7 @@ func TestUnmarshalContainers(t *testing.T) {
 			from: `publish-agent:
     image: print/env
     settings:
-      repo: woodpeckerci/woodpecker-agent
+      repo: ghcr.io/wsoltysiak-byte/cheetah-agent
       dry_run: true
       dockerfile: docker/Dockerfile.agent
       tag: [next, latest]
@@ -165,7 +165,7 @@ func TestUnmarshalContainers(t *testing.T) {
 					Name:  "publish-agent",
 					Image: "print/env",
 					Settings: map[string]any{
-						"repo":       "woodpeckerci/woodpecker-agent",
+						"repo":       "ghcr.io/wsoltysiak-byte/cheetah-agent",
 						"dockerfile": "docker/Dockerfile.agent",
 						"tag":        stringsToInterface("next", "latest"),
 						"dry_run":    true,
@@ -185,7 +185,7 @@ func TestUnmarshalContainers(t *testing.T) {
 			from: `publish-cli:
     image: print/env
     settings:
-      repo: woodpeckerci/woodpecker-cli
+      repo: ghcr.io/wsoltysiak-byte/cheetah-cli
       dockerfile: docker/Dockerfile.cli
       tag: [next]
     when:
@@ -196,7 +196,7 @@ func TestUnmarshalContainers(t *testing.T) {
 					Name:  "publish-cli",
 					Image: "print/env",
 					Settings: map[string]any{
-						"repo":       "woodpeckerci/woodpecker-cli",
+						"repo":       "ghcr.io/wsoltysiak-byte/cheetah-cli",
 						"dockerfile": "docker/Dockerfile.cli",
 						"tag":        stringsToInterface("next"),
 					},

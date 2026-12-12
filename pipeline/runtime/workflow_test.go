@@ -26,11 +26,11 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/dummy"
-	backend_types "go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/types"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/types/mocks"
-	pipeline_errors "go.woodpecker-ci.org/woodpecker/v3/pipeline/errors"
-	tracer_mocks "go.woodpecker-ci.org/woodpecker/v3/pipeline/tracing/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/dummy"
+	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types/mocks"
+	pipeline_errors "github.com/wsoltysiak-byte/cheetah/v3/pipeline/errors"
+	tracer_mocks "github.com/wsoltysiak-byte/cheetah/v3/pipeline/tracing/mocks"
 )
 
 func TestRunNilTracer(t *testing.T) {

@@ -30,6 +30,9 @@ import (
 )
 
 const (
+	// keyIDDomainSeparation is part of the stored key id. It stays on the
+	// historical Woodpecker value so databases encrypted before the rebrand
+	// still recognize the same key.
 	keyIDDomainSeparation = "woodpecker-encryption-key-id/v1"
 	keySize               = 32 // AES-256
 )

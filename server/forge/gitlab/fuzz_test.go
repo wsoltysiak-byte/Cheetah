@@ -20,7 +20,7 @@ import (
 
 	gitlab "gitlab.com/gitlab-org/api/client-go/v3"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge/gitlab/fixtures"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/gitlab/fixtures"
 )
 
 // FuzzParseWebhook feeds untrusted webhook payloads of arbitrary event types

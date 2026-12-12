@@ -19,7 +19,7 @@ import (
 	"os"
 	"strings"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/common"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/common"
 )
 
 func isCSharpHeader(cmd string) bool {

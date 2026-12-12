@@ -21,8 +21,8 @@ import (
 
 	docs "github.com/urfave/cli-docs/v3"
 
-	_ "go.woodpecker-ci.org/woodpecker/v3/cmd/server/openapi"
-	"go.woodpecker-ci.org/woodpecker/v3/shared/dot_env"
+	_ "github.com/wsoltysiak-byte/cheetah/v3/cmd/server/openapi"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/dot_env"
 )
 
 func main() {

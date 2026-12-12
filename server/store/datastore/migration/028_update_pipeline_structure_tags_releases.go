@@ -25,7 +25,7 @@ import (
 	"xorm.io/xorm"
 	"xorm.io/xorm/schemas"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
 var updatePipelineStructureTagsReleases = xormigrate.Migration{

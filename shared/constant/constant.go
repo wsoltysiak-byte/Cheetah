@@ -16,21 +16,25 @@ package constant
 
 import "time"
 
-// DefaultConfigOrder represent the priority in which woodpecker searches for a pipeline config by default
+// DefaultConfigOrder represent the priority in which cheetah searches for a pipeline config by default
 // folders are indicated by supplying a trailing slash.
 var DefaultConfigOrder = []string{
+	".cheetah/",
+	".cheetah.yaml",
+	".cheetah.yml",
+	// Legacy pipeline locations. Cheetah names are tried first.
 	".woodpecker/",
 	".woodpecker.yaml",
 	".woodpecker.yml",
 }
 
 const (
-	// DefaultClonePlugin can be changed by 'WOODPECKER_DEFAULT_CLONE_PLUGIN' at runtime.
+	// DefaultClonePlugin can be changed by 'CHEETAH_DEFAULT_CLONE_PLUGIN' at runtime.
 	// renovate: datasource=docker depName=woodpeckerci/plugin-git
 	DefaultClonePlugin = "docker.io/woodpeckerci/plugin-git:2.12.1"
 )
 
-// TrustedClonePlugins can be changed by 'WOODPECKER_PLUGINS_TRUSTED_CLONE' at runtime.
+// TrustedClonePlugins can be changed by 'CHEETAH_PLUGINS_TRUSTED_CLONE' at runtime.
 var TrustedClonePlugins = []string{
 	DefaultClonePlugin,
 	"docker.io/woodpeckerci/plugin-git",

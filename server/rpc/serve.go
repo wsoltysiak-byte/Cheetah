@@ -28,10 +28,10 @@ import (
 	"google.golang.org/grpc/keepalive"
 	"google.golang.org/grpc/status"
 
-	"go.woodpecker-ci.org/woodpecker/v3/rpc/proto"
-	"go.woodpecker-ci.org/woodpecker/v3/server/logging"
-	"go.woodpecker-ci.org/woodpecker/v3/server/scheduler"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store"
+	"github.com/wsoltysiak-byte/cheetah/v3/rpc/proto"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/logging"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/scheduler"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
 )
 
 // ServeConfig bundles everything Serve needs. Callers build this from a
@@ -55,7 +55,7 @@ type ServeConfig struct {
 // released because the server is shutting down.
 var errServerShutdown = errors.New("server is shutting down")
 
-// Serve registers Woodpecker's gRPC services on cfg.Listener and blocks
+// Serve registers Cheetah's gRPC services on cfg.Listener and blocks
 // until ctx is canceled or Serve returns an error. GracefulStop is
 // triggered on ctx cancellation, releasing agents that wait in Next or Wait
 // (see releaseOnShutdownInterceptor). The listener is owned by Serve — it is
@@ -78,10 +78,10 @@ func Serve(ctx context.Context, cfg ServeConfig) error {
 		}),
 	)
 
-	proto.RegisterWoodpeckerServer(grpcServer, NewWoodpeckerServer(
+	proto.RegisterCheetahServer(grpcServer, NewCheetahServer(
 		cfg.Scheduler, cfg.Logger, cfg.Store, cfg.Registerer,
 	))
-	proto.RegisterWoodpeckerAuthServer(grpcServer, NewWoodpeckerAuthServer(
+	proto.RegisterCheetahAuthServer(grpcServer, NewCheetahAuthServer(
 		jwtManager, cfg.AgentToken, cfg.Store,
 	))
 
@@ -104,8 +104,8 @@ func Serve(ctx context.Context, cfg ServeConfig) error {
 // retry until they reach the server again.
 func releaseOnShutdownInterceptor(shutdown context.Context) grpc.UnaryServerInterceptor {
 	return func(ctx context.Context, req any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
-		if info.FullMethod != proto.Woodpecker_Next_FullMethodName &&
-			info.FullMethod != proto.Woodpecker_Wait_FullMethodName {
+		if info.FullMethod != proto.Cheetah_Next_FullMethodName &&
+			info.FullMethod != proto.Cheetah_Wait_FullMethodName {
 			return handler(ctx, req)
 		}
 

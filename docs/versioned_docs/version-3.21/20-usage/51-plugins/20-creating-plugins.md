@@ -63,9 +63,9 @@ Secrets should be passed as settings too. Therefore, users should use [`from_sec
 
 We provide plugin libraries you can use to get easy access to internal env vars and your settings:
 
-- Go: [go-plugin](https://codeberg.org/woodpecker-plugins/go-plugin), import as `codeberg.org/woodpecker-plugins/go-plugin`
-- TypeScript / JavaScript: [ts-plugin](https://codeberg.org/woodpecker-plugins/ts-plugin), published as [`@woodpecker-ci/plugin`](https://www.npmjs.com/package/@woodpecker-ci/plugin)
-- Rust: [rust-plugin](https://codeberg.org/woodpecker-plugins/rust-plugin), published as [`woodpecker-plugin`](https://crates.io/crates/woodpecker-plugin)
+- Go: [go-plugin](https://codeberg.org/cheetah-plugins/go-plugin), import as `codeberg.org/cheetah-plugins/go-plugin`
+- TypeScript / JavaScript: [ts-plugin](https://codeberg.org/cheetah-plugins/ts-plugin), published as [`@cheetah-ci/plugin`](https://www.npmjs.com/package/@cheetah-ci/plugin)
+- Rust: [rust-plugin](https://codeberg.org/cheetah-plugins/rust-plugin), published as [`cheetah-plugin`](https://crates.io/crates/cheetah-plugin)
 
 ## Metadata
 
@@ -86,7 +86,7 @@ If you want your plugin to be listed in the index, you should add as many fields
 
 ## Output groups
 
-Woodpecker's UI supports collapsible output groups for commands, plugin stages, test suites, or any other title. Titles do not need to match a command in the pipeline configuration, and groups work even when no pipeline configuration is available.
+Cheetah's UI supports collapsible output groups for commands, plugin stages, test suites, or any other title. Titles do not need to match a command in the pipeline configuration, and groups work even when no pipeline configuration is available.
 
 <!-- markdownlint-disable no-space-in-code -->
 
@@ -107,7 +107,7 @@ make test
 
 ## Example plugin
 
-This provides a brief tutorial for creating a Woodpecker webhook plugin, using simple shell scripting, to make HTTP requests during the build pipeline.
+This provides a brief tutorial for creating a Cheetah webhook plugin, using simple shell scripting, to make HTTP requests during the build pipeline.
 
 ### What end users will see
 
@@ -151,7 +151,7 @@ RUN apk -Uuv add curl ca-certificates
 ENTRYPOINT /bin/script.sh
 ```
 
-Build and publish your plugin to the Docker registry. Once published, your plugin can be shared with the broader Woodpecker community.
+Build and publish your plugin to the Docker registry. Once published, your plugin can be shared with the broader Cheetah community.
 
 ```shell
 docker build -t foo/webhook .
@@ -176,5 +176,5 @@ docker run --rm \
   These should also be built for different OS/architectures.
 - Use [built-in env vars](../50-environment.md#built-in-environment-variables) where possible.
 - Do not use any configuration except settings (and internal env vars). This means: Don't require using [`environment`](../50-environment.md) and don't require specific secret names.
-- Add a `docs.md` file, listing all your settings and plugin metadata ([example](https://github.com/woodpecker-ci/plugin-git/blob/main/docs.md)).
-- Add your plugin to the [plugin index](/plugins) using your `docs.md` ([the example above in the index](https://woodpecker-ci.org/plugins/git-clone)).
+- Add a `docs.md` file, listing all your settings and plugin metadata ([example](https://github.com/wsoltysiak-byte/Cheetah)).
+- Add your plugin to the [plugin index](/plugins) using your `docs.md` ([the example above in the index](https://github.com/wsoltysiak-byte/Cheetah)).

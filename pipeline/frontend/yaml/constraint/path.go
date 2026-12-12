@@ -21,8 +21,8 @@ import (
 	"github.com/bmatcuk/doublestar/v4"
 	"go.yaml.in/yaml/v4"
 
-	yaml_base_types "go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/yaml/types/base"
-	"go.woodpecker-ci.org/woodpecker/v3/shared/optional"
+	yaml_base_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/types/base"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/optional"
 )
 
 // Path defines a runtime constrain for exclude & include paths.

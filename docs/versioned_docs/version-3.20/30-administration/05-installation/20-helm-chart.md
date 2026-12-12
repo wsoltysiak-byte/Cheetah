@@ -1,9 +1,9 @@
 # Helm Chart
 
-Woodpecker provides a [Helm chart](https://github.com/woodpecker-ci/helm) for Kubernetes environments:
+Cheetah provides a [Helm chart](https://github.com/wsoltysiak-byte/Cheetah) for Kubernetes environments:
 
 ```bash
-helm install woodpecker oci://ghcr.io/woodpecker-ci/helm/woodpecker --version <VERSION>
+helm install cheetah oci://ghcr.io/cheetah-ci/helm/cheetah --version <VERSION>
 ```
 
 ## Metrics

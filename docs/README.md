@@ -26,10 +26,10 @@ This command generates static content into the `build` directory and can be serv
 
 ## Deployment
 
-Deployment happen via [CI](https://github.com/woodpecker-ci/woodpecker/blob/d59fdb4602bfdd0d00078716ba61b05c02cbd1af/.woodpecker/docs.yml#L8-L30) to [woodpecker-ci.org](https://woodpecker-ci.org).
+Deployment happen via [CI](https://github.com/wsoltysiak-byte/Cheetah/blob/d59fdb4602bfdd0d00078716ba61b05c02cbd1af/.cheetah/docs.yml#L8-L30) to [wsoltysiak-byte.github.io](https://github.com/wsoltysiak-byte/Cheetah).
 
 To manually build the website and push it exec:
 
 ```sh
-GIT_USER=woodpecker-bot USE_SSH=true DEPLOYMENT_BRANCH=main pnpm deploy
+GIT_USER=cheetah-bot USE_SSH=true DEPLOYMENT_BRANCH=main pnpm deploy
 ```

@@ -27,7 +27,7 @@ import (
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 
-	"go.woodpecker-ci.org/woodpecker/v3/rpc/proto"
+	"github.com/wsoltysiak-byte/cheetah/v3/rpc/proto"
 )
 
 func newAuthorizer(t *testing.T) *Authorizer {
@@ -56,7 +56,7 @@ func TestAuthorize(t *testing.T) {
 
 		a := newAuthorizer(t)
 		// Plain context with no metadata – would normally fail, but Auth is exempt.
-		ctx, err := a.authorize(t.Context(), "/proto.WoodpeckerAuth/Auth")
+		ctx, err := a.authorize(t.Context(), "/proto.CheetahAuth/Auth")
 
 		require.NoError(t, err)
 		assert.NotNil(t, ctx)
@@ -67,7 +67,7 @@ func TestAuthorize(t *testing.T) {
 
 		a := newAuthorizer(t)
 		// A plain context has no gRPC incoming metadata.
-		_, err := a.authorize(t.Context(), "/proto.WoodpeckerServer/Next")
+		_, err := a.authorize(t.Context(), "/proto.CheetahServer/Next")
 
 		require.Error(t, err)
 		s, ok := status.FromError(err)
@@ -82,7 +82,7 @@ func TestAuthorize(t *testing.T) {
 		a := newAuthorizer(t)
 		ctx := metadata.NewIncomingContext(t.Context(), metadata.Pairs("other-key", "value"))
 
-		_, err := a.authorize(ctx, "/proto.WoodpeckerServer/Next")
+		_, err := a.authorize(ctx, "/proto.CheetahServer/Next")
 
 		require.Error(t, err)
 		s, _ := status.FromError(err)
@@ -96,7 +96,7 @@ func TestAuthorize(t *testing.T) {
 		a := newAuthorizer(t)
 		ctx := ctxWithToken(t.Context(), "this-is-not-a-jwt")
 
-		_, err := a.authorize(ctx, "/proto.WoodpeckerServer/Next")
+		_, err := a.authorize(ctx, "/proto.CheetahServer/Next")
 
 		require.Error(t, err)
 		s, _ := status.FromError(err)
@@ -114,7 +114,7 @@ func TestAuthorize(t *testing.T) {
 		a := newAuthorizer(t) // uses "auth-test-secret"
 		ctx := ctxWithToken(t.Context(), token)
 
-		_, err = a.authorize(ctx, "/proto.WoodpeckerServer/Next")
+		_, err = a.authorize(ctx, "/proto.CheetahServer/Next")
 
 		require.Error(t, err)
 		s, _ := status.FromError(err)
@@ -128,7 +128,7 @@ func TestAuthorize(t *testing.T) {
 		token := validTokenForAgent(t, 77)
 		ctx := ctxWithToken(t.Context(), token)
 
-		newCtx, err := a.authorize(ctx, "/proto.WoodpeckerServer/Next")
+		newCtx, err := a.authorize(ctx, "/proto.CheetahServer/Next")
 
 		require.NoError(t, err)
 
@@ -148,7 +148,7 @@ func TestAuthorize(t *testing.T) {
 			metadata.Pairs("token", token, "hostname", "worker-1"),
 		)
 
-		newCtx, err := a.authorize(ctx, "/proto.WoodpeckerServer/Init")
+		newCtx, err := a.authorize(ctx, "/proto.CheetahServer/Init")
 
 		require.NoError(t, err)
 		md, _ := metadata.FromIncomingContext(newCtx)
@@ -165,7 +165,7 @@ func TestAuthorize(t *testing.T) {
 		// Passing an empty string as the token value.
 		ctx := ctxWithToken(t.Context(), "")
 
-		_, err := a.authorize(ctx, "/proto.WoodpeckerServer/Next")
+		_, err := a.authorize(ctx, "/proto.CheetahServer/Next")
 
 		require.Error(t, err)
 		s, _ := status.FromError(err)
@@ -186,7 +186,7 @@ func TestAuthorizeProtoVersion(t *testing.T) {
 			"proto-version", strconv.Itoa(int(proto.Version)),
 		))
 
-		newCtx, err := a.authorize(ctx, "/proto.WoodpeckerServer/Next")
+		newCtx, err := a.authorize(ctx, "/proto.CheetahServer/Next")
 
 		require.NoError(t, err)
 		agentID, ok := newCtx.Value(agentIDKey).(int64)
@@ -201,7 +201,7 @@ func TestAuthorizeProtoVersion(t *testing.T) {
 		token := validTokenForAgent(t, 7)
 		ctx := ctxWithToken(t.Context(), token)
 
-		_, err := a.authorize(ctx, "/proto.WoodpeckerServer/Next")
+		_, err := a.authorize(ctx, "/proto.CheetahServer/Next")
 
 		require.NoError(t, err)
 	})
@@ -216,7 +216,7 @@ func TestAuthorizeProtoVersion(t *testing.T) {
 			"proto-version", strconv.Itoa(int(proto.Version)-1),
 		))
 
-		_, err := a.authorize(ctx, "/proto.WoodpeckerServer/Next")
+		_, err := a.authorize(ctx, "/proto.CheetahServer/Next")
 
 		require.Error(t, err)
 		s, ok := status.FromError(err)
@@ -235,7 +235,7 @@ func TestAuthorizeProtoVersion(t *testing.T) {
 			"proto-version", "next-abc123",
 		))
 
-		_, err := a.authorize(ctx, "/proto.WoodpeckerServer/Next")
+		_, err := a.authorize(ctx, "/proto.CheetahServer/Next")
 
 		require.Error(t, err)
 		s, ok := status.FromError(err)
@@ -252,7 +252,7 @@ func TestAuthorizeProtoVersion(t *testing.T) {
 			"proto-version", "1",
 		))
 
-		_, err := a.authorize(ctx, "/proto.WoodpeckerServer/Next")
+		_, err := a.authorize(ctx, "/proto.CheetahServer/Next")
 
 		require.Error(t, err)
 		s, _ := status.FromError(err)
@@ -277,7 +277,7 @@ func TestUnaryInterceptor(t *testing.T) {
 		}
 
 		resp, err := a.UnaryInterceptor(ctx, nil, &grpc.UnaryServerInfo{
-			FullMethod: "/proto.WoodpeckerServer/Next",
+			FullMethod: "/proto.CheetahServer/Next",
 		}, handler)
 
 		require.NoError(t, err)
@@ -302,7 +302,7 @@ func TestUnaryInterceptor(t *testing.T) {
 		}
 
 		_, err := a.UnaryInterceptor(ctx, nil, &grpc.UnaryServerInfo{
-			FullMethod: "/proto.WoodpeckerServer/Next",
+			FullMethod: "/proto.CheetahServer/Next",
 		}, handler)
 
 		require.Error(t, err)
@@ -323,7 +323,7 @@ func TestUnaryInterceptor(t *testing.T) {
 		}
 
 		_, err := a.UnaryInterceptor(ctx, nil, &grpc.UnaryServerInfo{
-			FullMethod: "/proto.WoodpeckerAuth/Auth",
+			FullMethod: "/proto.CheetahAuth/Auth",
 		}, handler)
 
 		require.NoError(t, err)
@@ -342,7 +342,7 @@ func TestUnaryInterceptor(t *testing.T) {
 		}
 
 		_, err := a.UnaryInterceptor(ctx, nil, &grpc.UnaryServerInfo{
-			FullMethod: "/proto.WoodpeckerServer/Next",
+			FullMethod: "/proto.CheetahServer/Next",
 		}, handler)
 
 		require.Error(t, err)
@@ -380,7 +380,7 @@ func TestStreamInterceptor(t *testing.T) {
 		}
 
 		err := a.StreamInterceptor(nil, stream, &grpc.StreamServerInfo{
-			FullMethod: "/proto.WoodpeckerServer/Next",
+			FullMethod: "/proto.CheetahServer/Next",
 		}, handler)
 
 		require.NoError(t, err)
@@ -406,7 +406,7 @@ func TestStreamInterceptor(t *testing.T) {
 		}
 
 		err := a.StreamInterceptor(nil, stream, &grpc.StreamServerInfo{
-			FullMethod: "/proto.WoodpeckerServer/Next",
+			FullMethod: "/proto.CheetahServer/Next",
 		}, handler)
 
 		require.Error(t, err)

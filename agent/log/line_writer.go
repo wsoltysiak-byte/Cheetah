@@ -23,7 +23,7 @@ import (
 
 	"github.com/rs/zerolog/log"
 
-	"go.woodpecker-ci.org/woodpecker/v3/rpc"
+	"github.com/wsoltysiak-byte/cheetah/v3/rpc"
 )
 
 // LineWriter sends logs to the client.

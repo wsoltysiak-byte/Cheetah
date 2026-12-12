@@ -17,8 +17,8 @@ package permissions
 import (
 	"strings"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/shared/utils"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/utils"
 )
 
 func NewOrgs(orgs []string) *Orgs {

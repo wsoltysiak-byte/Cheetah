@@ -22,11 +22,11 @@ import (
 	"github.com/oklog/ulid/v2"
 	"github.com/rs/zerolog/log"
 
-	"go.woodpecker-ci.org/woodpecker/v3/rpc"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/pubsub"
-	"go.woodpecker-ci.org/woodpecker/v3/server/queue"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store"
+	"github.com/wsoltysiak-byte/cheetah/v3/rpc"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/pubsub"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/queue"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
 )
 
 type impl struct {
@@ -111,7 +111,7 @@ func (p *impl) Subscribe(c context.Context, t pubsub.Topics, r pubsub.Receiver) 
 //
 
 // PublishPipelineEvent builds a pipeline state-change event and publishes it
-// to the repo topic (and the public topic for public woodpecker repos).
+// to the repo topic (and the public topic for public cheetah repos).
 func (p *impl) PublishPipelineEvent(c context.Context, repo *model.Repo, pipeline *model.Pipeline) error {
 	data, err := json.Marshal(model.Event{
 		Repo:     *repo,

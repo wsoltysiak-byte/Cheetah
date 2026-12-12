@@ -55,16 +55,16 @@ onMounted(async () => {
 const address = `${window.location.protocol}//${window.location.host}${rootPath}`; // port is included in location.host
 
 const usageWithCurl = computed(() => {
-  let usage = `export WOODPECKER_SERVER="${address}"\n`;
-  usage += `export WOODPECKER_TOKEN="${token.value}"\n`;
+  let usage = `export CHEETAH_SERVER="${address}"\n`;
+  usage += `export CHEETAH_TOKEN="${token.value}"\n`;
   usage += `\n`;
-  usage += `curl -i -H "Authorization: Bearer \${WOODPECKER_TOKEN}" "\${WOODPECKER_SERVER}/api/user"`;
+  usage += `curl -i -H "Authorization: Bearer \${CHEETAH_TOKEN}" "\${CHEETAH_SERVER}/api/user"`;
   return usage;
 });
 
-const usageWithCli = `# woodpecker-cli setup --server ${address}`;
+const usageWithCli = `# cheetah-cli setup --server ${address}`;
 
-const cliDownload = 'https://github.com/woodpecker-ci/woodpecker/releases';
+const cliDownload = 'https://github.com/wsoltysiak-byte/Cheetah/releases';
 
 const resetToken = async () => {
   token.value = await apiClient.resetToken();

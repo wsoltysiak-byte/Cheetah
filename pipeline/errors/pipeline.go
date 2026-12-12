@@ -17,7 +17,7 @@ package errors
 import (
 	"fmt"
 
-	backend_types "go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/types"
+	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
 
 type PipelineErrorType string

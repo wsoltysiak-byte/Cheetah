@@ -24,8 +24,8 @@ import (
 	"github.com/rs/zerolog/log"
 	"golang.org/x/oauth2"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge/bitbucket/internal"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/bitbucket/internal"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
 const (
@@ -35,7 +35,7 @@ const (
 	statusStopped = "STOPPED"
 )
 
-// convertStatus is a helper function used to convert a Woodpecker status to a
+// convertStatus is a helper function used to convert a Cheetah status to a
 // Bitbucket commit status.
 func convertStatus(status model.StatusValue) string {
 	switch status {
@@ -54,7 +54,7 @@ func convertStatus(status model.StatusValue) string {
 }
 
 // convertRepo is a helper function used to convert a Bitbucket repository
-// structure to the common Woodpecker repository structure.
+// structure to the common Cheetah repository structure.
 func convertRepo(from *internal.Repo, perm *internal.RepoPerm) *model.Repo {
 	owner, name, _ := strings.Cut(from.FullName, "/")
 	visibility := model.VisibilityPublic
@@ -138,7 +138,7 @@ func sshCloneLink(repo *internal.Repo) string {
 }
 
 // convertUser is a helper function used to convert a Bitbucket user account
-// structure to the Woodpecker User structure.
+// structure to the Cheetah User structure.
 func convertUser(from *internal.Account, token *oauth2.Token, email string) *model.User {
 	return &model.User{
 		Login:         from.Login,
@@ -152,7 +152,7 @@ func convertUser(from *internal.Account, token *oauth2.Token, email string) *mod
 }
 
 // convertWorkspaceList is a helper function used to convert a Bitbucket team list
-// structure to the Woodpecker Team structure.
+// structure to the Cheetah Team structure.
 func convertWorkspaceList(from []*internal.Workspace) []*model.Team {
 	var teams []*model.Team
 	for _, workspace := range from {
@@ -162,7 +162,7 @@ func convertWorkspaceList(from []*internal.Workspace) []*model.Team {
 }
 
 // convertWorkspace is a helper function used to convert a Bitbucket team account
-// structure to the Woodpecker Team structure.
+// structure to the Cheetah Team structure.
 func convertWorkspace(from *internal.Workspace) *model.Team {
 	return &model.Team{
 		Login:  from.Slug,
@@ -171,7 +171,7 @@ func convertWorkspace(from *internal.Workspace) *model.Team {
 }
 
 // convertPullHook is a helper function used to convert a Bitbucket pull request
-// hook to the Woodpecker pipeline struct holding commit information.
+// hook to the Cheetah pipeline struct holding commit information.
 func convertPullHook(from *internal.PullRequestHook) *model.Pipeline {
 	event := model.EventPull
 	if from.PullRequest.State == stateClosed || from.PullRequest.State == stateDeclined {
@@ -207,7 +207,7 @@ func convertPullHook(from *internal.PullRequestHook) *model.Pipeline {
 }
 
 // convertPushHook is a helper function used to convert a Bitbucket push
-// hook to the Woodpecker pipeline struct holding commit information.
+// hook to the Cheetah pipeline struct holding commit information.
 func convertPushHook(hook *internal.PushHook, change *internal.Change) *model.Pipeline {
 	pipeline := &model.Pipeline{
 		Commit:    change.New.Target.Hash,

@@ -19,8 +19,8 @@ import (
 	"fmt"
 	"net/http"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/services/utils"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/services/utils"
 )
 
 type httpExtension struct {

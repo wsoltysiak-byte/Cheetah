@@ -40,8 +40,8 @@ fi
 unset CI_NETRC_USERNAME
 unset CI_NETRC_PASSWORD
 unset CI_SCRIPT
-mkdir -p "/woodpecker/some"
-cd "/woodpecker/some"
+mkdir -p "/cheetah/some"
+cd "/cheetah/some"
 
 echo '▶  ''echo ${PATH}'
 echo ${PATH}
@@ -55,7 +55,7 @@ go test
 		},
 	}
 	for _, tt := range testdata {
-		script := generateScriptPosix(tt.from, "/woodpecker/some")
+		script := generateScriptPosix(tt.from, "/cheetah/some")
 		assert.EqualValues(t, tt.want, script, "Want encoded script for %s", tt.from)
 	}
 }

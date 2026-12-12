@@ -4,16 +4,16 @@ toc_max_heading_level: 2
 
 # Docker
 
-This is the original backend used with Woodpecker. The docker backend executes each step inside a separate container started on the agent.
+This is the original backend used with Cheetah. The docker backend executes each step inside a separate container started on the agent.
 
 ## Private registries
 
-Woodpecker supports [Docker credentials](https://github.com/docker/docker-credential-helpers) to securely store registry credentials. Install your corresponding credential helper and configure it in your Docker config file passed via [`WOODPECKER_DOCKER_CONFIG`](../10-server.md#docker_config).
+Cheetah supports [Docker credentials](https://github.com/docker/docker-credential-helpers) to securely store registry credentials. Install your corresponding credential helper and configure it in your Docker config file passed via [`CHEETAH_DOCKER_CONFIG`](../10-server.md#docker_config).
 
-To add your credential helper to the Woodpecker server container you could use the following code to build a custom image:
+To add your credential helper to the Cheetah server container you could use the following code to build a custom image:
 
 ```dockerfile
-FROM woodpeckerci/woodpecker-server:latest-alpine
+FROM ghcr.io/wsoltysiak-byte/cheetah-server:latest-alpine
 
 RUN apk add -U --no-cache docker-credential-ecr-login
 ```
@@ -55,7 +55,7 @@ The following commands **are destructive** and **irreversible** it is highly rec
   docker image rm $(docker images --filter "dangling=true" -q --no-trunc)
   ```
 
-- Remove Woodpecker volumes
+- Remove Cheetah volumes
 
   ```bash
   docker volume rm $(docker volume ls --filter name=^wp_* --filter dangling=true  -q)
@@ -63,13 +63,13 @@ The following commands **are destructive** and **irreversible** it is highly rec
 
 ### Podman
 
-There is no official support for Podman, but one can try to set the environment variable `DOCKER_HOST` to point to the Podman socket. It might work. See also the [Blog posts](https://woodpecker-ci.org/blog).
+There is no official support for Podman, but one can try to set the environment variable `DOCKER_HOST` to point to the Podman socket. It might work. See also the [Blog posts](https://github.com/wsoltysiak-byte/Cheetah).
 
 ## Environment variables
 
 ### BACKEND_DOCKER_NETWORK
 
-- Name: `WOODPECKER_BACKEND_DOCKER_NETWORK`
+- Name: `CHEETAH_BACKEND_DOCKER_NETWORK`
 - Default: none
 
 Set to the name of an existing network which will be attached to all your pipeline containers (steps). Please be careful as this allows the containers of different pipelines to access each other!
@@ -78,7 +78,7 @@ Set to the name of an existing network which will be attached to all your pipeli
 
 ### BACKEND_DOCKER_ENABLE_IPV6
 
-- Name: `WOODPECKER_BACKEND_DOCKER_ENABLE_IPV6`
+- Name: `CHEETAH_BACKEND_DOCKER_ENABLE_IPV6`
 - Default: `false`
 
 Enable IPv6 for the networks used by pipeline containers (steps). Make sure you configured your docker daemon to support IPv6.
@@ -87,7 +87,7 @@ Enable IPv6 for the networks used by pipeline containers (steps). Make sure you 
 
 ### BACKEND_DOCKER_VOLUMES
 
-- Name: `WOODPECKER_BACKEND_DOCKER_VOLUMES`
+- Name: `CHEETAH_BACKEND_DOCKER_VOLUMES`
 - Default: none
 
 List of default volumes separated by comma to be mounted to all pipeline containers (steps). For example to use custom CA
@@ -97,7 +97,7 @@ certificates installed on host and host timezone use `/etc/ssl/certs:/etc/ssl/ce
 
 ### BACKEND_DOCKER_APPARMOR_PROFILE
 
-- Name: `WOODPECKER_BACKEND_DOCKER_APPARMOR_PROFILE`
+- Name: `CHEETAH_BACKEND_DOCKER_APPARMOR_PROFILE`
 - Default: none
 
 Set an AppArmor profile for pipeline containers (steps). If unset, Docker applies its default AppArmor behavior.
@@ -106,7 +106,7 @@ Set an AppArmor profile for pipeline containers (steps). If unset, Docker applie
 
 ### BACKEND_DOCKER_LIMIT_MEM_SWAP
 
-- Name: `WOODPECKER_BACKEND_DOCKER_LIMIT_MEM_SWAP`
+- Name: `CHEETAH_BACKEND_DOCKER_LIMIT_MEM_SWAP`
 - Default: `0`
 
 The maximum amount of memory a single pipeline container is allowed to swap to disk, configured in bytes. There is no limit if `0`.
@@ -115,7 +115,7 @@ The maximum amount of memory a single pipeline container is allowed to swap to d
 
 ### BACKEND_DOCKER_LIMIT_MEM
 
-- Name: `WOODPECKER_BACKEND_DOCKER_LIMIT_MEM`
+- Name: `CHEETAH_BACKEND_DOCKER_LIMIT_MEM`
 - Default: `0`
 
 The maximum amount of memory a single pipeline container can use, configured in bytes. There is no limit if `0`.
@@ -124,7 +124,7 @@ The maximum amount of memory a single pipeline container can use, configured in 
 
 ### BACKEND_DOCKER_LIMIT_SHM_SIZE
 
-- Name: `WOODPECKER_BACKEND_DOCKER_LIMIT_SHM_SIZE`
+- Name: `CHEETAH_BACKEND_DOCKER_LIMIT_SHM_SIZE`
 - Default: `0`
 
 The maximum amount of memory of `/dev/shm` allowed in bytes. There is no limit if `0`.
@@ -133,7 +133,7 @@ The maximum amount of memory of `/dev/shm` allowed in bytes. There is no limit i
 
 ### BACKEND_DOCKER_LIMIT_CPU_QUOTA
 
-- Name: `WOODPECKER_BACKEND_DOCKER_LIMIT_CPU_QUOTA`
+- Name: `CHEETAH_BACKEND_DOCKER_LIMIT_CPU_QUOTA`
 - Default: `0`
 
 The number of microseconds per CPU period that the container is limited to before throttled. There is no limit if `0`.
@@ -142,7 +142,7 @@ The number of microseconds per CPU period that the container is limited to befor
 
 ### BACKEND_DOCKER_LIMIT_CPU_SHARES
 
-- Name: `WOODPECKER_BACKEND_DOCKER_LIMIT_CPU_SHARES`
+- Name: `CHEETAH_BACKEND_DOCKER_LIMIT_CPU_SHARES`
 - Default: `0`
 
 The relative weight vs. other containers.
@@ -151,18 +151,18 @@ The relative weight vs. other containers.
 
 ### BACKEND_DOCKER_LIMIT_CPU_SET
 
-- Name: `WOODPECKER_BACKEND_DOCKER_LIMIT_CPU_SET`
+- Name: `CHEETAH_BACKEND_DOCKER_LIMIT_CPU_SET`
 - Default: none
 
 Comma-separated list to limit the specific CPUs or cores a pipeline container can use.
 
-Example: `WOODPECKER_BACKEND_DOCKER_LIMIT_CPU_SET=1,2`
+Example: `CHEETAH_BACKEND_DOCKER_LIMIT_CPU_SET=1,2`
 
 ---
 
 ### BACKEND_DOCKER_STOP_TIMEOUT
 
-- Name: `WOODPECKER_BACKEND_DOCKER_STOP_TIMEOUT`
+- Name: `CHEETAH_BACKEND_DOCKER_STOP_TIMEOUT`
 - Default: `20`
 
-Seconds Woodpecker waits for a container to stop gracefully before it kills it.
+Seconds Cheetah waits for a container to stop gracefully before it kills it.

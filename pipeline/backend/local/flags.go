@@ -23,19 +23,19 @@ import (
 var Flags = []cli.Flag{
 	&cli.StringFlag{
 		Name:        "backend-local-temp-dir",
-		Sources:     cli.EnvVars("WOODPECKER_BACKEND_LOCAL_TEMP_DIR"),
+		Sources:     cli.EnvVars("CHEETAH_BACKEND_LOCAL_TEMP_DIR", "WOODPECKER_BACKEND_LOCAL_TEMP_DIR"),
 		Usage:       "set a different temp dir to clone workflows into",
 		DefaultText: "system temporary directory",
 		Value:       os.TempDir(),
 	},
 	&cli.BoolFlag{
-		Sources: cli.EnvVars("WOODPECKER_BACKEND_LOCAL_ISOLATED_HOME"),
+		Sources: cli.EnvVars("CHEETAH_BACKEND_LOCAL_ISOLATED_HOME", "WOODPECKER_BACKEND_LOCAL_ISOLATED_HOME"),
 		Name:    "backend-local-isolated-home",
 		Usage:   "set HOME, USERPROFILE and other variables to an isolated directory, if false we ignore netrc",
 		Value:   true,
 	},
 	&cli.StringFlag{
-		Sources: cli.EnvVars("WOODPECKER_BACKEND_LOCAL_PLUGIN_GIT_VERSION"),
+		Sources: cli.EnvVars("CHEETAH_BACKEND_LOCAL_PLUGIN_GIT_VERSION", "WOODPECKER_BACKEND_LOCAL_PLUGIN_GIT_VERSION"),
 		Name:    "backend-local-plugin-git-version",
 		Usage:   "plugin-git release to download if plugin-git is not in $PATH",
 		Value:   "latest",

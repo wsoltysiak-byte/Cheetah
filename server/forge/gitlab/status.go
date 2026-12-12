@@ -18,10 +18,10 @@ import (
 	"github.com/rs/zerolog/log"
 	gitlab "gitlab.com/gitlab-org/api/client-go/v3"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
-// getStatus is a helper that converts a Woodpecker status to a Gitlab status.
+// getStatus is a helper that converts a Cheetah status to a Gitlab status.
 func getStatus(status model.StatusValue) gitlab.BuildStateValue {
 	switch status {
 	case model.StatusPending, model.StatusBlocked, model.StatusCreated:

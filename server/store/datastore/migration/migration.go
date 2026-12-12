@@ -23,7 +23,7 @@ import (
 	"src.techknowlogick.com/xormigrate"
 	"xorm.io/xorm"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
 // APPEND NEW MIGRATIONS
@@ -126,7 +126,7 @@ func Migrate(_ context.Context, e *xorm.Engine, allowLong bool) error {
 		return err
 	}
 	for _, id := range pending {
-		log.Warn().Msgf("long migration '%s' has not run yet, set WOODPECKER_MIGRATIONS_ALLOW_LONG to run it", id)
+		log.Warn().Msgf("long migration '%s' has not run yet, set CHEETAH_MIGRATIONS_ALLOW_LONG to run it", id)
 	}
 
 	e.SetDisableGlobalCache(false)

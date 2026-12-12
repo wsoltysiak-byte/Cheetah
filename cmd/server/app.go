@@ -17,14 +17,14 @@ package main
 import (
 	"github.com/urfave/cli/v3"
 
-	"go.woodpecker-ci.org/woodpecker/v3/version"
+	"github.com/wsoltysiak-byte/cheetah/v3/version"
 )
 
 func genApp() *cli.Command {
 	app := &cli.Command{}
-	app.Name = "woodpecker-server"
+	app.Name = "cheetah-server"
 	app.Version = version.String()
-	app.Usage = "woodpecker server"
+	app.Usage = "cheetah server"
 	app.Action = run
 	app.Commands = []*cli.Command{
 		{

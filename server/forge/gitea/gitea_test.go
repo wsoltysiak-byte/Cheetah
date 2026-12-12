@@ -36,12 +36,12 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/metadata"
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge/gitea/fixtures"
-	forge_types "go.woodpecker-ci.org/woodpecker/v3/server/forge/types"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store"
-	store_mocks "go.woodpecker-ci.org/woodpecker/v3/server/store/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/gitea/fixtures"
+	forge_types "github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
+	store_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/store/mocks"
 )
 
 func TestNew(t *testing.T) {
@@ -123,7 +123,7 @@ func TestGitea(t *testing.T) {
 	})
 
 	t.Run("repository file", func(t *testing.T) {
-		raw, err := c.File(ctx, fakeUser, fakeRepo, fakePipeline, ".woodpecker.yml")
+		raw, err := c.File(ctx, fakeUser, fakeRepo, fakePipeline, ".cheetah.yml")
 		assert.NoError(t, err)
 		assert.Equal(t, "{ platform: linux/amd64 }", string(raw))
 	})
@@ -150,7 +150,7 @@ func TestGitea(t *testing.T) {
 }
 
 func TestCloneToken(t *testing.T) {
-	keys := `[{"id":3,"key_type":"token","title":"woodpecker-clone"},{"id":4,"key_type":"ssh","title":"woodpecker-clone"},{"id":5,"key_type":"token","title":"other"}]`
+	keys := `[{"id":3,"key_type":"token","title":"cheetah-clone"},{"id":4,"key_type":"ssh","title":"cheetah-clone"},{"id":5,"key_type":"token","title":"other"}]`
 	var deleted []string
 	createStatus := http.StatusCreated
 	serverVersion := "28.0.0"
@@ -179,11 +179,11 @@ func TestCloneToken(t *testing.T) {
 		assert.NotEqual(t, "1.27.3", serverVersion, "do not ask Gitea before v28 for a deploy token")
 		var opts gitea.CreateDeployKeyTokenOption
 		assert.NoError(t, json.NewDecoder(r.Body).Decode(&opts))
-		assert.Equal(t, gitea.CreateDeployKeyTokenOption{Title: "woodpecker-clone", ReadOnly: true}, opts, "the token must only read the repository")
+		assert.Equal(t, gitea.CreateDeployKeyTokenOption{Title: "cheetah-clone", ReadOnly: true}, opts, "the token must only read the repository")
 		w.WriteHeader(createStatus)
 		if createStatus == http.StatusCreated {
-			keys = `[{"id":7,"key_type":"token","title":"woodpecker-clone"}]`
-			_, _ = w.Write([]byte(`{"id":7,"key_type":"token","title":"woodpecker-clone","token":"gdt_secret","read_only":true}`))
+			keys = `[{"id":7,"key_type":"token","title":"cheetah-clone"}]`
+			_, _ = w.Write([]byte(`{"id":7,"key_type":"token","title":"cheetah-clone","token":"gdt_secret","read_only":true}`))
 		}
 	})
 	mux.HandleFunc("DELETE /api/v1/repos/test_name/repo_name/keys/{id}", func(w http.ResponseWriter, r *http.Request) {
@@ -206,11 +206,11 @@ func TestCloneToken(t *testing.T) {
 
 	// activation replaces a left over token and pipelines clone with the new one
 	require.NoError(t, c.Activate(t.Context(), fakeUser, repo, link))
-	assert.Equal(t, []string{"3"}, deleted, "only delete the deploy token Woodpecker created")
-	assert.Equal(t, &model.CloneSecret{Login: "woodpecker-clone", Token: "gdt_secret", ForgeRemoteID: "7"}, repo.CloneSecret)
+	assert.Equal(t, []string{"3"}, deleted, "only delete the deploy token Cheetah created")
+	assert.Equal(t, &model.CloneSecret{Login: "cheetah-clone", Token: "gdt_secret", ForgeRemoteID: "7"}, repo.CloneSecret)
 	netrc, err = c.Netrc(fakeUser, repo)
 	require.NoError(t, err)
-	assert.Equal(t, &model.Netrc{Machine: "gitea.com", Login: "woodpecker-clone", Password: "gdt_secret", Type: model.ForgeTypeGitea}, netrc)
+	assert.Equal(t, &model.Netrc{Machine: "gitea.com", Login: "cheetah-clone", Password: "gdt_secret", Type: model.ForgeTypeGitea}, netrc)
 
 	// deactivation deletes the deploy token
 	require.NoError(t, c.Deactivate(t.Context(), fakeUser, repo, link))
@@ -537,20 +537,20 @@ func TestTeams(t *testing.T) {
 
 func TestFileAndDir(t *testing.T) {
 	g := newTestForge(t, map[string]http.HandlerFunc{
-		"/api/v1/repos/owner/repo/contents/.woodpecker": func(w http.ResponseWriter, r *http.Request) {
+		"/api/v1/repos/owner/repo/contents/.cheetah": func(w http.ResponseWriter, r *http.Request) {
 			assert.Equal(t, "abc", r.URL.Query().Get("ref"))
 			_, _ = w.Write([]byte(`[` +
-				`{"type":"file","path":".woodpecker/a.yaml"},` +
-				`{"type":"dir","path":".woodpecker/sub"},` +
-				`{"type":"file","path":".woodpecker/b.yaml"}]`))
+				`{"type":"file","path":".cheetah/a.yaml"},` +
+				`{"type":"dir","path":".cheetah/sub"},` +
+				`{"type":"file","path":".cheetah/b.yaml"}]`))
 		},
 		"/api/v1/repos/owner/repo/contents/": respond(http.StatusNotFound, `{"message":"not found"}`),
 		"/api/v1/repos/owner/repo/raw/": func(w http.ResponseWriter, r *http.Request) {
 			assert.Equal(t, "abc", r.URL.Query().Get("ref"))
 			switch strings.TrimPrefix(r.URL.Path, "/api/v1/repos/owner/repo/raw/") {
-			case ".woodpecker/a.yaml":
+			case ".cheetah/a.yaml":
 				_, _ = w.Write([]byte("steps: a"))
-			case ".woodpecker/b.yaml":
+			case ".cheetah/b.yaml":
 				_, _ = w.Write([]byte("steps: b"))
 			default:
 				http.NotFound(w, r)
@@ -561,15 +561,15 @@ func TestFileAndDir(t *testing.T) {
 	repo := &model.Repo{Owner: "owner", Name: "repo"}
 	pipeline := &model.Pipeline{Commit: "abc"}
 
-	_, err := g.File(t.Context(), user, repo, pipeline, ".woodpecker.yaml")
+	_, err := g.File(t.Context(), user, repo, pipeline, ".cheetah.yaml")
 	assert.ErrorIs(t, err, &forge_types.ErrConfigNotFound{})
 
 	// sub directories are skipped, files are loaded with their content
-	metas, err := g.Dir(t.Context(), user, repo, pipeline, ".woodpecker")
+	metas, err := g.Dir(t.Context(), user, repo, pipeline, ".cheetah")
 	require.NoError(t, err)
 	assert.Equal(t, []*forge_types.FileMeta{
-		{Name: ".woodpecker/a.yaml", Data: []byte("steps: a")},
-		{Name: ".woodpecker/b.yaml", Data: []byte("steps: b")},
+		{Name: ".cheetah/a.yaml", Data: []byte("steps: a")},
+		{Name: ".cheetah/b.yaml", Data: []byte("steps: b")},
 	}, metas)
 
 	_, err = g.Dir(t.Context(), user, repo, pipeline, ".missing")

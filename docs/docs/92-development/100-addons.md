@@ -1,6 +1,6 @@
 # Addons
 
-The Woodpecker server supports addons for forges and the log store.
+The Cheetah server supports addons for forges and the log store.
 
 :::warning
 Addons are still experimental. Their implementation can change and break at any time.
@@ -18,13 +18,13 @@ Addons use RPC to communicate to the server and are implemented using the [`go-p
 
 This example will use the Go language.
 
-Directly import Woodpecker's Go packages (`go.woodpecker-ci.org/woodpecker/v3`) and use the interfaces and types defined there.
+Directly import Cheetah's Go packages (`github.com/wsoltysiak-byte/cheetah/v3`) and use the interfaces and types defined there.
 
 In the `main` function, just call the `Serve` method in the corresponding [addon package](#addon-types) with the service as argument.
 This will take care of connecting the addon forge to the server.
 
 :::note
-It is not possible to access global variables from Woodpecker, for example the server configuration. You must therefore parse the environment variables in your addon. The reason for this is that the addon runs in a completely separate process.
+It is not possible to access global variables from Cheetah, for example the server configuration. You must therefore parse the environment variables in your addon. The reason for this is that the addon runs in a completely separate process.
 :::
 
 A forge addon gets the webhook secret of the repository as third argument of `Hook`.
@@ -41,9 +41,9 @@ import (
   "context"
   "net/http"
 
-  "go.woodpecker-ci.org/woodpecker/v3/server/forge/addon"
-  forgeTypes "go.woodpecker-ci.org/woodpecker/v3/server/forge/types"
-  "go.woodpecker-ci.org/woodpecker/v3/server/model"
+  "github.com/wsoltysiak-byte/cheetah/v3/server/forge/addon"
+  forgeTypes "github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
+  "github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
 func main() {
@@ -53,15 +53,15 @@ func main() {
 type config struct {
 }
 
-// `config` must implement `"go.woodpecker-ci.org/woodpecker/v3/server/forge".Forge`. You must directly use Woodpecker's packages - see imports above.
+// `config` must implement `"github.com/wsoltysiak-byte/cheetah/v3/server/forge".Forge`. You must directly use Cheetah's packages - see imports above.
 ```
 
-Forge addons must implement `Close() error`. Woodpecker calls it before unloading an addon,
+Forge addons must implement `Close() error`. Cheetah calls it before unloading an addon,
 so addons should stop any background services they started there.
 
 ### Addon types
 
 | Type      | Addon package                                                  | Service interface                                                  |
 | --------- | -------------------------------------------------------------- | ------------------------------------------------------------------ |
-| Forge     | `go.woodpecker-ci.org/woodpecker/v3/server/forge/addon`        | `"go.woodpecker-ci.org/woodpecker/v3/server/forge".Forge`          |
-| Log store | `go.woodpecker-ci.org/woodpecker/v3/server/services/log/addon` | `"go.woodpecker-ci.org/woodpecker/v3/server/services/log".Service` |
+| Forge     | `github.com/wsoltysiak-byte/cheetah/v3/server/forge/addon`        | `"github.com/wsoltysiak-byte/cheetah/v3/server/forge".Forge`          |
+| Log store | `github.com/wsoltysiak-byte/cheetah/v3/server/services/log/addon` | `"github.com/wsoltysiak-byte/cheetah/v3/server/services/log".Service` |

@@ -30,11 +30,11 @@ import (
 
 	"github.com/rs/zerolog/log"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
 
 // pluginGitReleaseAPI is the GitHub API endpoint of the plugin-git releases (overridden in tests).
-var pluginGitReleaseAPI = "https://api.github.com/repos/woodpecker-ci/plugin-git/releases"
+var pluginGitReleaseAPI = "https://api.github.com/repos/cheetah-ci/plugin-git/releases"
 
 // errNotFound is returned by httpGet on a 404 response.
 var errNotFound = errors.New("not found")

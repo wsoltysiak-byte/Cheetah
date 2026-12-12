@@ -7,58 +7,58 @@ toc_max_heading_level: 3
 Agents are configured by the command line or environment variables. At the minimum you need the following information:
 
 ```ini
-WOODPECKER_SERVER=localhost:9000
-WOODPECKER_AGENT_SECRET="your-shared-secret-goes-here"
+CHEETAH_SERVER=localhost:9000
+CHEETAH_AGENT_SECRET="your-shared-secret-goes-here"
 ```
 
 The following are automatically set and can be overridden:
 
-- `WOODPECKER_HOSTNAME` if not set, becomes the OS' hostname
-- `WOODPECKER_MAX_WORKFLOWS` if not set, defaults to 1
+- `CHEETAH_HOSTNAME` if not set, becomes the OS' hostname
+- `CHEETAH_MAX_WORKFLOWS` if not set, defaults to 1
 
 ## Workflows per agent
 
-By default, the maximum workflows that are executed in parallel on an agent is 1. If required, you can add `WOODPECKER_MAX_WORKFLOWS` to increase your parallel processing for an agent.
+By default, the maximum workflows that are executed in parallel on an agent is 1. If required, you can add `CHEETAH_MAX_WORKFLOWS` to increase your parallel processing for an agent.
 
 ```ini
-WOODPECKER_SERVER=localhost:9000
-WOODPECKER_AGENT_SECRET="your-shared-secret-goes-here"
-WOODPECKER_MAX_WORKFLOWS=4
+CHEETAH_SERVER=localhost:9000
+CHEETAH_AGENT_SECRET="your-shared-secret-goes-here"
+CHEETAH_MAX_WORKFLOWS=4
 ```
 
 ## Agent registration
 
-When the agent starts it connects to the server using the token from `WOODPECKER_AGENT_SECRET`. The server identifies the agent and registers the agent in its database if it wasn't connected before.
+When the agent starts it connects to the server using the token from `CHEETAH_AGENT_SECRET`. The server identifies the agent and registers the agent in its database if it wasn't connected before.
 
 There are two types of tokens to connect an agent to the server:
 
 ### Using system token
 
-A _system token_ is a token that is used system-wide, e.g. when you set the same token in `WOODPECKER_AGENT_SECRET` on both the server and the agents.
+A _system token_ is a token that is used system-wide, e.g. when you set the same token in `CHEETAH_AGENT_SECRET` on both the server and the agents.
 
 In that case registration process would be as following:
 
 1. The first time the agent communicates with the server, it is using the system token
 1. The server registers the agent in its database if not done before and generates a unique ID which is then sent back to the agent
-1. The agent stores the received ID in a file (configured by `WOODPECKER_AGENT_CONFIG_FILE`)
+1. The agent stores the received ID in a file (configured by `CHEETAH_AGENT_CONFIG_FILE`)
 1. At the following startups, the agent uses the system token **and** its received ID to identify itself to the server
 
 ### Using agent token
 
-An _agent token_ is a token that is used by only one particular agent. This unique token is applied to the agent by `WOODPECKER_AGENT_SECRET`.
+An _agent token_ is a token that is used by only one particular agent. This unique token is applied to the agent by `CHEETAH_AGENT_SECRET`.
 
 To get an _agent token_ you have to register the agent manually in the server using the UI:
 
 1. The administrator registers a new agent manually at `Settings -> Agents -> Add agent`
    ![Agent creation](./new-agent-registration.png)
    ![Agent created](./new-agent-created.png)
-1. The generated token from the previous step has to be provided to the agent using `WOODPECKER_AGENT_SECRET`
+1. The generated token from the previous step has to be provided to the agent using `CHEETAH_AGENT_SECRET`
 1. The agent will connect to the server using the provided token and will update its status in the UI:
    ![Agent connected](./new-agent-connected.png)
 
 ## Agent filters
 
-Labels set with [`WOODPECKER_AGENT_LABELS`](#agent_labels) are reported by the agent itself. An agent can therefore claim any label it likes, which makes them unsuitable to restrict what an agent is allowed to pick up.
+Labels set with [`CHEETAH_AGENT_LABELS`](#agent_labels) are reported by the agent itself. An agent can therefore claim any label it likes, which makes them unsuitable to restrict what an agent is allowed to pick up.
 
 _Agent filters_ are the server-side counterpart: they are stored in the server database and are applied by the server every time the agent asks for work. An agent cannot see, change or drop them.
 
@@ -86,7 +86,7 @@ Organization and personal agents always get the `org-id` filter enforced on top 
 
 ### SERVER
 
-- Name: `WOODPECKER_SERVER`
+- Name: `CHEETAH_SERVER`
 - Default: `localhost:9000`
 
 Configures gRPC address to the server. If you want to use an unix socket add `unix://` prefix and the path.
@@ -95,7 +95,7 @@ Configures gRPC address to the server. If you want to use an unix socket add `un
 
 ### USERNAME
 
-- Name: `WOODPECKER_USERNAME`
+- Name: `CHEETAH_USERNAME`
 - Default: `x-oauth-basic`
 
 The gRPC username.
@@ -104,7 +104,7 @@ The gRPC username.
 
 ### AGENT_SECRET
 
-- Name: `WOODPECKER_AGENT_SECRET`
+- Name: `CHEETAH_AGENT_SECRET`
 - Default: none
 
 A shared secret used by server and agents to authenticate communication. A secret can be generated by `openssl rand -hex 32`.
@@ -113,16 +113,16 @@ A shared secret used by server and agents to authenticate communication. A secre
 
 ### AGENT_SECRET_FILE
 
-- Name: `WOODPECKER_AGENT_SECRET_FILE`
+- Name: `CHEETAH_AGENT_SECRET_FILE`
 - Default: none
 
-Read the value for `WOODPECKER_AGENT_SECRET` from the specified filepath, e.g. `/etc/woodpecker/agent-secret.conf`
+Read the value for `CHEETAH_AGENT_SECRET` from the specified filepath, e.g. `/etc/cheetah/agent-secret.conf`
 
 ---
 
 ### LOG_LEVEL
 
-- Name: `WOODPECKER_LOG_LEVEL`
+- Name: `CHEETAH_LOG_LEVEL`
 - Default: `info`
 
 Configures the logging level. Possible values are `trace`, `debug`, `info`, `warn`, `error`, `fatal`, `panic`, `disabled` and empty.
@@ -131,7 +131,7 @@ Configures the logging level. Possible values are `trace`, `debug`, `info`, `war
 
 ### DEBUG_PRETTY
 
-- Name: `WOODPECKER_DEBUG_PRETTY`
+- Name: `CHEETAH_DEBUG_PRETTY`
 - Default: `false`
 
 Enable pretty-printed debug output.
@@ -140,7 +140,7 @@ Enable pretty-printed debug output.
 
 ### DEBUG_NOCOLOR
 
-- Name: `WOODPECKER_DEBUG_NOCOLOR`
+- Name: `CHEETAH_DEBUG_NOCOLOR`
 - Default: `true`
 
 Disable colored debug output.
@@ -149,7 +149,7 @@ Disable colored debug output.
 
 ### HOSTNAME
 
-- Name: `WOODPECKER_HOSTNAME`
+- Name: `CHEETAH_HOSTNAME`
 - Default: none
 
 Configures the agent hostname.
@@ -158,8 +158,8 @@ Configures the agent hostname.
 
 ### AGENT_CONFIG_FILE
 
-- Name: `WOODPECKER_AGENT_CONFIG_FILE`
-- Default: `/etc/woodpecker/agent.conf`
+- Name: `CHEETAH_AGENT_CONFIG_FILE`
+- Default: `/etc/cheetah/agent.conf`
 
 Configures the path of the agent config file.
 
@@ -167,7 +167,7 @@ Configures the path of the agent config file.
 
 ### MAX_WORKFLOWS
 
-- Name: `WOODPECKER_MAX_WORKFLOWS`
+- Name: `CHEETAH_MAX_WORKFLOWS`
 - Default: `1`
 
 Configures the number of parallel workflows.
@@ -176,11 +176,11 @@ Configures the number of parallel workflows.
 
 ### AGENT_SINGLE_WORKFLOW
 
-- Name: `WOODPECKER_AGENT_SINGLE_WORKFLOW`
+- Name: `CHEETAH_AGENT_SINGLE_WORKFLOW`
 - Default: `false`
 
 Configures the agent to exit (shutdown) after executing one workflow. When configured,
-`WOODPECKER_MAX_WORKFLOWS` is forced to 1.
+`CHEETAH_MAX_WORKFLOWS` is forced to 1.
 
 This one-shot mode is useful in ephemeral environments that are provisioned on demand
 by external automation — for example, when an autoscaler spins up a dedicated machine. In these setups, the agent starts, executes exactly one workflow, and exits, allowing the environment to be cleanly torn down afterward.
@@ -189,7 +189,7 @@ by external automation — for example, when an autoscaler spins up a dedicated 
 
 ### AGENT_LABELS
 
-- Name: `WOODPECKER_AGENT_LABELS`
+- Name: `CHEETAH_AGENT_LABELS`
 - Default: none
 
 Configures custom labels for the agent, to let workflows filter by it.
@@ -204,7 +204,7 @@ Labels set here are reported by the agent and can be overruled by the server-sid
 
 ### HEALTHCHECK
 
-- Name: `WOODPECKER_HEALTHCHECK`
+- Name: `CHEETAH_HEALTHCHECK`
 - Default: `true`
 
 Enable healthcheck endpoint.
@@ -213,7 +213,7 @@ Enable healthcheck endpoint.
 
 ### HEALTHCHECK_ADDR
 
-- Name: `WOODPECKER_HEALTHCHECK_ADDR`
+- Name: `CHEETAH_HEALTHCHECK_ADDR`
 - Default: `:3000`
 
 Configures healthcheck endpoint address.
@@ -222,7 +222,7 @@ Configures healthcheck endpoint address.
 
 ### KEEPALIVE_TIME
 
-- Name: `WOODPECKER_KEEPALIVE_TIME`
+- Name: `CHEETAH_KEEPALIVE_TIME`
 - Default: none
 
 After a duration of this time of no activity, the agent pings the server to check if the transport is still alive.
@@ -231,7 +231,7 @@ After a duration of this time of no activity, the agent pings the server to chec
 
 ### KEEPALIVE_TIMEOUT
 
-- Name: `WOODPECKER_KEEPALIVE_TIMEOUT`
+- Name: `CHEETAH_KEEPALIVE_TIMEOUT`
 - Default: `20s`
 
 After pinging for a keepalive check, the agent waits for a duration of this time before closing the connection if no activity.
@@ -240,25 +240,25 @@ After pinging for a keepalive check, the agent waits for a duration of this time
 
 ### GRPC_SECURE
 
-- Name: `WOODPECKER_GRPC_SECURE`
+- Name: `CHEETAH_GRPC_SECURE`
 - Default: `false`
 
-Configures if the connection to `WOODPECKER_SERVER` should be made using a secure transport (tls).
+Configures if the connection to `CHEETAH_SERVER` should be made using a secure transport (tls).
 
 ---
 
 ### GRPC_SKIP_VERIFY
 
-- Name: `WOODPECKER_GRPC_SKIP_VERIFY`
+- Name: `CHEETAH_GRPC_SKIP_VERIFY`
 - Default: `true`
 
-Configures if the gRPC server certificate should be verified, only valid when `WOODPECKER_GRPC_SECURE` is `true`.
+Configures if the gRPC server certificate should be verified, only valid when `CHEETAH_GRPC_SECURE` is `true`.
 
 ---
 
 ## RETRY_TIMEOUT
 
-- Name: `WOODPECKER_RETRY_TIMEOUT`
+- Name: `CHEETAH_RETRY_TIMEOUT`
 - Default: `2m`
 
 Set how long the agent keeps retrying to reconnect to the server after the gRPC connection is lost before giving up.
@@ -271,7 +271,7 @@ If set to 0 we retry forever.
 
 ## LOG_ENTRY_STREAM_BUFFER_SIZE
 
-- Name: `WOODPECKER_LOG_ENTRY_STREAM_BUFFER_SIZE`
+- Name: `CHEETAH_LOG_ENTRY_STREAM_BUFFER_SIZE`
 - Default: `100`
 
 Set how many log lines an agent can buffer before it blocks io.Pipe, expect logentries to reach 1 MB in worst case.
@@ -285,7 +285,7 @@ If set to 0 we are always blocking.
 
 ### BACKEND
 
-- Name: `WOODPECKER_BACKEND`
+- Name: `CHEETAH_BACKEND`
 - Default: `auto-detect`
 
 Configures the backend engine to run pipelines on. Possible values are `auto-detect`, `docker`, `local` or `kubernetes`.
@@ -314,14 +314,14 @@ Only change these If you know what you do.
 
 #### CONNECT_RETRY_COUNT
 
-- Name: `WOODPECKER_CONNECT_RETRY_COUNT`
+- Name: `CHEETAH_CONNECT_RETRY_COUNT`
 - Default: `5`
 
 Configures number of times agent retries to connect to the server.
 
 #### CONNECT_RETRY_DELAY
 
-- Name: `WOODPECKER_CONNECT_RETRY_DELAY`
+- Name: `CHEETAH_CONNECT_RETRY_DELAY`
 - Default: `2s`
 
 Configures delay between agent connection retries to the server.

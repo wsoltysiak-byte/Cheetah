@@ -24,15 +24,15 @@ import (
 	"context"
 	"net/http"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/metadata"
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge/types"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
 // Forge defines the interface for integrating with Git hosting platforms.
 //
 // Architecture:
-// A Forge instance represents a single forge provider. Woodpecker supports
+// A Forge instance represents a single forge provider. Cheetah supports
 // multiple forge instances simultaneously through ForgeManager.
 // Each User and Repo has a ForgeID field associating them with a specific forge.
 //
@@ -122,7 +122,7 @@ type Forge interface {
 	// May receive nil user for public repos.
 	Netrc(u *model.User, r *model.Repo) (*model.Netrc, error)
 
-	// Activate creates a webhook pointing to Woodpecker.
+	// Activate creates a webhook pointing to Cheetah.
 	// Called when user activates a repository.
 	// Must verify user has admin access. Should set webhook secret from r.WebhookSecret.
 	// Configure webhook for all events Hook() can parse.

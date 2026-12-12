@@ -17,7 +17,7 @@ package rpc
 
 import "context"
 
-// Peer defines the bidirectional communication interface between Woodpecker agents and servers.
+// Peer defines the bidirectional communication interface between Cheetah agents and servers.
 //
 // # Architecture and Implementations
 //
@@ -27,7 +27,7 @@ import "context"
 //     a gRPC client connection to make RPC calls to the server.
 //
 //   - Server side: Implemented by server/rpc/rpc.go's RPC struct, which contains the
-//     business logic and is wrapped by server/rpc/server.go's WoodpeckerServer struct
+//     business logic and is wrapped by server/rpc/server.go's CheetahServer struct
 //     to handle incoming gRPC requests.
 //
 // # Thread Safety and Concurrency

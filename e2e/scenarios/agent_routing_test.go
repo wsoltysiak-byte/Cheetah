@@ -23,10 +23,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"go.woodpecker-ci.org/woodpecker/v3/e2e/setup"
-	forge_types "go.woodpecker-ci.org/woodpecker/v3/server/forge/types"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/pipeline"
+	"github.com/wsoltysiak-byte/cheetah/v3/e2e/setup"
+	forge_types "github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/pipeline"
 )
 
 // labelRoutingYAML is a single-workflow pipeline that requires the label
@@ -47,7 +47,7 @@ steps:
 // by the gpu agent and never by the plain agent.
 func TestAgentLabelRouting(t *testing.T) {
 	env := setup.StartServer(t.Context(), t, []*forge_types.FileMeta{
-		{Name: ".woodpecker.yaml", Data: labelRoutingYAML},
+		{Name: ".cheetah.yaml", Data: labelRoutingYAML},
 	})
 
 	// Plain agent: wildcard repo label only — cannot satisfy gpu=true.
@@ -78,9 +78,9 @@ func TestAgentLabelRouting(t *testing.T) {
 	finished := setup.WaitForPipeline(t, env.Store, created.ID)
 	assert.Equal(t, model.StatusSuccess, finished.Status, "pipeline should succeed")
 
-	// The single workflow (name="woodpecker" from SanitizePath(".woodpecker.yaml"))
+	// The single workflow (name="cheetah" from SanitizePath(".cheetah.yaml"))
 	// must have been executed by the gpu agent, not the plain agent.
-	setup.AssertWorkflowRanOnAgent(t, env.Store, finished, "woodpecker", gpuAgent)
+	setup.AssertWorkflowRanOnAgent(t, env.Store, finished, "cheetah", gpuAgent)
 }
 
 // orgPipelineYAML is a plain single-step pipeline used for org agent tests.
@@ -97,7 +97,7 @@ steps:
 // preferred by the queue (score 10 vs 1) and picks up the pipeline.
 func TestOrgAgentPreferredOverGlobal(t *testing.T) {
 	env := setup.StartServer(t.Context(), t, []*forge_types.FileMeta{
-		{Name: ".woodpecker.yaml", Data: orgPipelineYAML},
+		{Name: ".cheetah.yaml", Data: orgPipelineYAML},
 	})
 
 	// Global agent: matches org-id=* (score 1).
@@ -129,7 +129,7 @@ func TestOrgAgentPreferredOverGlobal(t *testing.T) {
 
 	// The workflow must have been picked up by the org-scoped agent, not the
 	// global one — the queue scores exact org-id matches 10× higher.
-	setup.AssertWorkflowRanOnAgent(t, env.Store, finished, "woodpecker", orgAgent)
+	setup.AssertWorkflowRanOnAgent(t, env.Store, finished, "cheetah", orgAgent)
 }
 
 // TestRequireOrgAgents asserts that a global agent never picks up workflows of
@@ -137,7 +137,7 @@ func TestOrgAgentPreferredOverGlobal(t *testing.T) {
 // agent connects and then runs on that org agent.
 func TestRequireOrgAgents(t *testing.T) {
 	env := setup.StartServer(t.Context(), t, []*forge_types.FileMeta{
-		{Name: ".woodpecker.yaml", Data: orgPipelineYAML},
+		{Name: ".cheetah.yaml", Data: orgPipelineYAML},
 	})
 
 	env.Fixtures.Org.RequireOrgAgents = true
@@ -171,5 +171,5 @@ func TestRequireOrgAgents(t *testing.T) {
 	finished := setup.WaitForPipeline(t, env.Store, created.ID)
 	assert.Equal(t, model.StatusSuccess, finished.Status, "pipeline should succeed")
 
-	setup.AssertWorkflowRanOnAgent(t, env.Store, finished, "woodpecker", orgAgent)
+	setup.AssertWorkflowRanOnAgent(t, env.Store, finished, "cheetah", orgAgent)
 }

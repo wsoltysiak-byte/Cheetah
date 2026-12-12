@@ -31,10 +31,10 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/grpc/test/bufconn"
 
-	"go.woodpecker-ci.org/woodpecker/v3/rpc/proto"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/scheduler/mocks"
-	store_mocks "go.woodpecker-ci.org/woodpecker/v3/server/store/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/rpc/proto"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/scheduler/mocks"
+	store_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/store/mocks"
 )
 
 func TestServeReleasesPollingAgentsOnShutdown(t *testing.T) {
@@ -87,7 +87,7 @@ func TestServeReleasesPollingAgentsOnShutdown(t *testing.T) {
 
 	nextErr := make(chan error, 1)
 	go func() {
-		_, err := proto.NewWoodpeckerClient(conn).Next(clientCtx, &proto.NextRequest{
+		_, err := proto.NewCheetahClient(conn).Next(clientCtx, &proto.NextRequest{
 			Filter: &proto.Filter{Labels: map[string]string{"platform": "linux/amd64"}},
 		})
 		nextErr <- err
@@ -138,7 +138,7 @@ func TestReleaseOnShutdownInterceptor(t *testing.T) {
 		t.Parallel()
 
 		interceptor := releaseOnShutdownInterceptor(shutdown())
-		info := &grpc.UnaryServerInfo{FullMethod: proto.Woodpecker_Wait_FullMethodName}
+		info := &grpc.UnaryServerInfo{FullMethod: proto.Cheetah_Wait_FullMethodName}
 
 		resp, err := interceptor(t.Context(), nil, info, blocking(&proto.WaitResponse{}))
 		assert.Nil(t, resp)
@@ -149,7 +149,7 @@ func TestReleaseOnShutdownInterceptor(t *testing.T) {
 		t.Parallel()
 
 		interceptor := releaseOnShutdownInterceptor(shutdown())
-		info := &grpc.UnaryServerInfo{FullMethod: proto.Woodpecker_Wait_FullMethodName}
+		info := &grpc.UnaryServerInfo{FullMethod: proto.Cheetah_Wait_FullMethodName}
 
 		resp, err := interceptor(t.Context(), nil, info, blocking(&proto.WaitResponse{Canceled: true}))
 		assert.NoError(t, err)
@@ -160,7 +160,7 @@ func TestReleaseOnShutdownInterceptor(t *testing.T) {
 		t.Parallel()
 
 		interceptor := releaseOnShutdownInterceptor(shutdown())
-		info := &grpc.UnaryServerInfo{FullMethod: proto.Woodpecker_Next_FullMethodName}
+		info := &grpc.UnaryServerInfo{FullMethod: proto.Cheetah_Next_FullMethodName}
 		want := &proto.NextResponse{Workflow: &proto.Workflow{Id: "1"}}
 
 		resp, err := interceptor(t.Context(), nil, info, blocking(want))
@@ -172,7 +172,7 @@ func TestReleaseOnShutdownInterceptor(t *testing.T) {
 		t.Parallel()
 
 		interceptor := releaseOnShutdownInterceptor(shutdown())
-		info := &grpc.UnaryServerInfo{FullMethod: proto.Woodpecker_Done_FullMethodName}
+		info := &grpc.UnaryServerInfo{FullMethod: proto.Cheetah_Done_FullMethodName}
 
 		resp, err := interceptor(t.Context(), nil, info, func(ctx context.Context, _ any) (any, error) {
 			return &proto.Empty{}, ctx.Err()
@@ -185,7 +185,7 @@ func TestReleaseOnShutdownInterceptor(t *testing.T) {
 		t.Parallel()
 
 		interceptor := releaseOnShutdownInterceptor(t.Context())
-		info := &grpc.UnaryServerInfo{FullMethod: proto.Woodpecker_Next_FullMethodName}
+		info := &grpc.UnaryServerInfo{FullMethod: proto.Cheetah_Next_FullMethodName}
 		ctx, cancel := context.WithCancelCause(t.Context())
 		cancel(nil)
 

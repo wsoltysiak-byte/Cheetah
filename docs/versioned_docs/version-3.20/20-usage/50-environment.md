@@ -1,6 +1,6 @@
 # Environment variables
 
-Woodpecker provides the ability to pass environment variables to individual pipeline steps. Note that these can't overwrite any existing, built-in variables. Example pipeline step with custom environment variables:
+Cheetah provides the ability to pass environment variables to individual pipeline steps. Note that these can't overwrite any existing, built-in variables. Example pipeline step with custom environment variables:
 
 ```diff
  steps:
@@ -57,12 +57,12 @@ Most variables are available in both scopes. Variables scoped only to `runtime` 
 
 | NAME                               | Scope             | Description                                                                                                                                      | Example                                                                                                                         |
 | ---------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| `CI`                               | `config, runtime` | CI environment name                                                                                                                              | `woodpecker`                                                                                                                    |
+| `CI`                               | `config, runtime` | CI environment name                                                                                                                              | `cheetah`                                                                                                                    |
 |                                    |                   | **Repository**                                                                                                                                   |                                                                                                                                 |
 | `CI_REPO`                          | `config, runtime` | repository full name `<owner>/<name>`                                                                                                            | `john-doe/my-repo`                                                                                                              |
 | `CI_REPO_OWNER`                    | `config, runtime` | repository owner                                                                                                                                 | `john-doe`                                                                                                                      |
 | `CI_REPO_NAME`                     | `config, runtime` | repository name                                                                                                                                  | `my-repo`                                                                                                                       |
-| `CI_REPO_ID`                       | `config, runtime` | repository ID in Woodpecker                                                                                                                      | `7`                                                                                                                             |
+| `CI_REPO_ID`                       | `config, runtime` | repository ID in Cheetah                                                                                                                      | `7`                                                                                                                             |
 | `CI_REPO_REMOTE_ID`                | `config, runtime` | repository remote ID, is the UID it has in the forge                                                                                             | `82`                                                                                                                            |
 | `CI_REPO_URL`                      | `config, runtime` | repository web URL                                                                                                                               | `https://git.example.com/john-doe/my-repo`                                                                                      |
 | `CI_REPO_CLONE_URL`                | `config, runtime` | repository clone URL                                                                                                                             | `https://git.example.com/john-doe/my-repo.git`                                                                                  |
@@ -103,7 +103,7 @@ Most variables are available in both scopes. Variables scoped only to `runtime` 
 | `CI_PIPELINE_RELEASE_PRE`          | `config, runtime` | release is a pre-release (empty if event is not `release`)                                                                                       | `false`                                                                                                                         |
 | `CI_PIPELINE_CREATED`              | `config, runtime` | pipeline created UNIX timestamp                                                                                                                  | `1722617519`                                                                                                                    |
 | `CI_PIPELINE_STARTED`              | `config, runtime` | pipeline started UNIX timestamp                                                                                                                  | `1722617519`                                                                                                                    |
-| `CI_PIPELINE_FILES`                | `config, runtime` | changed files (empty if event is not `push` or `pull_request`), it is undefined if more than 500 files are touched                               | `[]`, `[".woodpecker.yml","README.md"]`                                                                                         |
+| `CI_PIPELINE_FILES`                | `config, runtime` | changed files (empty if event is not `push` or `pull_request`), it is undefined if more than 500 files are touched                               | `[]`, `[".cheetah.yml","README.md"]`                                                                                         |
 | `CI_PIPELINE_AUTHOR`               | `config, runtime` | pipeline author username                                                                                                                         | `octocat`                                                                                                                       |
 | `CI_PIPELINE_AVATAR`               | `config, runtime` | pipeline author avatar                                                                                                                           | `https://git.example.com/avatars/5dcbcadbce6f87f8abef`                                                                          |
 | `CI_PIPELINE_RERUNS`               | `config, runtime` | number of times the pipeline has been restarted; not set on the initial run, `1` after the first restart, incremented on each subsequent restart | `1`                                                                                                                             |
@@ -143,9 +143,9 @@ Most variables are available in both scopes. Variables scoped only to `runtime` 
 | `CI_PREV_PIPELINE_AUTHOR`          | `config, runtime` | previous pipeline author username                                                                                                                | `octocat`                                                                                                                       |
 | `CI_PREV_PIPELINE_AVATAR`          | `config, runtime` | previous pipeline author avatar                                                                                                                  | `https://git.example.com/avatars/5dcbcadbce6f87f8abef`                                                                          |
 |                                    |                   | &emsp;                                                                                                                                           |                                                                                                                                 |
-| `CI_WORKSPACE`                     | `runtime`         | Path of the workspace where source code gets cloned to                                                                                           | `/woodpecker/src/git.example.com/john-doe/my-repo`                                                                              |
+| `CI_WORKSPACE`                     | `runtime`         | Path of the workspace where source code gets cloned to                                                                                           | `/cheetah/src/git.example.com/john-doe/my-repo`                                                                              |
 |                                    |                   | **System**                                                                                                                                       |                                                                                                                                 |
-| `CI_SYSTEM_NAME`                   | `config, runtime` | name of the CI system                                                                                                                            | `woodpecker`                                                                                                                    |
+| `CI_SYSTEM_NAME`                   | `config, runtime` | name of the CI system                                                                                                                            | `cheetah`                                                                                                                    |
 | `CI_SYSTEM_URL`                    | `config, runtime` | link to CI system                                                                                                                                | `https://ci.example.com`                                                                                                        |
 | `CI_SYSTEM_HOST`                   | `config, runtime` | hostname of CI server                                                                                                                            | `ci.example.com`                                                                                                                |
 | `CI_SYSTEM_VERSION`                | `config, runtime` | version of the server                                                                                                                            | `2.7.0`                                                                                                                         |
@@ -163,16 +163,16 @@ Most variables are available in both scopes. Variables scoped only to `runtime` 
 
 ## Global environment variables
 
-If you want specific environment variables to be available in all of your pipelines use the `WOODPECKER_ENVIRONMENT` setting on the Woodpecker server. Note that these can't overwrite any existing, built-in variables.
+If you want specific environment variables to be available in all of your pipelines use the `CHEETAH_ENVIRONMENT` setting on the Cheetah server. Note that these can't overwrite any existing, built-in variables.
 
 ```ini
-WOODPECKER_ENVIRONMENT=first_var:value1,second_var:value2
+CHEETAH_ENVIRONMENT=first_var:value1,second_var:value2
 ```
 
 These can be used, for example, to manage the image tag used by multiple projects.
 
 ```ini
-WOODPECKER_ENVIRONMENT=GOLANG_VERSION:1.18
+CHEETAH_ENVIRONMENT=GOLANG_VERSION:1.18
 ```
 
 ```diff
@@ -186,7 +186,7 @@ WOODPECKER_ENVIRONMENT=GOLANG_VERSION:1.18
 
 ## String Substitution
 
-Woodpecker provides the ability to substitute environment variables at runtime. This gives us the ability to use dynamic settings, commands and filters in our pipeline configuration.
+Cheetah provides the ability to substitute environment variables at runtime. This gives us the ability to use dynamic settings, commands and filters in our pipeline configuration.
 
 Example commit substitution:
 
@@ -210,7 +210,7 @@ Example tag substitution:
 
 ## String Operations
 
-Woodpecker also emulates bash string operations. This gives us the ability to manipulate the strings prior to substitution. Example use cases might include substring and stripping prefix or suffix values.
+Cheetah also emulates bash string operations. This gives us the ability to manipulate the strings prior to substitution. Example use cases might include substring and stripping prefix or suffix values.
 
 | OPERATION          | DESCRIPTION                                      |
 | ------------------ | ------------------------------------------------ |
@@ -290,4 +290,4 @@ Event reason values are forge-specific and may change between versions.
 | `unlabeled`          | :white_check_mark: | :x:                | :x:                | :x:                | :x:       | :x:                  | Label was removed from a pull request                                          |
 | `unlocked`           | :white_check_mark: | :x:                | :x:                | :x:                | :x:       | :x:                  | Conversation on a pull request was unlocked                                    |
 
-**Bitbucket** and **Bitbucket Datacenter** [are not supported at the moment](https://github.com/woodpecker-ci/woodpecker/pull/5214).
+**Bitbucket** and **Bitbucket Datacenter** [are not supported at the moment](https://github.com/wsoltysiak-byte/Cheetah/pull/5214).

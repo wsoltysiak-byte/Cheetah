@@ -25,14 +25,14 @@ import (
 	"github.com/rs/zerolog/log"
 	"github.com/urfave/cli/v3"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/services/config"
-	"go.woodpecker-ci.org/woodpecker/v3/server/services/environment"
-	"go.woodpecker-ci.org/woodpecker/v3/server/services/registry"
-	"go.woodpecker-ci.org/woodpecker/v3/server/services/secret"
-	"go.woodpecker-ci.org/woodpecker/v3/server/services/utils"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/services/config"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/services/environment"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/services/registry"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/services/secret"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/services/utils"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
 )
 
 const forgeCacheTTL = 10 * time.Minute

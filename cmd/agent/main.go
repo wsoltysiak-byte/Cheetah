@@ -19,13 +19,13 @@ import (
 
 	"github.com/rs/zerolog/log"
 
-	"go.woodpecker-ci.org/woodpecker/v3/cmd/agent/core"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/docker"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/kubernetes"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/local"
-	backend_types "go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/types"
-	"go.woodpecker-ci.org/woodpecker/v3/shared/dot_env"
-	"go.woodpecker-ci.org/woodpecker/v3/shared/utils"
+	"github.com/wsoltysiak-byte/cheetah/v3/cmd/agent/core"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/docker"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/kubernetes"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/local"
+	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/dot_env"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/utils"
 )
 
 var backends = []backend_types.Backend{

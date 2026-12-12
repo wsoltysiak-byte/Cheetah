@@ -51,8 +51,8 @@ func TestErrConfigNotFound(t *testing.T) {
 
 	t.Run("message lists configs", func(t *testing.T) {
 		t.Parallel()
-		err := &ErrConfigNotFound{Configs: []string{".woodpecker.yml", ".woodpecker/"}}
-		assert.Equal(t, "configs not found: .woodpecker.yml, .woodpecker/", err.Error())
+		err := &ErrConfigNotFound{Configs: []string{".cheetah.yml", ".cheetah/"}}
+		assert.Equal(t, "configs not found: .cheetah.yml, .cheetah/", err.Error())
 	})
 
 	t.Run("errors.Is matches any ErrConfigNotFound", func(t *testing.T) {
@@ -68,8 +68,8 @@ func TestErrConfigFetchTimeout(t *testing.T) {
 
 	t.Run("message names timeout, attempts and configs", func(t *testing.T) {
 		t.Parallel()
-		err := &ErrConfigFetchTimeout{Timeout: 10 * time.Second, Attempts: 3, Configs: []string{".woodpecker/", ".woodpecker.yaml", ".woodpecker.yml"}}
-		assert.Equal(t, "forge did not answer within 10s (tried 3 times) while fetching '.woodpecker/', '.woodpecker.yaml', '.woodpecker.yml'; the forge may be overloaded, try again later. Admins can raise WOODPECKER_FORGE_TIMEOUT", err.Error())
+		err := &ErrConfigFetchTimeout{Timeout: 10 * time.Second, Attempts: 3, Configs: []string{".cheetah/", ".cheetah.yaml", ".cheetah.yml"}}
+		assert.Equal(t, "forge did not answer within 10s (tried 3 times) while fetching '.cheetah/', '.cheetah.yaml', '.cheetah.yml'; the forge may be overloaded, try again later. Admins can raise CHEETAH_FORGE_TIMEOUT", err.Error())
 	})
 
 	t.Run("errors.Is matches any ErrConfigFetchTimeout and the deadline", func(t *testing.T) {

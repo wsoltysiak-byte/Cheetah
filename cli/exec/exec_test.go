@@ -28,8 +28,8 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
-	backend_types "go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/types"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/types/mocks"
+	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types/mocks"
 )
 
 func TestExecDummy(t *testing.T) {
@@ -57,12 +57,12 @@ steps:
 		os.Stderr = oldStderr
 	})
 
-	// This is important, else it will work on your system but if run in woodpecker,
+	// This is important, else it will work on your system but if run in cheetah,
 	// the exec will use the metadata the current test is running in.
 	clearEnv(t)
 
 	err = Command.Run(t.Context(), []string{
-		"woodpecker-cli",
+		"cheetah-cli",
 		"--backend-engine", "dummy",
 		"--repo-path", repoDir,
 		"--secrets", "password=supersecret",
@@ -112,8 +112,8 @@ func clearEnv(t *testing.T) {
 func TestRepoRootFromFile(t *testing.T) {
 	tmp := t.TempDir()
 
-	// pipeline file inside a `.woodpecker` config folder => repo root is the parent
-	wpDir := filepath.Join(tmp, "myrepo", ".woodpecker")
+	// pipeline file inside a `.cheetah` config folder => repo root is the parent
+	wpDir := filepath.Join(tmp, "myrepo", ".cheetah")
 	require.NoError(t, os.MkdirAll(wpDir, 0o755))
 	wpFile := filepath.Join(wpDir, "securityscan.yaml")
 	require.NoError(t, os.WriteFile(wpFile, []byte("steps: {}\n"), 0o644))
@@ -122,11 +122,11 @@ func TestRepoRootFromFile(t *testing.T) {
 	// legacy single config file at repo root => repo root is the file's directory
 	rootDir := filepath.Join(tmp, "legacy")
 	require.NoError(t, os.MkdirAll(rootDir, 0o755))
-	rootFile := filepath.Join(rootDir, ".woodpecker.yml")
+	rootFile := filepath.Join(rootDir, ".cheetah.yml")
 	require.NoError(t, os.WriteFile(rootFile, []byte("steps: {}\n"), 0o644))
 	assert.Equal(t, rootDir, repoRootFromFile(rootFile))
 
-	// arbitrary file not in a `.woodpecker` folder => its own directory
+	// arbitrary file not in a `.cheetah` folder => its own directory
 	otherFile := filepath.Join(rootDir, "ci.yaml")
 	require.NoError(t, os.WriteFile(otherFile, []byte("steps: {}\n"), 0o644))
 	assert.Equal(t, rootDir, repoRootFromFile(otherFile))
@@ -137,7 +137,7 @@ func TestRepoRootFromFile(t *testing.T) {
 // is still mounted for backends running on the host.
 func TestExecStepVolumesReferenceWorkflowVolume(t *testing.T) {
 	const (
-		workspaceBase = "/woodpecker"
+		workspaceBase = "/cheetah"
 		workspacePath = "src"
 	)
 
@@ -188,7 +188,7 @@ steps:
 	clearEnv(t)
 
 	require.NoError(t, Command.Run(t.Context(), []string{
-		"woodpecker-cli",
+		"cheetah-cli",
 		"--backend-engine", "dummy",
 		"--repo-path", repoDir,
 		workflowPath,

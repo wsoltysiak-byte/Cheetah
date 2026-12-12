@@ -34,11 +34,11 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge/gitlab/fixtures"
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge/types"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store"
-	store_mocks "go.woodpecker-ci.org/woodpecker/v3/server/store/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/gitlab/fixtures"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
+	store_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/store/mocks"
 )
 
 func load(config string) *GitLab {
@@ -125,8 +125,8 @@ func TestGitLab(t *testing.T) {
 		for _, team := range teams {
 			logins = append(logins, team.Login)
 		}
-		// both groups are named "woodpecker", only the full path tells them apart
-		assert.Equal(t, []string{"woodpecker", "eve/woodpecker"}, logins)
+		// both groups are named "cheetah", only the full path tells them apart
+		assert.Equal(t, []string{"cheetah", "eve/cheetah"}, logins)
 	})
 
 	// Test pull requests method
@@ -172,7 +172,7 @@ func TestGitLab(t *testing.T) {
 			if assert.NotNil(t, hookRepo) && assert.NotNil(t, pipeline) {
 				assert.Equal(t, pipeline.Event, model.EventPush)
 				assert.Equal(t, "test", hookRepo.Owner)
-				assert.Equal(t, "woodpecker", hookRepo.Name)
+				assert.Equal(t, "cheetah", hookRepo.Name)
 				assert.Equal(t, "http://example.com/uploads/project/avatar/555/Outh-20-Logo.jpg", hookRepo.Avatar)
 				assert.Equal(t, "develop", hookRepo.Branch)
 				assert.Equal(t, "refs/heads/main", pipeline.Ref)
@@ -194,7 +194,7 @@ func TestGitLab(t *testing.T) {
 			assert.NoError(t, err)
 			if assert.NotNil(t, hookRepo) && assert.NotNil(t, pipeline) {
 				assert.Equal(t, "test", hookRepo.Owner)
-				assert.Equal(t, "woodpecker", hookRepo.Name)
+				assert.Equal(t, "cheetah", hookRepo.Name)
 				assert.Equal(t, "http://example.com/uploads/project/avatar/555/Outh-20-Logo.jpg", hookRepo.Avatar)
 				assert.Equal(t, "develop", hookRepo.Branch)
 				assert.Equal(t, "refs/tags/v22", pipeline.Ref)
@@ -234,7 +234,7 @@ func TestGitLab(t *testing.T) {
 				assert.Equal(t, "http://example.com/uploads/project/avatar/555/Outh-20-Logo.jpg", hookRepo.Avatar)
 				assert.Equal(t, "main", hookRepo.Branch)
 				assert.Equal(t, "anbraten", hookRepo.Owner)
-				assert.Equal(t, "woodpecker", hookRepo.Name)
+				assert.Equal(t, "cheetah", hookRepo.Name)
 				assert.Equal(t, "Update client.go 🎉", pipeline.Title)
 				assert.Len(t, pipeline.ChangedFiles, 0) // see L217
 				assert.Equal(t, model.EventPull, pipeline.Event)
@@ -335,7 +335,7 @@ func TestGitLab(t *testing.T) {
 			if assert.NotNil(t, hookRepo) && assert.NotNil(t, pipeline) {
 				assert.Equal(t, "main", hookRepo.Branch)
 				assert.Equal(t, "anbraten", hookRepo.Owner)
-				assert.Equal(t, "woodpecker-test", hookRepo.Name)
+				assert.Equal(t, "cheetah-test", hookRepo.Name)
 				assert.Equal(t, "Add new file", pipeline.Title)
 				assert.Len(t, pipeline.ChangedFiles, 0) // see L217
 				assert.Equal(t, model.EventPullClosed, pipeline.Event)
@@ -376,7 +376,7 @@ func TestGitLab(t *testing.T) {
 			if assert.NotNil(t, hookRepo) && assert.NotNil(t, pipeline) {
 				assert.Equal(t, "main", hookRepo.Branch)
 				assert.Equal(t, "anbraten", hookRepo.Owner)
-				assert.Equal(t, "woodpecker-test", hookRepo.Name)
+				assert.Equal(t, "cheetah-test", hookRepo.Name)
 				assert.Equal(t, "Add new file", pipeline.Title)
 				assert.Len(t, pipeline.ChangedFiles, 0) // see L217
 				assert.Equal(t, model.EventPullClosed, pipeline.Event)
@@ -1160,11 +1160,11 @@ func TestNetrc(t *testing.T) {
 			Scopes []string `json:"scopes"`
 		}
 		assert.NoError(t, json.NewDecoder(r.Body).Decode(&opts))
-		assert.Equal(t, "woodpecker-clone", opts.Name)
+		assert.Equal(t, "cheetah-clone", opts.Name)
 		assert.Equal(t, []string{"read_repository"}, opts.Scopes, "the token must only read the repository")
 		w.WriteHeader(createStatus)
 		if createStatus == http.StatusCreated {
-			_, _ = w.Write([]byte(`{"id":7,"name":"woodpecker-clone","username":"gitlab+deploy-token-7","token":"deploy-secret","scopes":["read_repository"]}`))
+			_, _ = w.Write([]byte(`{"id":7,"name":"cheetah-clone","username":"gitlab+deploy-token-7","token":"deploy-secret","scopes":["read_repository"]}`))
 		}
 	})
 	mux.HandleFunc("DELETE /api/v4/projects/4/deploy_tokens/{id}", func(w http.ResponseWriter, r *http.Request) {
@@ -1222,38 +1222,38 @@ func TestFileAndDir(t *testing.T) {
 	mux.HandleFunc("/api/v4/projects/4/repository/files/", func(w http.ResponseWriter, r *http.Request) {
 		assert.Equal(t, "abc", r.URL.Query().Get("ref"))
 		switch strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/api/v4/projects/4/repository/files/"), "/raw") {
-		case ".woodpecker/a.yaml":
+		case ".cheetah/a.yaml":
 			_, _ = w.Write([]byte("steps: a"))
-		case ".woodpecker/b.yaml":
+		case ".cheetah/b.yaml":
 			_, _ = w.Write([]byte("steps: b"))
 		default:
 			http.NotFound(w, r)
 		}
 	})
 	mux.HandleFunc("/api/v4/projects/4/repository/tree", func(w http.ResponseWriter, r *http.Request) {
-		assert.Equal(t, ".woodpecker", r.URL.Query().Get("path"))
+		assert.Equal(t, ".cheetah", r.URL.Query().Get("path"))
 		_, _ = w.Write([]byte(`[` +
-			`{"type":"blob","path":".woodpecker/a.yaml"},` +
-			`{"type":"tree","path":".woodpecker/sub"},` +
-			`{"type":"blob","path":".woodpecker/b.yaml"}]`))
+			`{"type":"blob","path":".cheetah/a.yaml"},` +
+			`{"type":"tree","path":".cheetah/sub"},` +
+			`{"type":"blob","path":".cheetah/b.yaml"}]`))
 	})
 	server := httptest.NewServer(mux)
 	defer server.Close()
 	client := load(server.URL + "?client_id=test&client_secret=test")
 
-	data, err := client.File(t.Context(), user, repo, pipeline, ".woodpecker/a.yaml")
+	data, err := client.File(t.Context(), user, repo, pipeline, ".cheetah/a.yaml")
 	require.NoError(t, err)
 	assert.Equal(t, "steps: a", string(data))
 
-	_, err = client.File(t.Context(), user, repo, pipeline, ".woodpecker.yaml")
+	_, err = client.File(t.Context(), user, repo, pipeline, ".cheetah.yaml")
 	assert.ErrorIs(t, err, &types.ErrConfigNotFound{})
 
 	// sub directories are skipped, files are loaded with their content
-	metas, err := client.Dir(t.Context(), user, repo, pipeline, ".woodpecker")
+	metas, err := client.Dir(t.Context(), user, repo, pipeline, ".cheetah")
 	require.NoError(t, err)
 	assert.Equal(t, []*types.FileMeta{
-		{Name: ".woodpecker/a.yaml", Data: []byte("steps: a")},
-		{Name: ".woodpecker/b.yaml", Data: []byte("steps: b")},
+		{Name: ".cheetah/a.yaml", Data: []byte("steps: a")},
+		{Name: ".cheetah/b.yaml", Data: []byte("steps: b")},
 	}, metas)
 }
 
@@ -1267,7 +1267,7 @@ func TestDirPagination(t *testing.T) {
 	fullPage := func(blob string) string {
 		entries := make([]string, 0, defaultPerPage)
 		for i := range defaultPerPage - 1 {
-			entries = append(entries, fmt.Sprintf(`{"type":"tree","path":".woodpecker/sub%d"}`, i))
+			entries = append(entries, fmt.Sprintf(`{"type":"tree","path":".cheetah/sub%d"}`, i))
 		}
 		entries = append(entries, `{"type":"blob","path":"`+blob+`"}`)
 		return "[" + strings.Join(entries, ",") + "]"
@@ -1299,20 +1299,20 @@ func TestDirPagination(t *testing.T) {
 			requests = append(requests, page)
 			switch page {
 			case "1":
-				_, _ = w.Write([]byte(fullPage(".woodpecker/a.yaml")))
+				_, _ = w.Write([]byte(fullPage(".cheetah/a.yaml")))
 			case "2":
-				_, _ = w.Write([]byte(`[{"type":"blob","path":".woodpecker/b.yaml"}]`))
+				_, _ = w.Write([]byte(`[{"type":"blob","path":".cheetah/b.yaml"}]`))
 			default:
 				http.Error(w, "unexpected page "+page, http.StatusBadRequest)
 			}
 		})
 
-		metas, err := client.Dir(t.Context(), user, repo, pipeline, ".woodpecker")
+		metas, err := client.Dir(t.Context(), user, repo, pipeline, ".cheetah")
 		require.NoError(t, err)
 		assert.Equal(t, []string{"1", "2"}, requests)
 		assert.Equal(t, []*types.FileMeta{
-			{Name: ".woodpecker/a.yaml", Data: []byte("steps: .woodpecker/a.yaml")},
-			{Name: ".woodpecker/b.yaml", Data: []byte("steps: .woodpecker/b.yaml")},
+			{Name: ".cheetah/a.yaml", Data: []byte("steps: .cheetah/a.yaml")},
+			{Name: ".cheetah/b.yaml", Data: []byte("steps: .cheetah/b.yaml")},
 		}, metas)
 	})
 }

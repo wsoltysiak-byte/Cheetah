@@ -1,6 +1,6 @@
 # Linter
 
-Woodpecker automatically lints your workflow files for errors, deprecations and bad habits. Errors and warnings are shown in the UI for any pipelines.
+Cheetah automatically lints your workflow files for errors, deprecations and bad habits. Errors and warnings are shown in the UI for any pipelines.
 
 ![errors and warnings in UI](./linter-warnings-errors.png)
 
@@ -9,12 +9,12 @@ Woodpecker automatically lints your workflow files for errors, deprecations and 
 You can run the linter also manually from the CLI:
 
 ```shell
-woodpecker-cli lint <workflow files>
+cheetah-cli lint <workflow files>
 ```
 
 ## Bad habit warnings
 
-Woodpecker warns you if your configuration contains some bad habits.
+Cheetah warns you if your configuration contains some bad habits.
 
 ### Event filter for all steps
 

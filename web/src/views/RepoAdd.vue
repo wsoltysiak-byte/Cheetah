@@ -7,7 +7,7 @@
     <div class="space-y-4">
       <template v-if="repos !== undefined && repos.length > 0">
         <template v-for="repo in searchedRepos" :key="repo.forge_remote_id">
-          <!-- Conflict case: forge repo exists but a stale Woodpecker repo with same name blocks activation -->
+          <!-- Conflict case: forge repo exists but a stale Cheetah repo with same name blocks activation -->
           <div v-if="repo.has_forge_name_conflict" class="space-y-0">
             <!-- New forge repo (that causes conflict) -->
             <ListItem class="items-center rounded-b-none! border-b-0!">
@@ -20,7 +20,7 @@
               </div>
             </ListItem>
 
-            <!-- Old stale Woodpecker repo -->
+            <!-- Old stale Cheetah repo -->
             <ListItem
               :to="{ name: 'repo', params: { repoId: repo.id } }"
               class="items-center rounded-t-none! border-t-0! opacity-80"

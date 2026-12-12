@@ -19,14 +19,14 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
 func TestOwnersAllowlist(t *testing.T) {
-	ol := NewOwnersAllowlist([]string{"woodpecker-ci"})
-	assert.True(t, ol.IsAllowed(&model.Repo{Owner: "woodpecker-ci"}))
-	assert.False(t, ol.IsAllowed(&model.Repo{Owner: "not-woodpecker-ci"}))
+	ol := NewOwnersAllowlist([]string{"cheetah-ci"})
+	assert.True(t, ol.IsAllowed(&model.Repo{Owner: "cheetah-ci"}))
+	assert.False(t, ol.IsAllowed(&model.Repo{Owner: "not-cheetah-ci"}))
 	empty := NewOwnersAllowlist([]string{})
-	assert.True(t, empty.IsAllowed(&model.Repo{Owner: "woodpecker-ci"}))
-	assert.True(t, empty.IsAllowed(&model.Repo{Owner: "not-woodpecker-ci"}))
+	assert.True(t, empty.IsAllowed(&model.Repo{Owner: "cheetah-ci"}))
+	assert.True(t, empty.IsAllowed(&model.Repo{Owner: "not-cheetah-ci"}))
 }

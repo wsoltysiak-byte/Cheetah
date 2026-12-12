@@ -18,7 +18,7 @@ import (
 	"github.com/go-viper/mapstructure/v2"
 	kube_core_v1 "k8s.io/api/core/v1"
 
-	backend_types "go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/types"
+	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
 
 // BackendOptions defines all the advanced options for the kubernetes backend.

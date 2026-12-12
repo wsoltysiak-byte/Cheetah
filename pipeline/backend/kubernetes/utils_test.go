@@ -41,8 +41,8 @@ func TestToDnsName(t *testing.T) {
 		},
 		{
 			name: "long valid fqdn unchanged",
-			in:   "wp-01he8bebctabr3kgk0qj36d2me-0-services-0.woodpecker-runtime.svc.cluster.local",
-			want: "wp-01he8bebctabr3kgk0qj36d2me-0-services-0.woodpecker-runtime.svc.cluster.local",
+			in:   "wp-01he8bebctabr3kgk0qj36d2me-0-services-0.cheetah-runtime.svc.cluster.local",
+			want: "wp-01he8bebctabr3kgk0qj36d2me-0-services-0.cheetah-runtime.svc.cluster.local",
 		},
 		{
 			name: "uppercase with underscores",

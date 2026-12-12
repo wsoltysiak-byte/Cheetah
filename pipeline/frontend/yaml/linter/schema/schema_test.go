@@ -24,8 +24,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/yaml"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/yaml/linter/schema"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/linter/schema"
 )
 
 func TestSchema(t *testing.T) {
@@ -38,118 +38,118 @@ func TestSchema(t *testing.T) {
 	}{
 		{
 			name:     "Clone",
-			testFile: ".woodpecker/test-clone.yaml",
+			testFile: ".cheetah/test-clone.yaml",
 		},
 		{
 			name:     "Clone skip",
-			testFile: ".woodpecker/test-clone-skip.yaml",
+			testFile: ".cheetah/test-clone-skip.yaml",
 		},
 		{
 			name:     "Matrix",
-			testFile: ".woodpecker/test-matrix.yaml",
+			testFile: ".cheetah/test-matrix.yaml",
 		},
 		{
 			name:     "Multi Pipeline",
-			testFile: ".woodpecker/test-multi.yaml",
+			testFile: ".cheetah/test-multi.yaml",
 		},
 		{
 			name:     "Plugin",
-			testFile: ".woodpecker/test-plugin.yaml",
+			testFile: ".cheetah/test-plugin.yaml",
 		},
 		{
 			name:     "Run on",
-			testFile: ".woodpecker/test-run-on.yaml",
+			testFile: ".cheetah/test-run-on.yaml",
 		},
 		{
 			name:     "Service",
-			testFile: ".woodpecker/test-service.yaml",
+			testFile: ".cheetah/test-service.yaml",
 		},
 		{
 			name:     "Step",
-			testFile: ".woodpecker/test-step.yaml",
+			testFile: ".cheetah/test-step.yaml",
 		},
 		{
 			name:     "When",
-			testFile: ".woodpecker/test-when.yaml",
+			testFile: ".cheetah/test-when.yaml",
 		},
 		{
 			name:     "Workspace",
-			testFile: ".woodpecker/test-workspace.yaml",
+			testFile: ".cheetah/test-workspace.yaml",
 		},
 		{
 			name:     "Labels",
-			testFile: ".woodpecker/test-labels.yaml",
+			testFile: ".cheetah/test-labels.yaml",
 		},
 		{
-			name:     "Map and Sequence Merge", // https://woodpecker-ci.org/docs/next/usage/advanced-yaml-syntax
-			testFile: ".woodpecker/test-merge-map-and-sequence.yaml",
+			name:     "Map and Sequence Merge", // https://github.com/wsoltysiak-byte/Cheetah
+			testFile: ".cheetah/test-merge-map-and-sequence.yaml",
 		},
 		{
 			name:     "Backend options",
-			testFile: ".woodpecker/test-backend-options.yaml",
+			testFile: ".cheetah/test-backend-options.yaml",
 		},
 		{
 			name:     "Broken Config",
-			testFile: ".woodpecker/test-broken.yaml",
+			testFile: ".cheetah/test-broken.yaml",
 			fail:     true,
 		},
 		{
 			name:     "Array syntax",
-			testFile: ".woodpecker/test-array-syntax.yaml",
+			testFile: ".cheetah/test-array-syntax.yaml",
 			fail:     false,
 		},
 		{
 			name:     "Step DAG syntax",
-			testFile: ".woodpecker/test-dag.yaml",
+			testFile: ".cheetah/test-dag.yaml",
 			fail:     false,
 		},
 		{
 			name:     "Custom backend",
-			testFile: ".woodpecker/test-custom-backend.yaml",
+			testFile: ".cheetah/test-custom-backend.yaml",
 			fail:     false,
 		},
 		{
 			name:     "Broken Plugin by environment",
-			testFile: ".woodpecker/test-broken-plugin.yaml",
+			testFile: ".cheetah/test-broken-plugin.yaml",
 			fail:     true,
 		},
 		{
 			name:     "Broken Plugin by commands",
-			testFile: ".woodpecker/test-broken-plugin2.yaml",
+			testFile: ".cheetah/test-broken-plugin2.yaml",
 			fail:     true,
 		},
 		{
 			name:     "Kubernetes backend tolerations",
-			testFile: ".woodpecker/test-kubernetes-backend-tolerations.yaml",
+			testFile: ".cheetah/test-kubernetes-backend-tolerations.yaml",
 			fail:     false,
 		},
 		{
 			name:     "Concurrency",
-			testFile: ".woodpecker/test-concurrency.yaml",
+			testFile: ".cheetah/test-concurrency.yaml",
 			fail:     false,
 		},
 		{
 			name:     "Concurrency shorthand",
-			testFile: ".woodpecker/test-concurrency-shorthand.yaml",
+			testFile: ".cheetah/test-concurrency-shorthand.yaml",
 			fail:     false,
 		},
 		{
 			name:     "Concurrency invalid",
-			testFile: ".woodpecker/test-concurrency-invalid.yaml",
+			testFile: ".cheetah/test-concurrency-invalid.yaml",
 			fail:     true,
 		},
 		{
 			name:     "Failure policies of command and plugin steps",
-			testFile: ".woodpecker/test-failure.yaml",
+			testFile: ".cheetah/test-failure.yaml",
 		},
 		{
 			name:     "Unknown failure policy",
-			testFile: ".woodpecker/test-broken-failure.yaml",
+			testFile: ".cheetah/test-broken-failure.yaml",
 			fail:     true,
 		},
 		{
 			name:     "Service without name in array syntax",
-			testFile: ".woodpecker/test-broken-service-without-name.yaml",
+			testFile: ".cheetah/test-broken-service-without-name.yaml",
 			fail:     true,
 		},
 	}

@@ -128,13 +128,13 @@ describe('adminUsers', () => {
     expect(badgesOf('db-admin')).toEqual([]);
 
     expect(badgesOf('env-admin')).toEqual([
-      { text: 'Admin (env)', title: 'Admin because the user is listed in WOODPECKER_ADMIN.' },
+      { text: 'Admin (env)', title: 'Admin because the user is listed in CHEETAH_ADMIN.' },
     ]);
     expect(badgesOf('revoked')).toEqual([
       {
         text: 'Admin temporarily revoked',
         title:
-          'The user is listed in WOODPECKER_ADMIN environment configuration, but admin was revoked here. They are admin again at their first sign in after the next server restart, unless they are removed from WOODPECKER_ADMIN.',
+          'The user is listed in CHEETAH_ADMIN environment configuration, but admin was revoked here. They are admin again at their first sign in after the next server restart, unless they are removed from CHEETAH_ADMIN.',
       },
     ]);
 
@@ -142,7 +142,7 @@ describe('adminUsers', () => {
 
     // a listed user gets admin at the first sign in, nothing was revoked
     expect(badgesOf('not-signed-in')).toEqual([
-      { text: 'Admin (env)', title: 'Admin because the user is listed in WOODPECKER_ADMIN.' },
+      { text: 'Admin (env)', title: 'Admin because the user is listed in CHEETAH_ADMIN.' },
     ]);
   });
 

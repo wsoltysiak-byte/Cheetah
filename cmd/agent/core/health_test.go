@@ -20,7 +20,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"go.woodpecker-ci.org/woodpecker/v3/agent"
+	"github.com/wsoltysiak-byte/cheetah/v3/agent"
 )
 
 func TestHealthy(t *testing.T) {

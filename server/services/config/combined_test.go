@@ -33,13 +33,13 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/yaronf/httpsign"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge"
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge/mocks"
-	forge_types "go.woodpecker-ci.org/woodpecker/v3/server/forge/types"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/services/config"
-	"go.woodpecker-ci.org/woodpecker/v3/server/services/utils"
-	"go.woodpecker-ci.org/woodpecker/v3/shared/constant"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/mocks"
+	forge_types "github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/services/config"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/services/utils"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/constant"
 )
 
 func TestFetchFromConfigService(t *testing.T) {
@@ -70,10 +70,10 @@ func TestFetchFromConfigService(t *testing.T) {
 			name:       "Default config - Additional sub-folders",
 			repoConfig: "",
 			files: []file{{
-				name: ".woodpecker/test.yml",
+				name: ".cheetah/test.yml",
 				data: dummyData,
 			}, {
-				name: ".woodpecker/sub-folder/config.yml",
+				name: ".cheetah/sub-folder/config.yml",
 				data: dummyData,
 			}},
 			expectedFileNames: []string{"override1", "override2", "override3"},
@@ -83,13 +83,13 @@ func TestFetchFromConfigService(t *testing.T) {
 			name:       "Fetch empty",
 			repoConfig: " ",
 			files: []file{{
-				name: ".woodpecker/.keep",
+				name: ".cheetah/.keep",
 				data: dummyData,
 			}, {
-				name: ".woodpecker.yml",
+				name: ".cheetah.yml",
 				data: nil,
 			}, {
-				name: ".woodpecker.yaml",
+				name: ".cheetah.yaml",
 				data: dummyData,
 			}},
 			expectedFileNames: []string{},
@@ -99,13 +99,13 @@ func TestFetchFromConfigService(t *testing.T) {
 			name:       "Use old config",
 			repoConfig: ".my-ci-folder/",
 			files: []file{{
-				name: ".woodpecker/test.yml",
+				name: ".cheetah/test.yml",
 				data: dummyData,
 			}, {
-				name: ".woodpecker.yml",
+				name: ".cheetah.yml",
 				data: dummyData,
 			}, {
-				name: ".woodpecker.yaml",
+				name: ".cheetah.yaml",
 				data: dummyData,
 			}, {
 				name: ".my-ci-folder/test.yml",
@@ -123,7 +123,7 @@ func TestFetchFromConfigService(t *testing.T) {
 
 	fixtureHandler := func(w http.ResponseWriter, r *http.Request) {
 		// check signature
-		pubKeyID := "woodpecker-ci-extensions"
+		pubKeyID := "cheetah-ci-extensions"
 
 		verifier, err := httpsign.NewEd25519Verifier(pubEd25519Key,
 			httpsign.NewVerifyConfig(),
@@ -258,7 +258,7 @@ func (f fetchFunc) Fetch(_ context.Context, _ forge.Forge, _ *model.User, _ *mod
 func TestCombinedErrorHandling(t *testing.T) {
 	central := []*forge_types.FileMeta{{Name: "central", Data: []byte("steps: []")}}
 	notFound := fetchFunc(func([]*forge_types.FileMeta) ([]*forge_types.FileMeta, error) {
-		return nil, &forge_types.ErrConfigNotFound{Configs: []string{".woodpecker.yaml"}}
+		return nil, &forge_types.ErrConfigNotFound{Configs: []string{".cheetah.yaml"}}
 	})
 	keep := fetchFunc(func(old []*forge_types.FileMeta) ([]*forge_types.FileMeta, error) { return old, nil })
 	fetch := func(services ...config.Service) ([]*forge_types.FileMeta, error) {

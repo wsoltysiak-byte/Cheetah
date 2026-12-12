@@ -27,11 +27,11 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/yaronf/httpsign"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/services/utils"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/services/utils"
 )
 
 func TestSignClient(t *testing.T) {
-	pubKeyID := "woodpecker-ci-extensions"
+	pubKeyID := "cheetah-ci-extensions"
 
 	pubEd25519Key, privEd25519Key, err := ed25519.GenerateKey(rand.Reader)
 	require.NoError(t, err)

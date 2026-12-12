@@ -27,8 +27,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"xorm.io/xorm/contexts"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
 )
 
 func testAgentSnapshot() *model.AgentSnapshot {
@@ -116,7 +116,7 @@ func TestWorkflowUpdateWithSnapshotTreatsNoLabelsAlike(t *testing.T) {
 }
 
 // agents poll concurrently, so the same new snapshot can be assigned by many requests at once
-// (same race as https://github.com/woodpecker-ci/woodpecker/issues/7173 for configs).
+// (same race as https://github.com/wsoltysiak-byte/Cheetah/issues/7173 for configs).
 func TestWorkflowUpdateWithSnapshotConcurrent(t *testing.T) {
 	store, closer := newTestStore(t, new(model.AgentSnapshot), new(model.Workflow))
 	defer closer()
@@ -316,8 +316,8 @@ func TestWorkflowSnapshotConcurrentCleanup(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			if driver, _ := testDriverConfig(); driver != DriverMysql && driver != DriverPostgres {
 				// Separate connections must share the same SQLite database.
-				t.Setenv("WOODPECKER_DATABASE_DRIVER", DriverSqlite)
-				t.Setenv("WOODPECKER_DATABASE_DATASOURCE", filepath.Join(t.TempDir(), "snapshots.sqlite")+"?_busy_timeout=5000&_journal_mode=WAL")
+				t.Setenv("CHEETAH_DATABASE_DRIVER", DriverSqlite)
+				t.Setenv("CHEETAH_DATABASE_DATASOURCE", filepath.Join(t.TempDir(), "snapshots.sqlite")+"?_busy_timeout=5000&_journal_mode=WAL")
 			}
 			store, closer := newTestStore(t, new(model.AgentSnapshot), new(model.Workflow),
 				new(model.Pipeline), new(model.Step), new(model.LogEntry), new(model.PipelineConfig), new(model.Config))

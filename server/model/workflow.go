@@ -50,7 +50,7 @@ func (p *Workflow) Failing() bool {
 }
 
 // IsThereRunningStage determine if it contains workflows running or pending to run.
-// TODO: return false based on depends_on (https://github.com/woodpecker-ci/woodpecker/pull/730#discussion_r795681697)
+// TODO: return false based on depends_on (https://github.com/wsoltysiak-byte/Cheetah/pull/730#discussion_r795681697)
 func IsThereRunningStage(workflows []*Workflow) bool {
 	for _, p := range workflows {
 		if p.Running() {

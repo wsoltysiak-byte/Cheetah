@@ -1,34 +1,31 @@
 <template>
-  <WoodpeckerIcon class="woodpecker h-15" />
+  <CheetahIcon class="cheetah h-15" />
 </template>
 
 <script lang="ts" setup>
-import WoodpeckerIcon from '~/assets/woodpecker.svg?component';
+import CheetahIcon from '~/assets/cheetah.svg?component';
 </script>
 
 <style scoped>
 @reference '~/tailwind.css';
 
-@keyframes peck {
+@keyframes dash {
   0% {
-    transform: rotate(5deg) translateX(5%);
-  }
-  10% {
-    transform: rotate(-5deg) translateX(-15%);
+    transform: translateX(0);
   }
   20% {
-    transform: rotate(5deg) translateX(5%);
+    transform: translateX(12%);
   }
-  30% {
-    transform: rotate(-5deg) translateX(-15%);
+  40% {
+    transform: translateX(0);
   }
   100% {
-    transform: rotate(5deg) translateX(5%);
+    transform: translateX(0);
   }
 }
 
-.woodpecker :deep(path) {
-  animation: peck 1s ease infinite;
+.cheetah :deep(path) {
+  animation: dash 1.1s ease-in-out infinite;
   @apply fill-wp-text-100;
 }
 </style>

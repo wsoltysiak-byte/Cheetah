@@ -28,9 +28,9 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/yaronf/httpsign"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/services/utils"
-	store_mocks "go.woodpecker-ci.org/woodpecker/v3/server/store/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/services/utils"
+	store_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/store/mocks"
 )
 
 func TestWithExtensionRegistryListPipeline(t *testing.T) {
@@ -86,7 +86,7 @@ func TestWithExtensionRegistryListPipeline(t *testing.T) {
 
 	fixtureHandler := func(w http.ResponseWriter, r *http.Request) {
 		// check signature
-		pubKeyID := "woodpecker-ci-extensions"
+		pubKeyID := "cheetah-ci-extensions"
 
 		verifier, err := httpsign.NewEd25519Verifier(pubEd25519Key,
 			httpsign.NewVerifyConfig(),

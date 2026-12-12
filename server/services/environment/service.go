@@ -14,7 +14,7 @@
 
 package environment
 
-import "go.woodpecker-ci.org/woodpecker/v3/server/model"
+import "github.com/wsoltysiak-byte/cheetah/v3/server/model"
 
 // Service defines a service for managing environment variables.
 type Service interface {

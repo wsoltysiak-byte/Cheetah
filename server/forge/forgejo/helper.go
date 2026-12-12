@@ -23,11 +23,11 @@ import (
 
 	"codeberg.org/mvdkleijn/forgejo-sdk/forgejo/v4"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/shared/utils"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/utils"
 )
 
-// toRepo converts a Forgejo repository to a Woodpecker repository.
+// toRepo converts a Forgejo repository to a Cheetah repository.
 func toRepo(from *forgejo.Repository) *model.Repo {
 	name := strings.Split(from.FullName, "/")[1]
 	avatar := expandAvatar(
@@ -60,7 +60,7 @@ func toRepo(from *forgejo.Repository) *model.Repo {
 	}
 }
 
-// toPerm converts a Forgejo permission to a Woodpecker permission.
+// toPerm converts a Forgejo permission to a Cheetah permission.
 func toPerm(from *forgejo.Permission) *model.Perm {
 	if from == nil {
 		return &model.Perm{}
@@ -72,7 +72,7 @@ func toPerm(from *forgejo.Permission) *model.Perm {
 	}
 }
 
-// toTeam converts a Forgejo team to a Woodpecker team.
+// toTeam converts a Forgejo team to a Cheetah team.
 func toTeam(from *forgejo.Organization, link string) *model.Team {
 	return &model.Team{
 		Login:  from.UserName,

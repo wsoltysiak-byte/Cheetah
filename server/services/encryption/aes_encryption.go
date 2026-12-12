@@ -18,7 +18,7 @@ import (
 	"errors"
 	"fmt"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/store/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
 )
 
 func (svc *aesEncryptionService) loadCipher(password string) (err error) {

@@ -46,10 +46,10 @@ func TestUnTar(t *testing.T) {
 		dst := t.TempDir()
 		err := UnTar(dst, tarGz(t,
 			&tar.Header{Name: "bin/", Typeflag: tar.TypeDir, Mode: 0o755},
-			&tar.Header{Name: "bin/woodpecker-cli", Typeflag: tar.TypeReg, Mode: 0o755, Size: 4},
+			&tar.Header{Name: "bin/cheetah-cli", Typeflag: tar.TypeReg, Mode: 0o755, Size: 4},
 		))
 		require.NoError(t, err)
-		assert.FileExists(t, filepath.Join(dst, "bin", "woodpecker-cli"))
+		assert.FileExists(t, filepath.Join(dst, "bin", "cheetah-cli"))
 	})
 
 	for _, name := range []string{"../escaped", "a/../../escaped"} {

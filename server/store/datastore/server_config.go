@@ -14,7 +14,7 @@
 
 package datastore
 
-import "go.woodpecker-ci.org/woodpecker/v3/server/model"
+import "github.com/wsoltysiak-byte/cheetah/v3/server/model"
 
 func (s storage) ServerConfigGet(key string) (string, error) {
 	config := new(model.ServerConfig)

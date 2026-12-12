@@ -10,7 +10,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"go.woodpecker-ci.org/woodpecker/v3/shared/optional"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/optional"
 )
 
 func TestOption(t *testing.T) {

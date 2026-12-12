@@ -13,7 +13,7 @@
 // limitations under the License.
 
 // Package types defines the Backend interface and related types for
-// executing Woodpecker CI workflows across different runtime environments.
+// executing Cheetah CI workflows across different runtime environments.
 package types
 
 import (

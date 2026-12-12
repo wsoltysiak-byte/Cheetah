@@ -21,8 +21,8 @@ import (
 
 	"github.com/urfave/cli/v3"
 
-	"go.woodpecker-ci.org/woodpecker/v3/cli/internal"
-	"go.woodpecker-ci.org/woodpecker/v3/woodpecker-go/woodpecker"
+	"github.com/wsoltysiak-byte/cheetah/v3/cheetah-go/cheetah"
+	"github.com/wsoltysiak-byte/cheetah/v3/cli/internal"
 )
 
 var repoAddCmd = &cli.Command{
@@ -44,7 +44,7 @@ func repoAdd(ctx context.Context, c *cli.Command) error {
 		return err
 	}
 
-	opt := woodpecker.RepoPostOptions{
+	opt := cheetah.RepoPostOptions{
 		ForgeRemoteID: int64(forgeRemoteID),
 	}
 

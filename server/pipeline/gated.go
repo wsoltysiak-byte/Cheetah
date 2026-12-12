@@ -17,7 +17,7 @@ package pipeline
 import (
 	"slices"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
 func setApprovalState(repo *model.Repo, pipeline *model.Pipeline) {
@@ -30,7 +30,7 @@ func setApprovalState(repo *model.Repo, pipeline *model.Pipeline) {
 }
 
 func needsApproval(repo *model.Repo, pipeline *model.Pipeline) bool {
-	// skip events created by woodpecker itself
+	// skip events created by cheetah itself
 	if pipeline.Event == model.EventCron || pipeline.Event == model.EventManual {
 		return false
 	}

@@ -371,7 +371,7 @@
                     "netrc_only_trusted": "Papildus uzticamie klonēšanas spraudņiem"
                 },
                 "pipeline_path": {
-                    "default": "Pēc noklusējuma: .woodpecker/*.{'{yaml,yml}'} -> .woodpecker.yaml -> .woodpecker.yml",
+                    "default": "Pēc noklusējuma: .cheetah/*.{'{yaml,yml}'} -> .cheetah.yaml -> .cheetah.yml",
                     "desc": "Ceļš uz konvejerdarba konfigurāciju, piemēram, {0}. Mapēm jābeidzas ar {0}.",
                     "desc_path_example": "mans/ceļš/",
                     "path": "Konvejerdarba ceļš"
@@ -487,7 +487,7 @@
             "desc": "Visbiežāk skatītie repozitoriji sakārtoti pēc pēdējā aplūkošanas laika"
         }
     },
-    "running_version": "Tiek izmantota Woodpecker {0}",
+    "running_version": "Tiek izmantota Cheetah {0}",
     "search": "Meklēt…",
     "time": {
         "days_short": "dien.",
@@ -500,7 +500,7 @@
         "just_now": "tikko"
     },
     "unknown_error": "Notika neparedzēta kļūda",
-    "update_woodpecker": "Lūdzu atjauniniet Woodpecker instanci uz {0}",
+    "update_cheetah": "Lūdzu atjauniniet Cheetah instanci uz {0}",
     "url": "URL",
     "user": {
         "access_denied": "Jums nav tiesību autorizēties",
@@ -568,7 +568,7 @@
         }
     },
     "username": "Lietotājvārds",
-    "welcome": "Woodpecker",
+    "welcome": "Cheetah",
     "secrets": {
         "secrets": "Noslēpumi",
         "none": "Pašlaik nav vides noslēpumu.",
@@ -630,7 +630,7 @@
     "empty_list": "Nav {entity}!",
     "global_level_secret": "globāls noslēpums",
     "cli_login_denied": "Autorizešanās pie CLI liegta",
-    "login_to_woodpecker_with": "Autorizēties ar",
+    "login_to_cheetah_with": "Autorizēties ar",
     "save": "Saglabāt",
     "add": "Pievienot",
     "delete": "Dzēst",

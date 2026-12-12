@@ -19,12 +19,12 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	backend_types "go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/types"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/metadata"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/yaml/constraint"
-	yaml_types "go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/yaml/types"
-	yaml_base_types "go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/yaml/types/base"
-	"go.woodpecker-ci.org/woodpecker/v3/shared/constant"
+	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/constraint"
+	yaml_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/types"
+	yaml_base_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/types/base"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/constant"
 )
 
 func TestSecretAvailable(t *testing.T) {
@@ -92,9 +92,9 @@ func TestCompilerCompile(t *testing.T) {
 			Image:         constant.DefaultClonePlugin,
 			OnSuccess:     true,
 			Failure:       "fail",
-			Volumes:       []string{defaultVolume + ":/woodpecker"},
-			WorkingDir:    "/woodpecker/src/github.com/octocat/hello-world",
-			WorkspaceBase: "/woodpecker",
+			Volumes:       []string{defaultVolume + ":/cheetah"},
+			WorkingDir:    "/cheetah/src/github.com/octocat/hello-world",
+			WorkspaceBase: "/cheetah",
 			Networks:      []backend_types.Conn{{Name: "test_default", Aliases: []string{"clone"}}},
 			ExtraHosts:    []backend_types.HostAlias{},
 		}},
@@ -139,9 +139,9 @@ func TestCompilerCompile(t *testing.T) {
 						Image:         "dummy_img",
 						OnSuccess:     true,
 						Failure:       "fail",
-						Volumes:       []string{defaultVolume + ":/woodpecker"},
-						WorkingDir:    "/woodpecker/src/github.com/octocat/hello-world",
-						WorkspaceBase: "/woodpecker",
+						Volumes:       []string{defaultVolume + ":/cheetah"},
+						WorkingDir:    "/cheetah/src/github.com/octocat/hello-world",
+						WorkspaceBase: "/cheetah",
 						Networks:      []backend_types.Conn{{Name: "test_default", Aliases: []string{"dummy"}}},
 						ExtraHosts:    []backend_types.HostAlias{},
 					}},
@@ -394,9 +394,9 @@ func TestCompilerCompileWithFromSecret(t *testing.T) {
 			Image:         constant.DefaultClonePlugin,
 			OnSuccess:     true,
 			Failure:       "fail",
-			WorkingDir:    "/woodpecker/src/github.com/octocat/hello-world",
-			WorkspaceBase: "/woodpecker",
-			Volumes:       []string{defaultVolume + ":/woodpecker"},
+			WorkingDir:    "/cheetah/src/github.com/octocat/hello-world",
+			WorkspaceBase: "/cheetah",
+			Volumes:       []string{defaultVolume + ":/cheetah"},
 			Networks:      []backend_types.Conn{{Name: "test_default", Aliases: []string{"clone"}}},
 			ExtraHosts:    []backend_types.HostAlias{},
 		}},

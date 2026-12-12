@@ -17,7 +17,7 @@ package docker
 import (
 	"github.com/go-viper/mapstructure/v2"
 
-	backend_types "go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/types"
+	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
 
 // BackendOptions defines all the advanced options for the docker backend.

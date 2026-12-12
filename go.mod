@@ -1,4 +1,4 @@
-module go.woodpecker-ci.org/woodpecker/v3
+module github.com/wsoltysiak-byte/cheetah/v3
 
 go 1.27.0
 

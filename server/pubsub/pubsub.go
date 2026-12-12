@@ -19,7 +19,7 @@ import (
 	"errors"
 	"fmt"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
 // PubSub provider interface, used to signal pipeline state changes to WebUI.

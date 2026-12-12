@@ -1,8 +1,8 @@
 {
-  "title": "Woodpecker CI configuration file",
+  "title": "Cheetah CI configuration file",
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://raw.githubusercontent.com/woodpecker-ci/woodpecker/main/pipeline/frontend/yaml/linter/schema/schema.json",
-  "description": "Schema of a Woodpecker pipeline file. Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax",
+  "$id": "https://raw.githubusercontent.com/cheetah-ci/cheetah/main/pipeline/frontend/yaml/linter/schema/schema.json",
+  "description": "Schema of a Cheetah pipeline file. Read more: https://github.com/wsoltysiak-byte/Cheetah",
   "type": "object",
   "required": ["steps"],
   "additionalProperties": false,
@@ -12,7 +12,7 @@
       "format": "uri"
     },
     "variables": {
-      "description": "Use yaml aliases to define variables. Read more: https://woodpecker-ci.org/docs/usage/advanced-usage"
+      "description": "Use yaml aliases to define variables. Read more: https://github.com/wsoltysiak-byte/Cheetah"
     },
     "clone": {
       "$ref": "#/definitions/clone"
@@ -39,16 +39,16 @@
       "$ref": "#/definitions/labels"
     },
     "depends_on": {
-      "description": "List of workflow dependencies. Accepts strings or objects with name and optional fields. Read more: https://woodpecker-ci.org/docs/usage/workflows#flow-control",
+      "description": "List of workflow dependencies. Accepts strings or objects with name and optional fields. Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "$ref": "#/definitions/depends_on_list"
     },
     "concurrency": {
-      "description": "Limit how many instances of this workflow may run at the same time. Read more: https://woodpecker-ci.org/docs/usage/workflows#concurrency",
+      "description": "Limit how many instances of this workflow may run at the same time. Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "$ref": "#/definitions/concurrency"
     },
     "runs_on": {
       "type": "array",
-      "description": "Deprecated: use `when.status` instead. Read more: https://woodpecker-ci.org/docs/usage/workflows#flow-control",
+      "description": "Deprecated: use `when.status` instead. Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "minLength": 1,
       "items": {
         "type": "string"
@@ -134,7 +134,7 @@
       ]
     },
     "clone": {
-      "description": "Configures the clone step. Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#clone",
+      "description": "Configures the clone step. Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "oneOf": [
         {
           "type": "object",
@@ -163,7 +163,7 @@
       ]
     },
     "clone_settings": {
-      "description": "Change the settings of your clone plugin. Read more: https://woodpecker-ci.org/plugins/git-clone",
+      "description": "Change the settings of your clone plugin. Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "type": "object",
       "properties": {
         "depth": {
@@ -194,7 +194,7 @@
       }
     },
     "step_list": {
-      "description": "The steps section defines a list of steps which will be executed serially, in the order in which they are defined. Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#steps",
+      "description": "The steps section defines a list of steps which will be executed serially, in the order in which they are defined. Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "oneOf": [
         {
           "type": "object",
@@ -213,7 +213,7 @@
       ]
     },
     "workflow_when": {
-      "description": "Whole workflow can be skipped based on conditions. Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#when---global-workflow-conditions",
+      "description": "Whole workflow can be skipped based on conditions. Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "oneOf": [
         {
           "type": "array",
@@ -232,28 +232,28 @@
       "additionalProperties": false,
       "properties": {
         "repo": {
-          "description": "Execute a step only on a specific repository. Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#repo",
+          "description": "Execute a step only on a specific repository. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "$ref": "#/definitions/constraint_list"
         },
         "branch": {
-          "description": "Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#branch",
+          "description": "Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "$ref": "#/definitions/constraint_list"
         },
         "event": {
-          "description": "Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#event",
+          "description": "Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "default": [],
           "$ref": "#/definitions/event_constraint_list"
         },
         "ref": {
-          "description": "Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#ref",
+          "description": "Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "$ref": "#/definitions/constraint_list"
         },
         "cron": {
-          "description": "filter cron by title. Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#cron",
+          "description": "filter cron by title. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "$ref": "#/definitions/constraint_list"
         },
         "status": {
-          "description": "Read more: https://woodpecker-ci.org/docs/usage/workflows#flow-control",
+          "description": "Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "oneOf": [
             {
               "type": "array",
@@ -270,15 +270,15 @@
           ]
         },
         "platform": {
-          "description": "Execute a step only on a specific platform. Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#platform",
+          "description": "Execute a step only on a specific platform. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "$ref": "#/definitions/constraint_list"
         },
         "instance": {
-          "description": "Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#instance",
+          "description": "Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "$ref": "#/definitions/constraint_list"
         },
         "path": {
-          "description": "Execute a step only on commit with certain files added/removed/modified. Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#path",
+          "description": "Execute a step only on commit with certain files added/removed/modified. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "oneOf": [
             {
               "type": "string"
@@ -316,13 +316,13 @@
           ]
         },
         "evaluate": {
-          "description": "Execute a step only if the expression evaluates to true. Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#evaluate",
+          "description": "Execute a step only if the expression evaluates to true. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "type": "string"
         }
       }
     },
     "step": {
-      "description": "A step of your workflow executes either arbitrary commands or uses a plugin. Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#steps",
+      "description": "A step of your workflow executes either arbitrary commands or uses a plugin. Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "anyOf": [
         {
           "$ref": "#/definitions/commands_step"
@@ -333,7 +333,7 @@
       ]
     },
     "commands_step": {
-      "description": "Every step of your pipeline executes arbitrary commands inside a specified docker container. Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#steps",
+      "description": "Every step of your pipeline executes arbitrary commands inside a specified docker container. Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "type": "object",
       "additionalProperties": false,
       "required": ["image"],
@@ -393,7 +393,7 @@
           "$ref": "#/definitions/depends_on_list"
         },
         "detach": {
-          "description": "Detach a step to run in background until pipeline finishes. Read more: https://woodpecker-ci.org/docs/usage/services#detachment",
+          "description": "Detach a step to run in background until pipeline finishes. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "type": "boolean"
         },
         "failure": {
@@ -406,17 +406,17 @@
           "$ref": "#/definitions/step_entrypoint"
         },
         "dns": {
-          "description": "Change DNS server for step. Only allowed if 'Trusted Network' option is enabled in repo settings by an admin. Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#dns",
+          "description": "Change DNS server for step. Only allowed if 'Trusted Network' option is enabled in repo settings by an admin. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "$ref": "#/definitions/string_or_string_slice"
         },
         "dns_search": {
-          "description": "Change DNS lookup domain for step. Only allowed if 'Trusted Network' option is enabled in repo settings by an admin. Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#dns",
+          "description": "Change DNS lookup domain for step. Only allowed if 'Trusted Network' option is enabled in repo settings by an admin. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "$ref": "#/definitions/string_or_string_slice"
         }
       }
     },
     "plugin_step": {
-      "description": "Plugins let you execute predefined functions in a more secure context. Read more: https://woodpecker-ci.org/docs/usage/plugins/overview",
+      "description": "Plugins let you execute predefined functions in a more secure context. Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "type": "object",
       "additionalProperties": false,
       "required": ["image"],
@@ -451,7 +451,7 @@
           "$ref": "#/definitions/depends_on_list"
         },
         "detach": {
-          "description": "Detach a step to run in background until pipeline finishes. Read more: https://woodpecker-ci.org/docs/usage/services#detachment",
+          "description": "Detach a step to run in background until pipeline finishes. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "type": "boolean"
         },
         "failure": {
@@ -463,7 +463,7 @@
       }
     },
     "step_when": {
-      "description": "Steps can be skipped based on conditions. Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#when---conditional-execution",
+      "description": "Steps can be skipped based on conditions. Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "oneOf": [
         {
           "type": "array",
@@ -482,27 +482,27 @@
       "additionalProperties": false,
       "properties": {
         "repo": {
-          "description": "Execute a step only on a specific repository. Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#repo",
+          "description": "Execute a step only on a specific repository. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "$ref": "#/definitions/constraint_list"
         },
         "branch": {
-          "description": "Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#branch",
+          "description": "Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "$ref": "#/definitions/constraint_list"
         },
         "event": {
-          "description": "Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#event",
+          "description": "Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "$ref": "#/definitions/event_constraint_list"
         },
         "ref": {
-          "description": "Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#ref",
+          "description": "Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "$ref": "#/definitions/constraint_list"
         },
         "cron": {
-          "description": "filter cron by title. Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#cron",
+          "description": "filter cron by title. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "$ref": "#/definitions/constraint_list"
         },
         "status": {
-          "description": "Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#status",
+          "description": "Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "oneOf": [
             {
               "type": "array",
@@ -519,22 +519,22 @@
           ]
         },
         "platform": {
-          "description": "Execute a step only on a specific platform. Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#platform",
+          "description": "Execute a step only on a specific platform. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "$ref": "#/definitions/constraint_list"
         },
         "matrix": {
-          "description": "Read more: https://woodpecker-ci.org/docs/usage/matrix-workflows",
+          "description": "Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "type": "object",
           "additionalProperties": {
             "type": ["boolean", "string", "number"]
           }
         },
         "instance": {
-          "description": "Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#instance",
+          "description": "Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "$ref": "#/definitions/constraint_list"
         },
         "path": {
-          "description": "Execute a step only on commit with certain files added/removed/modified. Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#path",
+          "description": "Execute a step only on commit with certain files added/removed/modified. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "oneOf": [
             {
               "type": "string"
@@ -572,7 +572,7 @@
           ]
         },
         "evaluate": {
-          "description": "Execute a step only if the expression evaluates to true. Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#evaluate",
+          "description": "Execute a step only if the expression evaluates to true. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "type": "string"
         }
       }
@@ -653,20 +653,20 @@
       ]
     },
     "step_image": {
-      "description": "Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#image",
+      "description": "Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "type": "string"
     },
     "step_privileged": {
-      "description": "Run the step in privileged mode. Read more: https://woodpecker-ci.org/docs/next/usage/workflow-syntax#privileged-mode",
+      "description": "Run the step in privileged mode. Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "type": "boolean",
       "default": false
     },
     "step_pull": {
-      "description": "Always pull the latest image on pipeline execution Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#image",
+      "description": "Always pull the latest image on pipeline execution Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "type": "boolean"
     },
     "step_commands": {
-      "description": "Commands of every pipeline step are executed serially as if you would enter them into your local shell. Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#commands",
+      "description": "Commands of every pipeline step are executed serially as if you would enter them into your local shell. Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "oneOf": [
         {
           "type": "array",
@@ -681,7 +681,7 @@
       ]
     },
     "step_environment": {
-      "description": "Pass environment variables to a pipeline step. Read more: https://woodpecker-ci.org/docs/usage/environment",
+      "description": "Pass environment variables to a pipeline step. Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "type": "object",
       "additionalProperties": {
         "type": ["boolean", "string", "number", "array", "object"]
@@ -692,14 +692,14 @@
       "$ref": "#/definitions/string_or_string_slice"
     },
     "step_settings": {
-      "description": "Change the settings of your plugin. Read more: https://woodpecker-ci.org/docs/usage/plugins/overview",
+      "description": "Change the settings of your plugin. Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "type": "object",
       "additionalProperties": {
         "type": ["boolean", "string", "number", "array", "object"]
       }
     },
     "step_volumes": {
-      "description": "Mount files or folders from the host machine into your step container. Read more: https://woodpecker-ci.org/docs/usage/volumes",
+      "description": "Mount files or folders from the host machine into your step container. Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "type": "array",
       "items": {
         "type": "string"
@@ -707,17 +707,17 @@
       "minLength": 1
     },
     "step_directory": {
-      "description": "Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#directory",
+      "description": "Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "type": "string"
     },
     "step_failure": {
-      "description": "How to handle the failure of this step. Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#failure",
+      "description": "How to handle the failure of this step. Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "type": "string",
       "enum": ["fail", "ignore", "cancel"],
       "default": "fail"
     },
     "step_backend_options": {
-      "description": "Advanced options for the different agent backends. Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#backend_options",
+      "description": "Advanced options for the different agent backends. Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "type": "object",
       "properties": {
         "docker": {
@@ -729,39 +729,39 @@
       }
     },
     "step_backend_docker": {
-      "description": "Advanced options for the Docker backend. Read more: https://woodpecker-ci.org/docs/administration/configuration/backends/docker#step-specific-configuration",
+      "description": "Advanced options for the Docker backend. Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "type": "object",
       "properties": {
         "user": {
-          "description": "User or user:group used to run the container. Read more: https://woodpecker-ci.org/docs/administration/configuration/backends/docker#run-user",
+          "description": "User or user:group used to run the container. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "type": "string"
         }
       }
     },
     "step_backend_kubernetes": {
-      "description": "Advanced options for the Kubernetes backend. Read more: https://woodpecker-ci.org/docs/administration/configuration/backends/kubernetes#step-specific-configuration",
+      "description": "Advanced options for the Kubernetes backend. Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "type": "object",
       "properties": {
         "resources": {
-          "description": "CPU, memory, and other resource requests and limits. Read more: https://woodpecker-ci.org/docs/administration/configuration/backends/kubernetes#resources",
+          "description": "CPU, memory, and other resource requests and limits. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "$ref": "#/definitions/step_backend_kubernetes_resources"
         },
         "labels": {
-          "description": "Additional Kubernetes pod labels. Read more: https://woodpecker-ci.org/docs/administration/configuration/backends/kubernetes#annotations-and-labels",
+          "description": "Additional Kubernetes pod labels. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "type": "object",
           "additionalProperties": {
             "type": ["boolean", "string", "number"]
           }
         },
         "annotations": {
-          "description": "Additional Kubernetes pod annotations. Read more: https://woodpecker-ci.org/docs/administration/configuration/backends/kubernetes#annotations-and-labels",
+          "description": "Additional Kubernetes pod annotations. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "type": "object",
           "additionalProperties": {
             "type": ["boolean", "string", "number"]
           }
         },
         "tolerations": {
-          "description": "The tolerations section defines a list of references to the native Kubernetes tolerations. Read more: https://woodpecker-ci.org/docs/administration/configuration/backends/kubernetes#tolerations",
+          "description": "The tolerations section defines a list of references to the native Kubernetes tolerations. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "type": "array",
           "items": {
             "$ref": "#/definitions/step_backend_kubernetes_toleration_object"
@@ -769,38 +769,38 @@
           "minLength": 1
         },
         "securityContext": {
-          "description": "Kubernetes pod and container security context. Read more: https://woodpecker-ci.org/docs/administration/configuration/backends/kubernetes#security-context",
+          "description": "Kubernetes pod and container security context. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "$ref": "#/definitions/step_backend_kubernetes_security_context"
         },
         "runtimeClassName": {
-          "description": "Read more: https://woodpecker-ci.org/docs/administration/configuration/backends/kubernetes#runtimeclassname",
+          "description": "Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "type": "string"
         },
         "serviceAccountName": {
-          "description": "Name of the Kubernetes service account mounted into the pod. Read more: https://woodpecker-ci.org/docs/administration/configuration/backends/kubernetes#service-account",
+          "description": "Name of the Kubernetes service account mounted into the pod. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "type": "string"
         },
         "workspaceVolume": {
-          "description": "Whether the default workspace volume is mounted into a service pod. Read more: https://woodpecker-ci.org/docs/administration/configuration/backends/kubernetes#workspace-volume",
+          "description": "Whether the default workspace volume is mounted into a service pod. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "type": "boolean"
         },
         "hostUsers": {
-          "description": "Whether the pod uses the host user namespace. Read more: https://woodpecker-ci.org/docs/administration/configuration/backends/kubernetes#user-namespaces",
+          "description": "Whether the pod uses the host user namespace. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "type": "boolean"
         },
         "nodeSelector": {
-          "description": "Labels used to select the node on which the step is executed. Read more: https://woodpecker-ci.org/docs/administration/configuration/backends/kubernetes#node-selector",
+          "description": "Labels used to select the node on which the step is executed. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "type": "object",
           "additionalProperties": {
             "type": "string"
           }
         },
         "affinity": {
-          "description": "Kubernetes affinity and anti-affinity rules for the pod. Read more: https://woodpecker-ci.org/docs/administration/configuration/backends/kubernetes#affinity",
+          "description": "Kubernetes affinity and anti-affinity rules for the pod. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "type": "object"
         },
         "secrets": {
-          "description": "The secrets section defines a list of references to native Kubernetes secrets. Read more: https://woodpecker-ci.org/docs/administration/configuration/backends/kubernetes#step-specific-configuration",
+          "description": "The secrets section defines a list of references to native Kubernetes secrets. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "type": "array",
           "items": {
             "$ref": "#/definitions/step_kubernetes_secret"
@@ -810,7 +810,7 @@
       }
     },
     "step_backend_kubernetes_resources": {
-      "description": "Resources for the kubernetes backend. Read more: https://woodpecker-ci.org/docs/administration/configuration/backends/kubernetes#step-specific-configuration",
+      "description": "Resources for the kubernetes backend. Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "type": "object",
       "properties": {
         "requests": {
@@ -822,57 +822,57 @@
       }
     },
     "step_backend_kubernetes_security_context": {
-      "description": "Pods / containers security context. Read more: https://woodpecker-ci.org/docs/administration/configuration/backends/kubernetes#security-context",
+      "description": "Pods / containers security context. Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "type": "object",
       "properties": {
         "privileged": {
-          "description": "Whether the container runs in privileged mode. Read more: https://woodpecker-ci.org/docs/administration/configuration/backends/kubernetes#security-context",
+          "description": "Whether the container runs in privileged mode. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "type": "boolean"
         },
         "runAsNonRoot": {
-          "description": "Whether the pod must run as a non-root user. Read more: https://woodpecker-ci.org/docs/administration/configuration/backends/kubernetes#security-context",
+          "description": "Whether the pod must run as a non-root user. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "type": "boolean"
         },
         "runAsUser": {
-          "description": "User ID used to run the pod. Read more: https://woodpecker-ci.org/docs/administration/configuration/backends/kubernetes#security-context",
+          "description": "User ID used to run the pod. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "type": "number"
         },
         "runAsGroup": {
-          "description": "Group ID used to run the pod. Read more: https://woodpecker-ci.org/docs/administration/configuration/backends/kubernetes#security-context",
+          "description": "Group ID used to run the pod. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "type": "number"
         },
         "fsGroup": {
-          "description": "Filesystem group ID for mounted volumes. Read more: https://woodpecker-ci.org/docs/administration/configuration/backends/kubernetes#security-context",
+          "description": "Filesystem group ID for mounted volumes. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "type": "number"
         },
         "fsGroupChangePolicy": {
-          "description": "Policy for changing mounted-volume ownership. Read more: https://woodpecker-ci.org/docs/administration/configuration/backends/kubernetes#security-context",
+          "description": "Policy for changing mounted-volume ownership. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "type": "string"
         },
         "seccompProfile": {
-          "description": "Seccomp profile for the pod. Read more: https://woodpecker-ci.org/docs/administration/configuration/backends/kubernetes#security-context",
+          "description": "Seccomp profile for the pod. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "$ref": "#/definitions/step_backend_kubernetes_secprofile"
         },
         "apparmorProfile": {
-          "description": "AppArmor profile for the pod. Read more: https://woodpecker-ci.org/docs/administration/configuration/backends/kubernetes#security-context",
+          "description": "AppArmor profile for the pod. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "$ref": "#/definitions/step_backend_kubernetes_secprofile"
         },
         "allowPrivilegeEscalation": {
-          "description": "Whether the container can gain additional privileges. Read more: https://woodpecker-ci.org/docs/administration/configuration/backends/kubernetes#security-context",
+          "description": "Whether the container can gain additional privileges. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "type": "boolean"
         },
         "capabilities": {
-          "description": "Linux capabilities removed from the container. Read more: https://woodpecker-ci.org/docs/administration/configuration/backends/kubernetes#security-context",
+          "description": "Linux capabilities removed from the container. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "$ref": "#/definitions/step_backend_kubernetes_capabilities"
         }
       }
     },
     "step_backend_kubernetes_capabilities": {
-      "description": "Linux capabilities to remove from the container. Read more: https://woodpecker-ci.org/docs/administration/configuration/backends/kubernetes#security-context",
+      "description": "Linux capabilities to remove from the container. Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "type": "object",
       "properties": {
         "drop": {
-          "description": "Linux capabilities to remove. Read more: https://woodpecker-ci.org/docs/administration/configuration/backends/kubernetes#security-context",
+          "description": "Linux capabilities to remove. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "type": "array",
           "items": {
             "type": "string"
@@ -881,21 +881,21 @@
       }
     },
     "step_backend_kubernetes_secprofile": {
-      "description": "Pod or container security profile. Read more: https://woodpecker-ci.org/docs/administration/configuration/backends/kubernetes#security-context",
+      "description": "Pod or container security profile. Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "type": "object",
       "properties": {
         "type": {
-          "description": "Security profile type. Read more: https://woodpecker-ci.org/docs/administration/configuration/backends/kubernetes#security-context",
+          "description": "Security profile type. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "type": "string"
         },
         "localhostProfile": {
-          "description": "Path to the local security profile. Read more: https://woodpecker-ci.org/docs/administration/configuration/backends/kubernetes#security-context",
+          "description": "Path to the local security profile. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "type": "string"
         }
       }
     },
     "step_kubernetes_resources_object": {
-      "description": "Kubernetes resource quantities keyed by resource name. Read more: https://woodpecker-ci.org/docs/administration/configuration/backends/kubernetes#resources",
+      "description": "Kubernetes resource quantities keyed by resource name. Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "type": "object",
       "additionalProperties": {
         "type": "string"
@@ -966,7 +966,7 @@
       }
     },
     "services": {
-      "description": "Read more: https://woodpecker-ci.org/docs/usage/services",
+      "description": "Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "oneOf": [
         {
           "$ref": "#/definitions/services_map"
@@ -977,7 +977,7 @@
       ]
     },
     "services_map": {
-      "description": "Services keyed by name, where the map key is used as the service name. Read more: https://woodpecker-ci.org/docs/usage/services",
+      "description": "Services keyed by name, where the map key is used as the service name. Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "type": "object",
       "additionalProperties": {
         "$ref": "#/definitions/service"
@@ -985,7 +985,7 @@
       "minProperties": 1
     },
     "services_list": {
-      "description": "Services as a list. There is no map key to take the name from, so each service must set `name` itself. Read more: https://woodpecker-ci.org/docs/usage/services",
+      "description": "Services as a list. There is no map key to take the name from, so each service must set `name` itself. Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "type": "array",
       "items": {
         "allOf": [
@@ -1000,7 +1000,7 @@
       "minLength": 1
     },
     "service": {
-      "description": "Read more: https://woodpecker-ci.org/docs/usage/services",
+      "description": "Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
@@ -1041,7 +1041,7 @@
           "$ref": "#/definitions/step_volumes"
         },
         "failure": {
-          "description": "How to handle the failure of this step. Read more: https://woodpecker-ci.org/docs/usage/services#stopping",
+          "description": "How to handle the failure of this step. Read more: https://github.com/wsoltysiak-byte/Cheetah",
           "type": "string",
           "enum": ["fail", "ignore"],
           "default": "fail"
@@ -1067,12 +1067,12 @@
       }
     },
     "workspace": {
-      "description": "Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#workspace",
+      "description": "Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "type": "object",
       "additionalProperties": true
     },
     "matrix": {
-      "description": "Execute pipeline for each matrix combination. Each axis supports at most 10 values and the include list is limited to 64 entries; the total matrix combination count is checked when parsing. Read more: https://woodpecker-ci.org/docs/usage/matrix-workflows",
+      "description": "Execute pipeline for each matrix combination. Each axis supports at most 10 values and the include list is limited to 64 entries; the total matrix combination count is checked when parsing. Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "type": "object",
       "properties": {
         "include": {
@@ -1092,7 +1092,7 @@
       }
     },
     "labels": {
-      "description": "Configures the labels used for the agent selection. Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#labels",
+      "description": "Configures the labels used for the agent selection. Read more: https://github.com/wsoltysiak-byte/Cheetah",
       "type": "object",
       "additionalProperties": {
         "type": ["boolean", "string", "number"]

@@ -34,12 +34,12 @@ import (
 	"github.com/stretchr/testify/require"
 	"golang.org/x/oauth2"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server"
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge/bitbucketdatacenter/fixtures"
-	forge_types "go.woodpecker-ci.org/woodpecker/v3/server/forge/types"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store"
-	store_mocks "go.woodpecker-ci.org/woodpecker/v3/server/store/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/server"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/bitbucketdatacenter/fixtures"
+	forge_types "github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
+	store_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/store/mocks"
 )
 
 func TestNew(t *testing.T) {
@@ -74,7 +74,7 @@ func TestBitbucketDC(t *testing.T) {
 		urlAPI: s.URL,
 	}
 
-	server.Config.Server.StatusContext = "ci/woodpecker"
+	server.Config.Server.StatusContext = "ci/cheetah"
 	server.Config.Server.StatusContextFormat = "{{ .context }}/{{ .event }}/{{ .workflow }}"
 
 	ctx := t.Context()
@@ -116,10 +116,10 @@ func TestBitbucketDC(t *testing.T) {
 
 func TestBitbucketDCRepoByIDWithSpacesInName(t *testing.T) {
 	// Bitbucket matches the "name" search filter against the repository
-	// display name, while Woodpecker stores the repository slug. For a
+	// display name, while Cheetah stores the repository slug. For a
 	// repository with a space in its display name the slug differs from the
 	// name, so looking the repository up by its forge remote ID must still
-	// find it. See https://github.com/woodpecker-ci/woodpecker/issues/5821
+	// find it. See https://github.com/wsoltysiak-byte/Cheetah/issues/5821
 	repos := []*bitbucket.Repository{
 		{
 			ID:   uint64(1234),
@@ -545,7 +545,7 @@ func TestFileAndDir(t *testing.T) {
 		mock.WithRequestMatchHandler(browse, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			assert.Equal(t, fakePipeline.Commit, r.URL.Query().Get("at"))
 			switch r.URL.Path {
-			case "/api/latest/projects/PRJ/repos/repo/browse/.woodpecker/build.yaml":
+			case "/api/latest/projects/PRJ/repos/repo/browse/.cheetah/build.yaml":
 				writeJSON(t, w, bitbucket.FileContent{
 					LastPage: true,
 					Lines:    []bitbucket.FileLine{{Text: "steps:"}, {Text: "  - name: build"}},
@@ -555,7 +555,7 @@ func TestFileAndDir(t *testing.T) {
 			}
 		})),
 		mock.WithRequestMatchHandler(files, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if r.URL.Path != "/api/latest/projects/PRJ/repos/repo/files/.woodpecker" {
+			if r.URL.Path != "/api/latest/projects/PRJ/repos/repo/files/.cheetah" {
 				mock.WriteError(w, http.StatusNotFound, []bitbucket.ErrorMessage{{Message: "not found"}})
 				return
 			}
@@ -568,20 +568,20 @@ func TestFileAndDir(t *testing.T) {
 	repo := &model.Repo{Owner: "PRJ", Name: "repo"}
 
 	t.Run("file content is joined by lines", func(t *testing.T) {
-		data, err := c.File(t.Context(), fakeUser, repo, fakePipeline, ".woodpecker/build.yaml")
+		data, err := c.File(t.Context(), fakeUser, repo, fakePipeline, ".cheetah/build.yaml")
 		require.NoError(t, err)
 		assert.Equal(t, "steps:\n  - name: build", string(data))
 	})
 
 	t.Run("missing file is a config not found error", func(t *testing.T) {
-		_, err := c.File(t.Context(), fakeUser, repo, fakePipeline, ".woodpecker.yaml")
+		_, err := c.File(t.Context(), fakeUser, repo, fakePipeline, ".cheetah.yaml")
 		assert.ErrorIs(t, err, &forge_types.ErrConfigNotFound{})
 	})
 
 	t.Run("dir loads every file with its full path", func(t *testing.T) {
-		metas, err := c.Dir(t.Context(), fakeUser, repo, fakePipeline, ".woodpecker")
+		metas, err := c.Dir(t.Context(), fakeUser, repo, fakePipeline, ".cheetah")
 		require.NoError(t, err)
-		assert.Equal(t, []*forge_types.FileMeta{{Name: ".woodpecker/build.yaml", Data: []byte("steps:\n  - name: build")}}, metas)
+		assert.Equal(t, []*forge_types.FileMeta{{Name: ".cheetah/build.yaml", Data: []byte("steps:\n  - name: build")}}, metas)
 	})
 
 	t.Run("missing dir is a config not found error", func(t *testing.T) {

@@ -28,7 +28,7 @@ import (
 	"github.com/rs/zerolog/log"
 	"github.com/urfave/cli/v3"
 
-	backend_types "go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/types"
+	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
 
 type dummy struct {
@@ -121,7 +121,7 @@ func (e *dummy) StartStep(_ context.Context, step *backend_types.Step, taskUUID 
 	key := stepKey(taskUUID, step.UUID)
 	stepState, stepExist := e.kv.Load(key)
 	if stepExist {
-		// Detect issues like https://github.com/woodpecker-ci/woodpecker/issues/3494
+		// Detect issues like https://github.com/wsoltysiak-byte/Cheetah/issues/3494
 		return fmt.Errorf("StartStep detected already started step '%s' (%s) in state: %s", step.Name, step.UUID, stepState)
 	}
 

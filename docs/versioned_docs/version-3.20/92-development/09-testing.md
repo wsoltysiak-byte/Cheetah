@@ -53,7 +53,7 @@ steps:
   "name": "step failure stops pipeline",
   "event": "push",
   "expected_status": "failure",
-  "expected_workflows": [{ "name": "woodpecker", "status": "failure", "error": "" }],
+  "expected_workflows": [{ "name": "cheetah", "status": "failure", "error": "" }],
   "expected_steps": [
     { "name": "build", "status": "failure", "exit_code": 1 },
     { "name": "deploy", "status": "skipped", "exit_code": 0 }
@@ -79,7 +79,7 @@ when:
 steps:
   - name: echo
     image: dummy
-    commands: echo "hello woodpecker"
+    commands: echo "hello cheetah"
     environment:
       SLEEP: '1s'
 
@@ -89,7 +89,7 @@ services:
     commands: echo "i am a service"
 ```
 
-This could be executed via `woodpecker-cli --log-level trace exec --backend-engine dummy example.yaml`:
+This could be executed via `cheetah-cli --log-level trace exec --backend-engine dummy example.yaml`:
 
 <!-- cspell:disable -->
 

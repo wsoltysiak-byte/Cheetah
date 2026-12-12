@@ -30,12 +30,12 @@ import (
 	"golang.org/x/net/proxy"
 	"golang.org/x/oauth2"
 
-	"go.woodpecker-ci.org/woodpecker/v3/shared/httputil"
-	"go.woodpecker-ci.org/woodpecker/v3/woodpecker-go/woodpecker"
+	"github.com/wsoltysiak-byte/cheetah/v3/cheetah-go/cheetah"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/httputil"
 )
 
 // NewClient returns a new client from the CLI context.
-func NewClient(ctx context.Context, c *cli.Command) (woodpecker.Client, error) {
+func NewClient(ctx context.Context, c *cli.Command) (cheetah.Client, error) {
 	var (
 		skip     = c.Bool("skip-verify")
 		socks    = c.String("socks-proxy")
@@ -46,12 +46,12 @@ func NewClient(ctx context.Context, c *cli.Command) (woodpecker.Client, error) {
 	server = strings.TrimRight(server, "/")
 
 	// if no server url is provided we can default
-	// to the hosted Woodpecker service.
+	// to the hosted Cheetah service.
 	if len(server) == 0 {
-		return nil, fmt.Errorf("you must provide the Woodpecker server address")
+		return nil, fmt.Errorf("you must provide the Cheetah server address")
 	}
 	if len(token) == 0 {
-		return nil, fmt.Errorf("you must provide your Woodpecker access token")
+		return nil, fmt.Errorf("you must provide your Cheetah access token")
 	}
 
 	// attempt to find system CA certs
@@ -99,7 +99,7 @@ func NewClient(ctx context.Context, c *cli.Command) (woodpecker.Client, error) {
 	// Wrap the base transport with User-Agent support
 	trans.Base = httputil.NewUserAgentRoundTripper(baseTransport, "cli")
 
-	return woodpecker.NewClient(server, client), nil
+	return cheetah.NewClient(server, client), nil
 }
 
 func getRepoFromGit(remoteName string) (string, error) {
@@ -129,7 +129,7 @@ func getRepoFromGit(remoteName string) (string, error) {
 }
 
 // ParseRepo parses the repository owner and name from a string.
-func ParseRepo(client woodpecker.Client, str string) (repoID int64, err error) {
+func ParseRepo(client cheetah.Client, str string) (repoID int64, err error) {
 	if str == "" {
 		str, err = getRepoFromGit("upstream")
 		if err != nil {
@@ -181,7 +181,7 @@ These rules apply:
 
 Strictly speaking, this is not parsing, but a lookup.
 */
-func ParseStep(client woodpecker.Client, repoID, number int64, stepArg string) (stepID int64, err error) {
+func ParseStep(client cheetah.Client, repoID, number int64, stepArg string) (stepID int64, err error) {
 	pipeline, err := client.Pipeline(repoID, number)
 	if err != nil {
 		return 0, err

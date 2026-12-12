@@ -1,24 +1,24 @@
-name: woodpecker-agent
+name: cheetah-agent
 arch: amd64
 platform: linux
 version: ${VERSION_NUMBER}
-description: Woodpecker Agent
-homepage: https://woodpecker-ci.org/
+description: Cheetah Agent
+homepage: https://github.com/wsoltysiak-byte/Cheetah
 license: Apache 2.0
-maintainer: Woodpecker Authors <maintainer@woodpecker-ci.org>
+maintainer: Cheetah Authors <maintainer@wsoltysiak-byte.github.io>
 section: daemon/system
 scripts:
-  preinstall: ./nfpm/woodpecker-system-user.preinstall.sh
+  preinstall: ./nfpm/cheetah-system-user.preinstall.sh
 contents:
-  - src: ./dist/agent/linux_amd64/woodpecker-agent
-    dst: /usr/local/bin/woodpecker-agent
-  - src: ./nfpm/woodpecker-agent.service
-    dst: /usr/local/lib/systemd/system/woodpecker-agent.service
-  - src: ./nfpm/woodpecker-agent.env.example
-    dst: /etc/woodpecker/woodpecker-agent.env.example
-  - dst: /var/lib/woodpecker/
+  - src: ./dist/agent/linux_amd64/cheetah-agent
+    dst: /usr/local/bin/cheetah-agent
+  - src: ./nfpm/cheetah-agent.service
+    dst: /usr/local/lib/systemd/system/cheetah-agent.service
+  - src: ./nfpm/cheetah-agent.env.example
+    dst: /etc/cheetah/cheetah-agent.env.example
+  - dst: /var/lib/cheetah/
     type: dir
     file_info:
-      owner: woodpecker
-      group: woodpecker
+      owner: cheetah
+      group: cheetah
       mode: 0750

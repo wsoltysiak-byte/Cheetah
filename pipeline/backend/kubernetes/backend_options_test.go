@@ -21,7 +21,7 @@ import (
 	kube_core_v1 "k8s.io/api/core/v1"
 	kube_meta_v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	backend_types "go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/types"
+	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
 
 func TestParseBackendOptions(t *testing.T) {
@@ -60,7 +60,7 @@ func TestParseBackendOptions(t *testing.T) {
 									{
 										"labelSelector": make(map[string]any),
 										"matchLabelKeys": []string{
-											"woodpecker-ci.org/task-uuid",
+											"wsoltysiak-byte.github.io/task-uuid",
 										},
 										"topologyKey": "kubernetes.io/hostname",
 									},
@@ -127,7 +127,7 @@ func TestParseBackendOptions(t *testing.T) {
 								{
 									LabelSelector: &kube_meta_v1.LabelSelector{},
 									MatchLabelKeys: []string{
-										"woodpecker-ci.org/task-uuid",
+										"wsoltysiak-byte.github.io/task-uuid",
 									},
 									TopologyKey: "kubernetes.io/hostname",
 								},

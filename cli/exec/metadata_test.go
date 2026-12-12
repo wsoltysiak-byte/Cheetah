@@ -24,8 +24,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/urfave/cli/v3"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/metadata"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/yaml/matrix"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/matrix"
 )
 
 func TestMetadataFromContext(t *testing.T) {
@@ -42,7 +42,7 @@ func TestMetadataFromContext(t *testing.T) {
 				return nil
 			},
 		}
-		assert.NoError(t, c.Run(t.Context(), []string{"woodpecker-cli"}))
+		assert.NoError(t, c.Run(t.Context(), []string{"cheetah-cli"}))
 	}
 
 	t.Run("LoadFromFile", func(t *testing.T) {

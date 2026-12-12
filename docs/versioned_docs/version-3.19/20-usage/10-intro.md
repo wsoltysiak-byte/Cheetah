@@ -4,18 +4,18 @@ Let's get started and create your first pipeline.
 
 ## 1. Repository Activation
 
-To activate your repository in Woodpecker navigate to the repository list and `New repository`. You will see a list of repositories from your forge (GitHub, Gitlab, ...) which can be activated with a simple click.
+To activate your repository in Cheetah navigate to the repository list and `New repository`. You will see a list of repositories from your forge (GitHub, Gitlab, ...) which can be activated with a simple click.
 
 ![new repository list](repo-new.png)
 
-To enable a repository in Woodpecker you must have `Admin` rights on that repository, so that Woodpecker can add something
-that is called a webhook (Woodpecker needs it to know about actions like pushes, pull requests, tags, etc.).
+To enable a repository in Cheetah you must have `Admin` rights on that repository, so that Cheetah can add something
+that is called a webhook (Cheetah needs it to know about actions like pushes, pull requests, tags, etc.).
 
 ## 2. Define first workflow
 
-After enabling a repository Woodpecker will listen for changes in your repository. When a change is detected, Woodpecker will check for a pipeline configuration. So let's create a file at `.woodpecker/my-first-workflow.yaml` inside your repository:
+After enabling a repository Cheetah will listen for changes in your repository. When a change is detected, Cheetah will check for a pipeline configuration. So let's create a file at `.cheetah/my-first-workflow.yaml` inside your repository:
 
-```yaml title=".woodpecker/my-first-workflow.yaml"
+```yaml title=".cheetah/my-first-workflow.yaml"
 when:
   - event: push
     branch: main
@@ -68,19 +68,19 @@ You can use any image from registries like the [Docker Hub](https://hub.docker.c
 
 ## 3. Run the workflow locally
 
-If you have `woodpecker-cli` and a supported backend installed, you can run the workflow before pushing it:
+If you have `cheetah-cli` and a supported backend installed, you can run the workflow before pushing it:
 
 ```shell
-woodpecker-cli exec .woodpecker/my-first-workflow.yaml
+cheetah-cli exec .cheetah/my-first-workflow.yaml
 ```
 
 This is useful for checking workflow syntax, command output, and metadata conditions while you are still editing the file. For more examples, including secrets and downloaded metadata, see [local pipeline execution](./73-local-execution.md).
 
 ## 4. Push the file and trigger first pipeline
 
-If you push this file to your repository now, Woodpecker will already execute your first pipeline.
+If you push this file to your repository now, Cheetah will already execute your first pipeline.
 
-You can check the pipeline execution in the Woodpecker UI by navigating to the `Pipelines` section of your repository.
+You can check the pipeline execution in the Cheetah UI by navigating to the `Pipelines` section of your repository.
 
 ![pipeline view](./pipeline.png)
 
@@ -111,7 +111,7 @@ steps:
 
 To configure a plugin you can use the `settings` section.
 
-Sometime you need to provide secrets to the plugin. You can do this by using the `from_secret` key. The secret must be defined in the Woodpecker UI. You can find more information about secrets [here](./40-secrets.md).
+Sometime you need to provide secrets to the plugin. You can do this by using the `from_secret` key. The secret must be defined in the Cheetah UI. You can find more information about secrets [here](./40-secrets.md).
 
 Similar to the `when` section at the top of the file which is for the complete workflow, you can use the `when` section for each step to define when a step should be executed.
 

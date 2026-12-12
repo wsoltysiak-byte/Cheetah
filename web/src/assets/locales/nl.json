@@ -68,7 +68,7 @@
                 },
                 "visibility": {
                     "internal": {
-                        "desc": "Alleen geauthenticeerde gebruikers van deze Woodpecker instantie kunnen dit project zien."
+                        "desc": "Alleen geauthenticeerde gebruikers van deze Cheetah instantie kunnen dit project zien."
                     },
                     "private": {
                         "private": "Privé"
@@ -119,6 +119,6 @@
         "internal_error": "Er is een interne fout opgetreden"
     },
     "username": "Gebruikersnaam",
-    "welcome": "Welkom bij Woodpecker",
-    "login_to_woodpecker_with": "Inloggen bij Woodpecker met"
+    "welcome": "Welkom bij Cheetah",
+    "login_to_cheetah_with": "Inloggen bij Cheetah met"
 }

@@ -21,7 +21,7 @@ import (
 
 	"github.com/muesli/termenv"
 
-	pipeline_errors "go.woodpecker-ci.org/woodpecker/v3/pipeline/errors"
+	pipeline_errors "github.com/wsoltysiak-byte/cheetah/v3/pipeline/errors"
 )
 
 func FormatLintError(file string, err error, strict bool) (string, error) {

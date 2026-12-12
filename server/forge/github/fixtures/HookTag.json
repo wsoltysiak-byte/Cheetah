@@ -142,7 +142,7 @@
     "id": "67012991d6c69b1c58378346fca366b864d8d1a1",
     "tree_id": "8fb363ff1374abf0b7f3598e28a15ebdc443cb02",
     "distinct": true,
-    "message": "Update .woodpecker.yml",
+    "message": "Update .cheetah.yml",
     "timestamp": "2025-07-29T16:41:24+02:00",
     "url": "https://github.com/6543/test_ci_tmp/commit/67012991d6c69b1c58378346fca366b864d8d1a1",
     "author": {
@@ -157,6 +157,6 @@
     },
     "added": [],
     "removed": [],
-    "modified": [".woodpecker.yml"]
+    "modified": [".cheetah.yml"]
   }
 }

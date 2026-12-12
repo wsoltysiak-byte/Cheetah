@@ -15,11 +15,11 @@
 package datastore
 
 import (
-	"os"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/require"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/envx"
 	"xorm.io/xorm"
 	"xorm.io/xorm/schemas"
 )
@@ -28,9 +28,9 @@ func testDriverConfig() (driver, config string) {
 	driver = "sqlite3"
 	config = ":memory:"
 
-	if os.Getenv("WOODPECKER_DATABASE_DRIVER") != "" {
-		driver = os.Getenv("WOODPECKER_DATABASE_DRIVER")
-		config = os.Getenv("WOODPECKER_DATABASE_DATASOURCE")
+	if envx.Get("CHEETAH_DATABASE_DRIVER") != "" {
+		driver = envx.Get("CHEETAH_DATABASE_DRIVER")
+		config = envx.Get("CHEETAH_DATABASE_DATASOURCE")
 	}
 	return driver, config
 }
@@ -56,27 +56,27 @@ func newTestStore(t *testing.T, tables ...any) (store *storage, closer func()) {
 	}
 
 	return &storage{
-		engine: engine,
-	}, func() {
-		for _, bean := range tables {
-			if err := engine.DropIndexes(bean); err != nil {
+			engine: engine,
+		}, func() {
+			for _, bean := range tables {
+				if err := engine.DropIndexes(bean); err != nil {
+					t.Error(err)
+					t.FailNow()
+				}
+			}
+			if err := engine.DropTables(tables...); err != nil {
 				t.Error(err)
 				t.FailNow()
 			}
-		}
-		if err := engine.DropTables(tables...); err != nil {
-			t.Error(err)
-			t.FailNow()
-		}
-		if err := engine.Close(); err != nil {
-			t.Error(err)
-			t.FailNow()
-		}
+			if err := engine.Close(); err != nil {
+				t.Error(err)
+				t.FailNow()
+			}
 
-		dbType := engine.Dialect().URI().DBType
-		if dbType == schemas.MYSQL || dbType == schemas.POSTGRES {
-			// wait for mysql/postgres to sync ...
-			time.Sleep(10 * time.Millisecond)
+			dbType := engine.Dialect().URI().DBType
+			if dbType == schemas.MYSQL || dbType == schemas.POSTGRES {
+				// wait for mysql/postgres to sync ...
+				time.Sleep(10 * time.Millisecond)
+			}
 		}
-	}
 }

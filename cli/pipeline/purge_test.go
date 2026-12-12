@@ -24,8 +24,8 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/urfave/cli/v3"
 
-	"go.woodpecker-ci.org/woodpecker/v3/woodpecker-go/woodpecker"
-	"go.woodpecker-ci.org/woodpecker/v3/woodpecker-go/woodpecker/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/cheetah-go/cheetah"
+	"github.com/wsoltysiak-byte/cheetah/v3/cheetah-go/cheetah/mocks"
 )
 
 func TestPipelinePurge(t *testing.T) {
@@ -33,8 +33,8 @@ func TestPipelinePurge(t *testing.T) {
 		name            string
 		repoID          int64
 		args            []string
-		pipelinesKeep   []*woodpecker.Pipeline
-		pipelines       []*woodpecker.Pipeline
+		pipelinesKeep   []*cheetah.Pipeline
+		pipelines       []*cheetah.Pipeline
 		mockDeleteError error
 		wantDelete      int
 		wantErr         error
@@ -43,19 +43,19 @@ func TestPipelinePurge(t *testing.T) {
 			name:   "success with no pipelines to purge",
 			repoID: 1,
 			args:   []string{"purge", "--older-than", "1h", "repo/name"},
-			pipelinesKeep: []*woodpecker.Pipeline{
+			pipelinesKeep: []*cheetah.Pipeline{
 				{Number: 1},
 			},
-			pipelines: []*woodpecker.Pipeline{},
+			pipelines: []*cheetah.Pipeline{},
 		},
 		{
 			name:   "success with pipelines to purge",
 			repoID: 1,
 			args:   []string{"purge", "--older-than", "1h", "repo/name"},
-			pipelinesKeep: []*woodpecker.Pipeline{
+			pipelinesKeep: []*cheetah.Pipeline{
 				{Number: 1},
 			},
-			pipelines: []*woodpecker.Pipeline{
+			pipelines: []*cheetah.Pipeline{
 				{Number: 1},
 				{Number: 2},
 				{Number: 3},
@@ -66,16 +66,16 @@ func TestPipelinePurge(t *testing.T) {
 			name:   "continue on 422 error",
 			repoID: 1,
 			args:   []string{"purge", "--older-than", "1h", "repo/name"},
-			pipelinesKeep: []*woodpecker.Pipeline{
+			pipelinesKeep: []*cheetah.Pipeline{
 				{Number: 1},
 			},
-			pipelines: []*woodpecker.Pipeline{
+			pipelines: []*cheetah.Pipeline{
 				{Number: 1},
 				{Number: 2},
 				{Number: 3},
 			},
 			wantDelete: 2,
-			mockDeleteError: &woodpecker.ClientError{
+			mockDeleteError: &cheetah.ClientError{
 				StatusCode: 422,
 				Message:    "test error",
 			},
@@ -85,15 +85,15 @@ func TestPipelinePurge(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			mockClient := mocks.NewMockClient(t)
-			mockClient.On("RepoLookup", mock.Anything).Maybe().Return(&woodpecker.Repo{ID: tt.repoID}, nil)
+			mockClient.On("RepoLookup", mock.Anything).Maybe().Return(&cheetah.Repo{ID: tt.repoID}, nil)
 
-			mockClient.On("PipelineList", mock.Anything, mock.Anything).Return(func(_ int64, opt woodpecker.PipelineListOptions) ([]*woodpecker.Pipeline, error) {
+			mockClient.On("PipelineList", mock.Anything, mock.Anything).Return(func(_ int64, opt cheetah.PipelineListOptions) ([]*cheetah.Pipeline, error) {
 				// Return keep pipelines for first call
 				if opt.Before.IsZero() {
 					if opt.Page == 1 {
 						return tt.pipelinesKeep, nil
 					}
-					return []*woodpecker.Pipeline{}, nil
+					return []*cheetah.Pipeline{}, nil
 				}
 
 				// Return pipelines to purge for calls with Before filter
@@ -101,10 +101,10 @@ func TestPipelinePurge(t *testing.T) {
 					if opt.Page == 1 {
 						return tt.pipelines, nil
 					}
-					return []*woodpecker.Pipeline{}, nil
+					return []*cheetah.Pipeline{}, nil
 				}
 
-				return []*woodpecker.Pipeline{}, nil
+				return []*cheetah.Pipeline{}, nil
 			}).Maybe()
 
 			if tt.mockDeleteError != nil {

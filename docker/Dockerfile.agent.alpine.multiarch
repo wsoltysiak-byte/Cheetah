@@ -10,16 +10,16 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 FROM docker.io/alpine:3.25
 
 RUN apk add -U --no-cache ca-certificates tzdata && \
-  adduser -u 1000 -g 1000 woodpecker -D && \
-  mkdir -p /etc/woodpecker && \
-  chown -R woodpecker:woodpecker /etc/woodpecker
+  adduser -u 1000 -g 1000 cheetah -D && \
+  mkdir -p /etc/cheetah && \
+  chown -R cheetah:cheetah /etc/cheetah
 
 ENV GODEBUG=netdns=go
-# Internal setting do NOT change! Signals that woodpecker is running inside a container
-ENV WOODPECKER_IN_CONTAINER=true
+# Internal setting do NOT change! Signals that cheetah is running inside a container
+ENV CHEETAH_IN_CONTAINER=true
 EXPOSE 3000
 
-COPY --from=build /src/dist/woodpecker-agent /bin/
+COPY --from=build /src/dist/cheetah-agent /bin/
 
-HEALTHCHECK CMD ["/bin/woodpecker-agent", "ping"]
-ENTRYPOINT ["/bin/woodpecker-agent"]
+HEALTHCHECK CMD ["/bin/cheetah-agent", "ping"]
+ENTRYPOINT ["/bin/cheetah-agent"]

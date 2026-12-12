@@ -71,7 +71,7 @@ func TestRepoUpdate_Visibility(t *testing.T) {
 			wantPrivate:    true,
 		},
 		{
-			name:           "without sync a visibility set in woodpecker is kept",
+			name:           "without sync a visibility set in cheetah is kept",
 			stored:         Repo{Visibility: VisibilityPrivate, IsSCMPrivate: false},
 			from:           Repo{Visibility: VisibilityPublic, IsSCMPrivate: false},
 			wantVisibility: VisibilityPrivate,

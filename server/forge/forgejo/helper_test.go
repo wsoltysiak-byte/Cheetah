@@ -20,8 +20,8 @@ import (
 	"codeberg.org/mvdkleijn/forgejo-sdk/forgejo/v4"
 	"github.com/stretchr/testify/assert"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge/forgejo/fixtures"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/forgejo/fixtures"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
 func TestParsePush(t *testing.T) {
@@ -171,7 +171,7 @@ func TestToPerm(t *testing.T) {
 
 func TestToTeam(t *testing.T) {
 	from := &forgejo.Organization{
-		UserName:  "woodpecker",
+		UserName:  "cheetah",
 		AvatarURL: "/avatars/1",
 	}
 

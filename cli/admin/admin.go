@@ -17,11 +17,11 @@ package admin
 import (
 	"github.com/urfave/cli/v3"
 
-	"go.woodpecker-ci.org/woodpecker/v3/cli/admin/loglevel"
-	"go.woodpecker-ci.org/woodpecker/v3/cli/admin/org"
-	"go.woodpecker-ci.org/woodpecker/v3/cli/admin/registry"
-	"go.woodpecker-ci.org/woodpecker/v3/cli/admin/secret"
-	"go.woodpecker-ci.org/woodpecker/v3/cli/admin/user"
+	"github.com/wsoltysiak-byte/cheetah/v3/cli/admin/loglevel"
+	"github.com/wsoltysiak-byte/cheetah/v3/cli/admin/org"
+	"github.com/wsoltysiak-byte/cheetah/v3/cli/admin/registry"
+	"github.com/wsoltysiak-byte/cheetah/v3/cli/admin/secret"
+	"github.com/wsoltysiak-byte/cheetah/v3/cli/admin/user"
 )
 
 // Command exports the admin command set.

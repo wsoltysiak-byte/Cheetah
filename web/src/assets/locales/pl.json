@@ -278,7 +278,7 @@
             "show_errors": "Pokaż błędy",
             "created": "Utworzono: {created}",
             "debug": {
-                "metadata_exec_desc": "Pobierz metadane tego potoku, aby uruchomić go lokalnie. Pozwala to na naprawę problemów i testowanie zmian przed ich zatwierdzeniem. Woodpecker CLI musi być zainstalowane lokalnie w tej samej wersji co serwer.",
+                "metadata_exec_desc": "Pobierz metadane tego potoku, aby uruchomić go lokalnie. Pozwala to na naprawę problemów i testowanie zmian przed ich zatwierdzeniem. Cheetah CLI musi być zainstalowane lokalnie w tej samej wersji co serwer.",
                 "download_metadata": "Pobierz metadane",
                 "metadata_download_error": "Błąd podczas pobierania metadanych",
                 "no_permission": "Nie masz pozwolenia na dostęp do informacji debugowania",
@@ -363,7 +363,7 @@
                     "netrc_only_trusted": "Wstrzykuj poświadczenia netrc tylko do zaufanych kontenerów"
                 },
                 "pipeline_path": {
-                    "default": "Domyślnie: .woodpecker/*.{'{yaml,yml}'} -> .woodpecker.yaml -> .woodpecker.yml",
+                    "default": "Domyślnie: .cheetah/*.{'{yaml,yml}'} -> .cheetah.yaml -> .cheetah.yml",
                     "desc": "Ścieżka do konfiguracji Twojego potoku (na przykład {0}). Foldery powinny kończyć się znakiem {1}.",
                     "desc_path_example": "moja/ścieżka/",
                     "path": "Ścieżka do pliku potoku"
@@ -397,7 +397,7 @@
                 },
                 "visibility": {
                     "internal": {
-                        "desc": "Tylko zalogowani użytkownicy instancji Woodpecker mogą zobaczyć ten projekt.",
+                        "desc": "Tylko zalogowani użytkownicy instancji Cheetah mogą zobaczyć ten projekt.",
                         "internal": "Wewnętrzny"
                     },
                     "private": {
@@ -474,7 +474,7 @@
             },
             "internal": {
                 "internal": "Wewnętrzny",
-                "desc": "Tylko zalogowani użytkownicy instancji Woodpecker mogą zobaczyć ten projekt."
+                "desc": "Tylko zalogowani użytkownicy instancji Cheetah mogą zobaczyć ten projekt."
             }
         }
     },
@@ -542,8 +542,8 @@
         }
     },
     "username": "Nazwa użytkownika",
-    "welcome": "Witamy w Woodpecker",
+    "welcome": "Witamy w Cheetah",
     "empty_list": "Nie znaleziono {entity}!",
     "api": "API",
-    "login_to_woodpecker_with": "Zaloguj się do Woodpecker za pomocą"
+    "login_to_cheetah_with": "Zaloguj się do Cheetah za pomocą"
 }

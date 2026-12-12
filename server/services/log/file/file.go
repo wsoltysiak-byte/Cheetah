@@ -25,9 +25,9 @@ import (
 
 	"github.com/rs/zerolog/log"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	service_log "go.woodpecker-ci.org/woodpecker/v3/server/services/log"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	service_log "github.com/wsoltysiak-byte/cheetah/v3/server/services/log"
 )
 
 const (

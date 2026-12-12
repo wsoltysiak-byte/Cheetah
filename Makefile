@@ -39,7 +39,7 @@ endif
 
 # go build tags, feature flags like SQLITE_ENABLED add to them
 TAGS ?=
-LDFLAGS := -X go.woodpecker-ci.org/woodpecker/v3/version.Version=${VERSION}
+LDFLAGS := -X github.com/wsoltysiak-byte/cheetah/v3/version.Version=${VERSION}
 STATIC_BUILD ?= true
 ifeq ($(STATIC_BUILD),true)
 	LDFLAGS := -s -w -extldflags "-static" $(LDFLAGS)
@@ -71,7 +71,7 @@ ifeq (in_docker,$(firstword $(MAKECMDGOALS)))
   $(eval $(MAKE_ARGS):;@:)
 
   in_docker:
-	@[ "1" -eq "$(shell docker image ls woodpecker/make:local -a | wc -l)" ] && docker buildx build -f ./docker/Dockerfile.make -t woodpecker/make:local --load . || echo reuse existing docker image
+	@[ "1" -eq "$(shell docker image ls cheetah/make:local -a | wc -l)" ] && docker buildx build -f ./docker/Dockerfile.make -t cheetah/make:local --load . || echo reuse existing docker image
 	@echo run in docker:
 	@docker run -it \
 		--user $(shell id -u):$(shell id -g) \
@@ -80,7 +80,7 @@ ifeq (in_docker,$(firstword $(MAKECMDGOALS)))
 		-e TARGETOS="linux" \
 		-e TARGETARCH="$(TARGETARCH)" \
 		-e CGO_ENABLED="$(CGO_ENABLED)" \
-		-v $(PWD):/build --rm woodpecker/make:local make $(MAKE_ARGS)
+		-v $(PWD):/build --rm cheetah/make:local make $(MAKE_ARGS)
 else
 
 # Proceed with normal make
@@ -127,8 +127,8 @@ clean: ## Clean build artifacts
 	rm -rf build
 	@if ! command -v docker > /dev/null 2>&1; then \
 		echo "docker not installed, skipping image cleanup"; \
-	elif [ -n "$$(docker image ls -q woodpecker/make:local)" ]; then \
-		docker image rm woodpecker/make:local; \
+	elif [ -n "$$(docker image ls -q cheetah/make:local)" ]; then \
+		docker image rm cheetah/make:local; \
 	else \
 		echo "no docker image to clean"; \
 	fi
@@ -153,9 +153,9 @@ generate-openapi: ## Run openapi code generation
 
 generate-license-header:
 	@if command -v addlicense > /dev/null 2>&1; then \
-		addlicense -c "Woodpecker Authors" -l apache -ignore "vendor/**" -ignore cmd/server/openapi/docs.go **/*.go; \
+		addlicense -c "Cheetah Authors" -l apache -ignore "vendor/**" -ignore cmd/server/openapi/docs.go **/*.go; \
 	else \
-		go run github.com/google/addlicense@latest -c "Woodpecker Authors" -l apache -ignore "vendor/**" -ignore cmd/server/openapi/docs.go **/*.go; \
+		go run github.com/google/addlicense@latest -c "Cheetah Authors" -l apache -ignore "vendor/**" -ignore cmd/server/openapi/docs.go **/*.go; \
 	fi
 
 check-xgo: ## Check if xgo is installed
@@ -204,21 +204,21 @@ lint-ui: ui-dependencies ## Lint UI code
 	(cd web/; pnpm lint --quiet)
 
 test-agent: ## Test agent code
-	go test -race -cover -coverpkg=./... -coverprofile agent-coverage.out -timeout 60s -tags 'test $(TAGS)' go.woodpecker-ci.org/woodpecker/v3/cmd/agent go.woodpecker-ci.org/woodpecker/v3/agent/...
+	go test -race -cover -coverpkg=./... -coverprofile agent-coverage.out -timeout 60s -tags 'test $(TAGS)' github.com/wsoltysiak-byte/cheetah/v3/cmd/agent github.com/wsoltysiak-byte/cheetah/v3/agent/...
 
 test-server: ## Test server code
-	go test -race -cover -coverpkg=./... -coverprofile server-coverage.out -timeout 60s -tags 'test $(TAGS)' go.woodpecker-ci.org/woodpecker/v3/cmd/server $(shell go list go.woodpecker-ci.org/woodpecker/v3/server/... | grep -v '/store')
+	go test -race -cover -coverpkg=./... -coverprofile server-coverage.out -timeout 60s -tags 'test $(TAGS)' github.com/wsoltysiak-byte/cheetah/v3/cmd/server $(shell go list github.com/wsoltysiak-byte/cheetah/v3/server/... | grep -v '/store')
 
 test-cli: ## Test cli code
-	go test -race -cover -coverpkg=./... -coverprofile cli-coverage.out -timeout 60s -tags 'test $(TAGS)' go.woodpecker-ci.org/woodpecker/v3/cmd/cli go.woodpecker-ci.org/woodpecker/v3/cli/...
+	go test -race -cover -coverpkg=./... -coverprofile cli-coverage.out -timeout 60s -tags 'test $(TAGS)' github.com/wsoltysiak-byte/cheetah/v3/cmd/cli github.com/wsoltysiak-byte/cheetah/v3/cli/...
 
 # Migration tests reset the shared database, so datastore packages must run serially.
 test-server-datastore: ## Test server datastore
-	go test -p 1 -timeout 300s -tags 'test $(TAGS)' -run TestMigrate go.woodpecker-ci.org/woodpecker/v3/server/store/...
-	go test -p 1 -race -timeout 300s -tags 'test $(TAGS)' -skip TestMigrate go.woodpecker-ci.org/woodpecker/v3/server/store/...
+	go test -p 1 -timeout 300s -tags 'test $(TAGS)' -run TestMigrate github.com/wsoltysiak-byte/cheetah/v3/server/store/...
+	go test -p 1 -race -timeout 300s -tags 'test $(TAGS)' -skip TestMigrate github.com/wsoltysiak-byte/cheetah/v3/server/store/...
 
 test-server-datastore-coverage: ## Test server datastore with coverage report
-	go test -race -cover -coverpkg=./... -coverprofile datastore-coverage.out -timeout 300s -tags 'test $(TAGS)' go.woodpecker-ci.org/woodpecker/v3/server/store/...
+	go test -race -cover -coverpkg=./... -coverprofile datastore-coverage.out -timeout 300s -tags 'test $(TAGS)' github.com/wsoltysiak-byte/cheetah/v3/server/store/...
 
 test-ui: ui-dependencies ## Test UI code
 	(cd web/; pnpm run lint)
@@ -251,16 +251,16 @@ build-ui: ## Build UI
 	(cd web/; pnpm install --frozen-lockfile; pnpm build)
 
 build-server: build-ui generate-openapi ## Build server
-	CGO_ENABLED=${CGO_ENABLED} GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -tags '$(TAGS)' -ldflags '${LDFLAGS}' -o ${DIST_DIR}/woodpecker-server${BIN_SUFFIX} go.woodpecker-ci.org/woodpecker/v3/cmd/server
+	CGO_ENABLED=${CGO_ENABLED} GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -tags '$(TAGS)' -ldflags '${LDFLAGS}' -o ${DIST_DIR}/cheetah-server${BIN_SUFFIX} github.com/wsoltysiak-byte/cheetah/v3/cmd/server
 
 build-agent: ## Build agent
-	CGO_ENABLED=${CGO_ENABLED} GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -tags '$(TAGS)' -ldflags '${LDFLAGS}' -o ${DIST_DIR}/woodpecker-agent${BIN_SUFFIX} go.woodpecker-ci.org/woodpecker/v3/cmd/agent
+	CGO_ENABLED=${CGO_ENABLED} GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -tags '$(TAGS)' -ldflags '${LDFLAGS}' -o ${DIST_DIR}/cheetah-agent${BIN_SUFFIX} github.com/wsoltysiak-byte/cheetah/v3/cmd/agent
 
 build-cli: ## Build cli
-	CGO_ENABLED=${CGO_ENABLED} GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -tags '$(TAGS)' -ldflags '${LDFLAGS}' -o ${DIST_DIR}/woodpecker-cli${BIN_SUFFIX} go.woodpecker-ci.org/woodpecker/v3/cmd/cli
+	CGO_ENABLED=${CGO_ENABLED} GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -tags '$(TAGS)' -ldflags '${LDFLAGS}' -o ${DIST_DIR}/cheetah-cli${BIN_SUFFIX} github.com/wsoltysiak-byte/cheetah/v3/cmd/cli
 
 build-tarball: ## Build tar archive
-	mkdir -p ${DIST_DIR} && tar chzvf ${DIST_DIR}/woodpecker-src.tar.gz \
+	mkdir -p ${DIST_DIR} && tar chzvf ${DIST_DIR}/cheetah-src.tar.gz \
 	  --exclude="*.exe" \
 	  --exclude="./.pnpm-store" \
 	  --exclude="node_modules" \
@@ -301,94 +301,94 @@ release-xgo: check-xgo ## Create binaries of COMPONENT (server, agent or cli) fo
 	@echo "arch (xgo):$(TARGETARCH_XGO)"
 	@echo "arch (buildx):$(TARGETARCH_BUILDX)"
 	# build via xgo
-	CGO_CFLAGS="$(CGO_CFLAGS)" xgo -go $(XGO_VERSION) -dest ${DIST_DIR}/$(COMPONENT)/$(TARGETOS)_$(TARGETARCH_BUILDX) -tags 'netgo osusergo grpcnotrace $(TAGS)' -ldflags '-linkmode external $(LDFLAGS)' -targets '$(or $(TARGETOS_XGO),$(TARGETOS))/$(TARGETARCH_XGO)' -out woodpecker-$(COMPONENT) -pkg cmd/$(COMPONENT) .
+	CGO_CFLAGS="$(CGO_CFLAGS)" xgo -go $(XGO_VERSION) -dest ${DIST_DIR}/$(COMPONENT)/$(TARGETOS)_$(TARGETARCH_BUILDX) -tags 'netgo osusergo grpcnotrace $(TAGS)' -ldflags '-linkmode external $(LDFLAGS)' -targets '$(or $(TARGETOS_XGO),$(TARGETOS))/$(TARGETARCH_XGO)' -out cheetah-$(COMPONENT) -pkg cmd/$(COMPONENT) .
 	# move binary into subfolder depending on target os and arch
 	@if [ "$${XGO_IN_XGO:-0}" -eq "1" ]; then \
 	  echo "inside xgo image"; \
 	  mkdir -p ${DIST_DIR}/$(COMPONENT)/$(TARGETOS)_$(TARGETARCH_BUILDX); \
-	  mv -vf /build/woodpecker-$(COMPONENT)* ${DIST_DIR}/$(COMPONENT)/$(TARGETOS)_$(TARGETARCH_BUILDX)/woodpecker-$(COMPONENT)$(BIN_SUFFIX); \
+	  mv -vf /build/cheetah-$(COMPONENT)* ${DIST_DIR}/$(COMPONENT)/$(TARGETOS)_$(TARGETARCH_BUILDX)/cheetah-$(COMPONENT)$(BIN_SUFFIX); \
 	else \
 	  echo "outside xgo image"; \
-	  [ -f "${DIST_DIR}/$(COMPONENT)/$(TARGETOS)_$(TARGETARCH_BUILDX)/woodpecker-$(COMPONENT)$(BIN_SUFFIX)" ] && rm -v ${DIST_DIR}/$(COMPONENT)/$(TARGETOS)_$(TARGETARCH_BUILDX)/woodpecker-$(COMPONENT)$(BIN_SUFFIX); \
-	  mv -v ${DIST_DIR}/$(COMPONENT)/$(TARGETOS)_$(TARGETARCH_XGO)/woodpecker-$(COMPONENT)* ${DIST_DIR}/$(COMPONENT)/$(TARGETOS)_$(TARGETARCH_BUILDX)/woodpecker-$(COMPONENT)$(BIN_SUFFIX); \
+	  [ -f "${DIST_DIR}/$(COMPONENT)/$(TARGETOS)_$(TARGETARCH_BUILDX)/cheetah-$(COMPONENT)$(BIN_SUFFIX)" ] && rm -v ${DIST_DIR}/$(COMPONENT)/$(TARGETOS)_$(TARGETARCH_BUILDX)/cheetah-$(COMPONENT)$(BIN_SUFFIX); \
+	  mv -v ${DIST_DIR}/$(COMPONENT)/$(TARGETOS)_$(TARGETARCH_XGO)/cheetah-$(COMPONENT)* ${DIST_DIR}/$(COMPONENT)/$(TARGETOS)_$(TARGETARCH_BUILDX)/cheetah-$(COMPONENT)$(BIN_SUFFIX); \
 	fi
 	# if enabled package it in an archive
 	@if [ "$${ARCHIVE_IT:-0}" -eq "1" ]; then \
 	  if [ "$(BIN_SUFFIX)" = ".exe" ]; then \
-		  rm -f  ${DIST_DIR}/woodpecker-$(COMPONENT)_$(TARGETOS)_$(TARGETARCH_BUILDX).zip; \
-	    zip -j ${DIST_DIR}/woodpecker-$(COMPONENT)_$(TARGETOS)_$(TARGETARCH_BUILDX).zip ${DIST_DIR}/$(COMPONENT)/$(TARGETOS)_$(TARGETARCH_BUILDX)/woodpecker-$(COMPONENT).exe; \
+		  rm -f  ${DIST_DIR}/cheetah-$(COMPONENT)_$(TARGETOS)_$(TARGETARCH_BUILDX).zip; \
+	    zip -j ${DIST_DIR}/cheetah-$(COMPONENT)_$(TARGETOS)_$(TARGETARCH_BUILDX).zip ${DIST_DIR}/$(COMPONENT)/$(TARGETOS)_$(TARGETARCH_BUILDX)/cheetah-$(COMPONENT).exe; \
 	  else \
-	    tar -cvzf ${DIST_DIR}/woodpecker-$(COMPONENT)_$(TARGETOS)_$(TARGETARCH_BUILDX).tar.gz -C ${DIST_DIR}/$(COMPONENT)/$(TARGETOS)_$(TARGETARCH_BUILDX) woodpecker-$(COMPONENT)$(BIN_SUFFIX); \
+	    tar -cvzf ${DIST_DIR}/cheetah-$(COMPONENT)_$(TARGETOS)_$(TARGETARCH_BUILDX).tar.gz -C ${DIST_DIR}/$(COMPONENT)/$(TARGETOS)_$(TARGETARCH_BUILDX) cheetah-$(COMPONENT)$(BIN_SUFFIX); \
 	  fi; \
 	else \
-	  echo "skip creating '${DIST_DIR}/woodpecker-$(COMPONENT)_$(TARGETOS)_$(TARGETARCH_BUILDX).tar.gz'"; \
+	  echo "skip creating '${DIST_DIR}/cheetah-$(COMPONENT)_$(TARGETOS)_$(TARGETARCH_BUILDX).tar.gz'"; \
 	fi
 
 release-server: ## Create server binaries for release
 	# compile
-	GOOS=$(TARGETOS) GOARCH=$(TARGETARCH) CGO_ENABLED=${CGO_ENABLED} go build -ldflags '${LDFLAGS}' -tags 'grpcnotrace $(TAGS)' -o ${DIST_DIR}/server/$(TARGETOS)_$(TARGETARCH)/woodpecker-server$(BIN_SUFFIX) go.woodpecker-ci.org/woodpecker/v3/cmd/server
+	GOOS=$(TARGETOS) GOARCH=$(TARGETARCH) CGO_ENABLED=${CGO_ENABLED} go build -ldflags '${LDFLAGS}' -tags 'grpcnotrace $(TAGS)' -o ${DIST_DIR}/server/$(TARGETOS)_$(TARGETARCH)/cheetah-server$(BIN_SUFFIX) github.com/wsoltysiak-byte/cheetah/v3/cmd/server
 	# tar binary files
 	if [ "$(BIN_SUFFIX)" == ".exe" ]; then \
-	  zip -j ${DIST_DIR}/woodpecker-server_$(TARGETOS)_$(TARGETARCH).zip ${DIST_DIR}/server/$(TARGETOS)_$(TARGETARCH)/woodpecker-server.exe; \
+	  zip -j ${DIST_DIR}/cheetah-server_$(TARGETOS)_$(TARGETARCH).zip ${DIST_DIR}/server/$(TARGETOS)_$(TARGETARCH)/cheetah-server.exe; \
 	else \
-	  tar -cvzf ${DIST_DIR}/woodpecker-server_$(TARGETOS)_$(TARGETARCH).tar.gz -C ${DIST_DIR}/server/$(TARGETOS)_$(TARGETARCH) woodpecker-server$(BIN_SUFFIX); \
+	  tar -cvzf ${DIST_DIR}/cheetah-server_$(TARGETOS)_$(TARGETARCH).tar.gz -C ${DIST_DIR}/server/$(TARGETOS)_$(TARGETARCH) cheetah-server$(BIN_SUFFIX); \
 	fi
 
 release-agent: ## Create agent binaries for release
 	# compile
-	GOOS=linux   GOARCH=amd64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -tags 'grpcnotrace $(TAGS)' -o ${DIST_DIR}/agent/linux_amd64/woodpecker-agent       go.woodpecker-ci.org/woodpecker/v3/cmd/agent
-	GOOS=linux   GOARCH=arm64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -tags 'grpcnotrace $(TAGS)' -o ${DIST_DIR}/agent/linux_arm64/woodpecker-agent       go.woodpecker-ci.org/woodpecker/v3/cmd/agent
-	GOOS=linux   GOARCH=riscv64 CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -tags 'grpcnotrace $(TAGS)' -o ${DIST_DIR}/agent/linux_riscv64/woodpecker-agent     go.woodpecker-ci.org/woodpecker/v3/cmd/agent
-	GOOS=linux   GOARCH=arm     CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -tags 'grpcnotrace $(TAGS)' -o ${DIST_DIR}/agent/linux_arm/woodpecker-agent         go.woodpecker-ci.org/woodpecker/v3/cmd/agent
-	GOOS=windows GOARCH=amd64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -tags 'grpcnotrace $(TAGS)' -o ${DIST_DIR}/agent/windows_amd64/woodpecker-agent.exe go.woodpecker-ci.org/woodpecker/v3/cmd/agent
-	GOOS=darwin  GOARCH=amd64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -tags 'grpcnotrace $(TAGS)' -o ${DIST_DIR}/agent/darwin_amd64/woodpecker-agent      go.woodpecker-ci.org/woodpecker/v3/cmd/agent
-	GOOS=darwin  GOARCH=arm64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -tags 'grpcnotrace $(TAGS)' -o ${DIST_DIR}/agent/darwin_arm64/woodpecker-agent      go.woodpecker-ci.org/woodpecker/v3/cmd/agent
-	GOOS=freebsd GOARCH=amd64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -tags 'grpcnotrace $(TAGS)' -o ${DIST_DIR}/agent/freebsd_amd64/woodpecker-agent     go.woodpecker-ci.org/woodpecker/v3/cmd/agent
-	GOOS=freebsd GOARCH=arm64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -tags 'grpcnotrace $(TAGS)' -o ${DIST_DIR}/agent/freebsd_arm64/woodpecker-agent     go.woodpecker-ci.org/woodpecker/v3/cmd/agent
-	GOOS=openbsd GOARCH=amd64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -tags 'grpcnotrace $(TAGS)' -o ${DIST_DIR}/agent/openbsd_amd64/woodpecker-agent     go.woodpecker-ci.org/woodpecker/v3/cmd/agent
-	GOOS=openbsd GOARCH=arm64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -tags 'grpcnotrace $(TAGS)' -o ${DIST_DIR}/agent/openbsd_arm64/woodpecker-agent     go.woodpecker-ci.org/woodpecker/v3/cmd/agent
+	GOOS=linux   GOARCH=amd64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -tags 'grpcnotrace $(TAGS)' -o ${DIST_DIR}/agent/linux_amd64/cheetah-agent       github.com/wsoltysiak-byte/cheetah/v3/cmd/agent
+	GOOS=linux   GOARCH=arm64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -tags 'grpcnotrace $(TAGS)' -o ${DIST_DIR}/agent/linux_arm64/cheetah-agent       github.com/wsoltysiak-byte/cheetah/v3/cmd/agent
+	GOOS=linux   GOARCH=riscv64 CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -tags 'grpcnotrace $(TAGS)' -o ${DIST_DIR}/agent/linux_riscv64/cheetah-agent     github.com/wsoltysiak-byte/cheetah/v3/cmd/agent
+	GOOS=linux   GOARCH=arm     CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -tags 'grpcnotrace $(TAGS)' -o ${DIST_DIR}/agent/linux_arm/cheetah-agent         github.com/wsoltysiak-byte/cheetah/v3/cmd/agent
+	GOOS=windows GOARCH=amd64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -tags 'grpcnotrace $(TAGS)' -o ${DIST_DIR}/agent/windows_amd64/cheetah-agent.exe github.com/wsoltysiak-byte/cheetah/v3/cmd/agent
+	GOOS=darwin  GOARCH=amd64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -tags 'grpcnotrace $(TAGS)' -o ${DIST_DIR}/agent/darwin_amd64/cheetah-agent      github.com/wsoltysiak-byte/cheetah/v3/cmd/agent
+	GOOS=darwin  GOARCH=arm64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -tags 'grpcnotrace $(TAGS)' -o ${DIST_DIR}/agent/darwin_arm64/cheetah-agent      github.com/wsoltysiak-byte/cheetah/v3/cmd/agent
+	GOOS=freebsd GOARCH=amd64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -tags 'grpcnotrace $(TAGS)' -o ${DIST_DIR}/agent/freebsd_amd64/cheetah-agent     github.com/wsoltysiak-byte/cheetah/v3/cmd/agent
+	GOOS=freebsd GOARCH=arm64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -tags 'grpcnotrace $(TAGS)' -o ${DIST_DIR}/agent/freebsd_arm64/cheetah-agent     github.com/wsoltysiak-byte/cheetah/v3/cmd/agent
+	GOOS=openbsd GOARCH=amd64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -tags 'grpcnotrace $(TAGS)' -o ${DIST_DIR}/agent/openbsd_amd64/cheetah-agent     github.com/wsoltysiak-byte/cheetah/v3/cmd/agent
+	GOOS=openbsd GOARCH=arm64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -tags 'grpcnotrace $(TAGS)' -o ${DIST_DIR}/agent/openbsd_arm64/cheetah-agent     github.com/wsoltysiak-byte/cheetah/v3/cmd/agent
 	# tar binary files
-	tar -cvzf ${DIST_DIR}/woodpecker-agent_linux_amd64.tar.gz   -C ${DIST_DIR}/agent/linux_amd64   woodpecker-agent
-	tar -cvzf ${DIST_DIR}/woodpecker-agent_linux_arm64.tar.gz   -C ${DIST_DIR}/agent/linux_arm64   woodpecker-agent
-	tar -cvzf ${DIST_DIR}/woodpecker-agent_linux_riscv64.tar.gz -C ${DIST_DIR}/agent/linux_riscv64 woodpecker-agent
-	tar -cvzf ${DIST_DIR}/woodpecker-agent_linux_arm.tar.gz     -C ${DIST_DIR}/agent/linux_arm     woodpecker-agent
-	tar -cvzf ${DIST_DIR}/woodpecker-agent_darwin_amd64.tar.gz  -C ${DIST_DIR}/agent/darwin_amd64  woodpecker-agent
-	tar -cvzf ${DIST_DIR}/woodpecker-agent_darwin_arm64.tar.gz  -C ${DIST_DIR}/agent/darwin_arm64  woodpecker-agent
-	tar -cvzf ${DIST_DIR}/woodpecker-agent_freebsd_amd64.tar.gz -C ${DIST_DIR}/agent/freebsd_amd64 woodpecker-agent
-	tar -cvzf ${DIST_DIR}/woodpecker-agent_freebsd_arm64.tar.gz -C ${DIST_DIR}/agent/freebsd_arm64 woodpecker-agent
-	tar -cvzf ${DIST_DIR}/woodpecker-agent_openbsd_amd64.tar.gz -C ${DIST_DIR}/agent/openbsd_amd64 woodpecker-agent
-	tar -cvzf ${DIST_DIR}/woodpecker-agent_openbsd_arm64.tar.gz -C ${DIST_DIR}/agent/openbsd_arm64 woodpecker-agent
+	tar -cvzf ${DIST_DIR}/cheetah-agent_linux_amd64.tar.gz   -C ${DIST_DIR}/agent/linux_amd64   cheetah-agent
+	tar -cvzf ${DIST_DIR}/cheetah-agent_linux_arm64.tar.gz   -C ${DIST_DIR}/agent/linux_arm64   cheetah-agent
+	tar -cvzf ${DIST_DIR}/cheetah-agent_linux_riscv64.tar.gz -C ${DIST_DIR}/agent/linux_riscv64 cheetah-agent
+	tar -cvzf ${DIST_DIR}/cheetah-agent_linux_arm.tar.gz     -C ${DIST_DIR}/agent/linux_arm     cheetah-agent
+	tar -cvzf ${DIST_DIR}/cheetah-agent_darwin_amd64.tar.gz  -C ${DIST_DIR}/agent/darwin_amd64  cheetah-agent
+	tar -cvzf ${DIST_DIR}/cheetah-agent_darwin_arm64.tar.gz  -C ${DIST_DIR}/agent/darwin_arm64  cheetah-agent
+	tar -cvzf ${DIST_DIR}/cheetah-agent_freebsd_amd64.tar.gz -C ${DIST_DIR}/agent/freebsd_amd64 cheetah-agent
+	tar -cvzf ${DIST_DIR}/cheetah-agent_freebsd_arm64.tar.gz -C ${DIST_DIR}/agent/freebsd_arm64 cheetah-agent
+	tar -cvzf ${DIST_DIR}/cheetah-agent_openbsd_amd64.tar.gz -C ${DIST_DIR}/agent/openbsd_amd64 cheetah-agent
+	tar -cvzf ${DIST_DIR}/cheetah-agent_openbsd_arm64.tar.gz -C ${DIST_DIR}/agent/openbsd_arm64 cheetah-agent
 	# zip binary files
-	rm -f  ${DIST_DIR}/woodpecker-agent_windows_amd64.zip
-	zip -j ${DIST_DIR}/woodpecker-agent_windows_amd64.zip          ${DIST_DIR}/agent/windows_amd64/woodpecker-agent.exe
+	rm -f  ${DIST_DIR}/cheetah-agent_windows_amd64.zip
+	zip -j ${DIST_DIR}/cheetah-agent_windows_amd64.zip          ${DIST_DIR}/agent/windows_amd64/cheetah-agent.exe
 
 release-cli: ## Create cli binaries for release
 	# compile
-	GOOS=linux   GOARCH=amd64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -o ${DIST_DIR}/cli/linux_amd64/woodpecker-cli       go.woodpecker-ci.org/woodpecker/v3/cmd/cli
-	GOOS=linux   GOARCH=arm64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -o ${DIST_DIR}/cli/linux_arm64/woodpecker-cli       go.woodpecker-ci.org/woodpecker/v3/cmd/cli
-	GOOS=linux   GOARCH=riscv64 CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -o ${DIST_DIR}/cli/linux_riscv64/woodpecker-cli     go.woodpecker-ci.org/woodpecker/v3/cmd/cli
-	GOOS=linux   GOARCH=arm     CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -o ${DIST_DIR}/cli/linux_arm/woodpecker-cli         go.woodpecker-ci.org/woodpecker/v3/cmd/cli
-	GOOS=windows GOARCH=amd64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -o ${DIST_DIR}/cli/windows_amd64/woodpecker-cli.exe go.woodpecker-ci.org/woodpecker/v3/cmd/cli
-	GOOS=darwin  GOARCH=amd64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -o ${DIST_DIR}/cli/darwin_amd64/woodpecker-cli      go.woodpecker-ci.org/woodpecker/v3/cmd/cli
-	GOOS=darwin  GOARCH=arm64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -o ${DIST_DIR}/cli/darwin_arm64/woodpecker-cli      go.woodpecker-ci.org/woodpecker/v3/cmd/cli
-	GOOS=freebsd GOARCH=amd64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -o ${DIST_DIR}/cli/freebsd_amd64/woodpecker-cli     go.woodpecker-ci.org/woodpecker/v3/cmd/cli
-	GOOS=freebsd GOARCH=arm64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -o ${DIST_DIR}/cli/freebsd_arm64/woodpecker-cli     go.woodpecker-ci.org/woodpecker/v3/cmd/cli
-	GOOS=openbsd GOARCH=amd64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -o ${DIST_DIR}/cli/openbsd_amd64/woodpecker-cli     go.woodpecker-ci.org/woodpecker/v3/cmd/cli
-	GOOS=openbsd GOARCH=arm64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -o ${DIST_DIR}/cli/openbsd_arm64/woodpecker-cli     go.woodpecker-ci.org/woodpecker/v3/cmd/cli
+	GOOS=linux   GOARCH=amd64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -o ${DIST_DIR}/cli/linux_amd64/cheetah-cli       github.com/wsoltysiak-byte/cheetah/v3/cmd/cli
+	GOOS=linux   GOARCH=arm64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -o ${DIST_DIR}/cli/linux_arm64/cheetah-cli       github.com/wsoltysiak-byte/cheetah/v3/cmd/cli
+	GOOS=linux   GOARCH=riscv64 CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -o ${DIST_DIR}/cli/linux_riscv64/cheetah-cli     github.com/wsoltysiak-byte/cheetah/v3/cmd/cli
+	GOOS=linux   GOARCH=arm     CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -o ${DIST_DIR}/cli/linux_arm/cheetah-cli         github.com/wsoltysiak-byte/cheetah/v3/cmd/cli
+	GOOS=windows GOARCH=amd64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -o ${DIST_DIR}/cli/windows_amd64/cheetah-cli.exe github.com/wsoltysiak-byte/cheetah/v3/cmd/cli
+	GOOS=darwin  GOARCH=amd64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -o ${DIST_DIR}/cli/darwin_amd64/cheetah-cli      github.com/wsoltysiak-byte/cheetah/v3/cmd/cli
+	GOOS=darwin  GOARCH=arm64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -o ${DIST_DIR}/cli/darwin_arm64/cheetah-cli      github.com/wsoltysiak-byte/cheetah/v3/cmd/cli
+	GOOS=freebsd GOARCH=amd64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -o ${DIST_DIR}/cli/freebsd_amd64/cheetah-cli     github.com/wsoltysiak-byte/cheetah/v3/cmd/cli
+	GOOS=freebsd GOARCH=arm64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -o ${DIST_DIR}/cli/freebsd_arm64/cheetah-cli     github.com/wsoltysiak-byte/cheetah/v3/cmd/cli
+	GOOS=openbsd GOARCH=amd64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -o ${DIST_DIR}/cli/openbsd_amd64/cheetah-cli     github.com/wsoltysiak-byte/cheetah/v3/cmd/cli
+	GOOS=openbsd GOARCH=arm64   CGO_ENABLED=0 go build -ldflags '${LDFLAGS}' -o ${DIST_DIR}/cli/openbsd_arm64/cheetah-cli     github.com/wsoltysiak-byte/cheetah/v3/cmd/cli
 	# tar binary files
-	tar -cvzf ${DIST_DIR}/woodpecker-cli_linux_amd64.tar.gz   -C ${DIST_DIR}/cli/linux_amd64   woodpecker-cli
-	tar -cvzf ${DIST_DIR}/woodpecker-cli_linux_arm64.tar.gz   -C ${DIST_DIR}/cli/linux_arm64   woodpecker-cli
-	tar -cvzf ${DIST_DIR}/woodpecker-cli_linux_riscv64.tar.gz -C ${DIST_DIR}/cli/linux_riscv64 woodpecker-cli
-	tar -cvzf ${DIST_DIR}/woodpecker-cli_linux_arm.tar.gz     -C ${DIST_DIR}/cli/linux_arm     woodpecker-cli
-	tar -cvzf ${DIST_DIR}/woodpecker-cli_darwin_amd64.tar.gz  -C ${DIST_DIR}/cli/darwin_amd64  woodpecker-cli
-	tar -cvzf ${DIST_DIR}/woodpecker-cli_darwin_arm64.tar.gz  -C ${DIST_DIR}/cli/darwin_arm64  woodpecker-cli
-	tar -cvzf ${DIST_DIR}/woodpecker-cli_freebsd_amd64.tar.gz -C ${DIST_DIR}/cli/freebsd_amd64 woodpecker-cli
-	tar -cvzf ${DIST_DIR}/woodpecker-cli_freebsd_arm64.tar.gz -C ${DIST_DIR}/cli/freebsd_arm64 woodpecker-cli
-	tar -cvzf ${DIST_DIR}/woodpecker-cli_openbsd_amd64.tar.gz -C ${DIST_DIR}/cli/openbsd_amd64 woodpecker-cli
-	tar -cvzf ${DIST_DIR}/woodpecker-cli_openbsd_arm64.tar.gz -C ${DIST_DIR}/cli/openbsd_arm64 woodpecker-cli
+	tar -cvzf ${DIST_DIR}/cheetah-cli_linux_amd64.tar.gz   -C ${DIST_DIR}/cli/linux_amd64   cheetah-cli
+	tar -cvzf ${DIST_DIR}/cheetah-cli_linux_arm64.tar.gz   -C ${DIST_DIR}/cli/linux_arm64   cheetah-cli
+	tar -cvzf ${DIST_DIR}/cheetah-cli_linux_riscv64.tar.gz -C ${DIST_DIR}/cli/linux_riscv64 cheetah-cli
+	tar -cvzf ${DIST_DIR}/cheetah-cli_linux_arm.tar.gz     -C ${DIST_DIR}/cli/linux_arm     cheetah-cli
+	tar -cvzf ${DIST_DIR}/cheetah-cli_darwin_amd64.tar.gz  -C ${DIST_DIR}/cli/darwin_amd64  cheetah-cli
+	tar -cvzf ${DIST_DIR}/cheetah-cli_darwin_arm64.tar.gz  -C ${DIST_DIR}/cli/darwin_arm64  cheetah-cli
+	tar -cvzf ${DIST_DIR}/cheetah-cli_freebsd_amd64.tar.gz -C ${DIST_DIR}/cli/freebsd_amd64 cheetah-cli
+	tar -cvzf ${DIST_DIR}/cheetah-cli_freebsd_arm64.tar.gz -C ${DIST_DIR}/cli/freebsd_arm64 cheetah-cli
+	tar -cvzf ${DIST_DIR}/cheetah-cli_openbsd_amd64.tar.gz -C ${DIST_DIR}/cli/openbsd_amd64 cheetah-cli
+	tar -cvzf ${DIST_DIR}/cheetah-cli_openbsd_arm64.tar.gz -C ${DIST_DIR}/cli/openbsd_arm64 cheetah-cli
 	# zip binary files
-	rm -f  ${DIST_DIR}/woodpecker-cli_windows_amd64.zip
-	zip -j ${DIST_DIR}/woodpecker-cli_windows_amd64.zip          ${DIST_DIR}/cli/windows_amd64/woodpecker-cli.exe
+	rm -f  ${DIST_DIR}/cheetah-cli_windows_amd64.zip
+	zip -j ${DIST_DIR}/cheetah-cli_windows_amd64.zip          ${DIST_DIR}/cli/windows_amd64/cheetah-cli.exe
 
 release-checksums: ## Create checksums for all release files
 	# generate shas for tar files
@@ -440,15 +440,15 @@ build-docs: generate-docs docs-dependencies ## Build the docs
 ##@ Man Pages
 .PHONY: man-cli
 man-cli: ## Generate man pages for cli
-	mkdir -p dist/ && CGO_ENABLED=0 go run -tags man cmd/cli/man.go cmd/cli/app.go > dist/woodpecker-cli.man.1 && gzip -9 -f dist/woodpecker-cli.man.1
+	mkdir -p dist/ && CGO_ENABLED=0 go run -tags man cmd/cli/man.go cmd/cli/app.go > dist/cheetah-cli.man.1 && gzip -9 -f dist/cheetah-cli.man.1
 
 .PHONY: man-agent
 man-agent: ## Generate man pages for agent
-	mkdir -p dist/ && CGO_ENABLED=0 go run -tags man cmd/agent/man.go > dist/woodpecker-agent.man.1 && gzip -9 -f dist/woodpecker-agent.man.1
+	mkdir -p dist/ && CGO_ENABLED=0 go run -tags man cmd/agent/man.go > dist/cheetah-agent.man.1 && gzip -9 -f dist/cheetah-agent.man.1
 
 .PHONY: man-server
 man-server: ## Generate man pages for server
-	mkdir -p dist/ && CGO_ENABLED=0 go run -tags man go.woodpecker-ci.org/woodpecker/v3/cmd/server > dist/woodpecker-server.man.1 && gzip -9 -f dist/woodpecker-server.man.1
+	mkdir -p dist/ && CGO_ENABLED=0 go run -tags man github.com/wsoltysiak-byte/cheetah/v3/cmd/server > dist/cheetah-server.man.1 && gzip -9 -f dist/cheetah-server.man.1
 
 .PHONY: man
 man: man-cli man-agent man-server ## Generate all man pages
@@ -486,22 +486,22 @@ sbom-trivy: ## Generate base SBOMs with Trivy (license information)
 sbom-syft: ## Generate binary-specific dependency lists with Syft
 	@mkdir -p dist
 	@# Check if binaries exist
-	@if [ ! -f ${DIST_DIR}/server/linux_amd64/woodpecker-server ]; then \
+	@if [ ! -f ${DIST_DIR}/server/linux_amd64/cheetah-server ]; then \
 		echo "Error: Server binary not found. Run 'make release-server' first."; \
 		exit 1; \
 	fi
-	@if [ ! -f ${DIST_DIR}/agent/linux_amd64/woodpecker-agent ]; then \
+	@if [ ! -f ${DIST_DIR}/agent/linux_amd64/cheetah-agent ]; then \
 		echo "Error: Agent binary not found. Run 'make release-agent' first."; \
 		exit 1; \
 	fi
-	@if [ ! -f ${DIST_DIR}/cli/linux_amd64/woodpecker-cli ]; then \
+	@if [ ! -f ${DIST_DIR}/cli/linux_amd64/cheetah-cli ]; then \
 		echo "Error: CLI binary not found. Run 'make release-cli' first."; \
 		exit 1; \
 	fi
 	@echo "=== Generating binary-specific dependency lists ==="
-	syft scan file:${DIST_DIR}/server/linux_amd64/woodpecker-server -o spdx-json > ${DIST_DIR}/server-deps.spdx.json
-	syft scan file:${DIST_DIR}/agent/linux_amd64/woodpecker-agent -o spdx-json   > ${DIST_DIR}/agent-deps.spdx.json
-	syft scan file:${DIST_DIR}/cli/linux_amd64/woodpecker-cli -o spdx-json       > ${DIST_DIR}/cli-deps.spdx.json
+	syft scan file:${DIST_DIR}/server/linux_amd64/cheetah-server -o spdx-json > ${DIST_DIR}/server-deps.spdx.json
+	syft scan file:${DIST_DIR}/agent/linux_amd64/cheetah-agent -o spdx-json   > ${DIST_DIR}/agent-deps.spdx.json
+	syft scan file:${DIST_DIR}/cli/linux_amd64/cheetah-cli -o spdx-json       > ${DIST_DIR}/cli-deps.spdx.json
 
 .PHONY: sbom-calc
 sbom-calc: ## Calculate and filter final SBOMs with jq
@@ -512,17 +512,17 @@ sbom-calc: ## Calculate and filter final SBOMs with jq
 	@mv ${DIST_DIR}/base.go.spdx.json.tmp ${DIST_DIR}/base.go.spdx.json
 	@echo "=== Filtering base SBOM for each binary ==="
 	@# Filter Server
-	@jq -s '.[0] as $$base | .[1] as $$binary | ([$$binary.packages[] | .SPDXID]) as $$valid_ids | $$base | .packages |= map(select(.name as $$n | $$binary.packages[] | select(.name == $$n))) | (.packages[0].SPDXID) as $$first_pkg | .relationships |= (map(select(.spdxElementId as $$e | $$valid_ids | contains([$$e])) | select(.relatedSpdxElement as $$r | ($$r == "SPDXRef-DOCUMENT") or ($$valid_ids | contains([$$r])))) + [{spdxElementId: "SPDXRef-DOCUMENT", relationshipType: "DESCRIBES", relatedSpdxElement: $$first_pkg}]) | .name = "woodpecker-server" | .creationInfo.creators += ["Tool: syft"] | .creationInfo.created = (now | strftime("%Y-%m-%dT%H:%M:%SZ"))' \
+	@jq -s '.[0] as $$base | .[1] as $$binary | ([$$binary.packages[] | .SPDXID]) as $$valid_ids | $$base | .packages |= map(select(.name as $$n | $$binary.packages[] | select(.name == $$n))) | (.packages[0].SPDXID) as $$first_pkg | .relationships |= (map(select(.spdxElementId as $$e | $$valid_ids | contains([$$e])) | select(.relatedSpdxElement as $$r | ($$r == "SPDXRef-DOCUMENT") or ($$valid_ids | contains([$$r])))) + [{spdxElementId: "SPDXRef-DOCUMENT", relationshipType: "DESCRIBES", relatedSpdxElement: $$first_pkg}]) | .name = "cheetah-server" | .creationInfo.creators += ["Tool: syft"] | .creationInfo.created = (now | strftime("%Y-%m-%dT%H:%M:%SZ"))' \
 		${DIST_DIR}/base.go.spdx.json ${DIST_DIR}/server-deps.spdx.json > ${DIST_DIR}/server-go.spdx.json
 	@# Filter Agent
-	@jq -s '.[0] as $$base | .[1] as $$binary | ([$$binary.packages[] | .SPDXID]) as $$valid_ids | $$base | .packages |= map(select(.name as $$n | $$binary.packages[] | select(.name == $$n))) | (.packages[0].SPDXID) as $$first_pkg | .relationships |= (map(select(.spdxElementId as $$e | $$valid_ids | contains([$$e])) | select(.relatedSpdxElement as $$r | ($$r == "SPDXRef-DOCUMENT") or ($$valid_ids | contains([$$r])))) + [{spdxElementId: "SPDXRef-DOCUMENT", relationshipType: "DESCRIBES", relatedSpdxElement: $$first_pkg}]) | .name = "woodpecker-agent" | .creationInfo.creators += ["Tool: syft"] | .creationInfo.created = (now | strftime("%Y-%m-%dT%H:%M:%SZ"))' \
+	@jq -s '.[0] as $$base | .[1] as $$binary | ([$$binary.packages[] | .SPDXID]) as $$valid_ids | $$base | .packages |= map(select(.name as $$n | $$binary.packages[] | select(.name == $$n))) | (.packages[0].SPDXID) as $$first_pkg | .relationships |= (map(select(.spdxElementId as $$e | $$valid_ids | contains([$$e])) | select(.relatedSpdxElement as $$r | ($$r == "SPDXRef-DOCUMENT") or ($$valid_ids | contains([$$r])))) + [{spdxElementId: "SPDXRef-DOCUMENT", relationshipType: "DESCRIBES", relatedSpdxElement: $$first_pkg}]) | .name = "cheetah-agent" | .creationInfo.creators += ["Tool: syft"] | .creationInfo.created = (now | strftime("%Y-%m-%dT%H:%M:%SZ"))' \
 		${DIST_DIR}/base.go.spdx.json ${DIST_DIR}/agent-deps.spdx.json > ${DIST_DIR}/agent.spdx.json
 	@# Filter CLI
-	@jq -s '.[0] as $$base | .[1] as $$binary | ([$$binary.packages[] | .SPDXID]) as $$valid_ids | $$base | .packages |= map(select(.name as $$n | $$binary.packages[] | select(.name == $$n))) | (.packages[0].SPDXID) as $$first_pkg | .relationships |= (map(select(.spdxElementId as $$e | $$valid_ids | contains([$$e])) | select(.relatedSpdxElement as $$r | ($$r == "SPDXRef-DOCUMENT") or ($$valid_ids | contains([$$r])))) + [{spdxElementId: "SPDXRef-DOCUMENT", relationshipType: "DESCRIBES", relatedSpdxElement: $$first_pkg}]) | .name = "woodpecker-cli" | .creationInfo.creators += ["Tool: syft"] | .creationInfo.created = (now | strftime("%Y-%m-%dT%H:%M:%SZ"))' \
+	@jq -s '.[0] as $$base | .[1] as $$binary | ([$$binary.packages[] | .SPDXID]) as $$valid_ids | $$base | .packages |= map(select(.name as $$n | $$binary.packages[] | select(.name == $$n))) | (.packages[0].SPDXID) as $$first_pkg | .relationships |= (map(select(.spdxElementId as $$e | $$valid_ids | contains([$$e])) | select(.relatedSpdxElement as $$r | ($$r == "SPDXRef-DOCUMENT") or ($$valid_ids | contains([$$r])))) + [{spdxElementId: "SPDXRef-DOCUMENT", relationshipType: "DESCRIBES", relatedSpdxElement: $$first_pkg}]) | .name = "cheetah-cli" | .creationInfo.creators += ["Tool: syft"] | .creationInfo.created = (now | strftime("%Y-%m-%dT%H:%M:%SZ"))' \
 		${DIST_DIR}/base.go.spdx.json ${DIST_DIR}/cli-deps.spdx.json > ${DIST_DIR}/cli.spdx.json
 	@echo ""
 	@echo "=== Combining Server + WebUI ==="
-	@jq -s '([.[0].packages[], .[1].packages[]] | map(.SPDXID)) as $$valid_ids | (.[0].packages[0].SPDXID) as $$first_pkg | {SPDXID: "SPDXRef-DOCUMENT", spdxVersion: .[0].spdxVersion, creationInfo: (.[0].creationInfo | .creators += ["Tool: syft"] | .created = (now | strftime("%Y-%m-%dT%H:%M:%SZ"))), name: "woodpecker-server", dataLicense: .[0].dataLicense, documentNamespace: (.[0].documentNamespace | sub("server"; "server-combined")), packages: (.[0].packages + .[1].packages), relationships: (([.[0].relationships[], .[1].relationships[]] | map(select(.spdxElementId as $$e | $$valid_ids | contains([$$e])) | select(.relatedSpdxElement as $$r | ($$r == "SPDXRef-DOCUMENT") or ($$valid_ids | contains([$$r]))))) + [{spdxElementId: "SPDXRef-DOCUMENT", relationshipType: "DESCRIBES", relatedSpdxElement: $$first_pkg}])}' \
+	@jq -s '([.[0].packages[], .[1].packages[]] | map(.SPDXID)) as $$valid_ids | (.[0].packages[0].SPDXID) as $$first_pkg | {SPDXID: "SPDXRef-DOCUMENT", spdxVersion: .[0].spdxVersion, creationInfo: (.[0].creationInfo | .creators += ["Tool: syft"] | .created = (now | strftime("%Y-%m-%dT%H:%M:%SZ"))), name: "cheetah-server", dataLicense: .[0].dataLicense, documentNamespace: (.[0].documentNamespace | sub("server"; "server-combined")), packages: (.[0].packages + .[1].packages), relationships: (([.[0].relationships[], .[1].relationships[]] | map(select(.spdxElementId as $$e | $$valid_ids | contains([$$e])) | select(.relatedSpdxElement as $$r | ($$r == "SPDXRef-DOCUMENT") or ($$valid_ids | contains([$$r]))))) + [{spdxElementId: "SPDXRef-DOCUMENT", relationshipType: "DESCRIBES", relatedSpdxElement: $$first_pkg}])}' \
 		${DIST_DIR}/server-go.spdx.json ${DIST_DIR}/webui.spdx.json > ${DIST_DIR}/server.spdx.json
 	@echo ""
 	@echo "=== Package Counts ==="

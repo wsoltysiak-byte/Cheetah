@@ -21,7 +21,7 @@ import (
 	"go.uber.org/multierr"
 	"go.yaml.in/yaml/v4"
 
-	yaml_base_types "go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/yaml/types/base"
+	yaml_base_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/types/base"
 )
 
 // List defines a runtime constraint for exclude & include string slices.

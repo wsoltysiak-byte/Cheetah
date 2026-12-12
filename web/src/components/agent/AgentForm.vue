@@ -121,7 +121,7 @@ const filters = computed({
   set: (value) => updateAgent({ filters: value }),
 });
 
-const baseDocsUrl = 'https://woodpecker-ci.org/docs/administration/configuration/backends/';
+const baseDocsUrl = 'https://github.com/wsoltysiak-byte/Cheetah';
 
 const backendDocsUrl = computed(() => {
   let backendUrlSuffix = agent.value.backend?.toLowerCase();

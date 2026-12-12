@@ -2,7 +2,7 @@ extends: default
 
 ignore-from-file:
   - docs/.gitignore
-  - docs/plugins/woodpecker-plugins/.gitignore
+  - docs/plugins/cheetah-plugins/.gitignore
   - .gitignore
   - server/store/datastore/migration/test-files/.gitignore
   - web/.gitignore

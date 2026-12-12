@@ -1,7 +1,7 @@
 FROM --platform=$BUILDPLATFORM docker.io/golang:1.27 AS build
 
-RUN groupadd -g 1000 woodpecker && \
-  useradd -u 1000 -g 1000 woodpecker
+RUN groupadd -g 1000 cheetah && \
+  useradd -u 1000 -g 1000 cheetah
 
 # add backward compatible timezone names (US/Eastern, Asia/Calcutta, ...) to match alpine images
 RUN apt update && \
@@ -24,17 +24,17 @@ COPY --from=build /etc/passwd /etc/passwd
 COPY --from=build /etc/group /etc/group
 
 FROM scratch
-WORKDIR /woodpecker
+WORKDIR /cheetah
 
 ENV GODEBUG=netdns=go
-ENV WOODPECKER_DISABLE_UPDATE_CHECK=true
+ENV CHEETAH_DISABLE_UPDATE_CHECK=true
 
 # copy system files as single layer from stage image
 COPY --from=stage / /
 # copy cli binary
-COPY --from=build /src/dist/woodpecker-cli /bin/
+COPY --from=build /src/dist/cheetah-cli /bin/
 
-USER woodpecker
+USER cheetah
 
-HEALTHCHECK CMD ["/bin/woodpecker-cli", "ping"]
-ENTRYPOINT ["/bin/woodpecker-cli"]
+HEALTHCHECK CMD ["/bin/cheetah-cli", "ping"]
+ENTRYPOINT ["/bin/cheetah-cli"]

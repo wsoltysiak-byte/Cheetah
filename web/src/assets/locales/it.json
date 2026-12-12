@@ -254,7 +254,7 @@
                 "metadata_download_successful": "Metadati scaricati correttamente",
                 "no_permission": "Non hai il permesso di accedere alle informazioni di diagnostica",
                 "metadata_exec_title": "Riesegui pipeline localmente",
-                "metadata_exec_desc": "Scarica i metadati di questa pipeline per eseguirla in locale. In questo modo è possibile risolvere i problemi e testare le modifiche prima di eseguirne il commit. 'woodpecker-cli' deve essere installato localmente, alla stessa versione del Server Woodpecker."
+                "metadata_exec_desc": "Scarica i metadati di questa pipeline per eseguirla in locale. In questo modo è possibile risolvere i problemi e testare le modifiche prima di eseguirne il commit. 'cheetah-cli' deve essere installato localmente, alla stessa versione del Server Cheetah."
             }
         },
         "pull_requests": "Richieste di modifica",
@@ -310,7 +310,7 @@
             "general": {
                 "general": "Generale",
                 "pipeline_path": {
-                    "default": "Predefinito: .woodpecker/*.{'{yaml,yml}'} -> .woodpecker.yaml -> .woodpecker.yml",
+                    "default": "Predefinito: .cheetah/*.{'{yaml,yml}'} -> .cheetah.yaml -> .cheetah.yml",
                     "path": "Percorso della pipeline",
                     "desc": "Percorso per la configurazione della pipeline (ad esempio {0}). Le cartelle devono terminare con {1}.",
                     "desc_path_example": "mio/percorso/"
@@ -328,7 +328,7 @@
                 },
                 "visibility": {
                     "internal": {
-                        "desc": "Solo gli utenti autenticati dell'istanza Woodpecker possono vedere questo progetto.",
+                        "desc": "Solo gli utenti autenticati dell'istanza Cheetah possono vedere questo progetto.",
                         "internal": "Interno"
                     },
                     "private": {
@@ -420,7 +420,7 @@
             },
             "internal": {
                 "internal": "Interno",
-                "desc": "Solo gli utenti autenticati dell'istanza di Woodpecker possono visualizzare questo progetto."
+                "desc": "Solo gli utenti autenticati dell'istanza di Cheetah possono visualizzare questo progetto."
             }
         }
     },
@@ -481,7 +481,7 @@
         }
     },
     "username": "Nome utente",
-    "welcome": "Benvenuti in Woodpecker",
+    "welcome": "Benvenuti in Cheetah",
     "secrets": {
         "created": "Segreto creato",
         "saved": "Segreto salvato",
@@ -513,7 +513,7 @@
     },
     "default": "predefinito",
     "info": "Dettagli",
-    "update_woodpecker": "Aggiorna la tua istanza Woodpecker a {0}",
+    "update_cheetah": "Aggiorna la tua istanza Cheetah a {0}",
     "global_level_secret": "segreto globale",
     "org_level_secret": "segreto organizzazione",
     "login_to_cli": "Accedi alla CLI",
@@ -545,7 +545,7 @@
             }
         }
     },
-    "running_version": "Stai eseguendo Woodpecker {0}",
+    "running_version": "Stai eseguendo Cheetah {0}",
     "registries": {
         "delete_confirm": "Vuoi davvero eliminare questo registro?",
         "registries": "Registri",
@@ -583,5 +583,5 @@
         }
     },
     "org_access_denied": "Non sei autorizzato ad accedere a questa organizzazione",
-    "login_to_woodpecker_with": "Accedi a Woodpecker con"
+    "login_to_cheetah_with": "Accedi a Cheetah con"
 }

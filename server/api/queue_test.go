@@ -24,13 +24,13 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/pubsub/memory"
-	"go.woodpecker-ci.org/woodpecker/v3/server/queue"
-	queue_mocks "go.woodpecker-ci.org/woodpecker/v3/server/queue/mocks"
-	"go.woodpecker-ci.org/woodpecker/v3/server/scheduler"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store"
+	"github.com/wsoltysiak-byte/cheetah/v3/server"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/pubsub/memory"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/queue"
+	queue_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/queue/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/scheduler"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
 )
 
 // installScheduler wires a scheduler backed by a mock queue into the global

@@ -29,11 +29,11 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/metadata"
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge"
-	forge_mocks "go.woodpecker-ci.org/woodpecker/v3/server/forge/mocks"
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge/types"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge"
+	forge_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/forge/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
 // newRPCForge connects the addon RPC client to an RPC server backed by impl
@@ -147,16 +147,16 @@ func TestRPCRoundTrip(t *testing.T) {
 
 	t.Run("file and dir", func(t *testing.T) {
 		impl := forge_mocks.NewMockForge(t)
-		impl.On("File", mock.Anything, user, repo, pipeline, ".woodpecker.yaml").Return([]byte("steps: []"), nil)
-		meta := []*types.FileMeta{{Name: ".woodpecker/a.yaml", Data: []byte("a")}}
-		impl.On("Dir", mock.Anything, user, repo, pipeline, ".woodpecker").Return(meta, nil)
+		impl.On("File", mock.Anything, user, repo, pipeline, ".cheetah.yaml").Return([]byte("steps: []"), nil)
+		meta := []*types.FileMeta{{Name: ".cheetah/a.yaml", Data: []byte("a")}}
+		impl.On("Dir", mock.Anything, user, repo, pipeline, ".cheetah").Return(meta, nil)
 
 		f := newRPCForge(t, impl)
-		data, err := f.File(ctx, user, repo, pipeline, ".woodpecker.yaml")
+		data, err := f.File(ctx, user, repo, pipeline, ".cheetah.yaml")
 		require.NoError(t, err)
 		assert.Equal(t, []byte("steps: []"), data)
 
-		dir, err := f.Dir(ctx, user, repo, pipeline, ".woodpecker")
+		dir, err := f.Dir(ctx, user, repo, pipeline, ".cheetah")
 		require.NoError(t, err)
 		assert.Equal(t, meta, dir)
 	})
@@ -293,7 +293,7 @@ func TestRPCRoundTrip(t *testing.T) {
 }
 
 func TestDecodeErrorKinds(t *testing.T) {
-	// an addon built with a newer woodpecker may send kinds this server does not know
+	// an addon built with a newer cheetah may send kinds this server does not know
 	err := decodeErrorKinds("future_kind", "something new")
 	assert.EqualError(t, err, "something new")
 	assert.ErrorIs(t, err, &ErrAddon{})

@@ -215,7 +215,7 @@
             "reload": "Actualiser les dépôts",
             "success": "Dépôt activé",
             "new_forge_repo": "nouveau dépôt sur la forge",
-            "stale_wp_repo": "dépôt Woodpecker obsolète",
+            "stale_wp_repo": "dépôt Cheetah obsolète",
             "conflict": "Conflit",
             "forge_repo_missing": "Le dépôt de la forge est manquant !"
         },
@@ -387,7 +387,7 @@
                     "placeholder": "Image du plugin"
                 },
                 "pipeline_path": {
-                    "default": "Par défaut : .woodpecker/*.{'{yaml,yml}'} -> .woodpecker.yaml -> .woodpecker.yml",
+                    "default": "Par défaut : .cheetah/*.{'{yaml,yml}'} -> .cheetah.yaml -> .cheetah.yml",
                     "desc": "Le chemin vers votre configuration de pipeline (par example {0}). Les dossiers doivent finir par {1}.",
                     "desc_path_example": "mon/chemin/",
                     "path": "Chemin vers le pipeline",
@@ -496,7 +496,7 @@
             },
             "internal": {
                 "internal": "Interne",
-                "desc": "Seuls les comptes identifiés sur cet instance de Woodpecker peuvent voir ce projet."
+                "desc": "Seuls les comptes identifiés sur cet instance de Cheetah peuvent voir ce projet."
             }
         }
     },
@@ -512,7 +512,7 @@
             "desc": "Dépôts visités le plus récemment triés par date d'accès"
         }
     },
-    "running_version": "Vous utilisez Woodpecker {0}",
+    "running_version": "Vous utilisez Cheetah {0}",
     "search": "Rechercher…",
     "time": {
         "days_short": "j",
@@ -525,7 +525,7 @@
         "just_now": "il y a peu de temps"
     },
     "unknown_error": "Une erreur inconnue est survenue",
-    "update_woodpecker": "Merci de mettre à jour votre instance Woodpecker vers la version {0}",
+    "update_cheetah": "Merci de mettre à jour votre instance Cheetah vers la version {0}",
     "url": "URL",
     "user": {
         "access_denied": "Vous n'êtes pas autorisé à vous connecter",
@@ -590,7 +590,7 @@
         }
     },
     "username": "Nom d'utilisateur",
-    "welcome": "Bienvenue sur Woodpecker",
+    "welcome": "Bienvenue sur Cheetah",
     "empty_list": "Aucune {entity} trouvée !",
     "login_to_cli": "Login en ligne de commande",
     "abort": "Abandonner",
@@ -664,11 +664,11 @@
     "pipeline_has_warnings": "Le pipeline a des alertes",
     "pipeline_has_errors": "Le pipeline a des erreurs",
     "login_with": "Se connecter avec {forge}",
-    "login_to_woodpecker_with": "Se connecter à Woodpecker avec",
+    "login_to_cheetah_with": "Se connecter à Cheetah avec",
     "extensions_signatures_public_key": "Clés publiques pour les signatures",
-    "extensions_signatures_public_key_description": "Cette clé publique devrait être utilisée par vos extensions pour vérifier que le webhook provient de Woodpecker.",
+    "extensions_signatures_public_key_description": "Cette clé publique devrait être utilisée par vos extensions pour vérifier que le webhook provient de Cheetah.",
     "disabled": "Désactivé",
     "fullscreen": "Plein écran",
     "exit_fullscreen": "Quitter le plein écran",
-    "help_translating": "Vous pouvez aider à traduire Woodpecker dans votre lanage sur {0}."
+    "help_translating": "Vous pouvez aider à traduire Cheetah dans votre lanage sur {0}."
 }

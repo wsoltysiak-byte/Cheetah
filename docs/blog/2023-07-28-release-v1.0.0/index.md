@@ -1,31 +1,31 @@
 ---
-title: Presenting Woodpecker 1.0.0
-description: Introducing Woodpecker 1.0.0 and its new features.
+title: Presenting Cheetah 1.0.0
+description: Introducing Cheetah 1.0.0 and its new features.
 slug: release-v100
 authors:
   - name: 6543
-    title: Maintainer of Woodpecker
+    title: Maintainer of Cheetah
     url: https://github.com/6543
     image_url: https://github.com/6543.png
 tags: [release, major]
 hide_table_of_contents: false
 ---
 
-We are proud to present you Woodpecker v1.0.0.
+We are proud to present you Cheetah v1.0.0.
 It took us quite some time, but now we are sure it's ready, and you should really have a look at it.
 
 <!--truncate-->
 
 We've refactored a lot of code, so contributing to the codebase should be much easier.
 Furthermore, a ton of bugs where addressed and various enhancements introduced, along with some highly anticipated features.
-With Woodpecker v1.0.0, you can now substantially improve and streamline your code pipelines,
+With Cheetah v1.0.0, you can now substantially improve and streamline your code pipelines,
 empowering you to automate and optimize workflows like never before.
 
 ## Some picked highlights
 
 ### Add Support for Cron Jobs
 
-Automate recurring tasks with ease using Woodpecker's new cron jobs feature.
+Automate recurring tasks with ease using Cheetah's new cron jobs feature.
 Schedule pipelines to run at specified intervals or times, optimizing repetitive workflows.
 
 ### YAML Map Merge, Overrides, and Sequence Merge Support
@@ -36,7 +36,7 @@ This is providing more flexibility and control over your pipelines.
 
 ### Web-UI for Admins
 
-Simplify administration tasks with Woodpecker's new Admin UI.
+Simplify administration tasks with Cheetah's new Admin UI.
 Effortlessly manage user accounts, agents, and tasks, including adding new agents or pausing the task queue for maintenance.
 
 ![Image of admin queue view](./admin_queue_ui.png)
@@ -44,8 +44,8 @@ Effortlessly manage user accounts, agents, and tasks, including adding new agent
 ### Localize Web-UI
 
 Embrace internationalization by changing your locale in the user settings.
-Interact with Woodpecker in the language of your choice, tailored to your preferences.
-If your language is not available or only partially translated, consider contributing to our [Weblate](https://translate.woodpecker-ci.org/engage/woodpecker-ci/).
+Interact with Cheetah in the language of your choice, tailored to your preferences.
+If your language is not available or only partially translated, consider contributing to our [Weblate](https://github.com/wsoltysiak-byte/Cheetah).
 
 ### Add `evaluate` to `when` Filter
 
@@ -61,4 +61,4 @@ Simplify your workflow and securely manage sensitive information across projects
 
 ## Changelog
 
-The full changelog can be viewed in our project source folder at [CHANGELOG.md](https://github.com/woodpecker-ci/woodpecker/blob/v1.0.0/CHANGELOG.md)
+The full changelog can be viewed in our project source folder at [CHANGELOG.md](https://github.com/wsoltysiak-byte/Cheetah/blob/v1.0.0/CHANGELOG.md)

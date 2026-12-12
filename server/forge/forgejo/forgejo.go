@@ -29,15 +29,15 @@ import (
 	"github.com/rs/zerolog/log"
 	"golang.org/x/oauth2"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/metadata"
-	"go.woodpecker-ci.org/woodpecker/v3/server"
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge"
-	"go.woodpecker-ci.org/woodpecker/v3/server/forge/common"
-	forge_types "go.woodpecker-ci.org/woodpecker/v3/server/forge/types"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store"
-	"go.woodpecker-ci.org/woodpecker/v3/shared/httputil"
-	shared_utils "go.woodpecker-ci.org/woodpecker/v3/shared/utils"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"
+	"github.com/wsoltysiak-byte/cheetah/v3/server"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/common"
+	forge_types "github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/httputil"
+	shared_utils "github.com/wsoltysiak-byte/cheetah/v3/shared/utils"
 )
 
 const (
@@ -176,7 +176,7 @@ func (c *Forgejo) Refresh(ctx context.Context, user *model.User) (bool, error) {
 
 // Teams is supported by the Forgejo driver.
 func (c *Forgejo) Teams(ctx context.Context, u *model.User, p *model.ListOptions) ([]*model.Team, error) {
-	// we paginate internally (https://github.com/woodpecker-ci/woodpecker/issues/5667)
+	// we paginate internally (https://github.com/wsoltysiak-byte/Cheetah/issues/5667)
 	if p.Page != 1 {
 		return nil, nil
 	}
@@ -241,7 +241,7 @@ func (c *Forgejo) Repo(ctx context.Context, u *model.User, remoteID model.ForgeR
 // Repos returns a list of all repositories for the Forgejo account, including
 // organization repositories.
 func (c *Forgejo) Repos(ctx context.Context, u *model.User, p *model.ListOptions) ([]*model.Repo, error) {
-	// we paginate internally (https://github.com/woodpecker-ci/woodpecker/issues/5667)
+	// we paginate internally (https://github.com/wsoltysiak-byte/Cheetah/issues/5667)
 	if p.Page != 1 {
 		return nil, nil
 	}
@@ -624,7 +624,7 @@ func (c *Forgejo) newClientToken(ctx context.Context, token string) (*forgejo.Cl
 	return client, err
 }
 
-// getStatus is a helper function that converts a Woodpecker
+// getStatus is a helper function that converts a Cheetah
 // status to a Forgejo status.
 func getStatus(status model.StatusValue, canSkip bool) forgejo.StatusState {
 	switch status {

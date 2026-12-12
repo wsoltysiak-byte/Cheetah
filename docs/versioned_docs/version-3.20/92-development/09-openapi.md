@@ -1,6 +1,6 @@
 # Swagger, API Spec and Code Generation
 
-Woodpecker uses [gin-swagger](https://github.com/swaggo/gin-swagger) middleware to automatically
+Cheetah uses [gin-swagger](https://github.com/swaggo/gin-swagger) middleware to automatically
 generate Swagger v2 API specifications and a nice looking Web UI from the source code.
 Also, the generated spec will be transformed into Markdown, using [go-swagger](https://github.com/go-swagger/go-swagger)
 and then being using on the community's website documentation.

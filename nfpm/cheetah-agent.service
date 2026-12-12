@@ -1,0 +1,19 @@
+[Unit]
+Description=CheetahCI agent
+Documentation=https://github.com/wsoltysiak-byte/Cheetah
+Requires=network.target
+After=network.target
+ConditionFileNotEmpty=/etc/cheetah/cheetah-agent.env
+ConditionPathExists=/etc/cheetah/cheetah-agent.env
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/cheetah/cheetah-agent.env
+User=cheetah
+Group=cheetah
+ExecStart=/usr/local/bin/cheetah-agent
+WorkingDirectory=/var/lib/cheetah/
+StateDirectory=cheetah
+
+[Install]
+WantedBy=multi-user.target

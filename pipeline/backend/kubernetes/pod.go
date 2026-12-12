@@ -26,17 +26,17 @@ import (
 	"k8s.io/apimachinery/pkg/api/resource"
 	kube_meta_v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/common"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/common"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
 
 const (
-	// StepLabelLegacy is the legacy label name from before the introduction of the woodpecker-ci.org namespace.
+	// StepLabelLegacy is the legacy label name from before the introduction of the wsoltysiak-byte.github.io namespace.
 	// This will be removed in the future.
 	StepLabelLegacy            = "step"
-	StepLabel                  = "woodpecker-ci.org/step"
-	TaskUUIDLabel              = "woodpecker-ci.org/task-uuid"
+	StepLabel                  = "wsoltysiak-byte.github.io/step"
+	TaskUUIDLabel              = "wsoltysiak-byte.github.io/task-uuid"
 	podPrefix                  = "wp-"
 	defaultFSGroup       int64 = 1000
 	defaultClusterDomain       = "cluster.local"

@@ -2,21 +2,21 @@ FROM docker.io/alpine:3.25
 
 ARG TARGETOS TARGETARCH
 RUN apk add -U --no-cache ca-certificates tzdata && \
-  adduser -u 1000 -g 1000 woodpecker -D && \
-  mkdir -p /var/lib/woodpecker && \
-  chown -R woodpecker:woodpecker /var/lib/woodpecker
+  adduser -u 1000 -g 1000 cheetah -D && \
+  mkdir -p /var/lib/cheetah && \
+  chown -R cheetah:cheetah /var/lib/cheetah
 
 ENV GODEBUG=netdns=go
-# Internal setting do NOT change! Signals that woodpecker is running inside a container
-ENV WOODPECKER_IN_CONTAINER=true
-ENV XDG_CACHE_HOME=/var/lib/woodpecker
-ENV XDG_DATA_HOME=/var/lib/woodpecker
-ENV SQLITE_TMPDIR=/var/lib/woodpecker
+# Internal setting do NOT change! Signals that cheetah is running inside a container
+ENV CHEETAH_IN_CONTAINER=true
+ENV XDG_CACHE_HOME=/var/lib/cheetah
+ENV XDG_DATA_HOME=/var/lib/cheetah
+ENV SQLITE_TMPDIR=/var/lib/cheetah
 EXPOSE 8000 9000 80 443
 
-COPY dist/server/${TARGETOS}_${TARGETARCH}/woodpecker-server /bin/
+COPY dist/server/${TARGETOS}_${TARGETARCH}/cheetah-server /bin/
 
-USER woodpecker
+USER cheetah
 
-HEALTHCHECK CMD ["/bin/woodpecker-server", "ping"]
-ENTRYPOINT ["/bin/woodpecker-server"]
+HEALTHCHECK CMD ["/bin/cheetah-server", "ping"]
+ENTRYPOINT ["/bin/cheetah-server"]

@@ -16,7 +16,7 @@
 
 package version
 
-// Version of Woodpecker, set with ldflags, from Git tag.
+// Version of Cheetah, set with ldflags, from Git tag.
 var Version string
 
 // String returns the Version set at build time or "dev".

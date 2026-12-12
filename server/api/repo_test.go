@@ -28,16 +28,16 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server"
-	forge_mocks "go.woodpecker-ci.org/woodpecker/v3/server/forge/mocks"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	log_mocks "go.woodpecker-ci.org/woodpecker/v3/server/services/log/mocks"
-	manager_mocks "go.woodpecker-ci.org/woodpecker/v3/server/services/mocks"
-	"go.woodpecker-ci.org/woodpecker/v3/server/services/permissions"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store"
-	store_mocks "go.woodpecker-ci.org/woodpecker/v3/server/store/mocks"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store/types"
-	"go.woodpecker-ci.org/woodpecker/v3/shared/token"
+	"github.com/wsoltysiak-byte/cheetah/v3/server"
+	forge_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/forge/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	log_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/services/log/mocks"
+	manager_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/services/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/services/permissions"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
+	store_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/store/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/token"
 )
 
 func TestPostRepoReturnsConflictOnDuplicateRepository(t *testing.T) {
@@ -49,7 +49,7 @@ func TestPostRepoReturnsConflictOnDuplicateRepository(t *testing.T) {
 
 	server.Config.Services.Manager = mockManager
 	server.Config.Permissions.OwnersAllowlist = permissions.NewOwnersAllowlist(nil)
-	server.Config.Server.WebhookHost = "https://woodpecker.example"
+	server.Config.Server.WebhookHost = "https://cheetah.example"
 	server.Config.Pipeline.DefaultApprovalMode = model.RequireApprovalForks
 	server.Config.Pipeline.DefaultAllowPullRequests = true
 	server.Config.Pipeline.DefaultCancelPreviousPipelineEvents = nil
@@ -95,7 +95,7 @@ func moveRepoForge(t *testing.T) *forge_mocks.MockForge {
 	mockForge := forge_mocks.NewMockForge(t)
 	mgr.On("ForgeFromRepo", mock.Anything).Return(mockForge, nil)
 	server.Config.Services.Manager = mgr
-	server.Config.Server.WebhookHost = "https://woodpecker.example"
+	server.Config.Server.WebhookHost = "https://cheetah.example"
 	return mockForge
 }
 
@@ -318,7 +318,7 @@ func TestRepairRepoRotatesWebhookSecret(t *testing.T) {
 			manager := manager_mocks.NewMockManager(t)
 			manager.On("ForgeFromRepo", mock.Anything).Return(driver, nil)
 			server.Config.Services.Manager = manager
-			server.Config.Server.WebhookHost = "https://woodpecker.example"
+			server.Config.Server.WebhookHost = "https://cheetah.example"
 			driver.On("Repo", mock.Anything, mock.Anything, mock.Anything, repo.Owner, repo.Name).Return(from, test.lookupErr)
 
 			var oldSecret string
@@ -455,7 +455,7 @@ func TestPostRepoVisibilitySync(t *testing.T) {
 		server.Config.Server.WebhookHost = originalHost
 		server.Config.Permissions.OwnersAllowlist = originalAllowlist
 	})
-	server.Config.Server.WebhookHost = "https://woodpecker.example"
+	server.Config.Server.WebhookHost = "https://cheetah.example"
 	server.Config.Permissions.OwnersAllowlist = permissions.NewOwnersAllowlist(nil)
 
 	activate := func(t *testing.T, s store.Store, user *model.User, remoteID model.ForgeRemoteID) {

@@ -29,8 +29,8 @@ import (
 	"xorm.io/xorm"
 	"xorm.io/xorm/schemas"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
 )
 
 func TestWrapGet(t *testing.T) {
@@ -98,7 +98,7 @@ func TestWrapUpdate(t *testing.T) {
 func newLockTestStore(t *testing.T, driver string) *storage {
 	t.Helper()
 	if configured, _ := testDriverConfig(); configured != driver {
-		t.Skipf("needs WOODPECKER_DATABASE_DRIVER=%s", driver)
+		t.Skipf("needs CHEETAH_DATABASE_DRIVER=%s", driver)
 	}
 	store, closer := newTestStore(t, new(model.ServerConfig))
 	t.Cleanup(closer)

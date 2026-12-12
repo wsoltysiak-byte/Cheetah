@@ -21,6 +21,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/envx"
 )
 
 func TestNewAppHasDecodeBase64Command(t *testing.T) {
@@ -35,8 +36,8 @@ func TestNewAppHasDecodeBase64Command(t *testing.T) {
 }
 
 func TestNewAppRunsDecodeBase64WithoutConfig(t *testing.T) {
-	if os.Getenv("WOODPECKER_DECODE_BASE64_HELPER") == "1" {
-		err := newApp().Run(t.Context(), []string{"woodpecker-cli", "decode-base64", "KyBlY2hvIGhpCg=="})
+	if envx.Get("CHEETAH_DECODE_BASE64_HELPER") == "1" {
+		err := newApp().Run(t.Context(), []string{"cheetah-cli", "decode-base64", "KyBlY2hvIGhpCg=="})
 		if err != nil {
 			os.Exit(1)
 		}
@@ -46,8 +47,8 @@ func TestNewAppRunsDecodeBase64WithoutConfig(t *testing.T) {
 	command := exec.CommandContext(t.Context(), os.Args[0], "-test.run=^TestNewAppRunsDecodeBase64WithoutConfig$")
 	command.Env = append(
 		os.Environ(),
-		"WOODPECKER_DECODE_BASE64_HELPER=1",
-		"WOODPECKER_DISABLE_UPDATE_CHECK=true",
+		"CHEETAH_DECODE_BASE64_HELPER=1",
+		"CHEETAH_DISABLE_UPDATE_CHECK=true",
 		"XDG_CONFIG_HOME="+t.TempDir(),
 	)
 	output, err := command.CombinedOutput()

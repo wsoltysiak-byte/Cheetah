@@ -14,7 +14,7 @@
 
 package pipeline
 
-import "go.woodpecker-ci.org/woodpecker/v3/server/model"
+import "github.com/wsoltysiak-byte/cheetah/v3/server/model"
 
 // list of statuses by their priority. Most important is on top.
 var statusPriorityOrder = []model.StatusValue{

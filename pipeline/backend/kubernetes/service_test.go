@@ -23,7 +23,7 @@ import (
 	kube_meta_v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes/fake"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
 
 func TestServiceName(t *testing.T) {
@@ -31,9 +31,9 @@ func TestServiceName(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Equal(t, "wp-svc-01he8bebctabr3kgk0qj36d2me-database", name)
 
-	name, err = serviceName(&types.Step{Name: "wp-01he8bebctabr3kgk0qj36d2me-0-services-0.woodpecker-runtime.svc.cluster.local", UUID: "01he8bebctabr3kgk0qj36d2me"})
+	name, err = serviceName(&types.Step{Name: "wp-01he8bebctabr3kgk0qj36d2me-0-services-0.cheetah-runtime.svc.cluster.local", UUID: "01he8bebctabr3kgk0qj36d2me"})
 	assert.NoError(t, err)
-	assert.Equal(t, "wp-svc-01he8bebctabr3kgk0qj36d2me-wp-01he8bebctabr3kgk0qj36d2me-0-services-0.woodpecker-runtime.svc.cluster.local", name)
+	assert.Equal(t, "wp-svc-01he8bebctabr3kgk0qj36d2me-wp-01he8bebctabr3kgk0qj36d2me-0-services-0.cheetah-runtime.svc.cluster.local", name)
 
 	name, err = serviceName(&types.Step{Name: "awesome_service", UUID: "01he8bebctabr3kgk0qj36d2me"})
 	assert.NoError(t, err)
@@ -49,7 +49,7 @@ func TestHeadlessService(t *testing.T) {
 	  },
 	  "spec": {
 		"selector": {
-		  "woodpecker-ci.org/task-uuid": "11301"
+		  "wsoltysiak-byte.github.io/task-uuid": "11301"
 		},
 		"clusterIP": "None",
 		"type": "ClusterIP"

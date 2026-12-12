@@ -24,7 +24,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"xorm.io/xorm/contexts"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
 var (
@@ -111,7 +111,7 @@ func TestConfigPersist(t *testing.T) {
 	assert.NoError(t, err)
 	assert.EqualValues(t, 2, count)
 
-	// test for https://github.com/woodpecker-ci/woodpecker/issues/3093
+	// test for https://github.com/wsoltysiak-byte/Cheetah/issues/3093
 	_, err = store.ConfigPersist(&model.Config{
 		RepoID: 2,
 		Data:   data,
@@ -151,7 +151,7 @@ func (h *concurrentConfigInsertHook) AfterProcess(*contexts.ContextHook) error {
 	return nil
 }
 
-// test for https://github.com/woodpecker-ci/woodpecker/issues/7173
+// test for https://github.com/wsoltysiak-byte/Cheetah/issues/7173
 func TestConfigPersistConcurrentDuplicate(t *testing.T) {
 	store, closer := newTestStore(t, new(model.Config))
 	defer closer()

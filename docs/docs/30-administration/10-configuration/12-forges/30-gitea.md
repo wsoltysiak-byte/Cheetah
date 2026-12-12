@@ -4,19 +4,19 @@ toc_max_heading_level: 2
 
 # Gitea
 
-Woodpecker comes with built-in support for Gitea. To enable Gitea you should configure the Woodpecker container using the following environment variables:
+Cheetah comes with built-in support for Gitea. To enable Gitea you should configure the Cheetah container using the following environment variables:
 
 ```ini
-WOODPECKER_GITEA=true
-WOODPECKER_GITEA_URL=YOUR_GITEA_URL
-WOODPECKER_GITEA_CLIENT=YOUR_GITEA_CLIENT
-WOODPECKER_GITEA_SECRET=YOUR_GITEA_CLIENT_SECRET
+CHEETAH_GITEA=true
+CHEETAH_GITEA_URL=YOUR_GITEA_URL
+CHEETAH_GITEA_CLIENT=YOUR_GITEA_CLIENT
+CHEETAH_GITEA_SECRET=YOUR_GITEA_CLIENT_SECRET
 ```
 
 ## Gitea on the same host with containers
 
 If you have Gitea also running on the same host within a container, make sure the agent does have access to it.
-The agent tries to clone using the URL which Gitea reports through its API. For simplified connectivity, you should add the Woodpecker agent to the same docker network as Gitea is in.
+The agent tries to clone using the URL which Gitea reports through its API. For simplified connectivity, you should add the Cheetah agent to the same docker network as Gitea is in.
 Otherwise, the communication should go via the `docker0` gateway (usually 172.17.0.1).
 
 To configure the Docker network if the network's name is `gitea`, configure it like this:
@@ -24,11 +24,11 @@ To configure the Docker network if the network's name is `gitea`, configure it l
 ```diff title="docker-compose.yaml"
  services:
    [...]
-   woodpecker-agent:
+   cheetah-agent:
      [...]
      environment:
        - [...]
-+      - WOODPECKER_BACKEND_DOCKER_NETWORK=gitea
++      - CHEETAH_BACKEND_DOCKER_NETWORK=gitea
 ```
 
 ## Registration
@@ -39,24 +39,24 @@ Register your application with Gitea to create your client id and secret. You ca
 
 ### System-wide OAuth Application
 
-If you are the administrator of both Gitea and Woodpecker, you may prefer to use a system-wide OAuth application instead of a user-level application. System-wide applications are managed at the Gitea site administrator level and are visible to all users.
+If you are the administrator of both Gitea and Cheetah, you may prefer to use a system-wide OAuth application instead of a user-level application. System-wide applications are managed at the Gitea site administrator level and are visible to all users.
 
 To create a system-wide OAuth application in Gitea:
 
 1. Navigate to the site administration settings at `https://gitea.<host>/admin/settings/applications`
 2. Create a new OAuth2 application under the "OAuth2 Applications" section
 3. Configure the application with the same settings as above (callback URL, etc.)
-4. Use the generated client id and secret for Woodpecker configuration
+4. Use the generated client id and secret for Cheetah configuration
 
 System-wide applications are particularly useful for:
 
-- Shared CI/CD environments where multiple users need Woodpecker access
+- Shared CI/CD environments where multiple users need Cheetah access
 - Organizations that want centralized control over OAuth applications
 - Preventing user-level application quotas from affecting CI/CD operations
 
 ### Local Connections
 
-If you run the Woodpecker CI server on the same host as the Gitea instance, you might also need to allow local connections in Gitea, since version `v1.16`. Otherwise webhooks will fail. Add the following lines to your Gitea configuration (usually at `/etc/gitea/conf/app.ini`).
+If you run the Cheetah CI server on the same host as the Gitea instance, you might also need to allow local connections in Gitea, since version `v1.16`. Otherwise webhooks will fail. Add the following lines to your Gitea configuration (usually at `/etc/gitea/conf/app.ini`).
 
 ```ini
 [webhook]
@@ -68,13 +68,13 @@ For reference see [Configuration Cheat Sheet](https://docs.gitea.com/administrat
 ![gitea oauth setup](gitea_oauth.gif)
 
 :::warning
-Make sure your Gitea configuration allows requesting the API with a fixed page length of 50. The default value for the maximum page size is 50, but if you set a value lower than 50, some Woodpecker features will not work properly. Also see the [Configuration Cheat Sheet](https://docs.gitea.com/administration/config-cheat-sheet#api-api).
+Make sure your Gitea configuration allows requesting the API with a fixed page length of 50. The default value for the maximum page size is 50, but if you set a value lower than 50, some Cheetah features will not work properly. Also see the [Configuration Cheat Sheet](https://docs.gitea.com/administration/config-cheat-sheet#api-api).
 :::
 
 ## Clone credentials
 
-Pipelines clone with a read-only deploy token of the repository, named `woodpecker-clone`.
-Woodpecker creates it when the repository is activated or repaired, and deletes it when the repository is deactivated.
+Pipelines clone with a read-only deploy token of the repository, named `cheetah-clone`.
+Cheetah creates it when the repository is activated or repaired, and deletes it when the repository is deactivated.
 This needs Gitea 28 or newer, otherwise pipelines clone with the token of the user who activated the repository.
 Repositories activated before get the deploy token when they are repaired.
 
@@ -86,7 +86,7 @@ This is a full list of configuration options. Please note that many of these opt
 
 ### GITEA
 
-- Name: `WOODPECKER_GITEA`
+- Name: `CHEETAH_GITEA`
 - Default: `false`
 
 Enables the Gitea driver.
@@ -95,7 +95,7 @@ Enables the Gitea driver.
 
 ### GITEA_URL
 
-- Name: `WOODPECKER_GITEA_URL`
+- Name: `CHEETAH_GITEA_URL`
 - Default: `https://try.gitea.com`
 
 Configures the Gitea server address.
@@ -104,7 +104,7 @@ Configures the Gitea server address.
 
 ### GITEA_CLIENT
 
-- Name: `WOODPECKER_GITEA_CLIENT`
+- Name: `CHEETAH_GITEA_CLIENT`
 - Default: none
 
 Configures the Gitea OAuth client id. This is used to authorize access.
@@ -113,16 +113,16 @@ Configures the Gitea OAuth client id. This is used to authorize access.
 
 ### GITEA_CLIENT_FILE
 
-- Name: `WOODPECKER_GITEA_CLIENT_FILE`
+- Name: `CHEETAH_GITEA_CLIENT_FILE`
 - Default: none
 
-Read the value for `WOODPECKER_GITEA_CLIENT` from the specified filepath
+Read the value for `CHEETAH_GITEA_CLIENT` from the specified filepath
 
 ---
 
 ### GITEA_SECRET
 
-- Name: `WOODPECKER_GITEA_SECRET`
+- Name: `CHEETAH_GITEA_SECRET`
 - Default: none
 
 Configures the Gitea OAuth client secret. This is used to authorize access.
@@ -131,16 +131,16 @@ Configures the Gitea OAuth client secret. This is used to authorize access.
 
 ### GITEA_SECRET_FILE
 
-- Name: `WOODPECKER_GITEA_SECRET_FILE`
+- Name: `CHEETAH_GITEA_SECRET_FILE`
 - Default: none
 
-Read the value for `WOODPECKER_GITEA_SECRET` from the specified filepath
+Read the value for `CHEETAH_GITEA_SECRET` from the specified filepath
 
 ---
 
 ### GITEA_SKIP_VERIFY
 
-- Name: `WOODPECKER_GITEA_SKIP_VERIFY`
+- Name: `CHEETAH_GITEA_SKIP_VERIFY`
 - Default: `false`
 
 Configure if SSL verification should be skipped.

@@ -26,9 +26,9 @@ import (
 	"github.com/rs/zerolog/log"
 	"github.com/urfave/cli/v3"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server"
-	server_rpc "go.woodpecker-ci.org/woodpecker/v3/server/rpc"
-	"go.woodpecker-ci.org/woodpecker/v3/server/store"
+	"github.com/wsoltysiak-byte/cheetah/v3/server"
+	server_rpc "github.com/wsoltysiak-byte/cheetah/v3/server/rpc"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
 )
 
 func runGrpcServer(ctx context.Context, c *cli.Command, _store store.Store) error {
@@ -37,8 +37,8 @@ func runGrpcServer(ctx context.Context, c *cli.Command, _store store.Store) erro
 	jwtSecret, generated := setupGrpcSecret(c.String("grpc-secret"))
 	if generated {
 		log.Warn().Msg(
-			"WOODPECKER_GRPC_SECRET is not set; generated a temporary random secret. " +
-				"Set and persist WOODPECKER_GRPC_SECRET to keep the same secret across restarts",
+			"CHEETAH_GRPC_SECRET is not set; generated a temporary random secret. " +
+				"Set and persist CHEETAH_GRPC_SECRET to keep the same secret across restarts",
 		)
 	}
 

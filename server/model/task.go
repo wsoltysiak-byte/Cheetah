@@ -18,7 +18,7 @@ import (
 	"fmt"
 	"slices"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline"
 )
 
 // Task defines scheduled pipeline Task.

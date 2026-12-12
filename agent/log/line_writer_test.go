@@ -20,10 +20,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 
-	"go.woodpecker-ci.org/woodpecker/v3/agent/log"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/shared"
-	"go.woodpecker-ci.org/woodpecker/v3/rpc"
-	rpc_mocks "go.woodpecker-ci.org/woodpecker/v3/rpc/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/agent/log"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/shared"
+	"github.com/wsoltysiak-byte/cheetah/v3/rpc"
+	rpc_mocks "github.com/wsoltysiak-byte/cheetah/v3/rpc/mocks"
 )
 
 func TestLineWriter(t *testing.T) {

@@ -22,7 +22,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"go.woodpecker-ci.org/woodpecker/v3/server/pubsub"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/pubsub"
 )
 
 func TestPubsub(t *testing.T) {

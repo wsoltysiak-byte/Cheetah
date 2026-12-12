@@ -6,7 +6,7 @@
   "commits": [],
   "head_commit": {
     "id": "28c3613ae62640216bea5e7dc71aa65356e4298b",
-    "message": "Delete '.woodpecker/.check.yml'\n",
+    "message": "Delete '.cheetah/.check.yml'\n",
     "url": "https://codeberg.org/meisam/woodpecktester/commit/28c3613ae62640216bea5e7dc71aa65356e4298b",
     "author": {
       "name": "meisam",
@@ -21,7 +21,7 @@
     "verification": null,
     "timestamp": "2022-07-12T21:09:27+02:00",
     "added": [],
-    "removed": [".woodpecker/.check.yml"],
+    "removed": [".cheetah/.check.yml"],
     "modified": []
   },
   "repository": {
@@ -55,7 +55,7 @@
     },
     "name": "woodpecktester",
     "full_name": "meisam/woodpecktester",
-    "description": "Just for testing the Woodpecker CI and reporting bugs",
+    "description": "Just for testing the Cheetah CI and reporting bugs",
     "empty": false,
     "private": false,
     "fork": false,

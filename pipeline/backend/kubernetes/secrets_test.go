@@ -22,7 +22,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	kube_core_v1 "k8s.io/api/core/v1"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
 
 func TestNativeSecretsEnabled(t *testing.T) {
@@ -207,10 +207,10 @@ func TestRegistrySecret(t *testing.T) {
 	const expected = `{
 		"metadata": {
 			"name": "wp-01he8bebctabr3kgk0qj36d2me-0",
-			"namespace": "woodpecker",
+			"namespace": "cheetah",
 			"labels": {
 				"step": "go-test",
-				"woodpecker-ci.org/step": "go-test"
+				"wsoltysiak-byte.github.io/step": "go-test"
 			}
 		},
 		"type": "kubernetes.io/dockerconfigjson",
@@ -228,7 +228,7 @@ func TestRegistrySecret(t *testing.T) {
 			Password: "bar",
 		},
 	}, &config{
-		Namespace: "woodpecker",
+		Namespace: "cheetah",
 	})
 	assert.NoError(t, err)
 

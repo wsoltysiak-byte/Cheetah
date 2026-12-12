@@ -120,12 +120,12 @@
                 "nickname": "Martin Herren"
               }
             },
-            "message": "Add test .woodpecker.yml\n",
+            "message": "Add test .cheetah.yml\n",
             "summary": {
               "type": "rendered",
-              "raw": "Add test .woodpecker.yml\n",
+              "raw": "Add test .cheetah.yml\n",
               "markup": "markdown",
-              "html": "<p>Add test .woodpecker.yml</p>"
+              "html": "<p>Add test .cheetah.yml</p>"
             },
             "links": {
               "self": {

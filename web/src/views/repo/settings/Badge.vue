@@ -75,7 +75,7 @@ import { WebhookEvents } from '~/lib/api/types';
 const apiClient = useApiClient();
 const repo = requiredInject('repo');
 
-const badgeType = useStorage('woodpecker:last-badge-type', 'markdown');
+const badgeType = useStorage('cheetah:last-badge-type', 'markdown');
 
 const defaultBranch = computed(() => repo.value.default_branch);
 const branches = ref<SelectOption[]>([]);

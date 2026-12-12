@@ -21,11 +21,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/errors"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/metadata"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/yaml/compiler"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/yaml/constraint"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/errors"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/compiler"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/constraint"
 )
 
 func TestGlobalEnvsubst(t *testing.T) {
@@ -433,14 +433,14 @@ func TestPipelineName(t *testing.T) {
 		GetWorkflowMetadata: m.GetWorkflowMetadata,
 		RepoTrusted:         &metadata.TrustedConfiguration{},
 		Yamls: []*YamlFile{
-			{Name: ".woodpecker/lint.yml", Data: []byte(`
+			{Name: ".cheetah/lint.yml", Data: []byte(`
 when:
   event: push
 steps:
   - name: build
     image: scratch
 `)},
-			{Name: ".woodpecker/.test.yml", Data: []byte(`
+			{Name: ".cheetah/.test.yml", Data: []byte(`
 when:
   event: push
 steps:
@@ -655,24 +655,24 @@ func TestSanitizePath(t *testing.T) {
 		sanitizedPath string
 	}{
 		{
-			path:          ".woodpecker/test.yml",
+			path:          ".cheetah/test.yml",
 			sanitizedPath: "test",
 		},
 		{
-			path:          ".woodpecker.yml",
-			sanitizedPath: "woodpecker",
+			path:          ".cheetah.yml",
+			sanitizedPath: "cheetah",
 		},
 		{
 			path:          "folder/sub-folder/test.yml",
 			sanitizedPath: "test",
 		},
 		{
-			path:          ".woodpecker/test.yaml",
+			path:          ".cheetah/test.yaml",
 			sanitizedPath: "test",
 		},
 		{
-			path:          ".woodpecker.yaml",
-			sanitizedPath: "woodpecker",
+			path:          ".cheetah.yaml",
+			sanitizedPath: "cheetah",
 		},
 		{
 			path:          "folder/sub-folder/test.yaml",
@@ -1440,7 +1440,7 @@ func TestSelectedWorkflowByPath(t *testing.T) {
 		GetWorkflowMetadata: m.GetWorkflowMetadata,
 		RepoTrusted:         &metadata.TrustedConfiguration{},
 		Yamls:               selectedWorkflowYamls(),
-		SelectedWorkflow:    ".woodpecker/deploy.yml",
+		SelectedWorkflow:    ".cheetah/deploy.yml",
 	}
 
 	items, err := b.Build()

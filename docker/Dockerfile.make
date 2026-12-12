@@ -1,4 +1,4 @@
-# docker build --rm -f docker/Dockerfile.make -t woodpecker/make:local .
+# docker build --rm -f docker/Dockerfile.make -t cheetah/make:local .
 FROM docker.io/golang:1.27-alpine AS golang_image
 FROM docker.io/node:26-alpine
 

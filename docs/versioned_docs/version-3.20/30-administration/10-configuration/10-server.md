@@ -6,61 +6,61 @@ toc_max_heading_level: 3
 
 ## Forge and User configuration
 
-Woodpecker does not have its own user registration. Users are provided by your [forge](./12-forges/11-overview.md) (using OAuth2). The registration is closed by default (`WOODPECKER_OPEN=false`). If the registration is open, any user with an account can log in to Woodpecker with the configured forge.
+Cheetah does not have its own user registration. Users are provided by your [forge](./12-forges/11-overview.md) (using OAuth2). The registration is closed by default (`CHEETAH_OPEN=false`). If the registration is open, any user with an account can log in to Cheetah with the configured forge.
 
 You can also restrict the registration:
 
-- closed registration and manually managing users with the CLI `woodpecker-cli user`
-- open registration and allowing certain admin users with the setting `WOODPECKER_ADMIN`
+- closed registration and manually managing users with the CLI `cheetah-cli user`
+- open registration and allowing certain admin users with the setting `CHEETAH_ADMIN`
 
   ```ini
-  WOODPECKER_OPEN=false
-  WOODPECKER_ADMIN=john.smith,jane_doe
+  CHEETAH_OPEN=false
+  CHEETAH_ADMIN=john.smith,jane_doe
   ```
 
-- open registration and filtering by organizational affiliation with the setting `WOODPECKER_ORGS`. For GitLab forges group names have to exact match, so members of group `group` are not permitted access if you set `WOODPECKER_ORGS=group/subgroup`.
+- open registration and filtering by organizational affiliation with the setting `CHEETAH_ORGS`. For GitLab forges group names have to exact match, so members of group `group` are not permitted access if you set `CHEETAH_ORGS=group/subgroup`.
 
   ```ini
-  WOODPECKER_OPEN=true
-  WOODPECKER_ORGS=dolores,dog-patch
+  CHEETAH_OPEN=true
+  CHEETAH_ORGS=dolores,dog-patch
   ```
 
 Administrators should also be explicitly set in your configuration.
 
 ```ini
-WOODPECKER_ADMIN=john.smith,jane_doe
+CHEETAH_ADMIN=john.smith,jane_doe
 ```
 
 ## Repository configuration
 
-Woodpecker works with the user's OAuth permissions on the forge. By default Woodpecker will synchronize all repositories the user has access to. Use the variable `WOODPECKER_REPO_OWNERS` to filter which repos should only be synchronized by GitHub users. Normally you should enter the GitHub name of your company here.
+Cheetah works with the user's OAuth permissions on the forge. By default Cheetah will synchronize all repositories the user has access to. Use the variable `CHEETAH_REPO_OWNERS` to filter which repos should only be synchronized by GitHub users. Normally you should enter the GitHub name of your company here.
 
 ```ini
-WOODPECKER_REPO_OWNERS=my_company,my_company_oss_github_user
+CHEETAH_REPO_OWNERS=my_company,my_company_oss_github_user
 ```
 
 ## Databases
 
-The default database engine of Woodpecker is an embedded SQLite database which requires zero installation or configuration. But you can replace it with a MySQL/MariaDB or PostgreSQL database. There are also some fundamentals to keep in mind:
+The default database engine of Cheetah is an embedded SQLite database which requires zero installation or configuration. But you can replace it with a MySQL/MariaDB or PostgreSQL database. There are also some fundamentals to keep in mind:
 
-- Woodpecker does not create your database automatically. If you are using the MySQL or Postgres driver you will need to manually create your database using `CREATE DATABASE`.
+- Cheetah does not create your database automatically. If you are using the MySQL or Postgres driver you will need to manually create your database using `CREATE DATABASE`.
 
-- Woodpecker does not perform data archival; it considered out-of-scope for the project. Woodpecker is rather conservative with the amount of data it stores, however, you should expect the database logs to grow the size of your database considerably.
+- Cheetah does not perform data archival; it considered out-of-scope for the project. Cheetah is rather conservative with the amount of data it stores, however, you should expect the database logs to grow the size of your database considerably.
 
-- Woodpecker automatically handles database migration, including the initial creation of tables and indexes. New versions of Woodpecker will automatically upgrade the database unless otherwise specified in the release notes.
+- Cheetah automatically handles database migration, including the initial creation of tables and indexes. New versions of Cheetah will automatically upgrade the database unless otherwise specified in the release notes.
 
-- Woodpecker does not perform database backups. This should be handled by separate third party tools provided by your database vendor of choice.
+- Cheetah does not perform database backups. This should be handled by separate third party tools provided by your database vendor of choice.
 
 ### SQLite
 
-By default Woodpecker uses a SQLite database stored under `/var/lib/woodpecker/`. If using containers, you can mount a [data volume](https://docs.docker.com/storage/volumes/#create-and-manage-volumes) to persist the SQLite database.
+By default Cheetah uses a SQLite database stored under `/var/lib/cheetah/`. If using containers, you can mount a [data volume](https://docs.docker.com/storage/volumes/#create-and-manage-volumes) to persist the SQLite database.
 
 ```diff title="docker-compose.yaml"
  services:
-   woodpecker-server:
+   cheetah-server:
      [...]
 +    volumes:
-+      - woodpecker-server-data:/var/lib/woodpecker/
++      - cheetah-server-data:/var/lib/cheetah/
 ```
 
 ### MySQL/MariaDB
@@ -69,8 +69,8 @@ The below example demonstrates MySQL database configuration. See the official dr
 The minimum version of MySQL/MariaDB required is determined by the `go-sql-driver/mysql` - see [it's README](https://github.com/go-sql-driver/mysql#requirements) for more information.
 
 ```ini
-WOODPECKER_DATABASE_DRIVER=mysql
-WOODPECKER_DATABASE_DATASOURCE=root:password@tcp(1.2.3.4:3306)/woodpecker?parseTime=true
+CHEETAH_DATABASE_DRIVER=mysql
+CHEETAH_DATABASE_DATASOURCE=root:password@tcp(1.2.3.4:3306)/cheetah?parseTime=true
 ```
 
 ### PostgreSQL
@@ -79,17 +79,17 @@ The below example demonstrates Postgres database configuration. See the official
 Please use Postgres versions equal or higher than **11**.
 
 ```ini
-WOODPECKER_DATABASE_DRIVER=postgres
-WOODPECKER_DATABASE_DATASOURCE=postgres://root:password@1.2.3.4:5432/postgres?sslmode=disable
+CHEETAH_DATABASE_DRIVER=postgres
+CHEETAH_DATABASE_DATASOURCE=postgres://root:password@1.2.3.4:5432/postgres?sslmode=disable
 ```
 
 ## TLS
 
-Woodpecker supports SSL configuration by mounting certificates into your container.
+Cheetah supports SSL configuration by mounting certificates into your container.
 
 ```ini
-WOODPECKER_SERVER_CERT=/etc/certs/woodpecker.example.com/server.crt
-WOODPECKER_SERVER_KEY=/etc/certs/woodpecker.example.com/server.key
+CHEETAH_SERVER_CERT=/etc/certs/cheetah.example.com/server.crt
+CHEETAH_SERVER_KEY=/etc/certs/cheetah.example.com/server.key
 ```
 
 TLS support is provided using the [ListenAndServeTLS](https://golang.org/pkg/net/http/#ListenAndServeTLS) function from the Go standard library.
@@ -100,7 +100,7 @@ In addition to the ports shown in the [docker-compose](../05-installation/10-doc
 
 ```diff title="docker-compose.yaml"
  services:
-   woodpecker-server:
+   cheetah-server:
      [...]
      ports:
 +      - 80:80
@@ -112,21 +112,21 @@ Additionally, the certificate and key must be mounted and referenced:
 
 ```diff title="docker-compose.yaml"
  services:
-   woodpecker-server:
+   cheetah-server:
      [...]
      environment:
-+      - WOODPECKER_SERVER_CERT=/etc/certs/woodpecker.example.com/server.crt
-+      - WOODPECKER_SERVER_KEY=/etc/certs/woodpecker.example.com/server.key
++      - CHEETAH_SERVER_CERT=/etc/certs/cheetah.example.com/server.crt
++      - CHEETAH_SERVER_KEY=/etc/certs/cheetah.example.com/server.key
      volumes:
-+      - /etc/certs/woodpecker.example.com/server.crt:/etc/certs/woodpecker.example.com/server.crt
-+      - /etc/certs/woodpecker.example.com/server.key:/etc/certs/woodpecker.example.com/server.key
++      - /etc/certs/cheetah.example.com/server.crt:/etc/certs/cheetah.example.com/server.crt
++      - /etc/certs/cheetah.example.com/server.key:/etc/certs/cheetah.example.com/server.key
 ```
 
 ## Reverse Proxy
 
 ### Apache
 
-This guide provides a brief overview for installing Woodpecker server behind the Apache2 web-server. This is an example configuration:
+This guide provides a brief overview for installing Cheetah server behind the Apache2 web-server. This is an example configuration:
 
 <!-- cspell:ignore apacheconf -->
 
@@ -157,14 +157,14 @@ You must configure Apache to set `X-Forwarded-Proto` when using https.
 
 ### Nginx
 
-This guide provides a basic overview for installing Woodpecker server behind the Nginx web-server. For more advanced configuration options please consult the official Nginx [documentation](https://docs.nginx.com/nginx/admin-guide).
+This guide provides a basic overview for installing Cheetah server behind the Nginx web-server. For more advanced configuration options please consult the official Nginx [documentation](https://docs.nginx.com/nginx/admin-guide).
 
 Example configuration:
 
 ```nginx
 server {
     listen 80;
-    server_name woodpecker.example.com;
+    server_name cheetah.example.com;
 
     location / {
         proxy_set_header X-Forwarded-For $remote_addr;
@@ -186,7 +186,7 @@ You must configure the proxy to set `X-Forwarded` proxy headers:
 ```diff
  server {
      listen 80;
-     server_name woodpecker.example.com;
+     server_name cheetah.example.com;
 
      location / {
 +        proxy_set_header X-Forwarded-For $remote_addr;
@@ -204,17 +204,17 @@ You must configure the proxy to set `X-Forwarded` proxy headers:
 
 ### Caddy
 
-This guide provides a brief overview for installing Woodpecker server behind the [Caddy web-server](https://caddyserver.com/). This is an example caddyfile proxy configuration:
+This guide provides a brief overview for installing Cheetah server behind the [Caddy web-server](https://caddyserver.com/). This is an example caddyfile proxy configuration:
 
 ```caddy
 # expose WebUI and API
-woodpecker.example.com {
-  reverse_proxy woodpecker-server:8000
+cheetah.example.com {
+  reverse_proxy cheetah-server:8000
 }
 
 # expose gRPC
-woodpecker-agent.example.com {
-  reverse_proxy h2c://woodpecker-server:9000
+cheetah-agent.example.com {
+  reverse_proxy h2c://cheetah-server:9000
 }
 ```
 
@@ -238,7 +238,7 @@ http://bvdo5f-ip-49-183-170-144.tunnelmole.net is forwarding to localhost:8000
 https://bvdo5f-ip-49-183-170-144.tunnelmole.net is forwarding to localhost:8000
 ```
 
-Set `WOODPECKER_HOST` to the Tunnelmole URL (`xxx.tunnelmole.net`) and start the server.
+Set `CHEETAH_HOST` to the Tunnelmole URL (`xxx.tunnelmole.net`) and start the server.
 
 ### Ngrok
 
@@ -248,69 +248,69 @@ Set `WOODPECKER_HOST` to the Tunnelmole URL (`xxx.tunnelmole.net`) and start the
 ngrok http 8000
 ```
 
-Set `WOODPECKER_HOST` to the ngrok URL (usually xxx.ngrok.io) and start the server.
+Set `CHEETAH_HOST` to the ngrok URL (usually xxx.ngrok.io) and start the server.
 
 ### Traefik
 
-To install the Woodpecker server behind a [Traefik](https://traefik.io/) load balancer, you must expose both the `http` and the `gRPC` ports. Here is a comprehensive example, considering you are running Traefik with docker swarm and want to do TLS termination and automatic redirection from http to https.
+To install the Cheetah server behind a [Traefik](https://traefik.io/) load balancer, you must expose both the `http` and the `gRPC` ports. Here is a comprehensive example, considering you are running Traefik with docker swarm and want to do TLS termination and automatic redirection from http to https.
 
 <!-- cspell:words redirectscheme certresolver  -->
 
 ```yaml
 services:
   server:
-    image: woodpeckerci/woodpecker-server:latest
+    image: ghcr.io/wsoltysiak-byte/cheetah-server:latest
     environment:
-      - WOODPECKER_OPEN=true
-      - WOODPECKER_ADMIN=your_admin_user
+      - CHEETAH_OPEN=true
+      - CHEETAH_ADMIN=your_admin_user
       # other settings ...
 
     networks:
       - dmz # externally defined network, so that traefik can connect to the server
     volumes:
-      - woodpecker-server-data:/var/lib/woodpecker/
+      - cheetah-server-data:/var/lib/cheetah/
 
     deploy:
       labels:
         - traefik.enable=true
 
         # web server
-        - traefik.http.services.woodpecker-service.loadbalancer.server.port=8000
+        - traefik.http.services.cheetah-service.loadbalancer.server.port=8000
 
-        - traefik.http.routers.woodpecker-secure.rule=Host(`ci.example.com`)
-        - traefik.http.routers.woodpecker-secure.tls=true
-        - traefik.http.routers.woodpecker-secure.tls.certresolver=letsencrypt
-        - traefik.http.routers.woodpecker-secure.entrypoints=web-secure
-        - traefik.http.routers.woodpecker-secure.service=woodpecker-service
+        - traefik.http.routers.cheetah-secure.rule=Host(`ci.example.com`)
+        - traefik.http.routers.cheetah-secure.tls=true
+        - traefik.http.routers.cheetah-secure.tls.certresolver=letsencrypt
+        - traefik.http.routers.cheetah-secure.entrypoints=web-secure
+        - traefik.http.routers.cheetah-secure.service=cheetah-service
 
-        - traefik.http.routers.woodpecker.rule=Host(`ci.example.com`)
-        - traefik.http.routers.woodpecker.entrypoints=web
-        - traefik.http.routers.woodpecker.service=woodpecker-service
+        - traefik.http.routers.cheetah.rule=Host(`ci.example.com`)
+        - traefik.http.routers.cheetah.entrypoints=web
+        - traefik.http.routers.cheetah.service=cheetah-service
 
-        - traefik.http.middlewares.woodpecker-redirect.redirectscheme.scheme=https
-        - traefik.http.middlewares.woodpecker-redirect.redirectscheme.permanent=true
-        - traefik.http.routers.woodpecker.middlewares=woodpecker-redirect@docker
+        - traefik.http.middlewares.cheetah-redirect.redirectscheme.scheme=https
+        - traefik.http.middlewares.cheetah-redirect.redirectscheme.permanent=true
+        - traefik.http.routers.cheetah.middlewares=cheetah-redirect@docker
 
         #  gRPC service
-        - traefik.http.services.woodpecker-grpc.loadbalancer.server.port=9000
-        - traefik.http.services.woodpecker-grpc.loadbalancer.server.scheme=h2c
+        - traefik.http.services.cheetah-grpc.loadbalancer.server.port=9000
+        - traefik.http.services.cheetah-grpc.loadbalancer.server.scheme=h2c
 
-        - traefik.http.routers.woodpecker-grpc-secure.rule=Host(`woodpecker-grpc.example.com`)
-        - traefik.http.routers.woodpecker-grpc-secure.tls=true
-        - traefik.http.routers.woodpecker-grpc-secure.tls.certresolver=letsencrypt
-        - traefik.http.routers.woodpecker-grpc-secure.entrypoints=web-secure
-        - traefik.http.routers.woodpecker-grpc-secure.service=woodpecker-grpc
+        - traefik.http.routers.cheetah-grpc-secure.rule=Host(`cheetah-grpc.example.com`)
+        - traefik.http.routers.cheetah-grpc-secure.tls=true
+        - traefik.http.routers.cheetah-grpc-secure.tls.certresolver=letsencrypt
+        - traefik.http.routers.cheetah-grpc-secure.entrypoints=web-secure
+        - traefik.http.routers.cheetah-grpc-secure.service=cheetah-grpc
 
-        - traefik.http.routers.woodpecker-grpc.rule=Host(`woodpecker-grpc.example.com`)
-        - traefik.http.routers.woodpecker-grpc.entrypoints=web
-        - traefik.http.routers.woodpecker-grpc.service=woodpecker-grpc
+        - traefik.http.routers.cheetah-grpc.rule=Host(`cheetah-grpc.example.com`)
+        - traefik.http.routers.cheetah-grpc.entrypoints=web
+        - traefik.http.routers.cheetah-grpc.service=cheetah-grpc
 
-        - traefik.http.middlewares.woodpecker-grpc-redirect.redirectscheme.scheme=https
-        - traefik.http.middlewares.woodpecker-grpc-redirect.redirectscheme.permanent=true
-        - traefik.http.routers.woodpecker-grpc.middlewares=woodpecker-grpc-redirect@docker
+        - traefik.http.middlewares.cheetah-grpc-redirect.redirectscheme.scheme=https
+        - traefik.http.middlewares.cheetah-grpc-redirect.redirectscheme.permanent=true
+        - traefik.http.routers.cheetah-grpc.middlewares=cheetah-grpc-redirect@docker
 
 volumes:
-  woodpecker-server-data:
+  cheetah-server-data:
     driver: local
 
 networks:
@@ -322,18 +322,18 @@ networks:
 
 ### Endpoint
 
-Woodpecker is compatible with Prometheus and exposes a `/metrics` endpoint if the environment variable `WOODPECKER_PROMETHEUS_AUTH_TOKEN` is set. Please note that access to the metrics endpoint is restricted and requires the authorization token from the environment variable mentioned above.
+Cheetah is compatible with Prometheus and exposes a `/metrics` endpoint if the environment variable `CHEETAH_PROMETHEUS_AUTH_TOKEN` is set. Please note that access to the metrics endpoint is restricted and requires the authorization token from the environment variable mentioned above.
 
 ```yaml
 global:
   scrape_interval: 60s
 
 scrape_configs:
-  - job_name: 'woodpecker'
+  - job_name: 'cheetah'
     bearer_token: dummyToken...
 
     static_configs:
-      - targets: ['woodpecker.domain.com']
+      - targets: ['cheetah.domain.com']
 ```
 
 ### Authorization
@@ -345,11 +345,11 @@ An administrator will need to generate a user API token and configure in the Pro
    scrape_interval: 60s
 
  scrape_configs:
-   - job_name: 'woodpecker'
+   - job_name: 'cheetah'
 +    bearer_token: dummyToken...
 
      static_configs:
-        - targets: ['woodpecker.domain.com']
+        - targets: ['cheetah.domain.com']
 ```
 
 As an alternative, the token can also be read from a file:
@@ -359,67 +359,67 @@ As an alternative, the token can also be read from a file:
    scrape_interval: 60s
 
  scrape_configs:
-   - job_name: 'woodpecker'
-+    bearer_token_file: /etc/secrets/woodpecker-monitoring-token
+   - job_name: 'cheetah'
++    bearer_token_file: /etc/secrets/cheetah-monitoring-token
 
      static_configs:
-        - targets: ['woodpecker.domain.com']
+        - targets: ['cheetah.domain.com']
 ```
 
 ### Reference
 
-List of Prometheus metrics specific to Woodpecker:
+List of Prometheus metrics specific to Cheetah:
 
 ```yaml
-# HELP woodpecker_pipeline_count Pipeline count.
-# TYPE woodpecker_pipeline_count counter
-woodpecker_pipeline_count{branch="main",pipeline="total",repo="woodpecker-ci/woodpecker",status="success"} 3
-woodpecker_pipeline_count{branch="dev",pipeline="total",repo="woodpecker-ci/woodpecker",status="success"} 3
-# HELP woodpecker_pipeline_time Build time.
-# TYPE woodpecker_pipeline_time gauge
-woodpecker_pipeline_time{branch="main",pipeline="total",repo="woodpecker-ci/woodpecker",status="success"} 116
-woodpecker_pipeline_time{branch="dev",pipeline="total",repo="woodpecker-ci/woodpecker",status="success"} 155
-# HELP woodpecker_pipeline_total_count Total number of builds.
-# TYPE woodpecker_pipeline_total_count gauge
-woodpecker_pipeline_total_count 1025
-# HELP woodpecker_pending_steps Total number of pending pipeline steps.
-# TYPE woodpecker_pending_steps gauge
-woodpecker_pending_steps 0
-# HELP woodpecker_repo_count Total number of repos.
-# TYPE woodpecker_repo_count gauge
-woodpecker_repo_count 9
-# HELP woodpecker_running_steps Total number of running pipeline steps.
-# TYPE woodpecker_running_steps gauge
-woodpecker_running_steps 0
-# HELP woodpecker_user_count Total number of users.
-# TYPE woodpecker_user_count gauge
-woodpecker_user_count 1
-# HELP woodpecker_waiting_steps Total number of pipeline waiting on deps.
-# TYPE woodpecker_waiting_steps gauge
-woodpecker_waiting_steps 0
-# HELP woodpecker_worker_count Total number of workers.
-# TYPE woodpecker_worker_count gauge
-woodpecker_worker_count 4
-# HELP woodpecker_step_failures_total Total number of pipeline step failures.
-# TYPE woodpecker_step_failures_total counter
-woodpecker_step_failures_total{repo="woodpecker-ci/woodpecker",step="deploy",workflow="woodpecker"} 1
-# HELP woodpecker_step_duration_seconds Step duration in seconds.
-# TYPE woodpecker_step_duration_seconds histogram
-woodpecker_step_duration_seconds_bucket{repo="woodpecker-ci/woodpecker",step="deploy",workflow="woodpecker",le="1"} 0
-woodpecker_step_duration_seconds_bucket{repo="woodpecker-ci/woodpecker",step="deploy",workflow="woodpecker",le="5"} 0
-woodpecker_step_duration_seconds_bucket{repo="woodpecker-ci/woodpecker",step="deploy",workflow="woodpecker",le="10"} 0
-woodpecker_step_duration_seconds_bucket{repo="woodpecker-ci/woodpecker",step="deploy",workflow="woodpecker",le="30"} 1
-woodpecker_step_duration_seconds_bucket{repo="woodpecker-ci/woodpecker",step="deploy",workflow="woodpecker",le="60"} 1
-woodpecker_step_duration_seconds_bucket{repo="woodpecker-ci/woodpecker",step="deploy",workflow="woodpecker",le="300"} 1
-woodpecker_step_duration_seconds_bucket{repo="woodpecker-ci/woodpecker",step="deploy",workflow="woodpecker",le="600"} 1
-woodpecker_step_duration_seconds_bucket{repo="woodpecker-ci/woodpecker",step="deploy",workflow="woodpecker",le="1800"} 1
-woodpecker_step_duration_seconds_bucket{repo="woodpecker-ci/woodpecker",step="deploy",workflow="woodpecker",le="3600"} 1
-woodpecker_step_duration_seconds_bucket{repo="woodpecker-ci/woodpecker",step="deploy",workflow="woodpecker",le="+Inf"} 1
-woodpecker_step_duration_seconds_sum{repo="woodpecker-ci/woodpecker",step="deploy",workflow="woodpecker"} 12
-woodpecker_step_duration_seconds_count{repo="woodpecker-ci/woodpecker",step="deploy",workflow="woodpecker"} 1
+# HELP cheetah_pipeline_count Pipeline count.
+# TYPE cheetah_pipeline_count counter
+cheetah_pipeline_count{branch="main",pipeline="total",repo="cheetah-ci/cheetah",status="success"} 3
+cheetah_pipeline_count{branch="dev",pipeline="total",repo="cheetah-ci/cheetah",status="success"} 3
+# HELP cheetah_pipeline_time Build time.
+# TYPE cheetah_pipeline_time gauge
+cheetah_pipeline_time{branch="main",pipeline="total",repo="cheetah-ci/cheetah",status="success"} 116
+cheetah_pipeline_time{branch="dev",pipeline="total",repo="cheetah-ci/cheetah",status="success"} 155
+# HELP cheetah_pipeline_total_count Total number of builds.
+# TYPE cheetah_pipeline_total_count gauge
+cheetah_pipeline_total_count 1025
+# HELP cheetah_pending_steps Total number of pending pipeline steps.
+# TYPE cheetah_pending_steps gauge
+cheetah_pending_steps 0
+# HELP cheetah_repo_count Total number of repos.
+# TYPE cheetah_repo_count gauge
+cheetah_repo_count 9
+# HELP cheetah_running_steps Total number of running pipeline steps.
+# TYPE cheetah_running_steps gauge
+cheetah_running_steps 0
+# HELP cheetah_user_count Total number of users.
+# TYPE cheetah_user_count gauge
+cheetah_user_count 1
+# HELP cheetah_waiting_steps Total number of pipeline waiting on deps.
+# TYPE cheetah_waiting_steps gauge
+cheetah_waiting_steps 0
+# HELP cheetah_worker_count Total number of workers.
+# TYPE cheetah_worker_count gauge
+cheetah_worker_count 4
+# HELP cheetah_step_failures_total Total number of pipeline step failures.
+# TYPE cheetah_step_failures_total counter
+cheetah_step_failures_total{repo="cheetah-ci/cheetah",step="deploy",workflow="cheetah"} 1
+# HELP cheetah_step_duration_seconds Step duration in seconds.
+# TYPE cheetah_step_duration_seconds histogram
+cheetah_step_duration_seconds_bucket{repo="cheetah-ci/cheetah",step="deploy",workflow="cheetah",le="1"} 0
+cheetah_step_duration_seconds_bucket{repo="cheetah-ci/cheetah",step="deploy",workflow="cheetah",le="5"} 0
+cheetah_step_duration_seconds_bucket{repo="cheetah-ci/cheetah",step="deploy",workflow="cheetah",le="10"} 0
+cheetah_step_duration_seconds_bucket{repo="cheetah-ci/cheetah",step="deploy",workflow="cheetah",le="30"} 1
+cheetah_step_duration_seconds_bucket{repo="cheetah-ci/cheetah",step="deploy",workflow="cheetah",le="60"} 1
+cheetah_step_duration_seconds_bucket{repo="cheetah-ci/cheetah",step="deploy",workflow="cheetah",le="300"} 1
+cheetah_step_duration_seconds_bucket{repo="cheetah-ci/cheetah",step="deploy",workflow="cheetah",le="600"} 1
+cheetah_step_duration_seconds_bucket{repo="cheetah-ci/cheetah",step="deploy",workflow="cheetah",le="1800"} 1
+cheetah_step_duration_seconds_bucket{repo="cheetah-ci/cheetah",step="deploy",workflow="cheetah",le="3600"} 1
+cheetah_step_duration_seconds_bucket{repo="cheetah-ci/cheetah",step="deploy",workflow="cheetah",le="+Inf"} 1
+cheetah_step_duration_seconds_sum{repo="cheetah-ci/cheetah",step="deploy",workflow="cheetah"} 12
+cheetah_step_duration_seconds_count{repo="cheetah-ci/cheetah",step="deploy",workflow="cheetah"} 1
 ```
 
-Step-level metrics are exported as long as `WOODPECKER_STEP_LEVEL_METRICS` is not disabled.
+Step-level metrics are exported as long as `CHEETAH_STEP_LEVEL_METRICS` is not disabled.
 
 #### Example response structure
 
@@ -436,18 +436,18 @@ Step-level metrics are exported as long as `WOODPECKER_STEP_LEVEL_METRICS` is no
 
 ## UI customization
 
-Woodpecker supports custom JS and CSS files. These files must be present in the server's filesystem.
+Cheetah supports custom JS and CSS files. These files must be present in the server's filesystem.
 They can be backed in a Docker image or mounted from a ConfigMap inside a Kubernetes environment.
 The configuration variables are independent of each other, which means it can be just one file present, or both.
 
 ```ini
-WOODPECKER_CUSTOM_CSS_FILE=/usr/local/www/woodpecker.css
-WOODPECKER_CUSTOM_JS_FILE=/usr/local/www/woodpecker.js
+CHEETAH_CUSTOM_CSS_FILE=/usr/local/www/cheetah.css
+CHEETAH_CUSTOM_JS_FILE=/usr/local/www/cheetah.js
 ```
 
-The examples below show how to place a banner message in the top navigation bar of Woodpecker.
+The examples below show how to place a banner message in the top navigation bar of Cheetah.
 
-```css title="woodpecker.css"
+```css title="cheetah.css"
 .banner-message {
   position: absolute;
   width: 280px;
@@ -461,7 +461,7 @@ The examples below show how to place a banner message in the top navigation bar 
 }
 ```
 
-```javascript title="woodpecker.js"
+```javascript title="cheetah.js"
 // place/copy a minified version of your preferred lightweight JavaScript library here ...
 !(function () {
   'use strict';
@@ -477,7 +477,7 @@ $().ready(function () {
 
 ### LOG_LEVEL
 
-- Name: `WOODPECKER_LOG_LEVEL`
+- Name: `CHEETAH_LOG_LEVEL`
 - Default: `info`
 
 Configures the logging level. Possible values are `trace`, `debug`, `info`, `warn`, `error`, `fatal`, `panic`, `disabled` and empty.
@@ -486,7 +486,7 @@ Configures the logging level. Possible values are `trace`, `debug`, `info`, `war
 
 ### LOG_FILE
 
-- Name: `WOODPECKER_LOG_FILE`
+- Name: `CHEETAH_LOG_FILE`
 - Default: `stderr`
 
 Output destination for logs.
@@ -496,7 +496,7 @@ Output destination for logs.
 
 ### DATABASE_LOG
 
-- Name: `WOODPECKER_DATABASE_LOG`
+- Name: `CHEETAH_DATABASE_LOG`
 - Default: `false`
 
 Enable logging in database engine (currently xorm).
@@ -505,7 +505,7 @@ Enable logging in database engine (currently xorm).
 
 ### DATABASE_LOG_SQL
 
-- Name: `WOODPECKER_DATABASE_LOG_SQL`
+- Name: `CHEETAH_DATABASE_LOG_SQL`
 - Default: `false`
 
 Enable logging of sql commands.
@@ -514,7 +514,7 @@ Enable logging of sql commands.
 
 ### DATABASE_MAX_CONNECTIONS
 
-- Name: `WOODPECKER_DATABASE_MAX_CONNECTIONS`
+- Name: `CHEETAH_DATABASE_MAX_CONNECTIONS`
 - Default: `100`
 
 Max database connections xorm is allowed create.
@@ -523,7 +523,7 @@ Max database connections xorm is allowed create.
 
 ### DATABASE_IDLE_CONNECTIONS
 
-- Name: `WOODPECKER_DATABASE_IDLE_CONNECTIONS`
+- Name: `CHEETAH_DATABASE_IDLE_CONNECTIONS`
 - Default: `2`
 
 Amount of database connections xorm will hold open.
@@ -532,7 +532,7 @@ Amount of database connections xorm will hold open.
 
 ### DATABASE_CONNECTION_TIMEOUT
 
-- Name: `WOODPECKER_DATABASE_CONNECTION_TIMEOUT`
+- Name: `CHEETAH_DATABASE_CONNECTION_TIMEOUT`
 - Default: `3 Seconds`
 
 Time an active database connection is allowed to stay open.
@@ -541,7 +541,7 @@ Time an active database connection is allowed to stay open.
 
 ### DATABASE_MAX_RETRIES
 
-- Name: `WOODPECKER_DATABASE_MAX_RETRIES`
+- Name: `CHEETAH_DATABASE_MAX_RETRIES`
 - Default: `10`
 
 Maximum number of retries for the initial connection to the database.
@@ -550,7 +550,7 @@ Maximum number of retries for the initial connection to the database.
 
 ### DEBUG_PRETTY
 
-- Name: `WOODPECKER_DEBUG_PRETTY`
+- Name: `CHEETAH_DEBUG_PRETTY`
 - Default: `false`
 
 Enable pretty-printed debug output.
@@ -559,7 +559,7 @@ Enable pretty-printed debug output.
 
 ### DEBUG_NOCOLOR
 
-- Name: `WOODPECKER_DEBUG_NOCOLOR`
+- Name: `CHEETAH_DEBUG_NOCOLOR`
 - Default: `true`
 
 Disable colored debug output.
@@ -568,22 +568,22 @@ Disable colored debug output.
 
 ### HOST
 
-- Name: `WOODPECKER_HOST`
+- Name: `CHEETAH_HOST`
 - Default: none
 
 Server fully qualified URL of the user-facing hostname, port (if not default for HTTP/HTTPS) and path prefix.
 
 Examples:
 
-- `WOODPECKER_HOST=http://woodpecker.example.org`
-- `WOODPECKER_HOST=http://example.org/woodpecker`
-- `WOODPECKER_HOST=http://example.org:1234/woodpecker`
+- `CHEETAH_HOST=http://cheetah.example.org`
+- `CHEETAH_HOST=http://example.org/cheetah`
+- `CHEETAH_HOST=http://example.org:1234/cheetah`
 
 ---
 
 ### SERVER_ADDR
 
-- Name: `WOODPECKER_SERVER_ADDR`
+- Name: `CHEETAH_SERVER_ADDR`
 - Default: `:8000`
 
 Configures the HTTP listener, supports unix socket via unix:// prefix".
@@ -592,16 +592,16 @@ Configures the HTTP listener, supports unix socket via unix:// prefix".
 
 ### UNIX_SOCKET_PERMISSION
 
-- Name: `WOODPECKER_UNIX_SOCKET_PERMISSION`
+- Name: `CHEETAH_UNIX_SOCKET_PERMISSION`
 - Default: none
 
-File mode for the HTTP unix socket when `WOODPECKER_SERVER_ADDR` uses the `unix://` prefix, for example `660` or `666`.
+File mode for the HTTP unix socket when `CHEETAH_SERVER_ADDR` uses the `unix://` prefix, for example `660` or `666`.
 
 ---
 
 ### SERVER_ADDR_TLS
 
-- Name: `WOODPECKER_SERVER_ADDR_TLS`
+- Name: `CHEETAH_SERVER_ADDR_TLS`
 - Default: `:443`
 
 Configures the HTTPS listener port when SSL is enabled.
@@ -610,65 +610,65 @@ Configures the HTTPS listener port when SSL is enabled.
 
 ### SERVER_CERT
 
-- Name: `WOODPECKER_SERVER_CERT`
+- Name: `CHEETAH_SERVER_CERT`
 - Default: none
 
 Path to an SSL certificate used by the server to accept HTTPS requests.
 
-Example: `WOODPECKER_SERVER_CERT=/path/to/cert.pem`
+Example: `CHEETAH_SERVER_CERT=/path/to/cert.pem`
 
 ---
 
 ### SERVER_KEY
 
-- Name: `WOODPECKER_SERVER_KEY`
+- Name: `CHEETAH_SERVER_KEY`
 - Default: none
 
 Path to an SSL certificate key used by the server to accept HTTPS requests.
 
-Example: `WOODPECKER_SERVER_KEY=/path/to/key.pem`
+Example: `CHEETAH_SERVER_KEY=/path/to/key.pem`
 
 ---
 
 ### CUSTOM_CSS_FILE
 
-- Name: `WOODPECKER_CUSTOM_CSS_FILE`
+- Name: `CHEETAH_CUSTOM_CSS_FILE`
 - Default: none
 
 File path for the server to serve a custom .CSS file, used for customizing the UI.
 Can be used for showing banner messages, logos, or environment-specific hints (a.k.a. white-labeling).
 The file must be UTF-8 encoded, to ensure all special characters are preserved.
 
-Example: `WOODPECKER_CUSTOM_CSS_FILE=/usr/local/www/woodpecker.css`
+Example: `CHEETAH_CUSTOM_CSS_FILE=/usr/local/www/cheetah.css`
 
 ---
 
 ### CUSTOM_JS_FILE
 
-- Name: `WOODPECKER_CUSTOM_JS_FILE`
+- Name: `CHEETAH_CUSTOM_JS_FILE`
 - Default: none
 
 File path for the server to serve a custom .JS file, used for customizing the UI.
 Can be used for showing banner messages, logos, or environment-specific hints (a.k.a. white-labeling).
 The file must be UTF-8 encoded, to ensure all special characters are preserved.
 
-Example: `WOODPECKER_CUSTOM_JS_FILE=/usr/local/www/woodpecker.js`
+Example: `CHEETAH_CUSTOM_JS_FILE=/usr/local/www/cheetah.js`
 
 ---
 
 ### GRPC_ADDR
 
-- Name: `WOODPECKER_GRPC_ADDR`
+- Name: `CHEETAH_GRPC_ADDR`
 - Default: `:9000`
 
 Configures the gRPC listener. Use `localhost:9000` or any IP address to bind it to a specific interface.
-If you want an unix socket use `unix://` prefix, for example `unix:///run/woodpecker-grcp.sock`.
+If you want an unix socket use `unix://` prefix, for example `unix:///run/cheetah-grcp.sock`.
 
 ---
 
 ### GRPC_SECRET
 
-- Name: `WOODPECKER_GRPC_SECRET`
+- Name: `CHEETAH_GRPC_SECRET`
 - Default: none
 
 Configures the secret used to sign JWTs for gRPC connections.
@@ -679,24 +679,24 @@ If this setting is empty, the server generates a secure temporary secret and log
 openssl rand -hex 32
 ```
 
-Store the generated value securely and provide it through `WOODPECKER_GRPC_SECRET` or `WOODPECKER_GRPC_SECRET_FILE`.
+Store the generated value securely and provide it through `CHEETAH_GRPC_SECRET` or `CHEETAH_GRPC_SECRET_FILE`.
 
-After this secret is rotated, connected agents reauthenticate when the server rejects their old token. Agents do not need to be restarted as long as `WOODPECKER_AGENT_SECRET` remains unchanged.
+After this secret is rotated, connected agents reauthenticate when the server rejects their old token. Agents do not need to be restarted as long as `CHEETAH_AGENT_SECRET` remains unchanged.
 
 ---
 
 ### GRPC_SECRET_FILE
 
-- Name: `WOODPECKER_GRPC_SECRET_FILE`
+- Name: `CHEETAH_GRPC_SECRET_FILE`
 - Default: none
 
-Read the value for `WOODPECKER_GRPC_SECRET` from the specified filepath. The file should be stored persistently and only be readable by the Woodpecker server.
+Read the value for `CHEETAH_GRPC_SECRET` from the specified filepath. The file should be stored persistently and only be readable by the Cheetah server.
 
 ---
 
 ### METRICS_SERVER_ADDR
 
-- Name: `WOODPECKER_METRICS_SERVER_ADDR`
+- Name: `CHEETAH_METRICS_SERVER_ADDR`
 - Default: none
 
 Configures an unprotected metrics endpoint. An empty value disables the metrics endpoint completely.
@@ -707,7 +707,7 @@ Example: `:9001`
 
 ### STEP_LEVEL_METRICS
 
-- Name: `WOODPECKER_STEP_LEVEL_METRICS`
+- Name: `CHEETAH_STEP_LEVEL_METRICS`
 - Default: `true`
 
 Enable step-level metrics, including failed step counters and step duration histograms.
@@ -716,14 +716,14 @@ Enable step-level metrics, including failed step counters and step duration hist
 
 ### ADMIN
 
-- Name: `WOODPECKER_ADMIN`
+- Name: `CHEETAH_ADMIN`
 - Default: none
 
 Comma-separated list of users who become server admins when they sign in.
 The list is read at server start.
 With [multiple forges](./12-forges/11-overview.md#known-limitations), a user with a listed login on any connected forge becomes admin.
 
-Example: `WOODPECKER_ADMIN=user1,user2`
+Example: `CHEETAH_ADMIN=user1,user2`
 
 :::warning
 The list only grants admin access, it never revokes it.
@@ -735,7 +735,7 @@ Otherwise they are admin again at their first sign in after the next server rest
 
 ### ORGS
 
-- Name: `WOODPECKER_ORGS`
+- Name: `CHEETAH_ORGS`
 - Default: none
 
 Comma-separated list of approved organizations. For GitLab forges this is the `full_path` [attribute](https://docs.gitlab.com/api/groups/).
@@ -749,10 +749,10 @@ If you connected more than one forge, you should therefore leave this setting em
 
 ### REPO_OWNERS
 
-- Name: `WOODPECKER_REPO_OWNERS`
+- Name: `CHEETAH_REPO_OWNERS`
 - Default: none
 
-Repositories by those owners will be allowed to be used in woodpecker.
+Repositories by those owners will be allowed to be used in cheetah.
 
 Example: `user1,user2`
 
@@ -760,7 +760,7 @@ Example: `user1,user2`
 
 ### OPEN
 
-- Name: `WOODPECKER_OPEN`
+- Name: `CHEETAH_OPEN`
 - Default: `false`
 
 Enable to allow user registration.
@@ -769,7 +769,7 @@ Enable to allow user registration.
 
 ### AUTHENTICATE_PUBLIC_REPOS
 
-- Name: `WOODPECKER_AUTHENTICATE_PUBLIC_REPOS`
+- Name: `CHEETAH_AUTHENTICATE_PUBLIC_REPOS`
 - Default: `false`
 
 Always use authentication to clone repositories even if they are public. Needed if the forge requires to always authenticate as used by many companies.
@@ -778,20 +778,20 @@ Always use authentication to clone repositories even if they are public. Needed 
 
 ### ASYNC_REPOSITORY_UPDATE
 
-- Name: `WOODPECKER_ASYNC_REPOSITORY_UPDATE`
+- Name: `CHEETAH_ASYNC_REPOSITORY_UPDATE`
 - Default: `false`
 
 Enable asynchronous fetching user permissions for repositories. Will drastically improve login speed for user login if the organisation has many git repositories.
 
-When disabled (default) users will have to wait for all repository access information before being redirected to the Woodpecker homepage. Choose this for strong consistency.
+When disabled (default) users will have to wait for all repository access information before being redirected to the Cheetah homepage. Choose this for strong consistency.
 
-When enabled users will immediately be redirected to the Woodpecker homepage, but might see outdated information if repository access changed or new repositories were added. Choose this for eventual consistency.
+When enabled users will immediately be redirected to the Cheetah homepage, but might see outdated information if repository access changed or new repositories were added. Choose this for eventual consistency.
 
 ---
 
 ### DEFAULT_ALLOW_PULL_REQUESTS
 
-- Name: `WOODPECKER_DEFAULT_ALLOW_PULL_REQUESTS`
+- Name: `CHEETAH_DEFAULT_ALLOW_PULL_REQUESTS`
 - Default: `true`
 
 The default setting for allowing pull requests on a repo.
@@ -800,7 +800,7 @@ The default setting for allowing pull requests on a repo.
 
 ### DEFAULT_APPROVAL_MODE
 
-- Name: `WOODPECKER_DEFAULT_APPROVAL_MODE`
+- Name: `CHEETAH_DEFAULT_APPROVAL_MODE`
 - Default: `forks`
 
 The default setting for the approval mode on a repo. Possible values: `none`, `forks`, `pull_requests` or `all_events`.
@@ -811,7 +811,7 @@ Also see [security boundaries](../../20-usage/17-security-boundaries.md#approval
 
 ### DEFAULT_CANCEL_PREVIOUS_PIPELINE_EVENTS
 
-- Name: `WOODPECKER_DEFAULT_CANCEL_PREVIOUS_PIPELINE_EVENTS`
+- Name: `CHEETAH_DEFAULT_CANCEL_PREVIOUS_PIPELINE_EVENTS`
 - Default: `pull_request, push`
 
 List of event names that will be canceled when a new pipeline for the same context (tag, branch) is created.
@@ -820,7 +820,7 @@ List of event names that will be canceled when a new pipeline for the same conte
 
 ### DEFAULT_CLONE_PLUGIN
 
-- Name: `WOODPECKER_DEFAULT_CLONE_PLUGIN`
+- Name: `CHEETAH_DEFAULT_CLONE_PLUGIN`
 - Default: `docker.io/woodpeckerci/plugin-git`
 
 The default docker image to be used when cloning the repo.
@@ -829,7 +829,7 @@ It is also added to the trusted clone plugin list.
 
 ### DEFAULT_WORKFLOW_LABELS
 
-- Name: `WOODPECKER_DEFAULT_WORKFLOW_LABELS`
+- Name: `CHEETAH_DEFAULT_WORKFLOW_LABELS`
 - Default: none
 
 You can specify default label/platform conditions that will be used for agent selection for workflows that does not have labels conditions set.
@@ -838,14 +838,14 @@ Example: `platform=linux/amd64,backend=docker`
 
 ### DEFAULT_PIPELINE_TIMEOUT
 
-- Name: `WOODPECKER_DEFAULT_PIPELINE_TIMEOUT`
+- Name: `CHEETAH_DEFAULT_PIPELINE_TIMEOUT`
 - Default: 60
 
 The default time for a repo in minutes before a pipeline gets killed
 
 ### MAX_PIPELINE_TIMEOUT
 
-- Name: `WOODPECKER_MAX_PIPELINE_TIMEOUT`
+- Name: `CHEETAH_MAX_PIPELINE_TIMEOUT`
 - Default: 120
 
 The maximum time in minutes you can set in the repo settings before a pipeline gets killed
@@ -854,7 +854,7 @@ The maximum time in minutes you can set in the repo settings before a pipeline g
 
 ### MAX_PIPELINE_LOG_LINE_COUNT
 
-- Name: `WOODPECKER_MAX_PIPELINE_LOG_LINE_COUNT`
+- Name: `CHEETAH_MAX_PIPELINE_LOG_LINE_COUNT`
 - Default: `5000`
 
 Maximum number of lines to show in a pipeline log.
@@ -863,7 +863,7 @@ Maximum number of lines to show in a pipeline log.
 
 ### WEBHOOK_SYNC_TIMEOUT
 
-- Name: `WOODPECKER_WEBHOOK_SYNC_TIMEOUT`
+- Name: `CHEETAH_WEBHOOK_SYNC_TIMEOUT`
 - Default: `5s`
 
 Maximum time to wait for the pipeline creation triggered by an incoming webhook. After that, the server responds with `202 Accepted` and finishes it in the background. `0` disables the fallback and always responds synchronously.
@@ -872,17 +872,17 @@ Maximum time to wait for the pipeline creation triggered by an incoming webhook.
 
 ### SESSION_EXPIRES
 
-- Name: `WOODPECKER_SESSION_EXPIRES`
+- Name: `CHEETAH_SESSION_EXPIRES`
 - Default: `72h`
 
 Configures the session expiration time.
-Context: when someone does log into Woodpecker, a temporary session token is created.
+Context: when someone does log into Cheetah, a temporary session token is created.
 As long as the session is valid (until it expires or log-out),
-a user can log into Woodpecker, without re-authentication.
+a user can log into Cheetah, without re-authentication.
 
 ### PLUGINS_PRIVILEGED
 
-- Name: `WOODPECKER_PLUGINS_PRIVILEGED`
+- Name: `CHEETAH_PLUGINS_PRIVILEGED`
 - Default: none
 
 Docker images to run in privileged mode. Only change if you are sure what you do!
@@ -893,7 +893,7 @@ Also see [security boundaries](../../20-usage/17-security-boundaries.md#plugins)
 
 ### PLUGINS_TRUSTED_CLONE
 
-- Name: `WOODPECKER_PLUGINS_TRUSTED_CLONE`
+- Name: `CHEETAH_PLUGINS_TRUSTED_CLONE`
 - Default: `docker.io/woodpeckerci/plugin-git,docker.io/woodpeckerci/plugin-git,quay.io/woodpeckerci/plugin-git`
 
 Plugins which are trusted to handle the Git credential info in clone steps.
@@ -907,51 +907,51 @@ Also see [security boundaries](../../20-usage/17-security-boundaries.md#git-cred
 
 ### `VOLUME`
 
-- Name: `WOODPECKER_VOLUME`
+- Name: `CHEETAH_VOLUME`
 - Default: none
 
 Comma-separated list of Docker volumes that are mounted into every pipeline step.
 
-Example: `WOODPECKER_VOLUME=/path/on/host:/path/in/container:rw`| -->
+Example: `CHEETAH_VOLUME=/path/on/host:/path/in/container:rw`| -->
 
 ---
 
 ### DOCKER_CONFIG
 
-- Name: `WOODPECKER_DOCKER_CONFIG`
+- Name: `CHEETAH_DOCKER_CONFIG`
 - Default: none
 
 Configures a specific private registry config for all pipelines.
 
-Example: `WOODPECKER_DOCKER_CONFIG=/home/user/.docker/config.json`
+Example: `CHEETAH_DOCKER_CONFIG=/home/user/.docker/config.json`
 
 ---
 
 ### ENVIRONMENT
 
-- Name: `WOODPECKER_ENVIRONMENT`
+- Name: `CHEETAH_ENVIRONMENT`
 - Default: none
 
-If you want specific environment variables to be available in all of your pipelines use the `WOODPECKER_ENVIRONMENT` setting on the Woodpecker server. Note that these can't overwrite any existing, built-in variables.
+If you want specific environment variables to be available in all of your pipelines use the `CHEETAH_ENVIRONMENT` setting on the Cheetah server. Note that these can't overwrite any existing, built-in variables.
 
-Example: `WOODPECKER_ENVIRONMENT=first_var:value1,second_var:value2`
+Example: `CHEETAH_ENVIRONMENT=first_var:value1,second_var:value2`
 
 <!-- ---
 
 ### NETWORK
 
-- Name: `WOODPECKER_NETWORK`
+- Name: `CHEETAH_NETWORK`
 - Default: none
 
 Comma-separated list of Docker networks that are attached to every pipeline step.
 
-Example: `WOODPECKER_NETWORK=network1,network2` -->
+Example: `CHEETAH_NETWORK=network1,network2` -->
 
 ---
 
 ### AGENT_SECRET
 
-- Name: `WOODPECKER_AGENT_SECRET`
+- Name: `CHEETAH_AGENT_SECRET`
 - Default: none
 
 A shared secret used by server and agents to authenticate communication. A secret can be generated by `openssl rand -hex 32`.
@@ -960,16 +960,16 @@ A shared secret used by server and agents to authenticate communication. A secre
 
 ### AGENT_SECRET_FILE
 
-- Name: `WOODPECKER_AGENT_SECRET_FILE`
+- Name: `CHEETAH_AGENT_SECRET_FILE`
 - Default: none
 
-Read the value for `WOODPECKER_AGENT_SECRET` from the specified filepath
+Read the value for `CHEETAH_AGENT_SECRET` from the specified filepath
 
 ---
 
 ### DISABLE_USER_AGENT_REGISTRATION
 
-- Name: `WOODPECKER_DISABLE_USER_AGENT_REGISTRATION`
+- Name: `CHEETAH_DISABLE_USER_AGENT_REGISTRATION`
 - Default: false
 
 By default, users can create new agents for their repos they have admin access to.
@@ -986,18 +986,18 @@ Also see [security boundaries](../../20-usage/17-security-boundaries.md#agents-a
 
 ### KEEPALIVE_MIN_TIME
 
-- Name: `WOODPECKER_KEEPALIVE_MIN_TIME`
+- Name: `CHEETAH_KEEPALIVE_MIN_TIME`
 - Default: none
 
 Server-side enforcement policy on the minimum amount of time a client should wait before sending a keepalive ping.
 
-Example: `WOODPECKER_KEEPALIVE_MIN_TIME=10s`
+Example: `CHEETAH_KEEPALIVE_MIN_TIME=10s`
 
 ---
 
 ### DATABASE_DRIVER
 
-- Name: `WOODPECKER_DATABASE_DRIVER`
+- Name: `CHEETAH_DATABASE_DRIVER`
 - Default: `sqlite3`
 
 The database driver name. Possible values are `sqlite3`, `mysql` or `postgres`.
@@ -1006,8 +1006,8 @@ The database driver name. Possible values are `sqlite3`, `mysql` or `postgres`.
 
 ### DATABASE_DATASOURCE
 
-- Name: `WOODPECKER_DATABASE_DATASOURCE`
-- Default: `woodpecker.sqlite` if not running inside a container, `/var/lib/woodpecker/woodpecker.sqlite` if running inside a container
+- Name: `CHEETAH_DATABASE_DATASOURCE`
+- Default: `cheetah.sqlite` if not running inside a container, `/var/lib/cheetah/cheetah.sqlite` if running inside a container
 
 The database connection string. The default value is the path of the embedded SQLite database file.
 
@@ -1016,27 +1016,27 @@ Example:
 ```bash
 # MySQL
 # https://github.com/go-sql-driver/mysql#dsn-data-source-name
-WOODPECKER_DATABASE_DATASOURCE=root:password@tcp(1.2.3.4:3306)/woodpecker?parseTime=true
+CHEETAH_DATABASE_DATASOURCE=root:password@tcp(1.2.3.4:3306)/cheetah?parseTime=true
 
 # PostgreSQL
 # https://www.postgresql.org/docs/current/static/libpq-connect.html#LIBPQ-CONNSTRING
-WOODPECKER_DATABASE_DATASOURCE=postgres://root:password@1.2.3.4:5432/woodpecker?sslmode=disable
+CHEETAH_DATABASE_DATASOURCE=postgres://root:password@1.2.3.4:5432/cheetah?sslmode=disable
 ```
 
 ---
 
 ### DATABASE_DATASOURCE_FILE
 
-- Name: `WOODPECKER_DATABASE_DATASOURCE_FILE`
+- Name: `CHEETAH_DATABASE_DATASOURCE_FILE`
 - Default: none
 
-Read the value for `WOODPECKER_DATABASE_DATASOURCE` from the specified filepath
+Read the value for `CHEETAH_DATABASE_DATASOURCE` from the specified filepath
 
 ---
 
 ### PROMETHEUS_AUTH_TOKEN
 
-- Name: `WOODPECKER_PROMETHEUS_AUTH_TOKEN`
+- Name: `CHEETAH_PROMETHEUS_AUTH_TOKEN`
 - Default: none
 
 Token to secure the Prometheus metrics endpoint.
@@ -1046,31 +1046,31 @@ Must be set to enable the endpoint.
 
 ### PROMETHEUS_AUTH_TOKEN_FILE
 
-- Name: `WOODPECKER_PROMETHEUS_AUTH_TOKEN_FILE`
+- Name: `CHEETAH_PROMETHEUS_AUTH_TOKEN_FILE`
 - Default: none
 
-Read the value for `WOODPECKER_PROMETHEUS_AUTH_TOKEN` from the specified filepath
+Read the value for `CHEETAH_PROMETHEUS_AUTH_TOKEN` from the specified filepath
 
 ---
 
 ### STATUS_CONTEXT
 
-- Name: `WOODPECKER_STATUS_CONTEXT`
-- Default: `ci/woodpecker`
+- Name: `CHEETAH_STATUS_CONTEXT`
+- Default: `ci/cheetah`
 
-Context prefix Woodpecker will use to publish status messages to SCM. You probably will only need to change it if you run multiple Woodpecker instances for a single repository.
+Context prefix Cheetah will use to publish status messages to SCM. You probably will only need to change it if you run multiple Cheetah instances for a single repository.
 
 ---
 
 ### STATUS_CONTEXT_FORMAT
 
-- Name: `WOODPECKER_STATUS_CONTEXT_FORMAT`
+- Name: `CHEETAH_STATUS_CONTEXT_FORMAT`
 - Default: `{{ .context }}/{{ .event }}/{{ .workflow }}{{if not (eq .axis_id 0)}}/{{.axis_id}}{{end}}`
 
 Template for the status messages published to forges, uses [Go templates](https://pkg.go.dev/text/template) as template language.
 Supported variables:
 
-- `context`: Woodpecker's context (see `WOODPECKER_STATUS_CONTEXT`)
+- `context`: Cheetah's context (see `CHEETAH_STATUS_CONTEXT`)
 - `event`: the event which started the pipeline
 - `workflow`: the workflow's name
 - `owner`: the repo's owner
@@ -1080,7 +1080,7 @@ Supported variables:
 
 ### CONFIG_EXTENSION_ENDPOINT
 
-- Name: `WOODPECKER_CONFIG_EXTENSION_ENDPOINT`
+- Name: `CHEETAH_CONFIG_EXTENSION_ENDPOINT`
 - Default: none
 
 Specify a configuration extension endpoint, see [Configuration Extension](../../20-usage/72-extensions/40-configuration-extension.md)
@@ -1089,8 +1089,8 @@ Specify a configuration extension endpoint, see [Configuration Extension](../../
 
 ### DEFAULT_PIPELINE_CONFIGS
 
-- Name: `WOODPECKER_DEFAULT_PIPELINE_CONFIGS`
-- Default: `.woodpecker/`, `.woodpecker.yaml`, `.woodpecker.yml`
+- Name: `CHEETAH_DEFAULT_PIPELINE_CONFIGS`
+- Default: `.cheetah/`, `.cheetah.yaml`, `.cheetah.yml`
 
 Specify the default pipeline config paths.
 
@@ -1098,7 +1098,7 @@ Specify the default pipeline config paths.
 
 ### DEFAULT_PIPELINE_CONFIG_EXTENSIONS
 
-- Name: `WOODPECKER_DEFAULT_PIPELINE_CONFIG_EXTENSIONS`
+- Name: `CHEETAH_DEFAULT_PIPELINE_CONFIG_EXTENSIONS`
 - Default: `.yaml`, `.yml`
 
 Specify the default pipeline config extensions when scanning a pipeline config directory.
@@ -1107,7 +1107,7 @@ Specify the default pipeline config extensions when scanning a pipeline config d
 
 ### CONFIG_EXTENSION_EXCLUSIVE
 
-- Name: `WOODPECKER_CONFIG_EXTENSION_EXCLUSIVE`
+- Name: `CHEETAH_CONFIG_EXTENSION_EXCLUSIVE`
 - Default: false
 
 Whether the forge request should be skipped for the global configuration endpoint.
@@ -1120,7 +1120,7 @@ If you enable this, all repos will exclusively use the global config service end
 
 ### CONFIG_EXTENSION_NETRC
 
-- Name: `WOODPECKER_CONFIG_EXTENSION_NETRC`
+- Name: `CHEETAH_CONFIG_EXTENSION_NETRC`
 - Default: false
 
 Send `netrc` to the config extension endpoint.
@@ -1133,7 +1133,7 @@ The `netrc` data is pretty powerful as it contains credentials to access the rep
 
 ### SECRET_EXTENSION_ENDPOINT
 
-- Name: `WOODPECKER_SECRET_EXTENSION_ENDPOINT`
+- Name: `CHEETAH_SECRET_EXTENSION_ENDPOINT`
 - Default: none
 
 Specify a secret extension endpoint, see [Secret Extension](../../20-usage/72-extensions/55-secret-extension.md)
@@ -1142,7 +1142,7 @@ Specify a secret extension endpoint, see [Secret Extension](../../20-usage/72-ex
 
 ### SECRET_EXTENSION_NETRC
 
-- Name: `WOODPECKER_SECRET_EXTENSION_NETRC`
+- Name: `CHEETAH_SECRET_EXTENSION_NETRC`
 - Default: false
 
 Send `netrc` to the secret extension endpoint.
@@ -1155,7 +1155,7 @@ The `netrc` data is pretty powerful as it contains credentials to access the rep
 
 ### REGISTRY_EXTENSION_ENDPOINT
 
-- Name: `WOODPECKER_REGISTRY_EXTENSION_ENDPOINT`
+- Name: `CHEETAH_REGISTRY_EXTENSION_ENDPOINT`
 - Default: none
 
 Specify a registry extension endpoint, see [Registry Extension](../../20-usage/72-extensions/50-registry-extension.md)
@@ -1164,7 +1164,7 @@ Specify a registry extension endpoint, see [Registry Extension](../../20-usage/7
 
 ### REGISTRY_EXTENSION_NETRC
 
-- Name: `WOODPECKER_REGISTRY_EXTENSION_NETRC`
+- Name: `CHEETAH_REGISTRY_EXTENSION_NETRC`
 - Default: false
 
 Send `netrc` to the registry extension endpoint.
@@ -1177,7 +1177,7 @@ The `netrc` data is pretty powerful as it contains credentials to access the rep
 
 ### EXTENSIONS_ALLOWED_HOSTS
 
-- Name: `WOODPECKER_EXTENSIONS_ALLOWED_HOSTS`
+- Name: `CHEETAH_EXTENSIONS_ALLOWED_HOSTS`
 - Default: `external`
 
 Comma-separated list of hosts that are allowed to be contacted by extensions. Possible values are `loopback`, `private`, `external`, `*` or CIDR list.
@@ -1188,25 +1188,25 @@ Also see [security boundaries](../../20-usage/17-security-boundaries.md#extensio
 
 ### FORGE_TIMEOUT
 
-- Name: `WOODPECKER_FORGE_TIMEOUT`
+- Name: `CHEETAH_FORGE_TIMEOUT`
 - Default: 30s
 
-Specify timeout when fetching the Woodpecker configuration from forge. See <https://pkg.go.dev/time#ParseDuration> for syntax reference.
+Specify timeout when fetching the Cheetah configuration from forge. See <https://pkg.go.dev/time#ParseDuration> for syntax reference.
 
 ---
 
 ### FORGE_RETRY
 
-- Name: `WOODPECKER_FORGE_RETRY`
+- Name: `CHEETAH_FORGE_RETRY`
 - Default: 3
 
-Specify how many retries of fetching the Woodpecker configuration from a forge are done before we fail.
+Specify how many retries of fetching the Cheetah configuration from a forge are done before we fail.
 
 ---
 
 ### ENABLE_SWAGGER
 
-- Name: `WOODPECKER_ENABLE_SWAGGER`
+- Name: `CHEETAH_ENABLE_SWAGGER`
 - Default: true
 
 Enable the Swagger UI for API documentation.
@@ -1215,7 +1215,7 @@ Enable the Swagger UI for API documentation.
 
 ### DISABLE_VERSION_CHECK
 
-- Name: `WOODPECKER_DISABLE_VERSION_CHECK`
+- Name: `CHEETAH_DISABLE_VERSION_CHECK`
 - Default: false
 
 Disable version check in admin web UI.
@@ -1224,7 +1224,7 @@ Disable version check in admin web UI.
 
 ### LOG_STORE
 
-- Name: `WOODPECKER_LOG_STORE`
+- Name: `CHEETAH_LOG_STORE`
 - Default: `database`
 
 Where to store logs. Possible values:
@@ -1237,10 +1237,10 @@ Where to store logs. Possible values:
 
 ### LOG_STORE_FILE_PATH
 
-- Name: `WOODPECKER_LOG_STORE_FILE_PATH`
+- Name: `CHEETAH_LOG_STORE_FILE_PATH`
 - Default: none
 
-If [`WOODPECKER_LOG_STORE`](#log_store) is:
+If [`CHEETAH_LOG_STORE`](#log_store) is:
 
 - `file`: Directory to store logs in
 - `addon`: The path to the addon executable
@@ -1249,20 +1249,20 @@ If [`WOODPECKER_LOG_STORE`](#log_store) is:
 
 ### EXPERT_WEBHOOK_HOST
 
-- Name: `WOODPECKER_EXPERT_WEBHOOK_HOST`
+- Name: `CHEETAH_EXPERT_WEBHOOK_HOST`
 - Default: none
 
 :::warning
 This option is not required in most cases and should only be used if you know what you're doing.
 :::
 
-Fully qualified Woodpecker server URL, called by the webhooks of the forge. Format: `<scheme>://<host>[/<prefix path>]`.
+Fully qualified Cheetah server URL, called by the webhooks of the forge. Format: `<scheme>://<host>[/<prefix path>]`.
 
 ---
 
 ### EXPERT_FORGE_OAUTH_HOST
 
-- Name: `WOODPECKER_EXPERT_FORGE_OAUTH_HOST`
+- Name: `CHEETAH_EXPERT_FORGE_OAUTH_HOST`
 - Default: none
 
 :::warning
@@ -1275,11 +1275,11 @@ Fully qualified public forge URL, used if forge url is not a public URL. Format:
 
 ### FORCE_IGNORE_SERVICE_FAILURE
 
-- Name: `WOODPECKER_FORCE_IGNORE_SERVICE_FAILURE`
+- Name: `CHEETAH_FORCE_IGNORE_SERVICE_FAILURE`
 - Default: true
 
 :::warning
-Since v3.14.0, Woodpecker can report the status of services and detached steps.
+Since v3.14.0, Cheetah can report the status of services and detached steps.
 Because these can now fail, until v4.0.0 is released, service failures are ignored by default to preserve backward compatibility.
 We encourage you to disable this option and update your pipeline configuration.
 :::

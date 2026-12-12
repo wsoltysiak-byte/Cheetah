@@ -22,9 +22,9 @@ import (
 	"github.com/rs/zerolog/log"
 	"github.com/urfave/cli/v3"
 
-	"go.woodpecker-ci.org/woodpecker/v3/cli/common"
-	"go.woodpecker-ci.org/woodpecker/v3/cli/internal/config"
-	"go.woodpecker-ci.org/woodpecker/v3/cli/output"
+	"github.com/wsoltysiak-byte/cheetah/v3/cli/common"
+	"github.com/wsoltysiak-byte/cheetah/v3/cli/internal/config"
+	"github.com/wsoltysiak-byte/cheetah/v3/cli/output"
 )
 
 // Command exports the context command set.
@@ -78,7 +78,7 @@ func listContexts(_ context.Context, c *cli.Command) error {
 	}
 
 	if len(contexts.Contexts) == 0 {
-		fmt.Println("No contexts found. Run 'woodpecker-cli setup' to create one.")
+		fmt.Println("No contexts found. Run 'cheetah-cli setup' to create one.")
 		return nil
 	}
 

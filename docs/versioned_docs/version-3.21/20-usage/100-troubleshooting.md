@@ -4,10 +4,10 @@
 
 (And what to do with an error message like `fatal: could not read Username for 'https://<url>': No such device or address`)
 
-This error can have multiple causes. If you use internal repositories you might have to enable `WOODPECKER_AUTHENTICATE_PUBLIC_REPOS`:
+This error can have multiple causes. If you use internal repositories you might have to enable `CHEETAH_AUTHENTICATE_PUBLIC_REPOS`:
 
 ```ini
-WOODPECKER_AUTHENTICATE_PUBLIC_REPOS=true
+CHEETAH_AUTHENTICATE_PUBLIC_REPOS=true
 ```
 
 If that does not work, try to make sure the container can reach your git server. In order to do that disable git checkout and make the container "hang":
@@ -38,7 +38,7 @@ git fetch --no-tags origin +refs/heads/branch:
 
 ## SELinux Issues
 
-When running Woodpecker on systems with SELinux enabled (such as RHEL, CentOS, Fedora, or other Enterprise Linux distributions), SELinux may prevent the agent from accessing the Docker socket.
+When running Cheetah on systems with SELinux enabled (such as RHEL, CentOS, Fedora, or other Enterprise Linux distributions), SELinux may prevent the agent from accessing the Docker socket.
 
 ### Symptoms
 
@@ -69,16 +69,16 @@ SELINUX=permissive
 
 #### Option 2: Configure SELinux Policy (Recommended)
 
-Create a custom SELinux policy to allow Woodpecker agent to access Docker:
+Create a custom SELinux policy to allow Cheetah agent to access Docker:
 
 ```bash
 # Generate the policy module
-ausearch -c 'docker' -avc | audit2allow -R -o woodpecker-docker.te
+ausearch -c 'docker' -avc | audit2allow -R -o cheetah-docker.te
 # Build the policy module
-checkmodule -M -m -o woodpecker-docker.mod woodpecker-docker.te
-semodule_package -o woodpecker-docker.pp -m woodpecker-docker.mod
+checkmodule -M -m -o cheetah-docker.mod cheetah-docker.te
+semodule_package -o cheetah-docker.pp -m cheetah-docker.mod
 # Load the policy module
-semodule -i woodpecker-docker.pp
+semodule -i cheetah-docker.pp
 ```
 
 #### Option 3: Use Docker Volume with SELinux Options

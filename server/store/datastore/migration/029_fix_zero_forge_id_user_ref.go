@@ -30,7 +30,7 @@ import (
 // with the same forge_id=0 and could have been added after that earlier orgs
 // migration already ran.
 //
-// See https://github.com/woodpecker-ci/woodpecker/issues/6769.
+// See https://github.com/wsoltysiak-byte/Cheetah/issues/6769.
 var replaceZeroForgeIDsInUsers = xormigrate.Migration{
 	ID: "replace-zero-forge-ids-in-users",
 	MigrateSession: func(sess *xorm.Session) (err error) {

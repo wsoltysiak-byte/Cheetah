@@ -25,8 +25,8 @@ import (
 
 	"github.com/moby/moby/api/types/container"
 
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/common"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/common"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
 
 // Valid container volumes must have at least two components, source and destination.

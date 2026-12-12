@@ -22,19 +22,19 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
-	backend_types "go.woodpecker-ci.org/woodpecker/v3/pipeline/backend/types" //nolint:depguard // needed to construct builder.Item.Config in tests; will be resolved when backend-specific fields move to BackendOptions (see enrichPipelineItemSteps TODO)
-	pipeline_errors "go.woodpecker-ci.org/woodpecker/v3/pipeline/errors"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/builder"
-	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/metadata"
-	"go.woodpecker-ci.org/woodpecker/v3/server"
-	forge_mocks "go.woodpecker-ci.org/woodpecker/v3/server/forge/mocks"
-	forge_types "go.woodpecker-ci.org/woodpecker/v3/server/forge/types"
-	"go.woodpecker-ci.org/woodpecker/v3/server/model"
-	manager_mocks "go.woodpecker-ci.org/woodpecker/v3/server/services/mocks"
-	registry_service_mocks "go.woodpecker-ci.org/woodpecker/v3/server/services/registry/mocks"
-	secret_service_mocks "go.woodpecker-ci.org/woodpecker/v3/server/services/secret/mocks"
-	store_mocks "go.woodpecker-ci.org/woodpecker/v3/server/store/mocks"
-	"go.woodpecker-ci.org/woodpecker/v3/shared/constant"
+	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types" //nolint:depguard // needed to construct builder.Item.Config in tests; will be resolved when backend-specific fields move to BackendOptions (see enrichPipelineItemSteps TODO)
+	pipeline_errors "github.com/wsoltysiak-byte/cheetah/v3/pipeline/errors"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/builder"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"
+	"github.com/wsoltysiak-byte/cheetah/v3/server"
+	forge_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/forge/mocks"
+	forge_types "github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	manager_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/services/mocks"
+	registry_service_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/services/registry/mocks"
+	secret_service_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/services/secret/mocks"
+	store_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/store/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/constant"
 )
 
 func TestSetPipelineStepsOnPipeline(t *testing.T) {
@@ -135,7 +135,7 @@ func TestCreatePipelineItemsKeepsPipelineOnSaveError(t *testing.T) {
 	pipeline := &model.Pipeline{ID: 1, Event: model.EventPush}
 	repo := &model.Repo{ID: 1}
 	yamls := []*forge_types.FileMeta{{
-		Name: "woodpecker.yml",
+		Name: "cheetah.yml",
 		Data: []byte("steps:\n  - name: test\n    image: alpine\n"),
 	}}
 
@@ -185,7 +185,7 @@ func TestParsePipeline(t *testing.T) {
 
 	yamls := []*forge_types.FileMeta{
 		{
-			Name: "woodpecker.yml",
+			Name: "cheetah.yml",
 			Data: []byte(`
 when:
   - event: push
@@ -254,12 +254,12 @@ func TestParsePipelineVariablesSkipPluginAndCloneSteps(t *testing.T) {
 	pipeline := &model.Pipeline{
 		ID:                  1,
 		Event:               model.EventPush,
-		AdditionalVariables: map[string]string{"PLUGIN_HOME": "/woodpecker/src"},
+		AdditionalVariables: map[string]string{"PLUGIN_HOME": "/cheetah/src"},
 	}
 	repo := &model.Repo{ID: 1}
 
 	yamls := []*forge_types.FileMeta{{
-		Name: "woodpecker.yml",
+		Name: "cheetah.yml",
 		Data: []byte(`
 when:
   - event: push
@@ -311,7 +311,7 @@ steps:
 	require.Contains(t, steps, "build")
 	require.Contains(t, steps, "publish")
 
-	assert.Equal(t, "/woodpecker/src", steps["build"].Environment["PLUGIN_HOME"])
+	assert.Equal(t, "/cheetah/src", steps["build"].Environment["PLUGIN_HOME"])
 	assert.NotContains(t, steps["clone"].Environment, "PLUGIN_HOME")
 	assert.NotContains(t, steps["publish"].Environment, "PLUGIN_HOME")
 }
@@ -341,7 +341,7 @@ func TestParsePipelineRecoversPanic(t *testing.T) {
 	mockManager.On("EnvironmentService").Return(nil, nil)
 
 	yamls := []*forge_types.FileMeta{{
-		Name: "woodpecker.yml",
+		Name: "cheetah.yml",
 		Data: []byte("steps:\n  - name: test\n    image: alpine\n"),
 	}}
 
@@ -353,5 +353,5 @@ func TestParsePipelineRecoversPanic(t *testing.T) {
 	assert.Nil(t, items)
 	assert.True(t, pipeline_errors.HasBlockingErrors(err))
 	assert.ErrorContains(t, err, "injected test panic")
-	assert.ErrorContains(t, err, "please report it at https://github.com/woodpecker-ci/woodpecker/issues")
+	assert.ErrorContains(t, err, "please report it at https://github.com/wsoltysiak-byte/Cheetah/issues")
 }

@@ -32,7 +32,7 @@ skopeo generate-sigstore-key --output-prefix myKey
 
 This command will generate a `myKey.private` and a `myKey.pub` keyfile.
 
-Store the `myKey.private` as secret in Woodpecker. In the example below, the secret is called `sigstore_private_key`
+Store the `myKey.private` as secret in Cheetah. In the example below, the secret is called `sigstore_private_key`
 
 ### Configure hosts pulling the resulting image
 
@@ -49,7 +49,7 @@ This target yields a Go binary with the filename `app` that will be placed in th
 ├── main.go
 ├── go.mod
 ├── go.sum
-├── .woodpecker.yml
+├── .cheetah.yml
 └── Makefile
 ```
 
@@ -63,7 +63,7 @@ COPY app /app
 CMD ["/app"]
 ```
 
-### Woodpecker workflow
+### Cheetah workflow
 
 ```yaml
 steps:
@@ -77,7 +77,7 @@ steps:
     image: quay.io/podman/stable:latest
     # Caution: This image is built daily. It might fill up your image store quickly.
     pull: true
-    # Fill in the trusted checkbox in Woodpecker's settings as well
+    # Fill in the trusted checkbox in Cheetah's settings as well
     privileged: true
     commands:
       # Configure podman to use sigstore attachments for both, the registry you pull from and the registry you push to.
