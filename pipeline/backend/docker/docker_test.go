@@ -108,6 +108,7 @@ type fakeDaemon struct {
 	mu          sync.Mutex
 	userAgents  []string
 	clientCerts []string
+	osType      string
 }
 
 func (d *fakeDaemon) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -120,8 +121,12 @@ func (d *fakeDaemon) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Api-Version", "1.51")
 	if strings.HasSuffix(r.URL.Path, "/info") {
+		osType := d.osType
+		if osType == "" {
+			osType = "linux"
+		}
 		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"OSType":"linux","Architecture":"x86_64"}`))
+		_, _ = w.Write([]byte(`{"OSType":"` + osType + `","Architecture":"x86_64"}`))
 		return
 	}
 	_, _ = w.Write([]byte("OK"))
@@ -164,7 +169,7 @@ func load(t *testing.T, args ...string) (*backend_types.BackendInfo, error) {
 
 	var info *backend_types.BackendInfo
 	cmd := &cli.Command{
-		Flags: Flags,
+		Flags: freshFlags(Flags),
 		Action: func(ctx context.Context, c *cli.Command) error {
 			var err error
 			info, err = New().Load(context.WithValue(ctx, backend_types.CliCommand, c))

@@ -161,6 +161,9 @@ func (e *docker) Load(ctx context.Context) (*backend_types.BackendInfo, error) {
 	if err != nil {
 		return nil, err
 	}
+	if e.config.cache != nil && e.info.OSType != "linux" {
+		return nil, fmt.Errorf("build cache mounts require a Linux Docker daemon (got %q)", e.info.OSType)
+	}
 
 	return &backend_types.BackendInfo{
 		Platform: e.info.OSType + "/" + normalizeArchType(e.info.Architecture),
@@ -303,8 +306,27 @@ func (e *docker) StartStep(ctx context.Context, step *backend_types.Step, taskUU
 		}
 	}
 
-	// add default volumes to the host configuration
-	hostConfig.Binds = utils.DeduplicateStrings(append(hostConfig.Binds, e.config.volumes...))
+	// Add default volumes without appending into the step's volume backing array.
+	binds := hostConfig.Binds
+	hostConfig.Binds = utils.DeduplicateStrings(append(binds[:len(binds):len(binds)], e.config.volumes...))
+
+	if e.config.cache != nil {
+		mounts, err := e.config.cache.Acquire(taskUUID, step, normalizeArchType(e.info.Architecture))
+		if err != nil {
+			return fmt.Errorf("acquire build cache for step %q: %w", step.Name, err)
+		}
+		if len(mounts) != 0 {
+			hostConfig.Mounts = make([]mount.Mount, len(mounts))
+			for i, m := range mounts {
+				hostConfig.Mounts[i] = mount.Mount{
+					Type:     mount.TypeBind,
+					Source:   m.Source,
+					Target:   m.Target,
+					ReadOnly: m.ReadOnly,
+				}
+			}
+		}
+	}
 
 	_, err = e.client.ContainerCreate(ctx, client.ContainerCreateOptions{
 		Config:     config,
@@ -492,6 +514,10 @@ func (e *docker) TailStep(ctx context.Context, step *backend_types.Step, taskUUI
 }
 
 func (e *docker) DestroyStep(ctx context.Context, step *backend_types.Step, taskUUID string) error {
+	return e.destroyStep(ctx, step, taskUUID, false)
+}
+
+func (e *docker) destroyStep(ctx context.Context, step *backend_types.Step, taskUUID string, confirmRemoval bool) error {
 	log.Trace().Str("taskUUID", taskUUID).Msgf("stop step %s", step.Name)
 
 	containerName := toContainerName(step)
@@ -522,7 +548,7 @@ func (e *docker) DestroyStep(ctx context.Context, step *backend_types.Step, task
 	}
 
 	// now we clean up files left
-	if _, err := e.client.ContainerRemove(ctx, containerName, removeOpts); err != nil && !isErrContainerNotFoundOrNotRunning(err) {
+	if _, err := e.client.ContainerRemove(ctx, containerName, removeOpts); !isContainerRemoved(err, confirmRemoval) {
 		return fmt.Errorf("could not remove container '%s': %w", step.Name, err)
 	}
 
@@ -532,23 +558,27 @@ func (e *docker) DestroyStep(ctx context.Context, step *backend_types.Step, task
 func (e *docker) DestroyWorkflow(ctx context.Context, conf *backend_types.Config, taskUUID string) error {
 	log.Trace().Str("taskUUID", taskUUID).Msgf("delete workflow environment")
 
+	hasCacheLease := e.config.cache.HasLease(taskUUID)
 	errWG := errgroup.Group{}
 
 	for _, stage := range conf.Stages {
 		for _, step := range stage.Steps {
 			errWG.Go(func() error {
-				return e.DestroyStep(ctx, step, taskUUID)
+				return e.destroyStep(ctx, step, taskUUID, hasCacheLease)
 			})
 		}
 	}
 
+	containersRemoved := true
 	if err := errWG.Wait(); err != nil {
-		log.Error().Err(err).Msgf("could not destroy all containers")
+		containersRemoved = false
+		log.Error().Err(err).Str("taskUUID", taskUUID).Msg("could not destroy all containers")
 	}
 
 	if e.config.workspaceTmpfs {
 		name := workspaceHolderName(conf.Volume)
-		if _, err := e.client.ContainerRemove(ctx, name, client.ContainerRemoveOptions{Force: true}); err != nil && !isErrContainerNotFoundOrNotRunning(err) {
+		if _, err := e.client.ContainerRemove(ctx, name, client.ContainerRemoveOptions{Force: true}); !isContainerRemoved(err, hasCacheLease) {
+			containersRemoved = false
 			log.Error().Err(err).Str("container", name).Msg("could not remove tmpfs workspace holder")
 		}
 	}
@@ -572,6 +602,12 @@ func (e *docker) DestroyWorkflow(ctx context.Context, conf *backend_types.Config
 
 	if _, err := e.client.NetworkRemove(ctx, conf.Network, client.NetworkRemoveOptions{}); err != nil {
 		log.Error().Err(err).Msgf("could not remove network '%s'", conf.Network)
+	}
+
+	if hasCacheLease && containersRemoved {
+		if err := e.config.cache.Release(taskUUID); err != nil {
+			return fmt.Errorf("release build cache for workflow %q: %w", taskUUID, err)
+		}
 	}
 	return nil
 }

@@ -16,6 +16,7 @@ package pipeline
 
 import (
 	"errors"
+	"strconv"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -36,6 +37,57 @@ import (
 	store_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/store/mocks"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/constant"
 )
+
+func TestEnrichPipelineItemStepsCacheContext(t *testing.T) {
+	t.Parallel()
+
+	fullyTrusted := model.TrustedConfiguration{Security: true, Volumes: true, Network: true}
+	tests := []struct {
+		name        string
+		event       model.WebhookEvent
+		trust       model.TrustedConfiguration
+		fromFork    bool
+		wantTrusted bool
+	}{
+		{name: "trusted push", event: model.EventPush, trust: fullyTrusted, wantTrusted: true},
+		{name: "same repository pull request", event: model.EventPull, trust: fullyTrusted, wantTrusted: true},
+		{name: "fork pull request", event: model.EventPull, trust: fullyTrusted, fromFork: true},
+		{name: "fork pull request close", event: model.EventPullClosed, trust: fullyTrusted, fromFork: true},
+		{name: "fork pull request metadata", event: model.EventPullMetadata, trust: fullyTrusted, fromFork: true},
+		{name: "untrusted repository", event: model.EventPush},
+		{name: "security not trusted", event: model.EventPush, trust: model.TrustedConfiguration{Volumes: true, Network: true}},
+		{name: "volumes not trusted", event: model.EventPush, trust: model.TrustedConfiguration{Security: true, Network: true}},
+		{name: "network not trusted", event: model.EventPush, trust: model.TrustedConfiguration{Security: true, Volumes: true}},
+		{name: "unknown event", event: "future_event", trust: fullyTrusted},
+		{name: "missing event", trust: fullyTrusted},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			spoofedTrust := strconv.FormatBool(!tt.wantTrusted)
+			step := &backend_types.Step{Environment: map[string]string{
+				"CI_REPO_ID":               "999",
+				"CI_REPO_TRUSTED":          spoofedTrust,
+				"CI_REPO_TRUSTED_SECURITY": spoofedTrust,
+				"CI_REPO_TRUSTED_VOLUMES":  spoofedTrust,
+				"CI_REPO_TRUSTED_NETWORK":  spoofedTrust,
+			}}
+			items := []*builder.Item{{
+				Config: &backend_types.Config{Stages: []*backend_types.Stage{{Steps: []*backend_types.Step{step}}}},
+			}}
+			repo := &model.Repo{ID: 42, Trusted: tt.trust}
+			pipeline := &model.Pipeline{Event: tt.event, FromFork: tt.fromFork}
+
+			enrichPipelineItemSteps(items, repo, pipeline)
+
+			assert.Equal(t, &backend_types.CacheContext{RepoID: 42, Trusted: tt.wantTrusted}, step.Cache)
+			assert.Equal(t, "999", step.Environment["CI_REPO_ID"])
+			assert.Equal(t, spoofedTrust, step.Environment["CI_REPO_TRUSTED"])
+		})
+	}
+}
 
 func TestSetPipelineStepsOnPipeline(t *testing.T) {
 	t.Parallel()

@@ -45,6 +45,7 @@ import (
 	"k8s.io/client-go/tools/cache"
 	"sigs.k8s.io/yaml"
 
+	buildcache "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/common/cache"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
 
@@ -53,6 +54,7 @@ const (
 	// TODO: 5 seconds is against best practice, k3s didn't work otherwise
 	defaultResyncDuration = 5 * time.Second
 	maxRetryDuration      = 1 * time.Minute
+	cacheDeletionOverhead = 10 * time.Second
 )
 
 type kube struct {
@@ -69,6 +71,7 @@ type config struct {
 	VolumeSize                      string
 	StorageRwx                      bool
 	WorkspaceEmptyDir               *kube_core_v1.EmptyDirVolumeSource
+	Cache                           *buildcache.Manager
 	PodLabels                       map[string]string
 	PodLabelsAllowFromStep          bool
 	PodAnnotations                  map[string]string
@@ -115,7 +118,12 @@ func (c *config) newDefaultDeleteOptions() kube_meta_v1.DeleteOptions {
 func configFromCliContext(ctx context.Context) (*config, error) {
 	if ctx != nil {
 		if c, ok := ctx.Value(types.CliCommand).(*cli.Command); ok {
+			cacheManager, err := buildcache.FromCLI(c, cacheMountsFlag)
+			if err != nil {
+				return nil, err
+			}
 			config := config{
+				Cache:                        cacheManager,
 				Namespace:                    c.String("backend-k8s-namespace"),
 				EnableNamespacePerOrg:        c.Bool("backend-k8s-namespace-per-org"),
 				ClusterDomain:                c.String("backend-k8s-cluster-domain"),
@@ -597,8 +605,9 @@ func (e *kube) DestroyWorkflow(ctx context.Context, conf *types.Config, taskUUID
 		}
 	}
 
-	if err := g.Wait(); err != nil {
-		log.Error().Err(err).Msg("could not destroy all pods")
+	podErr := g.Wait()
+	if podErr != nil {
+		log.Error().Err(podErr).Msg("could not destroy all pods")
 	}
 
 	namespace := e.config.GetNamespace(conf.Stages[0].Steps[0].OrgID)
@@ -615,5 +624,23 @@ func (e *kube) DestroyWorkflow(ctx context.Context, conf *types.Config, taskUUID
 		}
 	}
 
-	return nil
+	if !e.config.Cache.HasLease(taskUUID) {
+		return nil
+	}
+	if podErr != nil {
+		return fmt.Errorf("retain cache lease for workflow %s: %w", taskUUID, podErr)
+	}
+
+	// The API acknowledges deletion before the pod stops using its mounts.
+	deletionCtx, cancel := context.WithTimeout(ctx, time.Duration(e.config.StopTimeout)*time.Second+cacheDeletionOverhead)
+	defer cancel()
+	for _, stage := range conf.Stages {
+		for _, step := range stage.Steps {
+			if err := waitForPodDeletion(deletionCtx, e, step); err != nil {
+				return fmt.Errorf("retain cache lease for workflow %s: %w", taskUUID, err)
+			}
+		}
+	}
+
+	return e.config.Cache.Release(taskUUID)
 }

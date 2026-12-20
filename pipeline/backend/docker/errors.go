@@ -36,6 +36,15 @@ func isErrContainerNotFoundOrNotRunning(err error) bool {
 			(strings.Contains(err.Error(), "removal of container") && strings.Contains(err.Error(), "is already in progress")))
 }
 
+func isContainerRemoved(err error, confirmRemoval bool) bool {
+	// A stopped container or one with removal in progress does not prove
+	// that it is safe to drop its cache leases.
+	if confirmRemoval {
+		return err == nil || errdefs.IsNotFound(err)
+	}
+	return err == nil || isErrContainerNotFoundOrNotRunning(err)
+}
+
 func isErrVolumeInUse(err error) bool {
 	return err != nil &&
 		strings.Contains(err.Error(), "volume is in use")

@@ -18,16 +18,21 @@ import (
 	"context"
 	"fmt"
 	"maps"
+	"runtime"
+	"slices"
 	"strings"
+	"time"
 
 	"github.com/rs/zerolog/log"
 	kube_core_v1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/resource"
 	kube_meta_v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/util/wait"
 
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/common"
+	buildcache "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/common/cache"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
 
@@ -790,8 +795,54 @@ func startPod(ctx context.Context, engine *kube, step *types.Step, options Backe
 		return nil, err
 	}
 
+	if engineConfig.Cache != nil {
+		arch := pod.Spec.NodeSelector[kube_core_v1.LabelArchStable]
+		if arch == "" {
+			arch = runtime.GOARCH
+		}
+
+		mounts, err := engineConfig.Cache.Acquire(taskUUID, step, arch)
+		if err != nil {
+			return nil, fmt.Errorf("acquire cache for pod %s: %w", pod.Name, err)
+		}
+		if len(mounts) > 0 {
+			pod.Spec.NodeSelector[kube_core_v1.LabelArchStable] = arch
+			pod.Spec.NodeSelector[kube_core_v1.LabelOSStable] = "linux"
+			addCacheMounts(&pod.Spec, mounts)
+		}
+	}
+
 	log.Trace().Msgf("creating pod: %s", pod.Name)
 	return engine.client.CoreV1().Pods(engineConfig.GetNamespace(step.OrgID)).Create(ctx, pod, kube_meta_v1.CreateOptions{})
+}
+
+func addCacheMounts(spec *kube_core_v1.PodSpec, mounts []buildcache.Mount) {
+	hostPathType := kube_core_v1.HostPathDirectoryOrCreate
+	container := &spec.Containers[0]
+	i := 0
+	for _, mount := range mounts {
+		var name string
+		for {
+			name = fmt.Sprintf("cheetah-cache-%d", i)
+			i++
+			if !slices.ContainsFunc(spec.Volumes, func(v kube_core_v1.Volume) bool { return v.Name == name }) {
+				break
+			}
+		}
+
+		spec.Volumes = append(spec.Volumes, kube_core_v1.Volume{
+			Name: name,
+			VolumeSource: kube_core_v1.VolumeSource{HostPath: &kube_core_v1.HostPathVolumeSource{
+				Path: mount.Source,
+				Type: &hostPathType,
+			}},
+		})
+		container.VolumeMounts = append(container.VolumeMounts, kube_core_v1.VolumeMount{
+			Name:      name,
+			MountPath: mount.Target,
+			ReadOnly:  mount.ReadOnly,
+		})
+	}
 }
 
 func stopPod(ctx context.Context, engine *kube, step *types.Step, deleteOpts kube_meta_v1.DeleteOptions) error {
@@ -808,4 +859,23 @@ func stopPod(ctx context.Context, engine *kube, step *types.Step, deleteOpts kub
 		return nil
 	}
 	return err
+}
+
+func waitForPodDeletion(ctx context.Context, engine *kube, step *types.Step) error {
+	name, err := stepToPodName(step)
+	if err != nil {
+		return err
+	}
+	namespace := engine.config.GetNamespace(step.OrgID)
+	pods := engine.client.CoreV1().Pods(namespace)
+	if err := wait.PollUntilContextCancel(ctx, time.Second, true, func(ctx context.Context) (bool, error) {
+		_, err := pods.Get(ctx, name, kube_meta_v1.GetOptions{})
+		if errors.IsNotFound(err) {
+			return true, nil
+		}
+		return false, err
+	}); err != nil {
+		return fmt.Errorf("wait for pod %s/%s to be deleted: %w", namespace, name, err)
+	}
+	return nil
 }

@@ -18,6 +18,7 @@ import (
 	"context"
 	"io"
 	"os/exec"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -27,6 +28,8 @@ import (
 	"github.com/urfave/cli/v3"
 
 	agent_rpc "github.com/wsoltysiak-byte/cheetah/v3/agent/rpc"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/docker"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/kubernetes"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/local"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/envx"
@@ -100,6 +103,38 @@ func TestGrpcDialConfigUsesRegisteredKeepaliveFlags(t *testing.T) {
 
 	assert.Equal(t, 10*time.Minute, dialConfig.KeepaliveTime)
 	assert.Equal(t, 30*time.Second, dialConfig.KeepaliveTimeout)
+}
+
+func TestCacheFlagsWithDockerAndKubernetes(t *testing.T) {
+	app := GenApp([]types.Backend{docker.New(), kubernetes.New()})
+	// Keep CLI parsing state local instead of mutating package-level flags.
+	for i, flag := range app.Flags {
+		src := reflect.ValueOf(flag).Elem()
+		dst := reflect.New(src.Type())
+		for j := range src.NumField() {
+			if src.Type().Field(j).IsExported() {
+				dst.Elem().Field(j).Set(src.Field(j))
+			}
+		}
+		app.Flags[i] = dst.Interface().(cli.Flag)
+	}
+
+	const dockerMount = "/var/cache/cheetah/docker/{repo_id}:/build-cache"
+	const k8sMount = "/var/cache/cheetah/k8s/{repo_id}:/build-cache"
+	app.Action = func(_ context.Context, c *cli.Command) error {
+		assert.Equal(t, "isolated", c.String("cache-untrusted-mode"))
+		assert.Equal(t, "2g", c.String("cache-max-size"))
+		assert.Equal(t, []string{dockerMount}, c.StringSlice("backend-docker-cache-mounts"))
+		assert.Equal(t, []string{k8sMount}, c.StringSlice("backend-k8s-cache-mounts"))
+		return nil
+	}
+	require.NoError(t, app.Run(t.Context(), []string{
+		"cheetah-agent",
+		"--backend-docker-cache-mounts", dockerMount,
+		"--backend-k8s-cache-mounts", k8sMount,
+		"--cache-untrusted-mode", "isolated",
+		"--cache-max-size", "2g",
+	}))
 }
 
 func TestAgentSecretNotInEnvironment(t *testing.T) {

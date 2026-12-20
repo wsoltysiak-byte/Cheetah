@@ -21,9 +21,11 @@ import (
 	"iter"
 	"os"
 	"reflect"
+	"sync"
 	"testing"
 
 	"github.com/containerd/errdefs"
+	"github.com/moby/moby/api/types/container"
 	"github.com/moby/moby/api/types/jsonstream"
 	"github.com/moby/moby/api/types/mount"
 	"github.com/moby/moby/api/types/system"
@@ -35,10 +37,11 @@ import (
 	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
 
-// fakeWorkflowAPI records the Docker calls made by SetupWorkflow and DestroyWorkflow.
+// fakeWorkflowAPI records the Docker calls made over a workflow's lifetime.
 type fakeWorkflowAPI struct {
 	client.APIClient // unused methods panic on purpose
 
+	removeMu         sync.Mutex
 	calls            []string
 	volumeCreate     client.VolumeCreateOptions
 	volumeCreateErr  error
@@ -49,6 +52,7 @@ type fakeWorkflowAPI struct {
 	startErr         error
 	removedHolder    string
 	removeHolderErr  error
+	removeStepErr    error
 	removedVolume    string
 	removedNetwork   string
 }
@@ -86,8 +90,26 @@ func (f *fakeWorkflowAPI) NetworkCreate(context.Context, string, client.NetworkC
 	return client.NetworkCreateResult{}, nil
 }
 
+func (f *fakeWorkflowAPI) ContainerStop(context.Context, string, client.ContainerStopOptions) (client.ContainerStopResult, error) {
+	return client.ContainerStopResult{}, nil
+}
+
+func (f *fakeWorkflowAPI) ContainerKill(context.Context, string, client.ContainerKillOptions) (client.ContainerKillResult, error) {
+	return client.ContainerKillResult{}, nil
+}
+
+func (f *fakeWorkflowAPI) ContainerInspect(context.Context, string, client.ContainerInspectOptions) (client.ContainerInspectResult, error) {
+	return client.ContainerInspectResult{Container: container.InspectResponse{State: &container.State{}}}, nil
+}
+
 func (f *fakeWorkflowAPI) ContainerRemove(_ context.Context, name string, opts client.ContainerRemoveOptions) (client.ContainerRemoveResult, error) {
+	f.removeMu.Lock()
+	defer f.removeMu.Unlock()
+
 	f.calls = append(f.calls, "container-remove")
+	if name != workspaceHolderName(testWorkspaceVolume) {
+		return client.ContainerRemoveResult{}, f.removeStepErr
+	}
 	if !opts.Force {
 		return client.ContainerRemoveResult{}, errors.New("workspace holder must be removed with force")
 	}

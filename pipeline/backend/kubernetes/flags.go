@@ -18,6 +18,8 @@ import (
 	"github.com/urfave/cli/v3"
 )
 
+const cacheMountsFlag = "backend-k8s-cache-mounts"
+
 var Flags = []cli.Flag{
 	&cli.StringFlag{
 		Sources: cli.EnvVars("CHEETAH_BACKEND_K8S_NAMESPACE", "WOODPECKER_BACKEND_K8S_NAMESPACE"),
@@ -42,6 +44,12 @@ var Flags = []cli.Flag{
 		Name:    "backend-k8s-volume-size",
 		Usage:   "backend k8s volume size (default 10G)",
 		Value:   "10G",
+	},
+	&cli.StringSliceFlag{
+		Sources: cli.EnvVars("CHEETAH_BACKEND_K8S_CACHE_MOUNTS", "WOODPECKER_BACKEND_K8S_CACHE_MOUNTS"),
+		Name:    cacheMountsFlag,
+		Usage:   "repository-scoped build cache mounts (host-path:container-path[:ro|rw]); Linux nodes and the agent must share the backing paths",
+		Config:  cli.StringConfig{TrimSpace: true},
 	},
 	&cli.BoolFlag{
 		Sources: cli.EnvVars("CHEETAH_BACKEND_K8S_WORKSPACE_EMPTYDIR", "WOODPECKER_BACKEND_K8S_WORKSPACE_EMPTYDIR"),

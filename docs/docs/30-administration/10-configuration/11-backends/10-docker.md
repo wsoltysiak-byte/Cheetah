@@ -184,3 +184,30 @@ Example: `CHEETAH_BACKEND_DOCKER_LIMIT_CPU_SET=1,2`
 - Default: `20`
 
 Seconds Cheetah waits for a container to stop gracefully before it kills it.
+
+---
+
+### BACKEND_DOCKER_CACHE_MOUNTS
+
+- Name: `CHEETAH_BACKEND_DOCKER_CACHE_MOUNTS`
+- Default: none (off)
+
+Comma-separated list of build cache mounts in the form `<host-path>:<container-path>[:ro|rw]`, e.g. `/var/cache/cheetah/{repo_id}/go:/cache/go`. Each repository gets its own cache directories. Requires a Linux Docker daemon that sees the agent's filesystem under the same paths, e.g. an agent running on the Docker host or in a container that has the cache directory mounted at the same path. See [build cache mounts](../36-build-cache.md).
+
+---
+
+### CACHE_UNTRUSTED_MODE
+
+- Name: `CHEETAH_CACHE_UNTRUSTED_MODE`
+- Default: `readonly`
+
+What untrusted workflows (untrusted repositories and pull requests from forks) get from build cache mounts: `readonly` mounts the trusted cache read-only, `isolated` uses a separate cache, `off` mounts no caches. See [untrusted workflows](../36-build-cache.md#untrusted-workflows).
+
+---
+
+### CACHE_MAX_SIZE
+
+- Name: `CHEETAH_CACHE_MAX_SIZE`
+- Default: none (unlimited)
+
+Size cap of the build cache mounts, e.g. `50g`. When the caches grow larger, the least recently used caches that are not in use are removed. See [size cap and eviction](../36-build-cache.md#size-cap-and-eviction).

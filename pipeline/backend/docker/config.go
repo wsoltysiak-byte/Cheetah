@@ -21,12 +21,15 @@ import (
 
 	"github.com/rs/zerolog/log"
 	"github.com/urfave/cli/v3"
+
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/common/cache"
 )
 
 type config struct {
 	enableIPv6         bool
 	network            string
 	volumes            []string
+	cache              *cache.Manager
 	workspaceTmpfs     bool
 	workspaceTmpfsSize string
 	apparmor           string
@@ -76,7 +79,9 @@ func configFromCli(c *cli.Command) (config, error) {
 		conf.volumes = append(conf.volumes, strings.Join(parts, ":"))
 	}
 
-	return conf, nil
+	var err error
+	conf.cache, err = cache.FromCLI(c, cacheMountsFlag)
+	return conf, err
 }
 
 // validTmpfsSize accepts a positive integer in bytes or Linux tmpfs binary units.
