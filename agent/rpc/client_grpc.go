@@ -467,6 +467,7 @@ func (c *client) flushLogs(ctx context.Context) {
 
 func (c *client) processLogs(ctx context.Context) {
 	var entries []*proto.LogEntry
+	var waiters []chan struct{}
 	var bytes int
 
 	idleTimer := time.NewTimer(logIdleFlushDelay)
@@ -492,6 +493,20 @@ func (c *client) processLogs(ctx context.Context) {
 		clear(entries)
 		entries = entries[:0]
 		bytes = 0
+
+		for _, waiter := range waiters {
+			close(waiter)
+		}
+		clear(waiters)
+		waiters = waiters[:0]
+	}
+
+	appendEntry := func(entry *proto.LogEntry) {
+		entries = append(entries, entry)
+		bytes += grpc_proto.Size(entry)
+		if bytes >= maxLogBatchSize {
+			send()
+		}
 	}
 
 	// Ensure periodic flush even during continuous log output.
@@ -503,20 +518,35 @@ func (c *client) processLogs(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case item := <-c.logQueue:
-			if item.flushed != nil {
-				send()
-				close(item.flushed)
+			if item.flushed == nil {
+				appendEntry(item.entry)
+				if len(entries) > 0 {
+					idleTimer.Reset(logIdleFlushDelay)
+				}
 				continue
 			}
 
-			entries = append(entries, item.entry)
-			bytes += grpc_proto.Size(item.entry)
-
-			if bytes >= maxLogBatchSize {
-				send()
-			} else {
-				idleTimer.Reset(logIdleFlushDelay)
+			// Collect ready entries and flush markers without waiting for
+			// producers. A full batch releases only the waiters reached so far.
+		drain:
+			for {
+				switch {
+				case item.flushed == nil:
+					appendEntry(item.entry)
+				case len(entries) == 0:
+					close(item.flushed)
+				default:
+					waiters = append(waiters, item.flushed)
+				}
+				select {
+				case <-ctx.Done():
+					return
+				case item = <-c.logQueue:
+				default:
+					break drain
+				}
 			}
+			send()
 
 		case <-idleTimer.C:
 			send()

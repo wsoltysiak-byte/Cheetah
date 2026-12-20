@@ -530,8 +530,7 @@ func (s *RPC) Log(c context.Context, stepUUID string, rpcLogEntries []*rpc.LogEn
 		return err
 	}
 
-	var logEntries []*model.LogEntry
-
+	logEntries := make([]*model.LogEntry, 0, len(rpcLogEntries))
 	for _, rpcLogEntry := range rpcLogEntries {
 		if rpcLogEntry.StepUUID != stepUUID {
 			return fmt.Errorf("expected step UUID %s, got %s", stepUUID, rpcLogEntry.StepUUID)

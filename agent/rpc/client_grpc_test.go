@@ -17,6 +17,7 @@ package rpc
 import (
 	"context"
 	"errors"
+	"strconv"
 	"sync"
 	"testing"
 	"testing/synctest"
@@ -199,6 +200,72 @@ func TestTerminalRPCFlushesLogs(t *testing.T) {
 				assert.Len(t, recorder.statusRPC, 1)
 				assert.Equal(t, []int32{1, 2, 3}, recorder.lines)
 				assert.Equal(t, start, time.Now(), "flush must not wait for either timer")
+			})
+		})
+	}
+}
+
+func TestConcurrentLogFlushesCoalesce(t *testing.T) {
+	const steps = 32
+	for _, tc := range []struct {
+		name      string
+		entrySize int
+		batches   int
+	}{
+		{name: "one batch", batches: 1},
+		{name: "full batches and a tail", entrySize: maxLogBatchSize / 10, batches: 4},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				ctx, cancel := context.WithCancel(t.Context())
+				defer cancel()
+
+				// Hold the initial RPC so all producers have time to enqueue
+				// their entries and flush markers before the worker can drain.
+				initial, coalesced := make(chan struct{}), make(chan struct{})
+				gates := []chan struct{}{initial, coalesced}
+				recorder := &logRecorderClient{beforeLog: func(ctx context.Context) {
+					if len(gates) > 0 {
+						gate := gates[0]
+						gates = gates[1:]
+						select {
+						case <-gate:
+						case <-ctx.Done():
+						}
+					}
+				}}
+				c := &client{client: recorder, logEntryBufferSize: 2 * steps}
+				c.startLogWorker(ctx)
+
+				c.EnqueueLog(&rpc.LogEntry{StepUUID: "initial"})
+				go c.flushLogs(ctx)
+				synctest.Wait()
+
+				data := make([]byte, tc.entrySize)
+				finished := make(chan struct{}, steps)
+				for i := 1; i <= steps; i++ {
+					go func() {
+						c.EnqueueLog(&rpc.LogEntry{StepUUID: strconv.Itoa(i), Line: i, Data: data})
+						c.flushLogs(ctx)
+
+						recorder.mu.Lock()
+						assert.Contains(t, recorder.lines, int32(i), "flush returned before its entry was sent")
+						recorder.mu.Unlock()
+						finished <- struct{}{}
+					}()
+				}
+				synctest.Wait()
+				close(initial)
+				synctest.Wait()
+				assert.Empty(t, finished, "flushes should wait for the coalesced upload")
+				close(coalesced)
+
+				for range steps {
+					<-finished
+				}
+				batches, entries := recorder.sent()
+				assert.Equal(t, tc.batches+1, batches, "includes the initial RPC")
+				assert.Equal(t, steps+1, entries)
 			})
 		})
 	}
