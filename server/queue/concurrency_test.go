@@ -113,6 +113,35 @@ func TestConcurrencyIndexFullGroup(t *testing.T) {
 	require.True(t, (&concurrencyIndex{queue: q}).canRun(high), "the next tick rebuilds occupancy")
 }
 
+func TestConcurrencyIndexUnlimitedStartAfterSaturation(t *testing.T) {
+	active := &model.Task{ID: "active", ConcurrencyGroup: "full"}
+	full := &model.Task{ID: "full", ConcurrencyGroup: "full", ConcurrencyLimit: 1}
+	unlimited := &model.Task{ID: "unlimited", ConcurrencyGroup: "deploy"}
+	low := &model.Task{ID: "low", ConcurrencyGroup: "deploy", ConcurrencyLimit: 1}
+	high := &model.Task{ID: "high", ConcurrencyGroup: "deploy", ConcurrencyLimit: 2}
+	q := &fifo{
+		pending: list.New(), waitingOnDeps: list.New(),
+		running: map[string]*entry{active.ID: {item: active}},
+		workers: map[*worker]struct{}{{filter: filterFnTrue}: {}, {filter: filterFnTrue}: {}},
+	}
+	for _, task := range []*model.Task{full, unlimited, low, high} {
+		q.pending.PushBack(task)
+	}
+
+	index := &concurrencyIndex{queue: q}
+	element, w := q.assignToWorker(index)
+	require.NotNil(t, element)
+	require.Same(t, unlimited, element.Value)
+	index.start(unlimited)
+	q.pending.Remove(element)
+	delete(q.workers, w)
+	q.running[unlimited.ID] = &entry{item: unlimited}
+
+	element, _ = q.assignToWorker(index)
+	require.NotNil(t, element)
+	require.Same(t, high, element.Value, "the unlimited start consumes the low-limit slot, but not the high-limit slot")
+}
+
 func TestConcurrencyCounts(t *testing.T) {
 	counts := make(concurrencyCounts, 8)
 	counts.init()
