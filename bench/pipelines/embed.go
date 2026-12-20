@@ -18,7 +18,7 @@ import "embed"
 
 const FailureMarker = "BENCH_FAILURE:"
 
-//go:embed a.yaml b.yaml c.yaml
+//go:embed a.yaml b.yaml c.yaml d_alone.yaml d_buildkit.yaml d_dagger.yaml
 var files embed.FS
 
 func Load(name string) ([]byte, error) {

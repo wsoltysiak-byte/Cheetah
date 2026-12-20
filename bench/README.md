@@ -12,6 +12,35 @@
 
 `fixtures/` creates the fixture repository: a small Go module with no dependencies and a reproducible commit.
 
+## Pipeline D: Phase 4 builder comparison
+
+The three Pipeline D fixtures build, test, and publish the same
+`pipelines/d/` Dockerfile and Go app. `d_alone.yaml` uses the Docker daemon
+already on the Cheetah agent host; `d_buildkit.yaml` uses a persistent BuildKit
+builder with registry-backed cache; `d_dagger.yaml` uses a persistent local
+Dagger engine, without Dagger Cloud.
+
+Preview the plan without a server or Docker (omit `--out-md -` for JSON):
+
+```sh
+go run ./bench/cmd/cheetah-bench-ab --dry-run --track linux-epyc \
+  --commit "$(git rev-parse HEAD)" --cpu 8 --memory-gb 16 --out-md -
+```
+
+For a live run, use `--server` and `CHEETAH_BENCH_TOKEN` (or `--token`).
+Bind distinct activated repos to the three fixtures with `--repo-alone`,
+`--repo-buildkit`, and `--repo-dagger`. Pin the same commit on `--branch`
+in all repos. Supply `--reset` with an executable that clears the named arm's
+cache before every cold run. The last cold run primes that arm's warm cache;
+`--concurrency` bounds warm batches. CPU, memory and mirror settings are
+declared in the reports but must be enforced on the infrastructure.
+
+Choose `--out-json` and/or `--out-md` to set output paths (use `-` for stdout).
+Report speedups are against `cheetah-alone` within the same track and phase.
+See the [Phase 4 decision record](results/phase4-ab-template.md) for setup,
+reproduction commands, and the rules for comparing `linux-epyc`,
+`mac-native`, and `linux-on-mac` without mixing them.
+
 ## Local mode (default)
 
 With `CHEETAH_BENCH_SERVER` unset, the harness starts in one process:
