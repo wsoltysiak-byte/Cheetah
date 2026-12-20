@@ -27,6 +27,15 @@ import (
 	"github.com/wsoltysiak-byte/cheetah/v3/server/services/permissions"
 )
 
+// TrustRoutingConfig controls server-assigned backend labels on workflow tasks.
+type TrustRoutingConfig struct {
+	Enabled        bool
+	LabelKey       string
+	TrustedValue   string
+	UntrustedValue string
+	SandboxRepos   []string
+}
+
 var Config = struct {
 	Services struct {
 		Scheduler  scheduler.Scheduler
@@ -78,6 +87,7 @@ var Config = struct {
 		DefaultCancelPreviousPipelineEvents []model.WebhookEvent
 		DefaultApprovalMode                 model.ApprovalMode
 		DefaultWorkflowLabels               map[string]string
+		TrustRouting                        TrustRoutingConfig
 		DefaultClonePlugin                  string
 		TrustedClonePlugins                 []string
 		Volumes                             []string

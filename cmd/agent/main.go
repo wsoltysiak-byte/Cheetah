@@ -23,6 +23,7 @@ import (
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/docker"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/kubernetes"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/local"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/microsandbox"
 	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/dot_env"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/utils"
@@ -32,6 +33,7 @@ var backends = []backend_types.Backend{
 	kubernetes.New(),
 	docker.New(),
 	local.New(),
+	microsandbox.New(),
 }
 
 func main() {

@@ -1,0 +1,39 @@
+# On the existing Cheetah server:
+#   environment:
+#     CHEETAH_TRUST_ROUTING: 'true'
+services:
+  cheetah-agent-docker:
+    image: ${CHEETAH_DOCKER_AGENT_IMAGE:-cheetah-agent:p5.3}
+    restart: unless-stopped
+    command: agent
+    environment:
+      CHEETAH_SERVER: ${CHEETAH_SERVER:?Set the Cheetah server gRPC address}
+      CHEETAH_AGENT_SECRET: ${CHEETAH_AGENT_SECRET:?Set the agent secret}
+      CHEETAH_GRPC_SECURE: ${CHEETAH_GRPC_SECURE:-false}
+      CHEETAH_HOSTNAME: cheetah-agent-docker
+      CHEETAH_BACKEND: docker
+      CHEETAH_AGENT_LABELS: backend=docker
+    volumes:
+      - docker-agent-config:/etc/cheetah
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  cheetah-agent-microsandbox:
+    image: ${CHEETAH_MICROSANDBOX_AGENT_IMAGE:-cheetah-agent-microsandbox:p5.3}
+    restart: unless-stopped
+    command: agent
+    environment:
+      CHEETAH_SERVER: ${CHEETAH_SERVER:?Set the Cheetah server gRPC address}
+      CHEETAH_AGENT_SECRET: ${CHEETAH_AGENT_SECRET:?Set the agent secret}
+      CHEETAH_GRPC_SECURE: ${CHEETAH_GRPC_SECURE:-false}
+      CHEETAH_HOSTNAME: cheetah-agent-microsandbox
+      CHEETAH_BACKEND: microsandbox
+      CHEETAH_AGENT_LABELS: backend=microsandbox
+      CHEETAH_BACKEND_MICROSANDBOX_EGRESS_POLICY: none
+    devices:
+      - /dev/kvm:/dev/kvm
+    volumes:
+      - microsandbox-agent-config:/etc/cheetah
+
+volumes:
+  docker-agent-config:
+  microsandbox-agent-config:

@@ -29,6 +29,7 @@ import (
 	"github.com/tink-crypto/tink-go/v2/subtle/random"
 	"github.com/urfave/cli/v3"
 
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline"
 	"github.com/wsoltysiak-byte/cheetah/v3/server"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/cache"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/setup"
@@ -227,6 +228,26 @@ func setupEvilGlobals(ctx context.Context, c *cli.Command, s store.Store) (err e
 		labels[name] = value
 	}
 	server.Config.Pipeline.DefaultWorkflowLabels = labels
+
+	routing := server.TrustRoutingConfig{
+		Enabled:        c.Bool("trust-routing"),
+		LabelKey:       c.String("trust-routing-label-key"),
+		TrustedValue:   c.String("trust-routing-trusted-value"),
+		UntrustedValue: c.String("trust-routing-untrusted-value"),
+		SandboxRepos:   c.StringSlice("trust-routing-sandbox-repos"),
+	}
+	if routing.Enabled {
+		key := routing.LabelKey
+		if strings.TrimSpace(key) == "" || strings.HasPrefix(key, "!") || strings.HasPrefix(key, pipeline.InternalLabelPrefix) ||
+			key == pipeline.LabelFilterRepo || key == pipeline.LabelFilterOrg {
+			return fmt.Errorf("invalid trust-routing-label-key %q: must be a non-empty, non-reserved agent label key", key)
+		}
+		trusted, untrusted := routing.TrustedValue, routing.UntrustedValue
+		if strings.TrimSpace(trusted) == "" || strings.TrimSpace(untrusted) == "" || trusted == "*" || untrusted == "*" || trusted == untrusted {
+			return errors.New("trust routing requires distinct, non-empty label values other than '*'")
+		}
+	}
+	server.Config.Pipeline.TrustRouting = routing
 
 	// backend options for pipeline compiler
 	server.Config.Pipeline.Proxy.No = c.String("backend-no-proxy")
