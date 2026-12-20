@@ -23,6 +23,7 @@ import (
 	"github.com/urfave/cli/v3"
 
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/common/cache"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/docker/pool"
 )
 
 type config struct {
@@ -30,6 +31,7 @@ type config struct {
 	network            string
 	volumes            []string
 	cache              *cache.Manager
+	warmPool           *pool.Config
 	workspaceTmpfs     bool
 	workspaceTmpfsSize string
 	apparmor           string
@@ -77,6 +79,18 @@ func configFromCli(c *cli.Command) (config, error) {
 			return conf, fmt.Errorf("invalid volume '%s' provided in CHEETAH_BACKEND_DOCKER_VOLUMES: %w", v, err)
 		}
 		conf.volumes = append(conf.volumes, strings.Join(parts, ":"))
+	}
+
+	if c.Bool(warmPoolFlag) {
+		conf.warmPool = &pool.Config{
+			MaxSize:  c.Int(warmPoolMaxSizeFlag),
+			PerImage: c.Int(warmPoolPerImageFlag),
+			IdleTTL:  c.Duration(warmPoolIdleTTLFlag),
+			Images:   c.StringSlice(warmPoolImagesFlag),
+		}
+		if err := conf.warmPool.Validate(); err != nil {
+			return conf, fmt.Errorf("invalid Docker warm pool configuration: %w", err)
+		}
 	}
 
 	var err error

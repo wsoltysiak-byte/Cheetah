@@ -15,10 +15,19 @@
 package docker
 
 import (
+	"time"
+
 	"github.com/urfave/cli/v3"
 )
 
-const cacheMountsFlag = "backend-docker-cache-mounts"
+const (
+	cacheMountsFlag      = "backend-docker-cache-mounts"
+	warmPoolFlag         = "backend-docker-warm-pool"
+	warmPoolMaxSizeFlag  = warmPoolFlag + "-max-size"
+	warmPoolPerImageFlag = warmPoolFlag + "-per-image"
+	warmPoolIdleTTLFlag  = warmPoolFlag + "-idle-ttl"
+	warmPoolImagesFlag   = warmPoolFlag + "-images"
+)
 
 var Flags = []cli.Flag{
 	&cli.StringFlag{
@@ -57,6 +66,34 @@ var Flags = []cli.Flag{
 		Sources: cli.EnvVars("CHEETAH_BACKEND_DOCKER_VOLUMES", "WOODPECKER_BACKEND_DOCKER_VOLUMES"),
 		Name:    "backend-docker-volumes",
 		Usage:   "backend docker volumes (comma separated)",
+	},
+	&cli.BoolFlag{
+		Sources: cli.EnvVars("CHEETAH_BACKEND_DOCKER_WARM_POOL", "WOODPECKER_BACKEND_DOCKER_WARM_POOL"),
+		Name:    warmPoolFlag,
+		Usage:   "reuse prepared Docker containers for eligible command steps on Linux",
+	},
+	&cli.IntFlag{
+		Sources: cli.EnvVars("CHEETAH_BACKEND_DOCKER_WARM_POOL_MAX_SIZE", "WOODPECKER_BACKEND_DOCKER_WARM_POOL_MAX_SIZE"),
+		Name:    warmPoolMaxSizeFlag,
+		Usage:   "maximum number of warm Docker containers, including leased containers",
+		Value:   8, //nolint:mnd
+	},
+	&cli.IntFlag{
+		Sources: cli.EnvVars("CHEETAH_BACKEND_DOCKER_WARM_POOL_PER_IMAGE", "WOODPECKER_BACKEND_DOCKER_WARM_POOL_PER_IMAGE"),
+		Name:    warmPoolPerImageFlag,
+		Usage:   "maximum number of warm Docker containers per image across all repositories",
+		Value:   2, //nolint:mnd
+	},
+	&cli.DurationFlag{
+		Sources: cli.EnvVars("CHEETAH_BACKEND_DOCKER_WARM_POOL_IDLE_TTL", "WOODPECKER_BACKEND_DOCKER_WARM_POOL_IDLE_TTL"),
+		Name:    warmPoolIdleTTLFlag,
+		Usage:   "how long an idle warm Docker container is retained",
+		Value:   10 * time.Minute, //nolint:mnd
+	},
+	&cli.StringSliceFlag{
+		Sources: cli.EnvVars("CHEETAH_BACKEND_DOCKER_WARM_POOL_IMAGES", "WOODPECKER_BACKEND_DOCKER_WARM_POOL_IMAGES"),
+		Name:    warmPoolImagesFlag,
+		Usage:   "exact comma-separated image references eligible for warm pooling; empty allows none",
 	},
 	&cli.StringSliceFlag{
 		Sources: cli.EnvVars("CHEETAH_BACKEND_DOCKER_CACHE_MOUNTS", "WOODPECKER_BACKEND_DOCKER_CACHE_MOUNTS"),

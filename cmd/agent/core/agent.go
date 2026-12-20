@@ -178,6 +178,13 @@ func run(ctx context.Context, c *cli.Command, backends []types.Backend) error {
 		log.Error().Err(err).Msg("cannot load backend engine")
 		return err
 	}
+	if closer, ok := backendEngine.(interface{ Close(context.Context) error }); ok {
+		defer func() {
+			if err := closer.Close(context.WithoutCancel(ctx)); err != nil {
+				log.Error().Err(err).Msg("could not close backend engine")
+			}
+		}()
+	}
 	log.Debug().Msgf("loaded %s backend engine", backendEngine.Name())
 
 	runnerOpts, err := gitMirrorRunnerOptions(c, backendEngine)
