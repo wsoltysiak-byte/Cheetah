@@ -158,6 +158,10 @@ func (s storage) WorkflowByStep(step *model.Step) (*model.Workflow, error) {
 
 func (s storage) WorkflowUpdate(workflow *model.Workflow) error {
 	return retryWrite(func() error {
-		return wrapUpdate(s.engine.ID(workflow.ID).AllCols().Update(workflow))
+		return updateWorkflow(s.engine.ID(workflow.ID), workflow)
 	})
+}
+
+func updateWorkflow(byID *xorm.Session, workflow *model.Workflow) error {
+	return wrapUpdate(byID.AllCols().Update(workflow))
 }

@@ -35,6 +35,11 @@ type storage struct {
 	readEngine *xorm.Engine
 }
 
+var (
+	_ store.PipelineCreationStore = (*storage)(nil)
+	_ store.WorkflowInitStore     = (*storage)(nil)
+)
+
 const perPage = 50
 
 func NewEngine(opts *store.Opts) (store.Store, error) {

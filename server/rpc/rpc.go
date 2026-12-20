@@ -328,12 +328,6 @@ func (s *RPC) Init(c context.Context, strWorkflowID string, state rpc.WorkflowSt
 		return err
 	}
 
-	if currentPipeline.Status == model.StatusPending {
-		if currentPipeline, err = pipeline.UpdateToStatusRunning(s.store, *currentPipeline, state.Started); err != nil {
-			log.Error().Err(err).Msgf("init: cannot update pipeline %d state", currentPipeline.ID)
-		}
-	}
-
 	defer func() {
 		if !s.hasEventSubscribers() {
 			return
@@ -345,9 +339,25 @@ func (s *RPC) Init(c context.Context, strWorkflowID string, state rpc.WorkflowSt
 		}
 	}()
 
-	workflow, err = pipeline.UpdateWorkflowStatusToRunning(s.store, *workflow, state)
-	if err != nil {
-		return err
+	if batch, ok := s.store.(store.WorkflowInitStore); ok && currentPipeline.Status == model.StatusPending {
+		startedPipeline, startedWorkflow := *currentPipeline, *workflow
+		startedPipeline.Status, startedPipeline.Started = model.StatusRunning, state.Started
+		startedWorkflow.State, startedWorkflow.Started = model.StatusRunning, state.Started
+		if err := batch.UpdatePipelineAndWorkflow(&startedPipeline, &startedWorkflow); err != nil {
+			log.Error().Err(err).Msgf("init: cannot update pipeline %d and workflow %d state", currentPipeline.ID, workflow.ID)
+			return err
+		}
+		currentPipeline, workflow = &startedPipeline, &startedWorkflow
+	} else {
+		if currentPipeline.Status == model.StatusPending {
+			if currentPipeline, err = pipeline.UpdateToStatusRunning(s.store, *currentPipeline, state.Started); err != nil {
+				log.Error().Err(err).Msgf("init: cannot update pipeline %d state", currentPipeline.ID)
+			}
+		}
+		workflow, err = pipeline.UpdateWorkflowStatusToRunning(s.store, *workflow, state)
+		if err != nil {
+			return err
+		}
 	}
 	s.updates.put(workflowID, currentPipeline, epoch)
 	s.updateForgeStatus(c, repo, currentPipeline, workflow, true, false)

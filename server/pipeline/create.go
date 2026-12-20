@@ -115,15 +115,26 @@ func Create(ctx context.Context, _store store.Store, repo *model.Repo, pipeline 
 		}
 		configs = append(configs, config)
 	}
-	// link pipeline to persisted configs
-	if err := linkPipelineConfigs(_store, configs, pipeline.ID); err != nil {
-		msg := fmt.Sprintf("failed to find or persist pipeline config for %s", repo.FullName)
-		log.Error().Err(err).Msg(msg)
-		return nil, errors.New(msg)
+	batch, canBatch := _store.(store.PipelineCreationStore)
+	// Keep the existing save error for pipelines that already have workflows.
+	canBatch = canBatch && pipeline.Workflows == nil
+	if !canBatch {
+		if err := linkCreatedPipelineConfigs(_store, pipeline, repo, configs); err != nil {
+			return nil, err
+		}
 	}
 
-	currentPipeline, pipelineItems, parseErr, err := createPipelineItems(ctx, _forge, _store, pipeline, repoUser, repo, forgeYamlConfigs, false)
-	*pipeline = *currentPipeline
+	pipelineItems, workflows, parseErr := buildPipelineItems(ctx, _forge, _store, pipeline, repoUser, repo, forgeYamlConfigs)
+	if len(pipelineItems) == 0 && canBatch {
+		// Failed pipelines retain their configs for restart. Filtered pipelines
+		// need the links too, so DeletePipeline can remove unreferenced configs.
+		if err := linkCreatedPipelineConfigs(_store, pipeline, repo, configs); err != nil {
+			return nil, err
+		}
+	}
+	if len(pipelineItems) != 0 && !canBatch {
+		err = saveWorkflows(_store, pipeline, workflows, false)
+	}
 	if handleParseErrors(pipeline, parseErr) {
 		log.Debug().Str("repo", repo.FullName).Err(parseErr).Msg("failed to parse yaml")
 		return pipeline, updatePipelineWithErr(ctx, _forge, _store, pipeline, repo, repoUser, parseErr)
@@ -141,6 +152,20 @@ func Create(ctx context.Context, _store store.Store, repo *model.Repo, pipeline 
 		return nil, ErrFiltered
 	}
 
+	var pending model.Pipeline
+	if canBatch {
+		pending = *pipeline
+		if pending.Status != model.StatusBlocked {
+			pending.Status = model.StatusPending
+		}
+		if err := batch.SavePipelineCreation(&pending, configs, workflows); err != nil {
+			return nil, fmt.Errorf("save pipeline creation: %w", err)
+		}
+		pipeline.Workflows = workflows
+		pending.Workflows = workflows
+	}
+	setPipelineItemWorkflowIDs(pipelineItems, workflows)
+
 	if pipeline.Status == model.StatusBlocked {
 		// a blocked pipeline is never queued, so this is its only status
 		reportStatus := preparePipelineStatus(ctx, _forge, pipeline, repo, repoUser)
@@ -149,10 +174,18 @@ func Create(ctx context.Context, _store store.Store, repo *model.Repo, pipeline 
 		return pipeline, nil
 	}
 
+	// Keep the created event followed by the pending event before enqueueing,
+	// even when pending was already committed with the workflows.
 	publishPipelineEvent(ctx, pipeline, repo)
-	if err := updatePipelinePending(ctx, _store, pipeline, repo); err != nil {
-		return nil, err
+	if !canBatch {
+		next, err := UpdateToStatusPending(_store, *pipeline, "")
+		if err != nil {
+			return nil, err
+		}
+		pending = *next
 	}
+	*pipeline = pending
+	publishPipelineEvent(ctx, pipeline, repo)
 
 	pipeline, err = start(ctx, _forge, _store, pipeline, repoUser, repo, pipelineItems)
 	if err != nil {
@@ -177,17 +210,11 @@ func updatePipelineWithErr(ctx context.Context, _forge forge.Forge, _store store
 	return nil
 }
 
-// updatePipelinePending only notifies UI subscribers: start sends the forge
-// status once the pipeline is queued.
-func updatePipelinePending(ctx context.Context, _store store.Store, pipeline *model.Pipeline, repo *model.Repo) error {
-	_pipeline, err := UpdateToStatusPending(_store, *pipeline, "")
-	if err != nil {
-		return err
+func linkCreatedPipelineConfigs(_store store.Store, pipeline *model.Pipeline, repo *model.Repo, configs []*model.Config) error {
+	if err := linkPipelineConfigs(_store, configs, pipeline.ID); err != nil {
+		msg := fmt.Sprintf("failed to find or persist pipeline config for %s", repo.FullName)
+		log.Error().Err(err).Msg(msg)
+		return errors.New(msg)
 	}
-	// update value in ref
-	*pipeline = *_pipeline
-
-	publishPipelineEvent(ctx, pipeline, repo)
-
 	return nil
 }

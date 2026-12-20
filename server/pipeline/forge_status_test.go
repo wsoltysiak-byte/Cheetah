@@ -55,18 +55,16 @@ func (l *callLog) get() []string {
 	return append([]string(nil), l.calls...)
 }
 
-// setupCreate mocks everything Create needs for a one-workflow pipeline and
-// records scheduler and forge status calls in order.
-func setupCreate(t *testing.T, repo *model.Repo, calls *callLog, onEnqueue func(*forge_mocks.MockForge, *model.Pipeline)) *store_mocks.MockStore {
-	t.Helper()
-	yaml := []byte("when:\n  - event: push\n\nsteps:\n  - name: test\n    image: alpine\n    commands:\n      - echo hi\n")
+const (
+	createTestPipelineID = 7
+	createTestYAML       = "when:\n  - event: push\n\nsteps:\n  - name: test\n    image: alpine\n    commands:\n      - echo hi\n"
+)
 
-	s := store_mocks.NewMockStore(t)
-	s.On("GetUser", repo.UserID).Return(&model.User{ID: repo.UserID, Login: "octocat"}, nil)
-	s.On("CreatePipeline", mock.Anything, mock.Anything).Run(func(args mock.Arguments) {
-		args.Get(0).(*model.Pipeline).ID = 7
-	}).Return(nil)
-	s.On("GetPipelineLastBefore", mock.Anything, mock.Anything, mock.Anything).Return(&model.Pipeline{}, nil)
+// setupCreate mocks the fallback persistence path for a one-workflow pipeline.
+func setupCreate(t *testing.T, repo *model.Repo, calls *callLog, onEnqueue func(*forge_mocks.MockForge, *model.Pipeline, []*model.Task)) *store_mocks.MockStore {
+	t.Helper()
+	files := []*forge_types.FileMeta{{Name: ".cheetah.yaml", Data: []byte(createTestYAML)}}
+	s := setupCreateMocks(t, repo, files, calls, onEnqueue)
 	s.On("ConfigPersist", mock.Anything).Return(&model.Config{ID: 1, RepoID: repo.ID}, nil)
 	s.On("PipelineConfigCreate", mock.Anything).Return(nil)
 	s.On("WorkflowsCreate", mock.Anything).Run(func(args mock.Arguments) {
@@ -75,6 +73,19 @@ func setupCreate(t *testing.T, repo *model.Repo, calls *callLog, onEnqueue func(
 		}
 	}).Return(nil)
 	s.On("UpdatePipeline", mock.Anything).Return(nil).Maybe()
+	return s
+}
+
+// setupCreateMocks supplies the shared dependencies and records notifications.
+// Each test sets the persistence expectations for the path it exercises.
+func setupCreateMocks(t *testing.T, repo *model.Repo, files []*forge_types.FileMeta, calls *callLog, onEnqueue func(*forge_mocks.MockForge, *model.Pipeline, []*model.Task)) *store_mocks.MockStore {
+	t.Helper()
+	s := store_mocks.NewMockStore(t)
+	s.On("GetUser", repo.UserID).Return(&model.User{ID: repo.UserID, Login: "octocat"}, nil)
+	s.On("CreatePipeline", mock.Anything).Run(func(args mock.Arguments) {
+		args.Get(0).(*model.Pipeline).ID = createTestPipelineID
+	}).Return(nil).Once()
+	s.On("GetPipelineLastBefore", mock.Anything, mock.Anything, mock.Anything).Return(&model.Pipeline{}, nil)
 	s.On("OrgGet", mock.Anything).Return(&model.Org{ID: 1}, nil).Maybe()
 
 	f := forge_mocks.NewMockForge(t)
@@ -88,7 +99,7 @@ func setupCreate(t *testing.T, repo *model.Repo, calls *callLog, onEnqueue func(
 	manager.On("ForgeFromRepo", mock.Anything).Return(f, nil)
 	configService := config_service_mocks.NewMockService(t)
 	configService.On("Fetch", mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything).
-		Return([]*forge_types.FileMeta{{Name: ".cheetah.yaml", Data: yaml}}, nil)
+		Return(files, nil)
 	manager.On("ConfigServiceFromRepo", mock.Anything).Return(configService)
 	secretService := secret_service_mocks.NewMockService(t)
 	secretService.On("SecretListPipeline", mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything).Return([]*model.Secret{}, nil)
@@ -102,11 +113,11 @@ func setupCreate(t *testing.T, repo *model.Repo, calls *callLog, onEnqueue func(
 	scheduler.EXPECT().PublishPipelineEvent(mock.Anything, repo, mock.Anything).RunAndReturn(func(_ context.Context, _ *model.Repo, p *model.Pipeline) error {
 		calls.add("publish:" + string(p.Status))
 		return nil
-	})
-	scheduler.EXPECT().StartPipeline(mock.Anything, repo, mock.Anything, mock.Anything).RunAndReturn(func(_ context.Context, _ *model.Repo, p *model.Pipeline, _ []*model.Task) error {
+	}).Maybe()
+	scheduler.EXPECT().StartPipeline(mock.Anything, repo, mock.Anything, mock.Anything).RunAndReturn(func(_ context.Context, _ *model.Repo, p *model.Pipeline, tasks []*model.Task) error {
 		calls.add("enqueue")
 		if onEnqueue != nil {
-			onEnqueue(f, p)
+			onEnqueue(f, p, tasks)
 		}
 		return nil
 	}).Maybe()
@@ -144,7 +155,7 @@ func TestCreateDoesNotReportPendingAfterAnAgentFinishesDuringEnqueue(t *testing.
 	t.Setenv(asyncForgeStatusEnv, "true")
 	repo := &model.Repo{ID: 1, UserID: 1, OrgID: 1, FullName: "octocat/hello-world", Config: ".cheetah.yaml"}
 	calls := &callLog{}
-	s := setupCreate(t, repo, calls, func(f *forge_mocks.MockForge, p *model.Pipeline) {
+	s := setupCreate(t, repo, calls, func(f *forge_mocks.MockForge, p *model.Pipeline, _ []*model.Task) {
 		finished, workflow := *p, *p.Workflows[0]
 		finished.Status, workflow.State = model.StatusSuccess, model.StatusSuccess
 		ReportWorkflowStatus(t.Context(), f, &finished, repo, &model.User{ID: repo.UserID}, &workflow, false)

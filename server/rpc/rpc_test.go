@@ -15,6 +15,7 @@
 package rpc
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -23,6 +24,8 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/testutil"
+	"github.com/rs/zerolog"
+	"github.com/rs/zerolog/log"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
@@ -665,90 +668,193 @@ func TestRPCUpdate(t *testing.T) {
 	})
 }
 
+type workflowInitBatchStore struct {
+	*store_mocks.MockStore
+}
+
+func (s workflowInitBatchStore) UpdatePipelineAndWorkflow(p *model.Pipeline, w *model.Workflow) error {
+	return s.Called(p, w).Error(0)
+}
+
 func TestRPCInit(t *testing.T) {
-	t.Run("happy path - pending pipeline", func(t *testing.T) {
+	const started int64 = 100
+	for _, tc := range []struct {
+		name        string
+		pipelineErr error
+		workflowErr error
+	}{
+		{name: "legacy starts a pending pipeline and workflow"},
+		{name: "legacy logs a pipeline write error but starts the workflow", pipelineErr: errors.New("pipeline write failed")},
+		{name: "legacy returns a workflow write error", workflowErr: errors.New("workflow write failed")},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var logs bytes.Buffer
+			if tc.pipelineErr != nil {
+				original := log.Logger
+				log.Logger = zerolog.New(&logs)
+				t.Cleanup(func() { log.Logger = original })
+			}
+
+			mockStore := store_mocks.NewMockStore(t)
+			agent := defaultAgent()
+			repo := defaultRepo()
+			p := defaultPipeline(model.StatusPending)
+			w := defaultWorkflow(model.StatusPending)
+			wantPipeline, wantWorkflow := *p, *w
+			wantPipeline.Status, wantPipeline.Started = model.StatusRunning, started
+			wantWorkflow.State, wantWorkflow.Started = model.StatusRunning, started
+
+			mockStore.On("WorkflowLoad", w.ID).Return(w, nil).Once()
+			mockStore.On("AgentFind", agent.ID).Return(agent, nil).Once()
+			mockStore.On("GetPipeline", p.ID).Return(p, nil).Once()
+			mockStore.On("GetRepo", repo.ID).Return(repo, nil).Once()
+			pipelineWrite := mockStore.On("UpdatePipeline", &wantPipeline).Return(tc.pipelineErr).Once()
+			workflowWrite := mockStore.On("WorkflowUpdate", &wantWorkflow).Return(tc.workflowErr).Once()
+			mock.InOrder(pipelineWrite, workflowWrite)
+			if tc.workflowErr == nil {
+				mockStore.On("GetUser", repo.UserID).Return(nil, errors.New("user not found")).Once()
+				mockStore.On("AgentUpdate", agent).Return(nil).Once()
+			}
+
+			rpcInst := newTestRPC(t, mockStore, nil)
+			ctx := context.WithValue(t.Context(), agentIDKey, agent.ID)
+
+			err := rpcInst.Init(ctx, "30", rpc.WorkflowState{Started: started})
+			if tc.workflowErr != nil {
+				require.ErrorIs(t, err, tc.workflowErr)
+				_, cached := rpcInst.updates.get(w.ID, p.ID)
+				assert.False(t, cached)
+			} else {
+				require.NoError(t, err)
+			}
+			if tc.pipelineErr != nil {
+				assert.Contains(t, logs.String(), tc.pipelineErr.Error())
+			}
+		})
+	}
+
+	t.Run("capable store does not batch an already running pipeline", func(t *testing.T) {
 		mockStore := store_mocks.NewMockStore(t)
 		agent := defaultAgent()
 		repo := defaultRepo()
-		pipeline := defaultPipeline(model.StatusPending)
-		workflow := defaultWorkflow(model.StatusPending)
+		p := defaultPipeline(model.StatusRunning)
+		p.Started = 50
+		w := defaultWorkflow(model.StatusPending)
+		wantWorkflow := *w
+		wantWorkflow.State, wantWorkflow.Started = model.StatusRunning, started
 
-		mockStore.On("WorkflowLoad", int64(30)).Return(workflow, nil).Once()
-		mockStore.On("AgentFind", int64(1)).Return(agent, nil)
-		mockStore.On("GetPipeline", int64(20)).Return(pipeline, nil)
-		mockStore.On("GetRepo", int64(10)).Return(repo, nil)
-		// pipeline.UpdateToStatusRunning -> UpdatePipeline
-		mockStore.On("UpdatePipeline", mock.Anything).Return(nil)
-		// updateForgeStatus -> GetUser returns error so forge interaction is skipped
-		mockStore.On("GetUser", mock.Anything).Return(nil, errors.New("user not found"))
-		// pipeline.UpdateWorkflowStatusToRunning -> WorkflowUpdate
-		mockStore.On("WorkflowUpdate", mock.Anything).Return(nil)
-		// updateAgentLastWork -> AgentUpdate
-		mockStore.On("AgentUpdate", mock.Anything).Return(nil)
+		mockStore.On("WorkflowLoad", w.ID).Return(w, nil).Once()
+		mockStore.On("AgentFind", agent.ID).Return(agent, nil).Once()
+		mockStore.On("GetPipeline", p.ID).Return(p, nil).Once()
+		mockStore.On("GetRepo", repo.ID).Return(repo, nil).Once()
+		mockStore.On("GetUser", repo.UserID).Return(nil, errors.New("user not found")).Once()
+		mockStore.On("WorkflowUpdate", &wantWorkflow).Return(nil).Once()
+		mockStore.On("AgentUpdate", agent).Return(nil).Once()
 
 		rpcInst := newTestRPC(t, mockStore, nil)
-		ctx := context.WithValue(t.Context(), agentIDKey, int64(1))
+		rpcInst.store = workflowInitBatchStore{mockStore}
+		ctx := context.WithValue(t.Context(), agentIDKey, agent.ID)
 
-		err := rpcInst.Init(ctx, "30", rpc.WorkflowState{Started: 100})
-		assert.NoError(t, err)
+		require.NoError(t, rpcInst.Init(ctx, "30", rpc.WorkflowState{Started: started}))
+		cached, ok := rpcInst.updates.get(w.ID, p.ID)
+		require.True(t, ok)
+		assert.Equal(t, int64(50), cached.Started)
 	})
 
-	t.Run("happy path - already running pipeline", func(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		invalidate bool
+	}{
+		{name: "batch starts pending pipeline and workflow and reports running status"},
+		{name: "batch does not cache a snapshot invalidated during the load", invalidate: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv("CHEETAH_ASYNC_FORGE_STATUS", "false")
+			mockStore := store_mocks.NewMockStore(t)
+			agent := defaultAgent()
+			repo := defaultRepo()
+			repo.UserID = 40
+			p := defaultPipeline(model.StatusPending)
+			w := defaultWorkflow(model.StatusPending)
+			user := &model.User{ID: repo.UserID, Expiry: time.Now().Add(time.Hour).Unix()}
+			wantPipeline, wantWorkflow := *p, *w
+			wantPipeline.Status, wantPipeline.Started = model.StatusRunning, started
+			wantWorkflow.State, wantWorkflow.Started = model.StatusRunning, started
+			ctx := context.WithValue(t.Context(), agentIDKey, agent.ID)
+
+			mockStore.On("WorkflowLoad", w.ID).Return(w, nil).Once()
+			mockStore.On("AgentFind", agent.ID).Return(agent, nil).Once()
+			load := mockStore.On("GetPipeline", p.ID).Return(p, nil).Once()
+			mockStore.On("GetRepo", repo.ID).Return(repo, nil).Once()
+			mockStore.On("UpdatePipelineAndWorkflow", &wantPipeline, &wantWorkflow).Return(nil).Once().Run(func(args mock.Arguments) {
+				assert.NotSame(t, p, args.Get(0))
+				assert.NotSame(t, w, args.Get(1))
+			})
+			mockStore.On("GetUser", repo.UserID).Return(user, nil).Once()
+			mockStore.On("AgentUpdate", agent).Return(nil).Once()
+			if tc.invalidate {
+				cancelStore := store_mocks.NewMockStore(t)
+				cancelStore.On("WorkflowGetTree", mock.Anything).Return(nil, errors.New("cannot load workflow tree")).Once()
+				load.Run(func(mock.Arguments) {
+					// Cancel invalidates snapshots even if its subsequent store work fails.
+					require.Error(t, pipeline.Cancel(ctx, nil, cancelStore, repo, user, p, &model.CancelInfo{}))
+				})
+			}
+
+			mockForge := forge_mocks.NewMockForge(t)
+			mockForge.EXPECT().Status(mock.Anything, user, repo, &wantPipeline, &wantWorkflow).Return(nil).Once()
+			manager := manager_mocks.NewMockManager(t)
+			manager.EXPECT().ForgeFromRepo(repo).Return(mockForge, nil).Once()
+			origManager := server.Config.Services.Manager
+			server.Config.Services.Manager = manager
+			t.Cleanup(func() { server.Config.Services.Manager = origManager })
+
+			rpcInst := newTestRPC(t, mockStore, nil)
+			rpcInst.store = workflowInitBatchStore{mockStore}
+			require.NoError(t, rpcInst.Init(ctx, "30", rpc.WorkflowState{Started: started}))
+			cached, ok := rpcInst.updates.get(w.ID, p.ID)
+			if tc.invalidate {
+				assert.False(t, ok)
+			} else {
+				require.True(t, ok)
+				assert.Equal(t, &wantPipeline, cached)
+			}
+		})
+	}
+
+	t.Run("batch failure publishes pending state without other updates", func(t *testing.T) {
 		mockStore := store_mocks.NewMockStore(t)
 		agent := defaultAgent()
 		repo := defaultRepo()
-		pipeline := defaultPipeline(model.StatusRunning) // another workflow already started it
-		workflow := defaultWorkflow(model.StatusPending)
+		p := defaultPipeline(model.StatusPending)
+		w := defaultWorkflow(model.StatusPending)
+		wantPipeline, wantWorkflow := *p, *w
+		wantPipeline.Status, wantPipeline.Started = model.StatusRunning, started
+		wantWorkflow.State, wantWorkflow.Started = model.StatusRunning, started
+		batchErr := errors.New("batch write failed")
 
-		mockStore.On("WorkflowLoad", int64(30)).Return(workflow, nil)
-		mockStore.On("AgentFind", int64(1)).Return(agent, nil)
-		mockStore.On("GetPipeline", int64(20)).Return(pipeline, nil)
-		mockStore.On("GetRepo", int64(10)).Return(repo, nil)
-		// updateForgeStatus -> GetUser returns error so forge interaction is skipped
-		mockStore.On("GetUser", mock.Anything).Return(nil, errors.New("user not found"))
-		mockStore.On("WorkflowUpdate", mock.Anything).Return(nil)
-		mockStore.On("AgentUpdate", mock.Anything).Return(nil)
+		mockStore.On("WorkflowLoad", w.ID).Return(w, nil).Once()
+		mockStore.On("AgentFind", agent.ID).Return(agent, nil).Once()
+		mockStore.On("GetPipeline", p.ID).Return(p, nil).Once()
+		mockStore.On("GetRepo", repo.ID).Return(repo, nil).Once()
+		mockStore.On("UpdatePipelineAndWorkflow", &wantPipeline, &wantWorkflow).Return(batchErr).Once()
+		mockStore.On("WorkflowGetTree", p).Return([]*model.Workflow{w}, nil).Once()
 
-		rpcInst := newTestRPC(t, mockStore, nil)
-		ctx := context.WithValue(t.Context(), agentIDKey, int64(1))
-
-		err := rpcInst.Init(ctx, "30", rpc.WorkflowState{Started: 100})
-		assert.NoError(t, err)
-	})
-
-	t.Run("sends the forge status once, as running", func(t *testing.T) {
-		t.Setenv("CHEETAH_ASYNC_FORGE_STATUS", "false")
-		mockStore := store_mocks.NewMockStore(t)
-		agent := defaultAgent()
-		repo := defaultRepo()
-		repo.UserID = 40
-		pipeline := defaultPipeline(model.StatusRunning)
-		workflow := defaultWorkflow(model.StatusPending)
-		user := &model.User{ID: 40, Expiry: time.Now().Add(time.Hour).Unix()}
-
-		mockStore.On("WorkflowLoad", int64(30)).Return(workflow, nil)
-		mockStore.On("AgentFind", int64(1)).Return(agent, nil)
-		mockStore.On("GetPipeline", int64(20)).Return(pipeline, nil)
-		mockStore.On("GetRepo", int64(10)).Return(repo, nil)
-		mockStore.On("GetUser", int64(40)).Return(user, nil)
-		mockStore.On("WorkflowUpdate", mock.Anything).Return(nil)
-		mockStore.On("AgentUpdate", mock.Anything).Return(nil)
-
-		forge := forge_mocks.NewMockForge(t)
-		forge.EXPECT().Status(mock.Anything, user, repo, mock.Anything, mock.MatchedBy(func(w *model.Workflow) bool {
-			return w.ID == 30 && w.State == model.StatusRunning
+		mockScheduler := scheduler_mocks.NewMockScheduler(t)
+		mockScheduler.EXPECT().PublishPipelineEvent(mock.Anything, repo, mock.MatchedBy(func(published *model.Pipeline) bool {
+			return published.ID == p.ID && published.Status == model.StatusPending && published.Started == 0 &&
+				len(published.Workflows) == 1 && published.Workflows[0].ID == w.ID &&
+				published.Workflows[0].State == model.StatusPending && published.Workflows[0].Started == 0
 		})).Return(nil).Once()
-		manager := manager_mocks.NewMockManager(t)
-		manager.EXPECT().ForgeFromRepo(repo).Return(forge, nil)
-		origManager := server.Config.Services.Manager
-		server.Config.Services.Manager = manager
-		t.Cleanup(func() { server.Config.Services.Manager = origManager })
 
 		rpcInst := newTestRPC(t, mockStore, nil)
-		ctx := context.WithValue(t.Context(), agentIDKey, int64(1))
+		rpcInst.store = workflowInitBatchStore{mockStore}
+		rpcInst.scheduler = mockScheduler
+		ctx := context.WithValue(t.Context(), agentIDKey, agent.ID)
 
-		err := rpcInst.Init(ctx, "30", rpc.WorkflowState{Started: 100})
-		assert.NoError(t, err)
+		require.ErrorIs(t, rpcInst.Init(ctx, "30", rpc.WorkflowState{Started: started}), batchErr)
+		_, cached := rpcInst.updates.get(w.ID, p.ID)
+		assert.False(t, cached)
 	})
 
 	t.Run("reject workflow already finished", func(t *testing.T) {

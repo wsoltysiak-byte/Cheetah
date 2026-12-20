@@ -38,6 +38,19 @@ func retryWrite(fn func() error) error {
 	return retryWriteCtx(context.Background(), fn)
 }
 
+// writeTransaction runs one attempt, releasing the session before any retry.
+func (s storage) writeTransaction(write func(*xorm.Session) error) error {
+	sess := s.engine.NewSession()
+	defer sess.Close()
+	if err := sess.Begin(); err != nil {
+		return wrapUpdate(0, err)
+	}
+	if err := write(sess); err != nil {
+		return err
+	}
+	return wrapUpdate(0, sess.Commit())
+}
+
 // retryWriteCtx is retryWrite that stops once ctx is done.
 func retryWriteCtx(ctx context.Context, fn func() error) error {
 	_, err := backoff.Retry(ctx, func() (struct{}, error) {
