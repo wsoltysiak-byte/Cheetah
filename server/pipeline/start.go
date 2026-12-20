@@ -41,7 +41,7 @@ func start(ctx context.Context, forge forge.Forge, store store.Store, activePipe
 		return nil, fmt.Errorf("failed to load org %d of repo %s: %w", repo.OrgID, repo.FullName, err)
 	}
 
-	tasks, err := pipelineTasks(repo, org, activePipeline, pipelineItems)
+	tasks, err := pipelineTasks(repo, org, activePipeline, pipelineItems, server.Config.Pipeline.TrustRouting)
 	if err != nil {
 		return nil, err
 	}

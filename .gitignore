@@ -32,6 +32,7 @@ web/.env
 
 ### Docker ###
 docker-compose.yml
+!/contrib/deploy/microsandbox/docker-compose.yml
 
 ### Other ##
 # runetime or build relicts

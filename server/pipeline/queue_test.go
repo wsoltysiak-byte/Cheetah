@@ -15,16 +15,128 @@
 package pipeline
 
 import (
+	"context"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/builder"
+	"github.com/wsoltysiak-byte/cheetah/v3/rpc"
+	"github.com/wsoltysiak-byte/cheetah/v3/server"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	queue_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/queue/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/scheduler"
 )
+
+func TestQueuePipelineTrustRouting(t *testing.T) {
+	trusted := model.TrustedConfiguration{Security: true, Volumes: true, Network: true}
+	defaults := server.TrustRoutingConfig{Enabled: true, LabelKey: "backend", TrustedValue: "docker", UntrustedValue: "microsandbox"}
+	custom := server.TrustRoutingConfig{Enabled: true, LabelKey: "isolation", TrustedValue: "container", UntrustedValue: "microvm"}
+	forced := defaults
+	forced.SandboxRepos = []string{"another/repo", " OWNER/rEPO "}
+
+	tests := []struct {
+		name     string
+		routing  server.TrustRoutingConfig
+		trusted  model.TrustedConfiguration
+		event    model.WebhookEvent
+		fromFork bool
+		label    string
+		want     string
+	}{
+		{name: "trusted push", routing: defaults, trusted: trusted, event: model.EventPush, want: "docker"},
+		{name: "trusted non-fork pull request", routing: defaults, trusted: trusted, event: model.EventPull, label: "microsandbox", want: "docker"},
+		{name: "fork pull request cannot spoof Docker", routing: defaults, trusted: trusted, event: model.EventPull, fromFork: true, label: "docker", want: "microsandbox"},
+		{name: "security not trusted", routing: defaults, trusted: model.TrustedConfiguration{Volumes: true, Network: true}, want: "microsandbox"},
+		{name: "volumes not trusted", routing: defaults, trusted: model.TrustedConfiguration{Security: true, Network: true}, want: "microsandbox"},
+		{name: "network not trusted", routing: defaults, trusted: model.TrustedConfiguration{Security: true, Volumes: true}, want: "microsandbox"},
+		{name: "sandbox repo matches case-insensitively after trimming", routing: forced, trusted: trusted, want: "microsandbox"},
+		{name: "custom trusted routing", routing: custom, trusted: trusted, want: "container"},
+		{name: "custom untrusted routing overwrites YAML", routing: custom, label: "container", want: "microvm"},
+		{name: "disabled leaves YAML label unchanged", fromFork: true, label: "custom-backend", want: "custom-backend"},
+		{name: "disabled adds no routing label", fromFork: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			repo := &model.Repo{ID: 7, OrgID: 3, FullName: "owner/repo", Trusted: tt.trusted}
+			activePipeline := &model.Pipeline{ID: 42, Event: tt.event, FromFork: tt.fromFork}
+			item := &builder.Item{
+				Workflow: &builder.Workflow{ID: 1, Name: "build"},
+				Labels:   map[string]string{"platform": "linux"},
+			}
+			key := tt.routing.LabelKey
+			if key == "" {
+				key = "backend"
+			}
+			if tt.label != "" {
+				item.Labels[key] = tt.label
+			}
+
+			tasks, err := pipelineTasks(repo, nil, activePipeline, []*builder.Item{item}, tt.routing)
+			require.NoError(t, err)
+			require.Len(t, tasks, 1)
+			want := map[string]string{"platform": "linux", "repo": "owner/repo", "org-id": "3"}
+			if tt.want != "" {
+				want[key] = tt.want
+			}
+			assert.Equal(t, want, tasks[0].Labels)
+		})
+	}
+}
+
+func TestQueuePipelineTrustRoutingSchedulerMatching(t *testing.T) {
+	ctx := t.Context()
+	routing := server.TrustRoutingConfig{Enabled: true, LabelKey: "backend", TrustedValue: "docker", UntrustedValue: "microsandbox"}
+	repo := &model.Repo{
+		ID:       7,
+		FullName: "owner/repo",
+		Trusted:  model.TrustedConfiguration{Security: true, Volumes: true, Network: true},
+	}
+	makeTask := func(id int64, fromFork bool) *model.Task {
+		t.Helper()
+		item := &builder.Item{
+			Workflow: &builder.Workflow{ID: id, Name: "build"},
+			Labels:   map[string]string{"backend": "docker"},
+		}
+		tasks, err := pipelineTasks(repo, nil, &model.Pipeline{Event: model.EventPull, FromFork: fromFork}, []*builder.Item{item}, routing)
+		require.NoError(t, err)
+		require.Len(t, tasks, 1)
+		return tasks[0]
+	}
+	trusted, untrusted := makeTask(1, false), makeTask(2, true)
+
+	for _, tt := range []struct {
+		backend        string
+		accept, reject *model.Task
+	}{
+		{backend: "docker", accept: trusted, reject: untrusted},
+		{backend: "microsandbox", accept: untrusted, reject: trusted},
+	} {
+		t.Run(tt.backend, func(t *testing.T) {
+			const agentID = int64(1)
+			q := queue_mocks.NewMockQueue(t)
+			q.EXPECT().Poll(ctx, agentID, mock.Anything).RunAndReturn(
+				func(_ context.Context, _ int64, filter func(*model.Task) (bool, int)) (*model.Task, error) {
+					matched, _ := filter(tt.reject)
+					assert.False(t, matched, "agent must reject tasks for the other backend")
+					matched, _ = filter(tt.accept)
+					require.True(t, matched, "agent must accept tasks for its backend")
+					return tt.accept, nil
+				}).Once()
+
+			s := scheduler.NewScheduler(ctx, nil, q, nil)
+			filter := rpc.Filter{Labels: map[string]string{"backend": tt.backend, "repo": "*", "org-id": "0"}}
+			workflow, err := s.Poll(ctx, agentID, filter, nil)
+			require.NoError(t, err)
+			require.NotNil(t, workflow)
+			assert.Equal(t, tt.accept.ID, workflow.ID)
+		})
+	}
+}
 
 func TestQueuePipelineConcurrency(t *testing.T) {
 	repo := &model.Repo{ID: 7}
@@ -67,7 +179,7 @@ func TestQueuePipelineConcurrency(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			tasks, err := pipelineTasks(repo, nil, activePipeline, []*builder.Item{tt.item})
+			tasks, err := pipelineTasks(repo, nil, activePipeline, []*builder.Item{tt.item}, server.TrustRoutingConfig{})
 			require.NoError(t, err)
 			require.Len(t, tasks, 1)
 
@@ -84,7 +196,7 @@ func TestQueuePipelineCreated(t *testing.T) {
 
 	runOnce := func(t *testing.T, pipeline *model.Pipeline) *model.Task {
 		t.Helper()
-		tasks, err := pipelineTasks(repo, nil, pipeline, []*builder.Item{item})
+		tasks, err := pipelineTasks(repo, nil, pipeline, []*builder.Item{item}, server.TrustRoutingConfig{})
 		require.NoError(t, err)
 		require.Len(t, tasks, 1)
 		return tasks[0]
@@ -125,7 +237,7 @@ func TestQueuePipelineOrgAgentsOnly(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			tasks, err := pipelineTasks(repo, tt.org, activePipeline, []*builder.Item{newItem()})
+			tasks, err := pipelineTasks(repo, tt.org, activePipeline, []*builder.Item{newItem()}, server.TrustRoutingConfig{})
 			require.NoError(t, err)
 			require.Len(t, tasks, 1)
 

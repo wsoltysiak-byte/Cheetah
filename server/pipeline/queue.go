@@ -18,16 +18,19 @@ import (
 	"encoding/json"
 	"fmt"
 	"maps"
+	"strings"
 	"time"
 
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/builder"
 	"github.com/wsoltysiak-byte/cheetah/v3/rpc"
+	"github.com/wsoltysiak-byte/cheetah/v3/server"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
 // pipelineTasks builds the queue tasks for a pipeline's workflow items.
 // Enqueuing happens via the scheduler (see scheduler.StartPipeline).
-func pipelineTasks(repo *model.Repo, org *model.Org, activePipeline *model.Pipeline, pipelineItems []*builder.Item) ([]*model.Task, error) {
+func pipelineTasks(repo *model.Repo, org *model.Org, activePipeline *model.Pipeline, pipelineItems []*builder.Item, routing server.TrustRoutingConfig) ([]*model.Task, error) {
+	untrusted := routing.Enabled && routeToSandbox(repo, activePipeline, routing.SandboxRepos)
 	var tasks []*model.Task
 	for _, item := range pipelineItems {
 		task := &model.Task{
@@ -45,6 +48,7 @@ func pipelineTasks(repo *model.Repo, org *model.Org, activePipeline *model.Pipel
 			task.Created = time.Now().Unix()
 		}
 		maps.Copy(task.Labels, item.Labels)
+		applyTrustRoutingLabels(task, routing, untrusted)
 		err := task.ApplyLabelsFromRepo(repo)
 		if err != nil {
 			return nil, err
@@ -79,6 +83,33 @@ func pipelineTasks(repo *model.Repo, org *model.Org, activePipeline *model.Pipel
 		tasks = append(tasks, task)
 	}
 	return tasks, nil
+}
+
+func routeToSandbox(repo *model.Repo, activePipeline *model.Pipeline, sandboxRepos []string) bool {
+	if activePipeline.FromFork || !(repo.Trusted.Security && repo.Trusted.Volumes && repo.Trusted.Network) {
+		return true
+	}
+
+	fullName := strings.TrimSpace(repo.FullName)
+	for _, name := range sandboxRepos {
+		if strings.EqualFold(fullName, strings.TrimSpace(name)) {
+			return true
+		}
+	}
+	return false
+}
+
+func applyTrustRoutingLabels(task *model.Task, routing server.TrustRoutingConfig, untrusted bool) {
+	if !routing.Enabled {
+		return
+	}
+
+	// Always replace the workflow's value: workflow YAML cannot select its trust tier.
+	value := routing.TrustedValue
+	if untrusted {
+		value = routing.UntrustedValue
+	}
+	task.Labels[routing.LabelKey] = value
 }
 
 func getTaskDependencies(dependsOn []string, items []*builder.Item) (taskIDs []string) {

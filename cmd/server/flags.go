@@ -21,6 +21,7 @@ import (
 
 	"github.com/urfave/cli/v3"
 
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/services/utils/hostmatcher"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/constant"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/envx"
@@ -234,6 +235,35 @@ var flags = append([]cli.Flag{
 		Config: cli.StringConfig{
 			TrimSpace: true,
 		},
+	},
+	&cli.BoolFlag{
+		Sources: cli.EnvVars("CHEETAH_TRUST_ROUTING", "WOODPECKER_TRUST_ROUTING"),
+		Name:    "trust-routing",
+		Usage:   "route workflow tasks to agent backends based on repository trust and fork status",
+	},
+	&cli.StringFlag{
+		Sources: cli.EnvVars("CHEETAH_TRUST_ROUTING_LABEL_KEY", "WOODPECKER_TRUST_ROUTING_LABEL_KEY"),
+		Name:    "trust-routing-label-key",
+		Usage:   "agent label key used for trust-based routing",
+		Value:   pipeline.LabelFilterBackend,
+	},
+	&cli.StringFlag{
+		Sources: cli.EnvVars("CHEETAH_TRUST_ROUTING_TRUSTED_VALUE", "WOODPECKER_TRUST_ROUTING_TRUSTED_VALUE"),
+		Name:    "trust-routing-trusted-value",
+		Usage:   "agent label value for trusted workflow tasks",
+		Value:   "docker",
+	},
+	&cli.StringFlag{
+		Sources: cli.EnvVars("CHEETAH_TRUST_ROUTING_UNTRUSTED_VALUE", "WOODPECKER_TRUST_ROUTING_UNTRUSTED_VALUE"),
+		Name:    "trust-routing-untrusted-value",
+		Usage:   "agent label value for untrusted workflow tasks",
+		Value:   "microsandbox",
+	},
+	&cli.StringSliceFlag{
+		Sources: cli.EnvVars("CHEETAH_TRUST_ROUTING_SANDBOX_REPOS", "WOODPECKER_TRUST_ROUTING_SANDBOX_REPOS"),
+		Name:    "trust-routing-sandbox-repos",
+		Usage:   "repository full names (owner/repo) to always route to the sandbox",
+		Config:  cli.StringConfig{TrimSpace: true},
 	},
 	&cli.DurationFlag{
 		Sources: cli.EnvVars("CHEETAH_SESSION_EXPIRES", "WOODPECKER_SESSION_EXPIRES"),
