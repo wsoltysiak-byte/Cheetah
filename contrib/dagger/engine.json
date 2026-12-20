@@ -1,0 +1,18 @@
+{
+  "gc": {
+    "enabled": true,
+    "policies": [
+      {
+        "filters": ["type==source.local", "type==exec.cachemount", "type==source.git.checkout"],
+        "keepDuration": "48h",
+        "reservedSpace": "1GB",
+        "maxUsedSpace": "2GB"
+      },
+      {
+        "all": true,
+        "reservedSpace": "10GB",
+        "maxUsedSpace": "50GB"
+      }
+    ]
+  }
+}
