@@ -192,6 +192,87 @@ func TestHTTPClientOfOptsWithHost(t *testing.T) {
 	assert.NoError(t, err)
 }
 
+func TestResolveDefaultDockerHost(t *testing.T) {
+	const home = "/Users/agent"
+	sockets := []string{
+		home + "/.orbstack/run/docker.sock",
+		home + "/.colima/default/docker.sock",
+		home + "/.docker/run/docker.sock",
+		"/var/run/docker.sock",
+	}
+	for i, socket := range sockets {
+		t.Run(socket, func(t *testing.T) {
+			stat := func(name string) (os.FileInfo, error) {
+				for _, available := range sockets[i:] {
+					if name == available {
+						return nil, nil
+					}
+				}
+				return nil, os.ErrNotExist
+			}
+			assert.Equal(t, "unix://"+socket, resolveDefaultDockerHost(home, stat))
+		})
+	}
+
+	t.Run("no sockets", func(t *testing.T) {
+		stat := func(string) (os.FileInfo, error) { return nil, os.ErrNotExist }
+		assert.Empty(t, resolveDefaultDockerHost(home, stat))
+	})
+
+	t.Run("no home directory", func(t *testing.T) {
+		stat := func(name string) (os.FileInfo, error) {
+			require.Equal(t, "/var/run/docker.sock", name)
+			return nil, nil
+		}
+		assert.Equal(t, "unix:///var/run/docker.sock", resolveDefaultDockerHost("", stat))
+	})
+}
+
+func TestResolveDockerHost(t *testing.T) {
+	const (
+		envHost  = "tcp://env.example:2376"
+		flagHost = "tcp://flag.example:2376"
+		detected = "unix:///Users/agent/.orbstack/run/docker.sock"
+	)
+	for _, tc := range []struct {
+		name string
+		goos string
+		env  *string
+		args []string
+		want string
+	}{
+		{name: "Darwin default", goos: "darwin", want: detected},
+		{name: "Linux default", goos: "linux"},
+		{name: "Windows default", goos: "windows"},
+		{name: "DOCKER_HOST overrides detection", goos: "darwin", env: new(envHost), want: envHost},
+		{name: "flag overrides DOCKER_HOST", goos: "darwin", env: new(envHost), args: []string{"--backend-docker-host=" + flagHost}, want: flagHost},
+		{name: "explicit empty flag skips detection", goos: "darwin", args: []string{"--backend-docker-host="}},
+		{name: "explicit empty DOCKER_HOST skips detection", goos: "darwin", env: new("")},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			for _, key := range []string{"CHEETAH_BACKEND_DOCKER_HOST", "WOODPECKER_BACKEND_DOCKER_HOST", "DOCKER_HOST"} {
+				t.Setenv(key, "")
+				require.NoError(t, os.Unsetenv(key))
+			}
+			if tc.env != nil {
+				t.Setenv("DOCKER_HOST", *tc.env)
+			}
+			detect := func() string {
+				require.Equal(t, detected, tc.want, "only probe when no host is configured on Darwin")
+				return detected
+			}
+			if tc.env != nil && len(tc.args) == 0 {
+				assert.Equal(t, tc.want, resolveDockerHost(tc.goos, nil, detect))
+			}
+			cmd := &cli.Command{Flags: freshFlags(Flags), Action: func(_ context.Context, c *cli.Command) error {
+				assert.Equal(t, tc.want, resolveDockerHost(tc.goos, c, detect))
+				return nil
+			}}
+			require.NoError(t, cmd.Run(t.Context(), append([]string{"agent"}, tc.args...)))
+		})
+	}
+}
+
 func TestLoad(t *testing.T) {
 	userAgent := httputil.UserAgent("backend-docker")
 

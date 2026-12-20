@@ -86,7 +86,7 @@ func New(mounts []string, mode, maxSize string) (*Manager, error) {
 		return nil, nil
 	}
 	if !supported {
-		return nil, fmt.Errorf("managed build cache mounts require a Linux agent")
+		return nil, fmt.Errorf("managed build cache mounts require a Linux or macOS agent")
 	}
 
 	m := &Manager{mode: mode, limit: limit, specs: make([]spec, 0, len(mounts))}

@@ -6,6 +6,8 @@ toc_max_heading_level: 2
 
 This is the original backend used with Cheetah. The docker backend executes each step inside a separate container started on the agent.
 
+On macOS, if neither `--backend-docker-host` nor `DOCKER_HOST` is set, the agent uses the first available socket in this order: `~/.orbstack/run/docker.sock`, `~/.colima/default/docker.sock`, `~/.docker/run/docker.sock`, `/var/run/docker.sock`.
+
 ## Private registries
 
 Cheetah supports [Docker credentials](https://github.com/docker/docker-credential-helpers) to securely store registry credentials. Install your corresponding credential helper and configure it in your Docker config file passed via [`CHEETAH_DOCKER_CONFIG`](../10-server.md#docker_config).

@@ -23,6 +23,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sync"
 	"time"
 
@@ -90,12 +91,14 @@ func (e *docker) Name() string {
 }
 
 func (e *docker) IsAvailable(ctx context.Context) bool {
-	if c, ok := ctx.Value(backend_types.CliCommand).(*cli.Command); ok {
-		if c.IsSet("backend-docker-host") {
-			return true
-		}
+	c, _ := ctx.Value(backend_types.CliCommand).(*cli.Command)
+	if c != nil && c.IsSet("backend-docker-host") {
+		return true
 	}
-	_, err := os.Stat("/var/run/docker.sock")
+	if runtime.GOOS == "darwin" {
+		return resolveDockerHost(runtime.GOOS, c, defaultDarwinDockerHost) != ""
+	}
+	_, err := os.Stat(defaultDockerSocket)
 	return err == nil
 }
 
@@ -141,7 +144,7 @@ func (e *docker) Load(ctx context.Context) (*backend_types.BackendInfo, error) {
 	if httpClient != nil {
 		dockerClientOpts = append(dockerClientOpts, client.WithHTTPClient(httpClient))
 	}
-	if dockerHost := c.String("backend-docker-host"); dockerHost != "" {
+	if dockerHost := resolveDockerHost(runtime.GOOS, c, defaultDarwinDockerHost); dockerHost != "" {
 		dockerClientOpts = append(dockerClientOpts, client.WithHost(dockerHost))
 	}
 	if dockerAPIVersion := c.String("backend-docker-api-version"); dockerAPIVersion != "" {
@@ -170,6 +173,7 @@ func (e *docker) Load(ctx context.Context) (*backend_types.BackendInfo, error) {
 	}
 
 	e.warmPool = nil
+	// The containers run on the daemon's OS, which can differ from the agent's OS.
 	if e.config.warmPool != nil && e.info.OSType == "linux" {
 		host, err := toHostConfig(&backend_types.Step{}, &e.config)
 		if err != nil {
