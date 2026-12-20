@@ -68,6 +68,7 @@ type config struct {
 	StorageClass                    string
 	VolumeSize                      string
 	StorageRwx                      bool
+	WorkspaceEmptyDir               *kube_core_v1.EmptyDirVolumeSource
 	PodLabels                       map[string]string
 	PodLabelsAllowFromStep          bool
 	PodAnnotations                  map[string]string
@@ -142,6 +143,13 @@ func configFromCliContext(ctx context.Context) (*config, error) {
 				ServiceAccountNameAllowFromStep: c.Bool("backend-k8s-service-account-name-allow-from-step"),
 				StopTimeout:                     c.Int64("backend-k8s-stop-timeout"),
 				PermissionInitImage:             c.String("backend-k8s-permission-init-image"),
+			}
+			if c.Bool("backend-k8s-workspace-emptydir") {
+				emptyDir, err := newWorkspaceEmptyDir(c.Bool("backend-k8s-workspace-emptydir-memory"), c.String("backend-k8s-workspace-emptydir-size-limit"))
+				if err != nil {
+					return nil, err
+				}
+				config.WorkspaceEmptyDir = emptyDir
 			}
 			// Unmarshal label and annotation settings here to ensure they're valid on startup
 			if labels := c.String("backend-k8s-pod-labels"); labels != "" {
@@ -237,6 +245,7 @@ func (e *kube) getConfig() *config {
 	c.PodAnnotations = maps.Clone(e.config.PodAnnotations)
 	c.PodNodeSelector = maps.Clone(e.config.PodNodeSelector)
 	c.ImagePullSecretNames = slices.Clone(e.config.ImagePullSecretNames)
+	c.WorkspaceEmptyDir = e.config.WorkspaceEmptyDir.DeepCopy()
 	return &c
 }
 
@@ -257,14 +266,15 @@ func (e *kube) SetupWorkflow(ctx context.Context, conf *types.Config, taskUUID s
 	// drop local filesystem volumes inside the workspace, Kubernetes cannot mount host paths
 	dropLocalPathsInsideWorkspace(conf)
 
-	log.Trace().Str("taskUUID", taskUUID).Msgf("Creating workflow volume")
-	_, err := startVolume(ctx, e, conf.Volume, namespace)
-	if err != nil {
-		return err
+	if e.config.WorkspaceEmptyDir == nil {
+		log.Trace().Str("taskUUID", taskUUID).Msg("Creating workflow volume")
+		if _, err := startVolume(ctx, e, conf.Volume, namespace); err != nil {
+			return err
+		}
 	}
 
 	log.Trace().Str("taskUUID", taskUUID).Msgf("Creating workflow headless service")
-	_, err = startHeadlessService(ctx, e, namespace, taskUUID)
+	_, err := startHeadlessService(ctx, e, namespace, taskUUID)
 	if err != nil {
 		return err
 	}
@@ -598,9 +608,11 @@ func (e *kube) DestroyWorkflow(ctx context.Context, conf *types.Config, taskUUID
 		log.Error().Err(err).Msg("could not delete headless service")
 	}
 
-	log.Trace().Str("taskUUID", taskUUID).Msgf("deleting workflow volume")
-	if err := stopVolume(ctx, e, conf.Volume, e.config.GetNamespace(conf.Stages[0].Steps[0].OrgID), e.config.newDefaultDeleteOptions()); err != nil {
-		log.Error().Err(err).Msg("could not delete workflow volume")
+	if e.config.WorkspaceEmptyDir == nil {
+		log.Trace().Str("taskUUID", taskUUID).Msg("deleting workflow volume")
+		if err := stopVolume(ctx, e, conf.Volume, namespace, e.config.newDefaultDeleteOptions()); err != nil {
+			log.Error().Err(err).Msg("could not delete workflow volume")
+		}
 	}
 
 	return nil

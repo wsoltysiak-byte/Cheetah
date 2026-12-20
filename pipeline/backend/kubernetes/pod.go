@@ -223,7 +223,7 @@ func podSpec(step *types.Step, config *config, options BackendOptions, nsp nativ
 		spec.Tolerations = tolerations(config.PodTolerations)
 	}
 
-	spec.Volumes, err = pvcVolumes(podVolumes(step, options))
+	spec.Volumes, err = podVolumeSpecs(step, options, config.WorkspaceEmptyDir)
 	if err != nil {
 		return spec, err
 	}
@@ -394,15 +394,23 @@ func filterSecrets(environment, secrets map[string]string) (map[string]string, [
 	return ev, secs
 }
 
-func pvcVolumes(volumes []string) ([]kube_core_v1.Volume, error) {
+func podVolumeSpecs(step *types.Step, options BackendOptions, emptyDir *kube_core_v1.EmptyDirVolumeSource) ([]kube_core_v1.Volume, error) {
 	var vols []kube_core_v1.Volume
 
-	for _, v := range volumes {
-		volumeName, err := volumeName(v)
+	for _, v := range podVolumes(step, options) {
+		name, err := volumeName(v)
 		if err != nil {
 			return nil, err
 		}
-		vols = append(vols, pvcVolume(volumeName))
+		if emptyDir != nil && volumeMountPath(v) == step.WorkspaceBase {
+			// Each step gets its own Pod and therefore its own empty workspace.
+			vols = append(vols, kube_core_v1.Volume{
+				Name:         name,
+				VolumeSource: kube_core_v1.VolumeSource{EmptyDir: emptyDir},
+			})
+		} else {
+			vols = append(vols, pvcVolume(name))
+		}
 	}
 
 	return vols, nil

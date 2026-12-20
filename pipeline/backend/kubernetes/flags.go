@@ -43,6 +43,21 @@ var Flags = []cli.Flag{
 		Usage:   "backend k8s volume size (default 10G)",
 		Value:   "10G",
 	},
+	&cli.BoolFlag{
+		Sources: cli.EnvVars("CHEETAH_BACKEND_K8S_WORKSPACE_EMPTYDIR", "WOODPECKER_BACKEND_K8S_WORKSPACE_EMPTYDIR"),
+		Name:    "backend-k8s-workspace-emptydir",
+		Usage:   "use an emptyDir instead of a workspace PVC; each step runs in its own Pod and cannot share workspace files",
+	},
+	&cli.BoolFlag{
+		Sources: cli.EnvVars("CHEETAH_BACKEND_K8S_WORKSPACE_EMPTYDIR_MEMORY", "WOODPECKER_BACKEND_K8S_WORKSPACE_EMPTYDIR_MEMORY"),
+		Name:    "backend-k8s-workspace-emptydir-memory",
+		Usage:   "back the emptyDir workspace with memory instead of node storage",
+	},
+	&cli.StringFlag{
+		Sources: cli.EnvVars("CHEETAH_BACKEND_K8S_WORKSPACE_EMPTYDIR_SIZE_LIMIT", "WOODPECKER_BACKEND_K8S_WORKSPACE_EMPTYDIR_SIZE_LIMIT"),
+		Name:    "backend-k8s-workspace-emptydir-size-limit",
+		Usage:   "limit the size of each emptyDir workspace (a Kubernetes quantity, e.g. 2Gi)",
+	},
 	&cli.StringFlag{
 		Sources: cli.EnvVars("CHEETAH_BACKEND_K8S_STORAGE_CLASS", "WOODPECKER_BACKEND_K8S_STORAGE_CLASS"),
 		Name:    "backend-k8s-storage-class",

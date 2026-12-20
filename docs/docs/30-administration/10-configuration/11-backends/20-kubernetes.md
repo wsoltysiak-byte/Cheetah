@@ -4,7 +4,7 @@ toc_max_heading_level: 2
 
 # Kubernetes
 
-The Kubernetes backend executes steps inside standalone Pods. A temporary PVC is created for the lifetime of the pipeline to transfer files between steps.
+The Kubernetes backend executes steps inside standalone Pods. By default, a temporary PVC is created for the lifetime of the pipeline to transfer files between steps.
 
 ## Metadata labels
 
@@ -540,6 +540,33 @@ Set this value if your cluster was installed with a custom cluster domain.
 - Default: `10G`
 
 The volume size of the pipeline volume.
+
+---
+
+### BACKEND_K8S_WORKSPACE_EMPTYDIR
+
+- Name: `CHEETAH_BACKEND_K8S_WORKSPACE_EMPTYDIR`
+- Default: `false`
+
+Use a Pod-local `emptyDir` instead of the workflow PVC. **Each step starts with an empty workspace**, including build steps that would normally receive files from the clone step. Enable this only for workflows whose steps do not need to share workspace files.
+
+---
+
+### BACKEND_K8S_WORKSPACE_EMPTYDIR_MEMORY
+
+- Name: `CHEETAH_BACKEND_K8S_WORKSPACE_EMPTYDIR_MEMORY`
+- Default: `false`
+
+Back the `emptyDir` workspace with memory instead of node storage. Files written to the workspace count against container memory limits.
+
+---
+
+### BACKEND_K8S_WORKSPACE_EMPTYDIR_SIZE_LIMIT
+
+- Name: `CHEETAH_BACKEND_K8S_WORKSPACE_EMPTYDIR_SIZE_LIMIT`
+- Default: none
+
+Limit each `emptyDir` workspace to a Kubernetes quantity such as `2Gi`.
 
 ---
 

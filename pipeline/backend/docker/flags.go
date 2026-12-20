@@ -56,6 +56,16 @@ var Flags = []cli.Flag{
 		Name:    "backend-docker-volumes",
 		Usage:   "backend docker volumes (comma separated)",
 	},
+	&cli.BoolFlag{
+		Sources: cli.EnvVars("CHEETAH_BACKEND_DOCKER_WORKSPACE_TMPFS", "WOODPECKER_BACKEND_DOCKER_WORKSPACE_TMPFS"),
+		Name:    "backend-docker-workspace-tmpfs",
+		Usage:   "store the workflow workspace in tmpfs on Linux Docker hosts",
+	},
+	&cli.StringFlag{
+		Sources: cli.EnvVars("CHEETAH_BACKEND_DOCKER_WORKSPACE_TMPFS_SIZE", "WOODPECKER_BACKEND_DOCKER_WORKSPACE_TMPFS_SIZE"),
+		Name:    "backend-docker-workspace-tmpfs-size",
+		Usage:   "maximum tmpfs workspace size in bytes or with a k, m, or g suffix (e.g. 512m); empty uses the host default",
+	},
 	&cli.StringFlag{
 		Sources: cli.EnvVars("CHEETAH_BACKEND_DOCKER_APPARMOR_PROFILE", "WOODPECKER_BACKEND_DOCKER_APPARMOR_PROFILE"),
 		Name:    "backend-docker-apparmor-profile",

@@ -95,6 +95,24 @@ certificates installed on host and host timezone use `/etc/ssl/certs:/etc/ssl/ce
 
 ---
 
+### BACKEND_DOCKER_WORKSPACE_TMPFS
+
+- Name: `CHEETAH_BACKEND_DOCKER_WORKSPACE_TMPFS`
+- Default: `false`
+
+Store each workflow's workspace in tmpfs instead of on disk. This requires a Linux Docker host. The backend uses `registry.k8s.io/pause:3.10` to keep the workspace mounted between steps; pre-pull this image if the Docker host cannot access the registry.
+
+---
+
+### BACKEND_DOCKER_WORKSPACE_TMPFS_SIZE
+
+- Name: `CHEETAH_BACKEND_DOCKER_WORKSPACE_TMPFS_SIZE`
+- Default: none (the Docker host's tmpfs default)
+
+Cap the workspace at a positive integer in bytes or use a binary suffix (`k`, `m`, or `g`), for example `512m` or `2g`. If the workspace fills up, writes fail with `No space left on device`; the backend does not fall back to disk.
+
+---
+
 ### BACKEND_DOCKER_APPARMOR_PROFILE
 
 - Name: `CHEETAH_BACKEND_DOCKER_APPARMOR_PROFILE`

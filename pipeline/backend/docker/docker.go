@@ -30,6 +30,8 @@ import (
 	"github.com/containerd/errdefs"
 	"github.com/docker/go-connections/tlsconfig"
 	"github.com/moby/moby/api/pkg/stdcopy"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/api/types/mount"
 	"github.com/moby/moby/api/types/network"
 	"github.com/moby/moby/api/types/system"
 	"github.com/moby/moby/client"
@@ -65,10 +67,11 @@ type docker struct {
 }
 
 const (
-	EngineName          = "docker"
-	networkDriverNAT    = "nat"
-	networkDriverBridge = "bridge"
-	volumeDriver        = "local"
+	EngineName           = "docker"
+	networkDriverNAT     = "nat"
+	networkDriverBridge  = "bridge"
+	volumeDriver         = "local"
+	workspaceHolderImage = "registry.k8s.io/pause:3.10"
 )
 
 // New returns a new Docker Backend.
@@ -167,23 +170,86 @@ func (e *docker) Load(ctx context.Context) (*backend_types.BackendInfo, error) {
 func (e *docker) SetupWorkflow(ctx context.Context, conf *backend_types.Config, taskUUID string) error {
 	log.Trace().Str("taskUUID", taskUUID).Msg("create workflow environment")
 
-	_, err := e.client.VolumeCreate(ctx, client.VolumeCreateOptions{
+	volumeOpts := client.VolumeCreateOptions{
 		Name:   conf.Volume,
 		Driver: volumeDriver,
-	})
-	if err != nil {
+	}
+	if e.config.workspaceTmpfs {
+		if e.info.OSType != "linux" {
+			return fmt.Errorf("tmpfs workspaces require a Linux Docker daemon (got %q)", e.info.OSType)
+		}
+		volumeOpts.DriverOpts = map[string]string{"type": "tmpfs", "device": "tmpfs"}
+		if size := e.config.workspaceTmpfsSize; size != "" {
+			if !validTmpfsSize(size) {
+				return fmt.Errorf("invalid backend-docker-workspace-tmpfs-size %q: expected a positive integer in bytes or with a k, m, or g suffix (e.g. 512m)", size)
+			}
+			volumeOpts.DriverOpts["o"] = "size=" + size
+		}
+	}
+
+	if _, err := e.client.VolumeCreate(ctx, volumeOpts); err != nil {
+		if e.config.workspaceTmpfs {
+			return fmt.Errorf("could not create tmpfs workspace volume %q: %w", conf.Volume, err)
+		}
 		return err
+	}
+	if e.config.workspaceTmpfs {
+		if err := e.startWorkspaceHolder(ctx, conf.Volume); err != nil {
+			return fmt.Errorf("could not mount tmpfs workspace volume %q: %w", conf.Volume, err)
+		}
 	}
 
 	networkDriver := networkDriverBridge
 	if e.info.OSType == "windows" {
 		networkDriver = networkDriverNAT
 	}
-	_, err = e.client.NetworkCreate(ctx, conf.Network, client.NetworkCreateOptions{
+	_, err := e.client.NetworkCreate(ctx, conf.Network, client.NetworkCreateOptions{
 		Driver:     networkDriver,
 		EnableIPv6: &e.config.enableIPv6,
 	})
 	return err
+}
+
+func workspaceHolderName(volume string) string {
+	return volume + "_tmpfs"
+}
+
+// Docker unmounts a local tmpfs volume when its last container stops. Hold the
+// mount for the whole workflow so files survive gaps between step containers.
+func (e *docker) startWorkspaceHolder(ctx context.Context, volume string) error {
+	opts := client.ContainerCreateOptions{
+		Name:   workspaceHolderName(volume),
+		Config: &container.Config{Image: workspaceHolderImage},
+		HostConfig: &container.HostConfig{
+			NetworkMode: "none",
+			Mounts: []mount.Mount{{
+				Type:          mount.TypeVolume,
+				Source:        volume,
+				Target:        "/workspace",
+				ReadOnly:      true,
+				VolumeOptions: &mount.VolumeOptions{NoCopy: true},
+			}},
+		},
+	}
+	_, err := e.client.ContainerCreate(ctx, opts)
+	if errdefs.IsNotFound(err) {
+		pull, pullErr := e.client.ImagePull(ctx, workspaceHolderImage, client.ImagePullOptions{})
+		if pullErr != nil {
+			return fmt.Errorf("could not pull workspace holder image: %w", pullErr)
+		}
+		if pullErr := pull.Wait(ctx); pullErr != nil {
+			return fmt.Errorf("could not pull workspace holder image: %w", pullErr)
+		}
+		_, err = e.client.ContainerCreate(ctx, opts)
+	}
+	if err != nil {
+		return fmt.Errorf("could not create workspace holder: %w", err)
+	}
+
+	if _, err := e.client.ContainerStart(ctx, opts.Name, client.ContainerStartOptions{}); err != nil {
+		return fmt.Errorf("could not start workspace holder (check tmpfs size and available memory): %w", err)
+	}
+	return nil
 }
 
 func (e *docker) StartStep(ctx context.Context, step *backend_types.Step, taskUUID string) error {
@@ -478,6 +544,13 @@ func (e *docker) DestroyWorkflow(ctx context.Context, conf *backend_types.Config
 
 	if err := errWG.Wait(); err != nil {
 		log.Error().Err(err).Msgf("could not destroy all containers")
+	}
+
+	if e.config.workspaceTmpfs {
+		name := workspaceHolderName(conf.Volume)
+		if _, err := e.client.ContainerRemove(ctx, name, client.ContainerRemoveOptions{Force: true}); err != nil && !isErrContainerNotFoundOrNotRunning(err) {
+			log.Error().Err(err).Str("container", name).Msg("could not remove tmpfs workspace holder")
+		}
 	}
 
 	_, err := backoff.Retry(ctx, func() (any, error) {
