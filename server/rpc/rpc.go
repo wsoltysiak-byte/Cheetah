@@ -121,7 +121,7 @@ func (s *RPC) Wait(c context.Context, workflowID string) (canceled bool, err err
 		return false, err
 	}
 
-	if err := s.checkAgentPermissionByWorkflow(c, agent, workflowID, nil, nil); err != nil {
+	if err := s.checkAgentPermissionByWorkflow(agent, workflowID); err != nil {
 		return false, err
 	}
 
@@ -153,7 +153,7 @@ func (s *RPC) Extend(c context.Context, workflowID string) error {
 		return err
 	}
 
-	if err := s.checkAgentPermissionByWorkflow(c, agent, workflowID, nil, nil); err != nil {
+	if err := s.checkAgentPermissionByWorkflow(agent, workflowID); err != nil {
 		return err
 	}
 
@@ -303,7 +303,7 @@ func (s *RPC) Init(c context.Context, strWorkflowID string, state rpc.WorkflowSt
 	}
 
 	// check before agent can alter some state
-	if err := s.checkAgentPermissionByWorkflow(c, agent, strWorkflowID, currentPipeline, repo); err != nil {
+	if err := s.checkAgentPermission(agent, workflow, currentPipeline, repo); err != nil {
 		return err
 	}
 
@@ -355,11 +355,6 @@ func (s *RPC) Done(c context.Context, strWorkflowID string, state rpc.WorkflowSt
 		return err
 	}
 
-	workflow.Children, err = s.store.StepListFromWorkflowFind(workflow)
-	if err != nil {
-		return err
-	}
-
 	currentPipeline, err := s.store.GetPipeline(workflow.PipelineID)
 	if err != nil {
 		log.Error().Err(err).Msgf("cannot find pipeline with id %d", workflow.PipelineID)
@@ -378,7 +373,7 @@ func (s *RPC) Done(c context.Context, strWorkflowID string, state rpc.WorkflowSt
 	}
 
 	// check before agent can alter some state
-	if err := s.checkAgentPermissionByWorkflow(c, agent, strWorkflowID, currentPipeline, repo); err != nil {
+	if err := s.checkAgentPermission(agent, workflow, currentPipeline, repo); err != nil {
 		return err
 	}
 
@@ -391,6 +386,12 @@ func (s *RPC) Done(c context.Context, strWorkflowID string, state rpc.WorkflowSt
 	if err := checkAgentReportedDoneState(agent.ID, state); err != nil {
 		return err
 	}
+
+	workflow.Children, err = s.store.StepListFromWorkflowFind(workflow)
+	if err != nil {
+		return err
+	}
+
 	if timing.Enabled() {
 		defer func(pipelineID int64) {
 			timing.Record(pipelineID, "server_done_return", "workflow_id", strWorkflowID, "outcome", timing.Outcome(returnErr))
@@ -515,7 +516,7 @@ func (s *RPC) Log(c context.Context, stepUUID string, rpcLogEntries []*rpc.LogEn
 	}
 
 	// check before agent can alter some state
-	if err := s.checkAgentPermissionByWorkflow(c, agent, strconv.FormatInt(workflow.ID, 10), currentPipeline, nil); err != nil {
+	if err := s.checkAgentPermission(agent, workflow, currentPipeline, nil); err != nil {
 		return err
 	}
 
