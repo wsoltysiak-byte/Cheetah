@@ -19,7 +19,6 @@ import (
 	"errors"
 	"fmt"
 	"strings"
-	"sync"
 	"time"
 
 	"golang.org/x/sync/errgroup"
@@ -41,7 +40,7 @@ func (r *Runtime) Run(runnerCtx context.Context) error {
 	logger := r.makeLogger()
 	r.logStages()
 
-	destroyWorkflowFunc := sync.OnceFunc(func() {
+	defer func() {
 		ctx := runnerCtx //nolint:contextcheck
 		if ctx.Err() != nil {
 			// runnerCtx itself is done — fall back to a short-lived shutdown context.
@@ -50,10 +49,12 @@ func (r *Runtime) Run(runnerCtx context.Context) error {
 		if err := r.engine.DestroyWorkflow(ctx, r.spec, r.taskUUID); err != nil {
 			logger.Error().Err(err).Msg("could not destroy workflow")
 		}
-	})
 
-	// we make sure cleanup always happens
-	defer destroyWorkflowFunc()
+		// Stop detached steps first so their log streams can close. Even on
+		// cancellation, the agent must not report workflow completion before
+		// those steps finish queuing logs and reporting their terminal states.
+		r.uploadWait.Wait()
+	}()
 
 	r.started = time.Now().Unix()
 
@@ -76,14 +77,6 @@ func (r *Runtime) Run(runnerCtx context.Context) error {
 			}
 		}
 	}
-
-	// Now we can shutdown the workflow
-	destroyWorkflowFunc()
-
-	// Ensure all logs/traces are uploaded before finishing
-	logger.Debug().Msg("waiting for logs and traces upload")
-	r.uploadWait.Wait()
-	logger.Debug().Msg("logs and traces uploaded")
 
 	// A failing step is a successfully executed task from the runtime's point of
 	// view. It is reported through the step states, which make the workflow fail,

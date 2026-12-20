@@ -115,14 +115,33 @@ func TestRetryRPCUnauthenticatedRetriesUntilContextCancellation(t *testing.T) {
 type logRecorderClient struct {
 	proto.CheetahClient
 
-	mu      sync.Mutex
-	batches [][]*proto.LogEntry
+	beforeLog func(context.Context)
+	statusRPC chan struct{}
+	mu        sync.Mutex
+	batches   int
+	lines     []int32
 }
 
-func (l *logRecorderClient) Log(_ context.Context, in *proto.LogRequest, _ ...grpc.CallOption) (*proto.Empty, error) {
+func (l *logRecorderClient) Log(ctx context.Context, in *proto.LogRequest, _ ...grpc.CallOption) (*proto.Empty, error) {
+	if l.beforeLog != nil {
+		l.beforeLog(ctx)
+	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	l.batches = append(l.batches, in.GetLogEntries())
+	l.batches++
+	for _, entry := range in.GetLogEntries() {
+		l.lines = append(l.lines, entry.GetLine())
+	}
+	return &proto.Empty{}, ctx.Err()
+}
+
+func (l *logRecorderClient) Update(context.Context, *proto.UpdateRequest, ...grpc.CallOption) (*proto.Empty, error) {
+	l.statusRPC <- struct{}{}
+	return &proto.Empty{}, nil
+}
+
+func (l *logRecorderClient) Done(context.Context, *proto.DoneRequest, ...grpc.CallOption) (*proto.Empty, error) {
+	l.statusRPC <- struct{}{}
 	return &proto.Empty{}, nil
 }
 
@@ -130,10 +149,140 @@ func (l *logRecorderClient) Log(_ context.Context, in *proto.LogRequest, _ ...gr
 func (l *logRecorderClient) sent() (batches, entries int) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	for _, b := range l.batches {
-		entries += len(b)
+	return l.batches, len(l.lines)
+}
+
+func TestTerminalRPCFlushesLogs(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		finish func(*client, context.Context) error
+	}{
+		{"step", func(c *client, ctx context.Context) error {
+			return c.Update(ctx, "workflow", rpc.StepState{StepUUID: "step", Exited: true, Finished: 1})
+		}},
+		{"workflow", func(c *client, ctx context.Context) error {
+			return c.Done(ctx, "workflow", rpc.WorkflowState{Finished: 1})
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			conn := newTestConn(t)
+			defer conn.Close()
+
+			synctest.Test(t, func(t *testing.T) {
+				ctx, cancel := context.WithCancel(t.Context())
+				defer cancel()
+
+				releaseLog := make(chan struct{})
+				recorder := &logRecorderClient{
+					beforeLog: func(context.Context) { <-releaseLog },
+					statusRPC: make(chan struct{}, 1),
+				}
+				c := &client{conn: conn, client: recorder, logEntryBufferSize: 4}
+				c.startLogWorker(ctx)
+
+				c.EnqueueLog(&rpc.LogEntry{StepUUID: "step", Line: 1})
+				synctest.Wait() // The worker has buffered a line, but the idle timer has not fired.
+
+				c.EnqueueLog(&rpc.LogEntry{StepUUID: "step", Line: 2})
+				c.EnqueueLog(&rpc.LogEntry{StepUUID: "step", Line: 3})
+				finished := make(chan error, 1)
+				start := time.Now()
+				go func() { finished <- tc.finish(c, ctx) }()
+
+				synctest.Wait()
+				assert.Empty(t, recorder.statusRPC, "terminal RPC must wait for the log RPC")
+				assert.Empty(t, finished)
+				close(releaseLog)
+
+				require.NoError(t, <-finished)
+				synctest.Wait()
+				assert.Len(t, recorder.statusRPC, 1)
+				assert.Equal(t, []int32{1, 2, 3}, recorder.lines)
+				assert.Equal(t, start, time.Now(), "flush must not wait for either timer")
+			})
+		})
 	}
-	return len(l.batches), entries
+}
+
+func TestProcessLogsFlushesAfterIdle(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		ctx, cancel := context.WithCancel(t.Context())
+		defer cancel()
+
+		recorder := &logRecorderClient{}
+		c := &client{client: recorder}
+		c.startLogWorker(ctx)
+
+		c.EnqueueLog(&rpc.LogEntry{StepUUID: "step", Line: 1})
+		time.Sleep(logIdleFlushDelay / 2)
+		c.EnqueueLog(&rpc.LogEntry{StepUUID: "step", Line: 2})
+		time.Sleep(logIdleFlushDelay / 2)
+		synctest.Wait()
+		batches, entries := recorder.sent()
+		assert.Zero(t, batches, "the second entry should reset the idle timer")
+		assert.Zero(t, entries)
+
+		time.Sleep(logIdleFlushDelay / 2)
+		synctest.Wait()
+		batches, entries = recorder.sent()
+		assert.Equal(t, 1, batches)
+		assert.Equal(t, 2, entries)
+	})
+}
+
+func TestFlushLogsCancellation(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		ctx, stopWorker := context.WithCancel(t.Context())
+		defer stopWorker()
+		flushCtx, stopFlush := context.WithCancel(ctx)
+		defer stopFlush()
+
+		recorder := &logRecorderClient{
+			beforeLog: func(ctx context.Context) { <-ctx.Done() },
+		}
+		c := &client{client: recorder, logEntryBufferSize: 1}
+		c.startLogWorker(ctx)
+
+		// Trigger a log RPC and keep it in flight while other goroutines
+		// try to enqueue and flush. The caller's cancellation must not
+		// stop the worker or require the upload to unblock first.
+		c.EnqueueLog(&rpc.LogEntry{StepUUID: "step", Line: 1})
+		initialFlush := make(chan struct{})
+		go func() {
+			c.flushLogs(flushCtx)
+			close(initialFlush)
+		}()
+		synctest.Wait()
+
+		c.EnqueueLog(&rpc.LogEntry{StepUUID: "step", Line: 2})
+		var pending sync.WaitGroup
+		for i := range 8 {
+			pending.Go(func() { c.EnqueueLog(&rpc.LogEntry{StepUUID: "step", Line: i + 3}) })
+			pending.Go(func() { c.flushLogs(t.Context()) })
+		}
+		blockedFlush := make(chan struct{})
+		pending.Go(func() {
+			c.flushLogs(flushCtx)
+			close(blockedFlush)
+		})
+		synctest.Wait()
+
+		stopFlush()
+		synctest.Wait()
+		select {
+		case <-initialFlush:
+		default:
+			t.Error("canceled flush still waiting for the log RPC")
+		}
+		select {
+		case <-blockedFlush:
+		default:
+			t.Error("canceled flush still waiting to enqueue")
+		}
+
+		stopWorker()
+		pending.Wait()
+	})
 }
 
 func TestProcessLogsFlushesContinuousStream(t *testing.T) {
@@ -142,16 +291,12 @@ func TestProcessLogsFlushesContinuousStream(t *testing.T) {
 		defer cancel(nil)
 
 		recorder := &logRecorderClient{}
-		c := &client{
-			client: recorder,
-			logs:   make(chan *proto.LogEntry, 10),
-		}
-		go c.processLogs(ctx)
+		c := &client{client: recorder, logEntryBufferSize: 10}
+		c.startLogWorker(ctx)
 
-		// Emit a small log line more often than maxLogFlushPeriod, so the stream
-		// never goes quiet long enough for an idle timeout to fire.
-		const interval = maxLogFlushPeriod / 4
-		const total = 20 // 5 * maxLogFlushPeriod of continuous output
+		// Keep the stream busier than the idle timeout for over two periods.
+		const interval = logIdleFlushDelay / 2
+		const total = int(2*maxLogFlushPeriod/interval) + 1
 		for i := range total {
 			c.EnqueueLog(&rpc.LogEntry{StepUUID: "step", Line: i, Data: []byte("line")})
 			time.Sleep(interval)
@@ -161,11 +306,11 @@ func TestProcessLogsFlushesContinuousStream(t *testing.T) {
 		// While output is still streaming, logs must have been flushed
 		// periodically instead of being held back until the stream goes quiet.
 		batches, entries := recorder.sent()
-		assert.GreaterOrEqual(t, batches, 4)
-		assert.Greater(t, entries, total-4)
+		assert.Equal(t, 2, batches)
+		assert.GreaterOrEqual(t, entries, total-1)
 
 		// Once the stream is idle everything must be delivered.
-		time.Sleep(maxLogFlushPeriod)
+		time.Sleep(logIdleFlushDelay)
 		synctest.Wait()
 		_, entries = recorder.sent()
 		assert.Equal(t, total, entries)

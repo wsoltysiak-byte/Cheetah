@@ -47,15 +47,25 @@ const (
 	// Picked to prevent it from going over GRPC size limit (4 MiB) with a large safety margin.
 	maxLogBatchSize int = 1 * 1024 * 1024
 
-	// Maximum amount of time between sending consecutive batched log messages.
-	// Controls the delay between the CI job generating a log record, and web users receiving it.
-	maxLogFlushPeriod time.Duration = time.Second
+	// Flush continuous streams periodically even if they never go idle.
+	maxLogFlushPeriod = time.Second
+
+	// Send partial batches promptly once a stream goes quiet.
+	logIdleFlushDelay = 25 * time.Millisecond
 )
 
+// A flush marker shares the log queue so that it cannot overtake any entry
+// that was enqueued before it.
+type logQueueItem struct {
+	entry   *proto.LogEntry
+	flushed chan struct{}
+}
+
 type client struct {
-	client proto.CheetahClient
-	conn   *grpc.ClientConn
-	logs   chan *proto.LogEntry
+	client   proto.CheetahClient
+	conn     *grpc.ClientConn
+	logQueue chan logQueueItem
+	logDone  <-chan struct{}
 	// connectionRetryTimeout is how long an RPC may keep failing before it gives up.
 	// Zero means infinite.
 	connectionRetryTimeout time.Duration
@@ -75,10 +85,14 @@ func NewGrpcClient(ctx context.Context, conn *grpc.ClientConn, opts ...ClientOpt
 		opt(client)
 	}
 
-	client.logs = make(chan *proto.LogEntry, client.logEntryBufferSize) // max memory use: buffer count * 1 MiB
-
-	go client.processLogs(ctx)
+	client.startLogWorker(ctx)
 	return client
+}
+
+func (c *client) startLogWorker(ctx context.Context) {
+	c.logQueue = make(chan logQueueItem, c.logEntryBufferSize) // max memory use: buffer count * 1 MiB
+	c.logDone = ctx.Done()
+	go c.processLogs(ctx)
 }
 
 type ClientOption func(c *client)
@@ -344,6 +358,8 @@ func (c *client) Init(ctx context.Context, workflowID string, state rpc.Workflow
 
 // Done let agent signal to server the workflow has stopped.
 func (c *client) Done(ctx context.Context, workflowID string, state rpc.WorkflowState) error {
+	c.flushLogs(ctx)
+
 	req := &proto.DoneRequest{
 		Id: workflowID,
 		State: &proto.WorkflowState{
@@ -380,6 +396,10 @@ func (c *client) Extend(ctx context.Context, workflowID string) error {
 
 // Update let agent updates the step state at the server.
 func (c *client) Update(ctx context.Context, workflowID string, state rpc.StepState) error {
+	if state.Exited || state.Finished != 0 || state.Canceled || state.Skipped || state.Error != "" {
+		c.flushLogs(ctx)
+	}
+
 	req := &proto.UpdateRequest{
 		Id: workflowID,
 		State: &proto.StepState{
@@ -406,12 +426,42 @@ func (c *client) Update(ctx context.Context, workflowID string, state rpc.StepSt
 
 // EnqueueLog queues the log entry to be written in a batch later.
 func (c *client) EnqueueLog(logEntry *rpc.LogEntry) {
-	c.logs <- &proto.LogEntry{
+	select {
+	case <-c.logDone:
+		return
+	default:
+	}
+
+	entry := &proto.LogEntry{
 		StepUuid: logEntry.StepUUID,
 		Data:     logEntry.Data,
 		Line:     int32(logEntry.Line),
 		Time:     logEntry.Time,
 		Type:     int32(logEntry.Type),
+	}
+	select {
+	case c.logQueue <- logQueueItem{entry: entry}:
+	case <-c.logDone:
+	}
+}
+
+// flushLogs waits for the log worker to send everything ahead of the marker.
+// A failed upload is logged by the worker; it must not prevent finalizing
+// workflows, including those whose logs were not in the failed batch.
+func (c *client) flushLogs(ctx context.Context) {
+	flushed := make(chan struct{})
+	select {
+	case c.logQueue <- logQueueItem{flushed: flushed}:
+	case <-ctx.Done():
+		return
+	case <-c.logDone:
+		return
+	}
+
+	select {
+	case <-flushed:
+	case <-ctx.Done():
+	case <-c.logDone:
 	}
 }
 
@@ -419,10 +469,15 @@ func (c *client) processLogs(ctx context.Context) {
 	var entries []*proto.LogEntry
 	var bytes int
 
+	idleTimer := time.NewTimer(logIdleFlushDelay)
+	idleTimer.Stop()
+	defer idleTimer.Stop()
+
 	send := func() {
 		if len(entries) == 0 {
 			return
 		}
+		idleTimer.Stop()
 
 		log.Debug().
 			Int("entries", len(entries)).
@@ -434,32 +489,37 @@ func (c *client) processLogs(ctx context.Context) {
 		}
 
 		// even if send failed, we don't have infinite memory; retry has already been used
+		clear(entries)
 		entries = entries[:0]
 		bytes = 0
 	}
 
-	// Ensure periodic flush even during continuous log output
+	// Ensure periodic flush even during continuous log output.
 	ticker := time.NewTicker(maxLogFlushPeriod)
 	defer ticker.Stop()
 
-	for {
+	for ctx.Err() == nil {
 		select {
 		case <-ctx.Done():
 			return
-		case entry, ok := <-c.logs:
-			if !ok {
-				log.Info().Msg("log drain: channel closed")
+		case item := <-c.logQueue:
+			if item.flushed != nil {
 				send()
-				return
+				close(item.flushed)
+				continue
 			}
 
-			entries = append(entries, entry)
-			bytes += grpc_proto.Size(entry)
+			entries = append(entries, item.entry)
+			bytes += grpc_proto.Size(item.entry)
 
 			if bytes >= maxLogBatchSize {
 				send()
+			} else {
+				idleTimer.Reset(logIdleFlushDelay)
 			}
 
+		case <-idleTimer.C:
+			send()
 		case <-ticker.C:
 			send()
 		}
