@@ -155,42 +155,29 @@ func (s *CheetahServer) Extend(c context.Context, req *proto.ExtendRequest) (*pr
 }
 
 func (s *CheetahServer) Log(c context.Context, req *proto.LogRequest) (*proto.Empty, error) {
-	var (
-		entries  []*rpc.LogEntry
-		stepUUID string
-		errs     []error
-	)
-
-	write := func() error {
-		if len(entries) > 0 {
-			if err := s.peer.Log(c, stepUUID, entries); err != nil {
-				log.Error().Err(err).Msg("could not write log entries")
-				return err
-			}
+	entriesByStep := make(map[string][]*rpc.LogEntry)
+	var stepOrder []string
+	for _, entry := range req.GetLogEntries() {
+		stepUUID := entry.GetStepUuid()
+		entries, exists := entriesByStep[stepUUID]
+		if !exists {
+			stepOrder = append(stepOrder, stepUUID)
 		}
-		return nil
+		entriesByStep[stepUUID] = append(entries, &rpc.LogEntry{
+			Data:     entry.GetData(),
+			Line:     int(entry.GetLine()),
+			Time:     entry.GetTime(),
+			StepUUID: stepUUID,
+			Type:     int(entry.GetType()),
+		})
 	}
 
-	for _, reqEntry := range req.GetLogEntries() {
-		entry := &rpc.LogEntry{
-			Data:     reqEntry.GetData(),
-			Line:     int(reqEntry.GetLine()),
-			Time:     reqEntry.GetTime(),
-			StepUUID: reqEntry.GetStepUuid(),
-			Type:     int(reqEntry.GetType()),
+	var errs []error
+	for _, stepUUID := range stepOrder {
+		if err := s.peer.Log(c, stepUUID, entriesByStep[stepUUID]); err != nil {
+			log.Error().Err(err).Msg("could not write log entries")
+			errs = append(errs, err)
 		}
-		if entry.StepUUID != stepUUID {
-			if err := write(); err != nil {
-				errs = append(errs, err)
-			}
-			stepUUID = entry.StepUUID
-			entries = entries[:0]
-		}
-		entries = append(entries, entry)
-	}
-
-	if err := write(); err != nil {
-		errs = append(errs, err)
 	}
 
 	return new(proto.Empty), errors.Join(errs...)

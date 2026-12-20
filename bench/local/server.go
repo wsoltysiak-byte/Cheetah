@@ -80,7 +80,11 @@ type Server struct {
 // Cheetah's server configuration is process-global.
 var serverLock sync.Mutex
 
-func Start(ctx context.Context, opts Options) (_ *Server, err error) {
+func Start(ctx context.Context, opts Options) (*Server, error) {
+	return start(ctx, opts, false)
+}
+
+func start(ctx context.Context, opts Options, scopedAgentTokens bool) (_ *Server, err error) {
 	if !serverLock.TryLock() {
 		return nil, errors.New("a local benchmark server is already running")
 	}
@@ -173,6 +177,7 @@ func Start(ctx context.Context, opts Options) (_ *Server, err error) {
 	server.Config.Server.WebhookHost = s.URL
 	server.Config.Server.WebhookSyncTimeout = 0
 	server.Config.Server.AgentToken = model.GenerateNewAgentToken()
+	server.Config.Server.ScopedAgentTokens = original.Server.ScopedAgentTokens || scopedAgentTokens
 	server.Config.Server.JWTSecret = rand.Text()
 	server.Config.Pipeline.DefaultClonePlugin = constant.DefaultClonePlugin
 	server.Config.Pipeline.TrustedClonePlugins = constant.TrustedClonePlugins

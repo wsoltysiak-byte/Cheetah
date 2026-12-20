@@ -227,7 +227,7 @@ type Peer interface {
 	//
 	// Unlike other methods, EnqueueLog:
 	//   - Does NOT take a context parameter (fire-and-forget)
-	//   - Does NOT return an error (never blocks the caller)
+	//   - Does NOT return an error (may block due to backpressure)
 	//   - Does NOT guarantee immediate transmission
 	//
 	// Thread Safety:

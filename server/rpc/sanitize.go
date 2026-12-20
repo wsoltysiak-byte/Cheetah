@@ -15,7 +15,6 @@
 package rpc
 
 import (
-	"context"
 	"fmt"
 	"strconv"
 	"time"
@@ -29,7 +28,7 @@ import (
 
 const logStreamDelayAllowed = 5 * time.Minute
 
-func (s *RPC) checkAgentPermissionByWorkflow(_ context.Context, agent *model.Agent, strWorkflowID string, p *model.Pipeline, repo *model.Repo) error {
+func (s *RPC) checkAgentPermissionByWorkflow(agent *model.Agent, strWorkflowID string) error {
 	workflowID, err := strconv.ParseInt(strWorkflowID, 10, 64)
 	if err != nil {
 		return err
@@ -41,10 +40,10 @@ func (s *RPC) checkAgentPermissionByWorkflow(_ context.Context, agent *model.Age
 		return err
 	}
 
-	return s.checkAgentPermission(agent, workflow, p, repo)
+	return s.checkAgentPermission(agent, workflow, nil, nil)
 }
 
-// checkAgentPermission is checkAgentPermissionByWorkflow for a workflow the caller already loaded.
+// checkAgentPermission checks access to a workflow the caller already loaded.
 func (s *RPC) checkAgentPermission(agent *model.Agent, workflow *model.Workflow, p *model.Pipeline, repo *model.Repo) error {
 	var err error
 	if repo == nil && p == nil {

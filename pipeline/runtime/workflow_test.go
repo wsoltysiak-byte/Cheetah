@@ -19,8 +19,10 @@ package runtime
 import (
 	"context"
 	"errors"
+	"io"
 	"sync/atomic"
 	"testing"
+	"testing/synctest"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
@@ -152,6 +154,39 @@ func TestRunContextCanceled(t *testing.T) {
 	err := r.Run(t.Context())
 
 	assert.ErrorIs(t, err, pipeline_errors.ErrCancel)
+}
+
+func TestRunCancellationWaitsForDetachedLogs(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		ctx, cancel := context.WithCancel(t.Context())
+		defer cancel()
+		releaseForeground := make(chan struct{})
+		releaseDetached := make(chan struct{})
+		r := New(&backend_types.Config{Stages: []*backend_types.Stage{
+			{Steps: []*backend_types.Step{cmdStep("background", withDetached())}},
+			{Steps: []*backend_types.Step{cmdStep("foreground")}},
+		}}, dummy.New(), WithContext(ctx), WithLogger(func(step *backend_types.Step, rc io.ReadCloser) error {
+			if step.Detached {
+				<-releaseDetached
+			} else {
+				<-releaseForeground
+			}
+			_, err := io.Copy(io.Discard, rc)
+			return err
+		}))
+
+		done := make(chan error, 1)
+		go func() { done <- r.Run(t.Context()) }()
+		synctest.Wait() // Both steps are streaming logs.
+		cancel()
+		synctest.Wait() // Run has taken the cancellation branch and is joining the stage.
+		close(releaseForeground)
+		synctest.Wait()
+		assert.Empty(t, done, "workflow must not return while detached logs are still streaming")
+
+		close(releaseDetached)
+		assert.ErrorIs(t, <-done, pipeline_errors.ErrCancel)
+	})
 }
 
 func TestRunSetupWorkflowError(t *testing.T) {

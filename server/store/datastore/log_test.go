@@ -102,6 +102,30 @@ func TestLogAppend(t *testing.T) {
 	assert.Len(t, _logEntries, len(logEntries)+1)
 }
 
+func TestLogAppendBulkInsertsSQLite(t *testing.T) {
+	if driver, _ := testDriverConfig(); driver != "sqlite3" {
+		t.Skip("checks SQLite's per-statement change count")
+	}
+	store, closer := newTestStore(t, new(model.LogEntry))
+	defer closer()
+
+	step := &model.Step{ID: 1}
+	const batchSize = 1000
+	entries := make([]*model.LogEntry, batchSize)
+	for i := range entries {
+		entries[i] = &model.LogEntry{StepID: step.ID, Line: i, Data: []byte("line")}
+	}
+	require.NoError(t, store.LogAppend(t.Context(), step, entries))
+
+	// The test store uses one SQLite connection. changes() reports how many
+	// rows the last INSERT affected, not the total across all statements.
+	var inserted int
+	found, err := store.engine.SQL("SELECT changes()").Get(&inserted)
+	require.NoError(t, err)
+	require.True(t, found)
+	assert.Equal(t, batchSize, inserted)
+}
+
 func TestLogFindOrdersByLine(t *testing.T) {
 	store, closer := newTestStore(t, new(model.Step), new(model.LogEntry))
 	defer closer()

@@ -673,7 +673,7 @@ func TestRPCInit(t *testing.T) {
 		pipeline := defaultPipeline(model.StatusPending)
 		workflow := defaultWorkflow(model.StatusPending)
 
-		mockStore.On("WorkflowLoad", int64(30)).Return(workflow, nil)
+		mockStore.On("WorkflowLoad", int64(30)).Return(workflow, nil).Once()
 		mockStore.On("AgentFind", int64(1)).Return(agent, nil)
 		mockStore.On("GetPipeline", int64(20)).Return(pipeline, nil)
 		mockStore.On("GetRepo", int64(10)).Return(repo, nil)
@@ -835,7 +835,7 @@ func TestRPCDone(t *testing.T) {
 		workflow := defaultWorkflow(model.StatusRunning)
 		workflow.Children = []*model.Step{}
 
-		mockStore.On("WorkflowLoad", int64(30)).Return(workflow, nil)
+		mockStore.On("WorkflowLoad", int64(30)).Return(workflow, nil).Once()
 		mockStore.On("StepListFromWorkflowFind", mock.Anything).Return([]*model.Step{}, nil)
 		mockStore.On("GetPipeline", int64(20)).Return(pipeline, nil)
 		mockStore.On("GetRepo", int64(10)).Return(repo, nil)
@@ -900,7 +900,6 @@ func TestRPCDone(t *testing.T) {
 		workflow := defaultWorkflow(model.StatusSuccess)
 
 		mockStore.On("WorkflowLoad", int64(30)).Return(workflow, nil)
-		mockStore.On("StepListFromWorkflowFind", mock.Anything).Return([]*model.Step{}, nil)
 		mockStore.On("GetPipeline", int64(20)).Return(pipeline, nil)
 		mockStore.On("GetRepo", int64(10)).Return(defaultRepo(), nil)
 		mockStore.On("AgentFind", int64(1)).Return(agent, nil)
@@ -919,7 +918,6 @@ func TestRPCDone(t *testing.T) {
 		workflow := defaultWorkflow(model.StatusBlocked)
 
 		mockStore.On("WorkflowLoad", int64(30)).Return(workflow, nil)
-		mockStore.On("StepListFromWorkflowFind", mock.Anything).Return([]*model.Step{}, nil)
 		mockStore.On("GetPipeline", int64(20)).Return(pipeline, nil)
 		mockStore.On("GetRepo", int64(10)).Return(defaultRepo(), nil)
 		mockStore.On("AgentFind", int64(1)).Return(agent, nil)
@@ -938,7 +936,6 @@ func TestRPCDone(t *testing.T) {
 		workflow := defaultWorkflow(model.StatusRunning)
 
 		mockStore.On("WorkflowLoad", int64(30)).Return(workflow, nil)
-		mockStore.On("StepListFromWorkflowFind", mock.Anything).Return([]*model.Step{}, nil)
 		mockStore.On("GetPipeline", int64(20)).Return(pipeline, nil)
 		mockStore.On("GetRepo", int64(10)).Return(defaultRepo(), nil)
 		mockStore.On("AgentFind", int64(2)).Return(agent, nil)
@@ -959,6 +956,38 @@ func TestRPCDone(t *testing.T) {
 		err := rpcInst.Done(ctx, "invalid", rpc.WorkflowState{})
 		assert.Error(t, err)
 	})
+}
+
+func TestRPCLifecycleRejectsAgentThatDoesNotOwnWorkflow(t *testing.T) {
+	for _, method := range []string{"Init", "Done", "Log"} {
+		t.Run(method, func(t *testing.T) {
+			mockStore := store_mocks.NewMockStore(t)
+			workflow := defaultWorkflow(model.StatusRunning)
+			workflow.AgentID = 2
+			mockStore.On("GetPipeline", int64(20)).Return(defaultPipeline(model.StatusRunning), nil)
+			mockStore.On("GetRepo", int64(10)).Return(defaultRepo(), nil)
+			mockStore.On("AgentFind", int64(1)).Return(defaultAgent(), nil)
+
+			rpcInst := newTestRPC(t, mockStore, nil)
+			ctx := context.WithValue(t.Context(), agentIDKey, int64(1))
+			state := rpc.WorkflowState{Started: 100, Finished: 200}
+			var err error
+			switch method {
+			case "Init":
+				mockStore.On("WorkflowLoad", workflow.ID).Return(workflow, nil).Once()
+				err = rpcInst.Init(ctx, "30", state)
+			case "Done":
+				mockStore.On("WorkflowLoad", workflow.ID).Return(workflow, nil).Once()
+				err = rpcInst.Done(ctx, "30", state)
+			case "Log":
+				step := defaultStep(model.StatusRunning)
+				mockStore.On("StepByUUID", step.UUID).Return(step, nil)
+				mockStore.On("WorkflowByStep", step).Return(workflow, nil).Once()
+				err = rpcInst.Log(ctx, step.UUID, []*rpc.LogEntry{{StepUUID: step.UUID, Data: []byte("not owned")}})
+			}
+			require.ErrorIs(t, err, ErrAgentIllegalWorkflowAgentID)
+		})
+	}
 }
 
 func TestRPCLog(t *testing.T) {
@@ -990,7 +1019,6 @@ func TestRPCLog(t *testing.T) {
 
 		mockStore.On("StepByUUID", "step-uuid-123").Return(step, nil)
 		mockStore.On("WorkflowByStep", mock.Anything).Return(defaultWorkflow(model.StatusRunning), nil)
-		mockStore.On("WorkflowLoad", int64(30)).Return(defaultWorkflow(model.StatusRunning), nil)
 		mockStore.On("AgentFind", int64(1)).Return(agent, nil)
 		mockStore.On("GetPipeline", int64(20)).Return(pipeline, nil)
 		mockStore.On("GetRepo", int64(10)).Return(defaultRepo(), nil)
@@ -1021,7 +1049,6 @@ func TestRPCLog(t *testing.T) {
 
 		mockStore.On("StepByUUID", "step-uuid-123").Return(step, nil)
 		mockStore.On("WorkflowByStep", mock.Anything).Return(defaultWorkflow(model.StatusRunning), nil)
-		mockStore.On("WorkflowLoad", int64(30)).Return(defaultWorkflow(model.StatusRunning), nil)
 		mockStore.On("AgentFind", int64(1)).Return(agent, nil)
 		mockStore.On("GetPipeline", int64(20)).Return(pipeline, nil)
 		mockStore.On("GetRepo", int64(10)).Return(defaultRepo(), nil)
@@ -1050,7 +1077,6 @@ func TestRPCLog(t *testing.T) {
 
 		mockStore.On("StepByUUID", "step-uuid-123").Return(step, nil)
 		mockStore.On("WorkflowByStep", mock.Anything).Return(defaultWorkflow(model.StatusRunning), nil)
-		mockStore.On("WorkflowLoad", int64(30)).Return(defaultWorkflow(model.StatusRunning), nil)
 		mockStore.On("AgentFind", int64(1)).Return(agent, nil)
 		mockStore.On("GetPipeline", int64(20)).Return(pipeline, nil)
 		mockStore.On("GetRepo", int64(10)).Return(defaultRepo(), nil)
@@ -1079,7 +1105,6 @@ func TestRPCLog(t *testing.T) {
 
 		mockStore.On("StepByUUID", "step-uuid-123").Return(step, nil)
 		mockStore.On("WorkflowByStep", mock.Anything).Return(defaultWorkflow(model.StatusRunning), nil)
-		mockStore.On("WorkflowLoad", int64(30)).Return(defaultWorkflow(model.StatusRunning), nil)
 		mockStore.On("AgentFind", int64(1)).Return(agent, nil)
 		mockStore.On("GetPipeline", int64(20)).Return(pipeline, nil)
 		mockStore.On("GetRepo", int64(10)).Return(defaultRepo(), nil)
@@ -1103,7 +1128,6 @@ func TestRPCLog(t *testing.T) {
 
 		mockStore.On("StepByUUID", "step-uuid-123").Return(step, nil)
 		mockStore.On("WorkflowByStep", mock.Anything).Return(defaultWorkflow(model.StatusRunning), nil)
-		mockStore.On("WorkflowLoad", int64(30)).Return(defaultWorkflow(model.StatusRunning), nil)
 		mockStore.On("AgentFind", int64(1)).Return(agent, nil)
 		mockStore.On("GetPipeline", int64(20)).Return(pipeline, nil)
 		mockStore.On("GetRepo", int64(10)).Return(defaultRepo(), nil)
@@ -1127,7 +1151,6 @@ func TestRPCLog(t *testing.T) {
 
 		mockStore.On("StepByUUID", "step-uuid-123").Return(step, nil)
 		mockStore.On("WorkflowByStep", mock.Anything).Return(defaultWorkflow(model.StatusRunning), nil)
-		mockStore.On("WorkflowLoad", int64(30)).Return(defaultWorkflow(model.StatusRunning), nil)
 		mockStore.On("AgentFind", int64(1)).Return(agent, nil)
 		mockStore.On("GetPipeline", int64(20)).Return(pipeline, nil)
 		mockStore.On("GetRepo", int64(10)).Return(defaultRepo(), nil)
@@ -1150,7 +1173,6 @@ func TestRPCLog(t *testing.T) {
 
 		mockStore.On("StepByUUID", "step-uuid-123").Return(step, nil)
 		mockStore.On("WorkflowByStep", mock.Anything).Return(defaultWorkflow(model.StatusRunning), nil)
-		mockStore.On("WorkflowLoad", int64(30)).Return(defaultWorkflow(model.StatusRunning), nil)
 		mockStore.On("AgentFind", int64(1)).Return(agent, nil)
 		mockStore.On("GetPipeline", int64(20)).Return(pipeline, nil)
 		mockStore.On("GetRepo", int64(10)).Return(defaultRepo(), nil)
@@ -1174,7 +1196,6 @@ func TestRPCLog(t *testing.T) {
 
 		mockStore.On("StepByUUID", "step-uuid-123").Return(step, nil)
 		mockStore.On("WorkflowByStep", mock.Anything).Return(defaultWorkflow(model.StatusRunning), nil)
-		mockStore.On("WorkflowLoad", int64(30)).Return(defaultWorkflow(model.StatusRunning), nil)
 		mockStore.On("AgentFind", int64(1)).Return(agent, nil)
 		mockStore.On("GetPipeline", int64(20)).Return(pipeline, nil)
 		mockStore.On("GetRepo", int64(10)).Return(defaultRepo(), nil)
@@ -1197,7 +1218,6 @@ func TestRPCLog(t *testing.T) {
 
 		mockStore.On("StepByUUID", "step-uuid-123").Return(step, nil)
 		mockStore.On("WorkflowByStep", mock.Anything).Return(defaultWorkflow(model.StatusRunning), nil)
-		mockStore.On("WorkflowLoad", int64(30)).Return(defaultWorkflow(model.StatusRunning), nil)
 		mockStore.On("AgentFind", int64(1)).Return(agent, nil)
 		mockStore.On("GetPipeline", int64(20)).Return(pipeline, nil)
 		mockStore.On("GetRepo", int64(10)).Return(defaultRepo(), nil)
@@ -1225,7 +1245,6 @@ func TestRPCLog(t *testing.T) {
 
 		mockStore.On("StepByUUID", "step-uuid-123").Return(step, nil)
 		mockStore.On("WorkflowByStep", mock.Anything).Return(defaultWorkflow(model.StatusRunning), nil)
-		mockStore.On("WorkflowLoad", int64(30)).Return(defaultWorkflow(model.StatusRunning), nil)
 		mockStore.On("AgentFind", int64(1)).Return(agent, nil)
 		mockStore.On("GetPipeline", int64(20)).Return(pipeline, nil)
 		mockStore.On("GetRepo", int64(10)).Return(defaultRepo(), nil)
@@ -1252,7 +1271,6 @@ func TestRPCLog(t *testing.T) {
 
 		mockStore.On("StepByUUID", "step-uuid-123").Return(step, nil)
 		mockStore.On("WorkflowByStep", mock.Anything).Return(defaultWorkflow(model.StatusRunning), nil)
-		mockStore.On("WorkflowLoad", int64(30)).Return(defaultWorkflow(model.StatusRunning), nil)
 		mockStore.On("AgentFind", int64(2)).Return(agent, nil)
 		mockStore.On("GetPipeline", int64(20)).Return(pipeline, nil)
 		mockStore.On("GetRepo", int64(10)).Return(defaultRepo(), nil)
@@ -1306,7 +1324,6 @@ func TestRPCLogAppendError(t *testing.T) {
 
 			mockStore.On("StepByUUID", "step-uuid-123").Return(defaultStep(model.StatusRunning), nil)
 			mockStore.On("WorkflowByStep", mock.Anything).Return(defaultWorkflow(model.StatusRunning), nil)
-			mockStore.On("WorkflowLoad", int64(30)).Return(defaultWorkflow(model.StatusRunning), nil)
 			mockStore.On("AgentFind", int64(1)).Return(defaultAgent(), nil)
 			mockStore.On("GetPipeline", int64(20)).Return(defaultPipeline(model.StatusRunning), nil)
 			mockStore.On("GetRepo", int64(10)).Return(defaultRepo(), nil)

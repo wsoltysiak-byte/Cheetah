@@ -183,7 +183,9 @@ func (r *Runtime) cancelErr(err error, step *backend_types.Step) error {
 // The runnerCtx is intentionally used for DestroyStep so that container cleanup can
 // still reach the backend even after the workflow context (r.ctx) is canceled.
 func (r *Runtime) completeStep(runnerCtx context.Context, step *backend_types.Step, waitForLogs func(), startTime int64) (*backend_types.State, error) {
-	// Drain the log stream before waiting on the process exit.
+	// Join the log copier before waiting on the process exit. Both blocking
+	// and detached steps report their terminal state only after this returns,
+	// so the agent has queued the final log lines before the terminal update.
 	waitForLogs()
 
 	waitState, err := r.engine.WaitStep(r.ctx, step, r.taskUUID) //nolint:contextcheck
