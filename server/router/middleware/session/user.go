@@ -41,6 +41,11 @@ func User(c *gin.Context) *model.User {
 
 func SetUser() gin.HandlerFunc {
 	return func(c *gin.Context) {
+		if raw := token.ScopedAgentBearer(c.Request); raw != "" {
+			setScopedAgent(c, raw)
+			return
+		}
+
 		var user *model.User
 
 		t, err := token.ParseRequest([]token.Type{token.UserToken, token.SessToken}, c.Request, func(t *token.Token) (string, error) {

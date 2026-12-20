@@ -41,6 +41,12 @@ func (s *RPC) checkAgentPermissionByWorkflow(_ context.Context, agent *model.Age
 		return err
 	}
 
+	return s.checkAgentPermission(agent, workflow, p, repo)
+}
+
+// checkAgentPermission is checkAgentPermissionByWorkflow for a workflow the caller already loaded.
+func (s *RPC) checkAgentPermission(agent *model.Agent, workflow *model.Workflow, p *model.Pipeline, repo *model.Repo) error {
+	var err error
 	if repo == nil && p == nil {
 		p, err = s.store.GetPipeline(workflow.PipelineID)
 		if err != nil {
@@ -70,25 +76,25 @@ func (s *RPC) checkAgentPermissionByWorkflow(_ context.Context, agent *model.Age
 	return nil
 }
 
-func (s *RPC) lockAgentToWorkflow(_ context.Context, agent *model.Agent, strWorkflowID string) error {
+func (s *RPC) lockAgentToWorkflow(agent *model.Agent, strWorkflowID string) (int64, error) {
 	workflowID, err := strconv.ParseInt(strWorkflowID, 10, 64)
 	if err != nil {
-		return err
+		return 0, err
 	}
 
 	workflow, err := s.store.WorkflowLoad(workflowID)
 	if err != nil {
 		log.Error().Err(err).Msgf("cannot find workflow with id %d", workflowID)
-		return err
+		return 0, err
 	}
 
 	workflow.AgentID = agent.ID
 	if err := s.store.WorkflowUpdateWithSnapshot(workflow, model.NewAgentSnapshot(agent)); err != nil {
 		workflow.AgentSnapshotID = 0
 		log.Error().Err(err).Int64("agentID", agent.ID).Msgf("cannot store agent snapshot for workflow %d", workflowID)
-		return s.store.WorkflowUpdate(workflow)
+		return workflow.PipelineID, s.store.WorkflowUpdate(workflow)
 	}
-	return nil
+	return workflow.PipelineID, nil
 }
 
 // isActiveState returns true for states where work is in progress or not yet started.

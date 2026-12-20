@@ -137,7 +137,9 @@ func TestLockAgentToWorkflow(t *testing.T) {
 			CustomLabels: map[string]string{"zone": "eu"},
 		}).Return(nil)
 
-		require.NoError(t, rpcInst.lockAgentToWorkflow(t.Context(), agent, "30"))
+		pipelineID, err := rpcInst.lockAgentToWorkflow(agent, "30")
+		require.NoError(t, err)
+		assert.Equal(t, workflow.PipelineID, pipelineID)
 	})
 
 	t.Run("still assigns the workflow when the snapshot cannot be stored", func(t *testing.T) {
@@ -154,7 +156,9 @@ func TestLockAgentToWorkflow(t *testing.T) {
 			return wf.ID == 30 && wf.AgentID == agent.ID && wf.AgentSnapshotID == 0
 		})).Return(nil)
 
-		require.NoError(t, rpcInst.lockAgentToWorkflow(t.Context(), agent, "30"))
+		pipelineID, err := rpcInst.lockAgentToWorkflow(agent, "30")
+		require.NoError(t, err)
+		assert.Equal(t, workflow.PipelineID, pipelineID)
 	})
 }
 

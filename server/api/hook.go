@@ -33,6 +33,7 @@ import (
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/pipeline"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/timing"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/token"
 )
 
@@ -75,6 +76,7 @@ const backgroundPipelineCreationTimeout = 2 * time.Minute
 //	@Tags		System
 //	@Param		hook	body	object	true	"the webhook payload; forge is automatically detected"
 func PostHook(c *gin.Context) {
+	receivedAt := timing.Mark()
 	_store := store.FromContext(c)
 
 	//
@@ -223,6 +225,7 @@ func PostHook(c *gin.Context) {
 	// behavior and API response). If it takes longer we respond 202 Accepted and
 	// let creation finish in the background.
 	bgCtx, cancel := context.WithTimeout(context.WithoutCancel(context.Background()), backgroundPipelineCreationTimeout)
+	bgCtx = timing.WithWebhookReceived(bgCtx, receivedAt)
 
 	done := make(chan struct{})
 	var pl *model.Pipeline

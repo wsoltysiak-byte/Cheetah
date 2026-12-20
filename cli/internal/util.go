@@ -159,6 +159,15 @@ func ParseRepo(client cheetah.Client, str string) (repoID int64, err error) {
 	return strconv.ParseInt(str, 10, 64)
 }
 
+// PipelineClient returns the pipeline automation API of client.
+func PipelineClient(client cheetah.Client) (cheetah.PipelineClient, error) {
+	pipelineClient, ok := client.(cheetah.PipelineClient)
+	if !ok {
+		return nil, fmt.Errorf("client %T does not support pipeline automation APIs", client)
+	}
+	return pipelineClient, nil
+}
+
 // ParseKeyPair parses a key=value pair.
 func ParseKeyPair(p []string) map[string]string {
 	params := make(map[string]string)

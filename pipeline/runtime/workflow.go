@@ -27,6 +27,7 @@ import (
 	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	pipeline_errors "github.com/wsoltysiak-byte/cheetah/v3/pipeline/errors"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/state"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/timing"
 )
 
 // Run starts the workflow, executes all stages sequentially, and tears down the
@@ -56,9 +57,11 @@ func (r *Runtime) Run(runnerCtx context.Context) error {
 
 	r.started = time.Now().Unix()
 
-	if err := r.engine.SetupWorkflow(r.ctx, r.spec, r.taskUUID); err != nil { //nolint:contextcheck
-		r.traceWorkflowSetupError(err)
-		return err
+	setupErr := r.engine.SetupWorkflow(r.ctx, r.spec, r.taskUUID) //nolint:contextcheck
+	timing.Record(timing.PipelineID(r.ctx), "setup_workflow_return", "workflow_id", r.taskUUID, "outcome", timing.Outcome(setupErr))
+	if setupErr != nil {
+		r.traceWorkflowSetupError(setupErr)
+		return setupErr
 	}
 
 	for _, stage := range r.spec.Stages {

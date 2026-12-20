@@ -750,6 +750,84 @@ func (_c *MockStore_CreatePipeline_Call) RunAndReturn(run func(pipeline *model.P
 	return _c
 }
 
+// CreatePipelineWithIdempotencyKey provides a mock function for the type MockStore
+func (_mock *MockStore) CreatePipelineWithIdempotencyKey(context1 context.Context, idempotencyKey model.IdempotencyKey, pipeline *model.Pipeline, steps ...*model.Step) error {
+	var tmpRet mock.Arguments
+	if len(steps) > 0 {
+		tmpRet = _mock.Called(context1, idempotencyKey, pipeline, steps)
+	} else {
+		tmpRet = _mock.Called(context1, idempotencyKey, pipeline)
+	}
+	ret := tmpRet
+
+	if len(ret) == 0 {
+		panic("no return value specified for CreatePipelineWithIdempotencyKey")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, model.IdempotencyKey, *model.Pipeline, ...*model.Step) error); ok {
+		r0 = returnFunc(context1, idempotencyKey, pipeline, steps...)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockStore_CreatePipelineWithIdempotencyKey_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CreatePipelineWithIdempotencyKey'
+type MockStore_CreatePipelineWithIdempotencyKey_Call struct {
+	*mock.Call
+}
+
+// CreatePipelineWithIdempotencyKey is a helper method to define mock.On call
+//   - context1 context.Context
+//   - idempotencyKey model.IdempotencyKey
+//   - pipeline *model.Pipeline
+//   - steps ...*model.Step
+func (_e *MockStore_Expecter) CreatePipelineWithIdempotencyKey(context1 any, idempotencyKey any, pipeline any, steps ...any) *MockStore_CreatePipelineWithIdempotencyKey_Call {
+	return &MockStore_CreatePipelineWithIdempotencyKey_Call{Call: _e.mock.On("CreatePipelineWithIdempotencyKey",
+		append([]any{context1, idempotencyKey, pipeline}, steps...)...)}
+}
+
+func (_c *MockStore_CreatePipelineWithIdempotencyKey_Call) Run(run func(context1 context.Context, idempotencyKey model.IdempotencyKey, pipeline *model.Pipeline, steps ...*model.Step)) *MockStore_CreatePipelineWithIdempotencyKey_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 model.IdempotencyKey
+		if args[1] != nil {
+			arg1 = args[1].(model.IdempotencyKey)
+		}
+		var arg2 *model.Pipeline
+		if args[2] != nil {
+			arg2 = args[2].(*model.Pipeline)
+		}
+		var arg3 []*model.Step
+		var variadicArgs []*model.Step
+		if len(args) > 3 {
+			variadicArgs = args[3].([]*model.Step)
+		}
+		arg3 = variadicArgs
+		run(
+			arg0,
+			arg1,
+			arg2,
+			arg3...,
+		)
+	})
+	return _c
+}
+
+func (_c *MockStore_CreatePipelineWithIdempotencyKey_Call) Return(err error) *MockStore_CreatePipelineWithIdempotencyKey_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockStore_CreatePipelineWithIdempotencyKey_Call) RunAndReturn(run func(context1 context.Context, idempotencyKey model.IdempotencyKey, pipeline *model.Pipeline, steps ...*model.Step) error) *MockStore_CreatePipelineWithIdempotencyKey_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // CreateRedirection provides a mock function for the type MockStore
 func (_mock *MockStore) CreateRedirection(redirection *model.Redirection) error {
 	ret := _mock.Called(redirection)
@@ -848,6 +926,57 @@ func (_c *MockStore_CreateRepo_Call) Return(err error) *MockStore_CreateRepo_Cal
 }
 
 func (_c *MockStore_CreateRepo_Call) RunAndReturn(run func(repo *model.Repo) error) *MockStore_CreateRepo_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// CreateScopedAgentToken provides a mock function for the type MockStore
+func (_mock *MockStore) CreateScopedAgentToken(scopedAgentToken *model.ScopedAgentToken) error {
+	ret := _mock.Called(scopedAgentToken)
+
+	if len(ret) == 0 {
+		panic("no return value specified for CreateScopedAgentToken")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(*model.ScopedAgentToken) error); ok {
+		r0 = returnFunc(scopedAgentToken)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockStore_CreateScopedAgentToken_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CreateScopedAgentToken'
+type MockStore_CreateScopedAgentToken_Call struct {
+	*mock.Call
+}
+
+// CreateScopedAgentToken is a helper method to define mock.On call
+//   - scopedAgentToken *model.ScopedAgentToken
+func (_e *MockStore_Expecter) CreateScopedAgentToken(scopedAgentToken any) *MockStore_CreateScopedAgentToken_Call {
+	return &MockStore_CreateScopedAgentToken_Call{Call: _e.mock.On("CreateScopedAgentToken", scopedAgentToken)}
+}
+
+func (_c *MockStore_CreateScopedAgentToken_Call) Run(run func(scopedAgentToken *model.ScopedAgentToken)) *MockStore_CreateScopedAgentToken_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 *model.ScopedAgentToken
+		if args[0] != nil {
+			arg0 = args[0].(*model.ScopedAgentToken)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *MockStore_CreateScopedAgentToken_Call) Return(err error) *MockStore_CreateScopedAgentToken_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockStore_CreateScopedAgentToken_Call) RunAndReturn(run func(scopedAgentToken *model.ScopedAgentToken) error) *MockStore_CreateScopedAgentToken_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -2019,6 +2148,74 @@ func (_c *MockStore_GetPipelineCount_Call) RunAndReturn(run func() (int64, error
 	return _c
 }
 
+// GetPipelineForIdempotencyKey provides a mock function for the type MockStore
+func (_mock *MockStore) GetPipelineForIdempotencyKey(context1 context.Context, idempotencyKey model.IdempotencyKey) (*model.Pipeline, error) {
+	ret := _mock.Called(context1, idempotencyKey)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetPipelineForIdempotencyKey")
+	}
+
+	var r0 *model.Pipeline
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, model.IdempotencyKey) (*model.Pipeline, error)); ok {
+		return returnFunc(context1, idempotencyKey)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, model.IdempotencyKey) *model.Pipeline); ok {
+		r0 = returnFunc(context1, idempotencyKey)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*model.Pipeline)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, model.IdempotencyKey) error); ok {
+		r1 = returnFunc(context1, idempotencyKey)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockStore_GetPipelineForIdempotencyKey_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetPipelineForIdempotencyKey'
+type MockStore_GetPipelineForIdempotencyKey_Call struct {
+	*mock.Call
+}
+
+// GetPipelineForIdempotencyKey is a helper method to define mock.On call
+//   - context1 context.Context
+//   - idempotencyKey model.IdempotencyKey
+func (_e *MockStore_Expecter) GetPipelineForIdempotencyKey(context1 any, idempotencyKey any) *MockStore_GetPipelineForIdempotencyKey_Call {
+	return &MockStore_GetPipelineForIdempotencyKey_Call{Call: _e.mock.On("GetPipelineForIdempotencyKey", context1, idempotencyKey)}
+}
+
+func (_c *MockStore_GetPipelineForIdempotencyKey_Call) Run(run func(context1 context.Context, idempotencyKey model.IdempotencyKey)) *MockStore_GetPipelineForIdempotencyKey_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 model.IdempotencyKey
+		if args[1] != nil {
+			arg1 = args[1].(model.IdempotencyKey)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockStore_GetPipelineForIdempotencyKey_Call) Return(pipeline *model.Pipeline, err error) *MockStore_GetPipelineForIdempotencyKey_Call {
+	_c.Call.Return(pipeline, err)
+	return _c
+}
+
+func (_c *MockStore_GetPipelineForIdempotencyKey_Call) RunAndReturn(run func(context1 context.Context, idempotencyKey model.IdempotencyKey) (*model.Pipeline, error)) *MockStore_GetPipelineForIdempotencyKey_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // GetPipelineLastBefore provides a mock function for the type MockStore
 func (_mock *MockStore) GetPipelineLastBefore(repo *model.Repo, s string, n int64) (*model.Pipeline, error) {
 	ret := _mock.Called(repo, s, n)
@@ -2739,6 +2936,68 @@ func (_c *MockStore_GetRepoNameFallback_Call) RunAndReturn(run func(forgeID int6
 	return _c
 }
 
+// GetScopedAgentToken provides a mock function for the type MockStore
+func (_mock *MockStore) GetScopedAgentToken(hash string) (*model.ScopedAgentToken, error) {
+	ret := _mock.Called(hash)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetScopedAgentToken")
+	}
+
+	var r0 *model.ScopedAgentToken
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(string) (*model.ScopedAgentToken, error)); ok {
+		return returnFunc(hash)
+	}
+	if returnFunc, ok := ret.Get(0).(func(string) *model.ScopedAgentToken); ok {
+		r0 = returnFunc(hash)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*model.ScopedAgentToken)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
+		r1 = returnFunc(hash)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockStore_GetScopedAgentToken_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetScopedAgentToken'
+type MockStore_GetScopedAgentToken_Call struct {
+	*mock.Call
+}
+
+// GetScopedAgentToken is a helper method to define mock.On call
+//   - hash string
+func (_e *MockStore_Expecter) GetScopedAgentToken(hash any) *MockStore_GetScopedAgentToken_Call {
+	return &MockStore_GetScopedAgentToken_Call{Call: _e.mock.On("GetScopedAgentToken", hash)}
+}
+
+func (_c *MockStore_GetScopedAgentToken_Call) Run(run func(hash string)) *MockStore_GetScopedAgentToken_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *MockStore_GetScopedAgentToken_Call) Return(scopedAgentToken *model.ScopedAgentToken, err error) *MockStore_GetScopedAgentToken_Call {
+	_c.Call.Return(scopedAgentToken, err)
+	return _c
+}
+
+func (_c *MockStore_GetScopedAgentToken_Call) RunAndReturn(run func(hash string) (*model.ScopedAgentToken, error)) *MockStore_GetScopedAgentToken_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // GetUser provides a mock function for the type MockStore
 func (_mock *MockStore) GetUser(n int64) (*model.User, error) {
 	ret := _mock.Called(n)
@@ -3362,6 +3621,68 @@ func (_c *MockStore_HasRedirectionForRepo_Call) Return(b bool, err error) *MockS
 }
 
 func (_c *MockStore_HasRedirectionForRepo_Call) RunAndReturn(run func(n int64, s string) (bool, error)) *MockStore_HasRedirectionForRepo_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// ListScopedAgentTokens provides a mock function for the type MockStore
+func (_mock *MockStore) ListScopedAgentTokens(userID int64) ([]*model.ScopedAgentToken, error) {
+	ret := _mock.Called(userID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for ListScopedAgentTokens")
+	}
+
+	var r0 []*model.ScopedAgentToken
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(int64) ([]*model.ScopedAgentToken, error)); ok {
+		return returnFunc(userID)
+	}
+	if returnFunc, ok := ret.Get(0).(func(int64) []*model.ScopedAgentToken); ok {
+		r0 = returnFunc(userID)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]*model.ScopedAgentToken)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(int64) error); ok {
+		r1 = returnFunc(userID)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockStore_ListScopedAgentTokens_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ListScopedAgentTokens'
+type MockStore_ListScopedAgentTokens_Call struct {
+	*mock.Call
+}
+
+// ListScopedAgentTokens is a helper method to define mock.On call
+//   - userID int64
+func (_e *MockStore_Expecter) ListScopedAgentTokens(userID any) *MockStore_ListScopedAgentTokens_Call {
+	return &MockStore_ListScopedAgentTokens_Call{Call: _e.mock.On("ListScopedAgentTokens", userID)}
+}
+
+func (_c *MockStore_ListScopedAgentTokens_Call) Run(run func(userID int64)) *MockStore_ListScopedAgentTokens_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 int64
+		if args[0] != nil {
+			arg0 = args[0].(int64)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *MockStore_ListScopedAgentTokens_Call) Return(scopedAgentTokens []*model.ScopedAgentToken, err error) *MockStore_ListScopedAgentTokens_Call {
+	_c.Call.Return(scopedAgentTokens, err)
+	return _c
+}
+
+func (_c *MockStore_ListScopedAgentTokens_Call) RunAndReturn(run func(userID int64) ([]*model.ScopedAgentToken, error)) *MockStore_ListScopedAgentTokens_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -5189,6 +5510,69 @@ func (_c *MockStore_RepoListLatest_Call) RunAndReturn(run func(user *model.User)
 	return _c
 }
 
+// RevokeScopedAgentToken provides a mock function for the type MockStore
+func (_mock *MockStore) RevokeScopedAgentToken(userID int64, id int64, revokedAt int64) error {
+	ret := _mock.Called(userID, id, revokedAt)
+
+	if len(ret) == 0 {
+		panic("no return value specified for RevokeScopedAgentToken")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(int64, int64, int64) error); ok {
+		r0 = returnFunc(userID, id, revokedAt)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockStore_RevokeScopedAgentToken_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'RevokeScopedAgentToken'
+type MockStore_RevokeScopedAgentToken_Call struct {
+	*mock.Call
+}
+
+// RevokeScopedAgentToken is a helper method to define mock.On call
+//   - userID int64
+//   - id int64
+//   - revokedAt int64
+func (_e *MockStore_Expecter) RevokeScopedAgentToken(userID any, id any, revokedAt any) *MockStore_RevokeScopedAgentToken_Call {
+	return &MockStore_RevokeScopedAgentToken_Call{Call: _e.mock.On("RevokeScopedAgentToken", userID, id, revokedAt)}
+}
+
+func (_c *MockStore_RevokeScopedAgentToken_Call) Run(run func(userID int64, id int64, revokedAt int64)) *MockStore_RevokeScopedAgentToken_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 int64
+		if args[0] != nil {
+			arg0 = args[0].(int64)
+		}
+		var arg1 int64
+		if args[1] != nil {
+			arg1 = args[1].(int64)
+		}
+		var arg2 int64
+		if args[2] != nil {
+			arg2 = args[2].(int64)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+		)
+	})
+	return _c
+}
+
+func (_c *MockStore_RevokeScopedAgentToken_Call) Return(err error) *MockStore_RevokeScopedAgentToken_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockStore_RevokeScopedAgentToken_Call) RunAndReturn(run func(userID int64, id int64, revokedAt int64) error) *MockStore_RevokeScopedAgentToken_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // SecretCreate provides a mock function for the type MockStore
 func (_mock *MockStore) SecretCreate(secret *model.Secret) error {
 	ret := _mock.Called(secret)
@@ -6381,6 +6765,69 @@ func (_c *MockStore_UpdateRepo_Call) Return(err error) *MockStore_UpdateRepo_Cal
 }
 
 func (_c *MockStore_UpdateRepo_Call) RunAndReturn(run func(repo *model.Repo) error) *MockStore_UpdateRepo_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// UpdateRepoLastConfigPath provides a mock function for the type MockStore
+func (_mock *MockStore) UpdateRepoLastConfigPath(ctx context.Context, repoID int64, path string) error {
+	ret := _mock.Called(ctx, repoID, path)
+
+	if len(ret) == 0 {
+		panic("no return value specified for UpdateRepoLastConfigPath")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int64, string) error); ok {
+		r0 = returnFunc(ctx, repoID, path)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockStore_UpdateRepoLastConfigPath_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'UpdateRepoLastConfigPath'
+type MockStore_UpdateRepoLastConfigPath_Call struct {
+	*mock.Call
+}
+
+// UpdateRepoLastConfigPath is a helper method to define mock.On call
+//   - ctx context.Context
+//   - repoID int64
+//   - path string
+func (_e *MockStore_Expecter) UpdateRepoLastConfigPath(ctx any, repoID any, path any) *MockStore_UpdateRepoLastConfigPath_Call {
+	return &MockStore_UpdateRepoLastConfigPath_Call{Call: _e.mock.On("UpdateRepoLastConfigPath", ctx, repoID, path)}
+}
+
+func (_c *MockStore_UpdateRepoLastConfigPath_Call) Run(run func(ctx context.Context, repoID int64, path string)) *MockStore_UpdateRepoLastConfigPath_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 int64
+		if args[1] != nil {
+			arg1 = args[1].(int64)
+		}
+		var arg2 string
+		if args[2] != nil {
+			arg2 = args[2].(string)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+		)
+	})
+	return _c
+}
+
+func (_c *MockStore_UpdateRepoLastConfigPath_Call) Return(err error) *MockStore_UpdateRepoLastConfigPath_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockStore_UpdateRepoLastConfigPath_Call) RunAndReturn(run func(ctx context.Context, repoID int64, path string) error) *MockStore_UpdateRepoLastConfigPath_Call {
 	_c.Call.Return(run)
 	return _c
 }

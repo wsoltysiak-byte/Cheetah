@@ -562,6 +562,9 @@ func TestCreatePipeline(t *testing.T) {
 
 func TestPostPipeline(t *testing.T) {
 	gin.SetMode(gin.TestMode)
+	// Subtests change fakeRepo after they finish; a forge status sent in the
+	// background would then see the next subtest's repo.
+	t.Setenv("CHEETAH_ASYNC_FORGE_STATUS", "false")
 
 	// A pipeline that failed before its config was persisted.
 	newErroredParent := func() *model.Pipeline {

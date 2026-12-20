@@ -112,6 +112,73 @@ steps:
 	}
 }
 
+func TestLintStepParallelism(t *testing.T) {
+	const base = `
+when:
+  event: push
+steps:
+  lint: { image: golang }
+  unit: { image: golang }
+`
+
+	tests := []struct {
+		name        string
+		suffix      string
+		wantWarning bool
+	}{
+		{
+			name:   "two steps and a service",
+			suffix: "services: { redis: { image: redis } }\n",
+		},
+		{
+			name:        "three sequential steps",
+			suffix:      "  build: { image: golang }\n",
+			wantWarning: true,
+		},
+		{
+			name:        "workflow dependency does not enable step parallelism",
+			suffix:      "  build: { image: golang }\ndepends_on: [setup]\n",
+			wantWarning: true,
+		},
+		{
+			name:   "empty step dependency enables parallelism",
+			suffix: "  build: { image: golang, depends_on: [] }\n",
+		},
+		{
+			name:   "explicit step dependencies enable parallelism",
+			suffix: "  build: { image: golang, depends_on: [lint, unit] }\n",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			raw := base + tt.suffix
+			workflow, err := yaml.ParseString(raw)
+			require.NoError(t, err)
+
+			err = linter.New().Lint([]*linter.WorkflowConfig{{
+				File:      "checks.yaml",
+				RawConfig: raw,
+				Workflow:  workflow,
+			}})
+			if !tt.wantWarning {
+				require.NoError(t, err)
+				return
+			}
+
+			require.False(t, errors.HasBlockingErrors(err))
+			diagnostics := errors.GetPipelineErrors(err)
+			require.Len(t, diagnostics, 1)
+			assert.Contains(t, diagnostics[0].Message, "depends_on: []")
+			assert.Contains(t, diagnostics[0].Message, "parallel")
+			data := errors.GetLinterData(diagnostics[0])
+			require.NotNil(t, data)
+			assert.Equal(t, "checks.yaml", data.File)
+			assert.Equal(t, "steps", data.Field)
+		})
+	}
+}
+
 func TestLintDeeplyNestedBackendOptions(t *testing.T) {
 	config := `
 when:

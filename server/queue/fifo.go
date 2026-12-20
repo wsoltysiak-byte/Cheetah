@@ -19,6 +19,7 @@ import (
 	"container/list"
 	"context"
 	"errors"
+	"strconv"
 	"sync"
 	"time"
 
@@ -26,7 +27,19 @@ import (
 
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/constant"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/envx"
 )
+
+// wakeOnPushEnv disables event-driven scheduling when set to a false value;
+// the queue then only rearranges on the processTimeInterval tick.
+const wakeOnPushEnv = "CHEETAH_QUEUE_WAKE_ON_PUSH"
+
+// wakeOnPushEnabled reports whether the queue is woken when work or capacity
+// appears. It defaults to true, also for unparsable values.
+func wakeOnPushEnabled() bool {
+	enabled, err := strconv.ParseBool(envx.Get(wakeOnPushEnv))
+	return err != nil || enabled
+}
 
 type entry struct {
 	item     *model.Task
@@ -53,11 +66,24 @@ type fifo struct {
 	queuedIDs     map[string]struct{} // reused by filterWaiting as scratchpad to have less gc
 	extension     time.Duration
 	paused        bool
+
+	// wakeCh (buffer size 1) coalesces wake-ups of process. It is nil when
+	// waking is disabled, which makes every wake a no-op.
+	wakeCh chan struct{}
 }
 
-// processTimeInterval is the time till the queue rearranges things,
-// as the agent pull in 10 milliseconds we should also give them work asap.
+// processTimeInterval is the fallback time till the queue rearranges things
+// without a wake-up. It bounds the expiry check of leases and covers
+// everything that does not signal wakeCh.
 const processTimeInterval = 100 * time.Millisecond
+
+// wake asks process to run soon. It never blocks and does not need the queue lock.
+func (q *fifo) wake() {
+	select {
+	case q.wakeCh <- struct{}{}:
+	default:
+	}
+}
 
 // defaultTaskTimeout lets a lease survive two missed renewals.
 const defaultTaskTimeout = 3 * constant.TaskRenewInterval
@@ -77,6 +103,9 @@ func NewMemoryQueue(ctx context.Context, taskTimeout time.Duration) Queue {
 		extension:     taskTimeout,
 		paused:        false,
 	}
+	if wakeOnPushEnabled() {
+		q.wakeCh = make(chan struct{}, 1)
+	}
 	go q.process()
 	return q
 }
@@ -84,6 +113,7 @@ func NewMemoryQueue(ctx context.Context, taskTimeout time.Duration) Queue {
 // PushAtOnce pushes multiple tasks to the tail of this queue.
 // Tasks with an agent are restored as running and get a new lease.
 func (q *fifo) PushAtOnce(_ context.Context, tasks []*model.Task) error {
+	queued := false
 	q.Lock()
 	for _, task := range tasks {
 		if task.AgentID != 0 {
@@ -95,8 +125,12 @@ func (q *fifo) PushAtOnce(_ context.Context, tasks []*model.Task) error {
 			continue
 		}
 		q.pending.PushBack(task)
+		queued = true
 	}
 	q.Unlock()
+	if queued {
+		q.wake()
+	}
 	return nil
 }
 
@@ -113,6 +147,7 @@ func (q *fifo) Poll(c context.Context, agentID int64, filter func(*model.Task) (
 	}
 	q.workers[w] = struct{}{}
 	q.Unlock()
+	q.wake()
 
 	for {
 		select {
@@ -172,6 +207,9 @@ func (q *fifo) finished(ids []string, exitStatus model.StatusValue, err error) e
 	for _, id := range ids {
 		q.updateDepStatusInQueue(id, exitStatus)
 	}
+
+	// dependants and concurrency slots may have become available
+	q.wake()
 
 	return errors.Join(errs...)
 }
@@ -254,6 +292,7 @@ func (q *fifo) Resume() {
 	q.Lock()
 	q.paused = false
 	q.Unlock()
+	q.wake()
 }
 
 // KickAgentWorkers kicks all workers for a given agent.
@@ -272,12 +311,16 @@ func (q *fifo) KickAgentWorkers(agentID int64) {
 // helper function that loops through the queue and attempts to
 // match the item to a single subscriber until context got cancel.
 func (q *fifo) process() {
+	timer := time.NewTimer(processTimeInterval)
+	defer timer.Stop()
 	for {
 		select {
-		case <-time.After(processTimeInterval):
+		case <-q.wakeCh:
+		case <-timer.C:
 		case <-q.ctx.Done():
 			return
 		}
+		timer.Reset(processTimeInterval)
 
 		q.Lock()
 		if q.paused {

@@ -30,7 +30,10 @@ import (
 )
 
 func handlePipelineErr(c *gin.Context, err error) {
+	var replay *types.PipelineReplay
 	switch {
+	case errors.As(err, &replay):
+		writePipelineReplay(c, store.FromContext(c), replay.Pipeline)
 	case errors.Is(err, &pipeline.ErrNotFound{}):
 		c.String(http.StatusNotFound, "%s", err)
 	case errors.Is(err, &pipeline.ErrBadRequest{}):

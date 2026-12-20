@@ -21,6 +21,7 @@ import (
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/errors"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/timing"
 )
 
 // PipelineStatus determine pipeline status based on corresponding workflow list.
@@ -59,7 +60,7 @@ func UpdateToStatusDeclined(store store.Store, pipeline model.Pipeline, reviewer
 func UpdateStatusToDone(store store.Store, pipeline model.Pipeline, status model.StatusValue, stopped int64) (*model.Pipeline, error) {
 	pipeline.Status = status
 	pipeline.Finished = stopped
-	return &pipeline, store.UpdatePipeline(&pipeline)
+	return persistFinishedPipeline(store, &pipeline)
 }
 
 func UpdateToStatusError(store store.Store, pipeline model.Pipeline, err error) (*model.Pipeline, error) {
@@ -67,12 +68,20 @@ func UpdateToStatusError(store store.Store, pipeline model.Pipeline, err error) 
 	pipeline.Status = model.StatusError
 	pipeline.Started = time.Now().Unix()
 	pipeline.Finished = pipeline.Started
-	return &pipeline, store.UpdatePipeline(&pipeline)
+	return persistFinishedPipeline(store, &pipeline)
 }
 
 func UpdateToStatusKilled(store store.Store, pipeline model.Pipeline, cancelInfo *model.CancelInfo, state model.StatusValue) (*model.Pipeline, error) {
 	pipeline.Status = state
 	pipeline.Finished = time.Now().Unix()
 	pipeline.CancelInfo = cancelInfo
-	return &pipeline, store.UpdatePipeline(&pipeline)
+	return persistFinishedPipeline(store, &pipeline)
+}
+
+func persistFinishedPipeline(store store.Store, pipeline *model.Pipeline) (*model.Pipeline, error) {
+	err := store.UpdatePipeline(pipeline)
+	if err == nil {
+		timing.Record(pipeline.ID, "run_finish", "status", string(pipeline.Status))
+	}
+	return pipeline, err
 }

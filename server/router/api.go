@@ -25,6 +25,8 @@ import (
 )
 
 func apiRoutes(e *gin.RouterGroup) {
+	// One limiter so create and restart share each scoped token's budget.
+	triggerLimit := session.ScopedAgentTriggerLimit(server.Config.Server.ScopedAgentTriggerRateLimit)
 	apiBase := e.Group("/api")
 	{
 		apiBase.GET("/version", api.Version)
@@ -37,6 +39,12 @@ func apiRoutes(e *gin.RouterGroup) {
 			user.GET("/feed", api.GetFeed)
 			user.POST("/token", api.PostToken)
 			user.DELETE("/token", api.DeleteToken)
+			agentTokens := user.Group("/agent-tokens", api.RequireScopedAgentTokens)
+			{
+				agentTokens.POST("", api.CreateScopedAgentToken)
+				agentTokens.GET("", api.ListScopedAgentTokens)
+				agentTokens.DELETE("/:token_id", api.RevokeScopedAgentToken)
+			}
 			repoUserBase := user.Group("/repos")
 			{
 				repoUserBase.GET("", api.GetRepos)
@@ -116,16 +124,17 @@ func apiRoutes(e *gin.RouterGroup) {
 					repo.GET("/pull_requests", api.GetRepoPullRequests)
 
 					repo.GET("/pipelines", api.GetPipelines)
-					repo.POST("/pipelines", session.MustPush, api.CreatePipeline)
+					repo.POST("/pipelines", session.MustPush, triggerLimit, api.CreatePipeline)
 					repo.GET("/workflows", session.MustPush, api.GetRepoWorkflows)
 					repo.DELETE("/pipelines/:pipeline_number", session.MustRepoAdmin(), session.SetPipeline(), api.DeletePipeline)
 					repo.GET("/pipelines/:pipeline_number", api.GetPipeline)
+					repo.GET("/pipelines/:pipeline_number/result", api.GetPipelineResult)
 					repo.GET("/pipelines/:pipeline_number/config", session.SetPipeline(), api.GetPipelineConfig)
 					repo.GET("/pipelines/:pipeline_number/metadata", session.MustPush, session.SetPipeline(), api.GetPipelineMetadata)
 					repo.GET("/pipelines/:pipeline_number/workflows/:workflow_id/agent", session.MustUser(), session.SetPipeline(), api.GetWorkflowAgent)
 
 					// requires push permissions
-					repo.POST("/pipelines/:pipeline_number", session.MustPush, session.SetPipeline(), api.PostPipeline)
+					repo.POST("/pipelines/:pipeline_number", session.MustPush, triggerLimit, session.SetPipeline(), api.PostPipeline)
 					repo.POST("/pipelines/:pipeline_number/cancel", session.MustPush, session.SetPipeline(), api.CancelPipeline)
 					repo.POST("/pipelines/:pipeline_number/approve", session.MustPush, session.SetPipeline(), api.PostApproval)
 					repo.POST("/pipelines/:pipeline_number/decline", session.MustPush, session.SetPipeline(), api.PostDecline)

@@ -112,8 +112,28 @@ func (l *Linter) lintFile(config *WorkflowConfig) error {
 	if err := l.lintBadHabits(config); err != nil {
 		linterErr = multierr.Append(linterErr, err)
 	}
+	if err := l.lintStepParallelism(config); err != nil {
+		linterErr = multierr.Append(linterErr, err)
+	}
 
 	return linterErr
+}
+
+func (l *Linter) lintStepParallelism(config *WorkflowConfig) error {
+	steps := config.Workflow.Steps.ContainerList
+	if len(steps) < 3 {
+		return nil
+	}
+	for _, step := range steps {
+		if !step.DependsOn.IsZero() {
+			return nil
+		}
+	}
+
+	return newLinterError(
+		"Steps run in YAML order by default; if they are independent, set `depends_on: []` on a step to run them in parallel",
+		config.File, "steps", true,
+	)
 }
 
 func (l *Linter) lintCloneSteps(config *WorkflowConfig) error {

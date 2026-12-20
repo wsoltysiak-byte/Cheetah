@@ -60,7 +60,7 @@ git commit -m "updated README [CI SKIP]"
 ## Steps
 
 Every step of your workflow executes commands inside a specified container.<br>
-The defined steps are executed in sequence by default, if they should run in parallel you can use [`depends_on`](./20-workflow-syntax.md#depends_on).<br>
+Steps run in YAML order by default. Use step-level [`depends_on`](./20-workflow-syntax.md#depends_on) to opt in to parallel execution.<br>
 The associated commit is checked out with git to a workspace which is mounted to every step of the workflow as the working directory.
 
 ```diff
@@ -486,41 +486,38 @@ when:
 
 ### `depends_on`
 
-Normally steps of a workflow are executed serially in the order in which they are defined. As soon as you set `depends_on` for a step a [directed acyclic graph](https://en.wikipedia.org/wiki/Directed_acyclic_graph) will be used and all steps of the workflow will be executed in parallel besides the steps that have a dependency set to another step using `depends_on`:
+If no step sets `depends_on`, Cheetah runs the steps one at a time in YAML order. Adding `depends_on` to any step opts the whole workflow into a [directed acyclic graph](https://en.wikipedia.org/wiki/Directed_acyclic_graph) (DAG). Use `depends_on: []` to opt in when a step has no prerequisites.
 
-```diff
- steps:
-   - name: build # build will be executed immediately
-     image: golang
-     commands:
-       - go build
+In this example, `lint`, `unit`, and `build` are independent, so they run in parallel. Only one step needs the empty list to opt in:
 
-   - name: deploy
-     image: woodpeckerci/plugin-s3
-     settings:
-       bucket: my-bucket-name
-       source: some-file-name
-       target: /target/some-file
-+    depends_on: [build, test] # deploy will be executed after build and test finished
+```yaml title=".cheetah.yaml"
+when:
+  event: [push, pull_request]
 
-   - name: test # test will be executed immediately as no dependencies are set
-     image: golang
-     commands:
-       - go test
+steps:
+  - name: lint
+    image: golang
+    depends_on: []
+    commands:
+      - go vet ./...
+
+  - name: unit
+    image: golang
+    commands:
+      - go test ./...
+
+  - name: build
+    image: golang
+    commands:
+      - go build ./...
 ```
+
+If a later step should wait for all three, set `depends_on: [lint, unit, build]` on it. Steps share a workspace, so declare dependencies explicitly when one step reads files produced by another. If the workflow relies on YAML order, leave step-level `depends_on` unset.
+
+The linter suggests this opt-in for workflows with three or more steps and no step-level `depends_on`. The hint does not change execution order.
 
 :::note
-You can define a step to start immediately without dependencies by adding an empty `depends_on: []`. By setting `depends_on` on a single step all other steps will be immediately executed as well if no further dependencies are specified.
-
-```yaml
-steps:
-  - name: check code format
-    image: mstruebing/editorconfig-checker
-    depends_on: [] # enable parallel steps
-  ...
-```
-
-As soon as one step uses `depends_on`, the steps of the workflow are grouped into stages.
+In DAG mode, the steps of the workflow are grouped into stages.
 Steps without dependencies (including `depends_on: []`) form the first stage of steps.
 Every other step goes into the stage right after the latest stage that holds one of its dependencies.
 The stages run one after another: a stage only starts once all steps of the previous stage have finished (detached steps and services only need to have started).

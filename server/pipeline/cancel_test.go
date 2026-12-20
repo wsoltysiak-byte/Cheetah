@@ -21,6 +21,7 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/builder"
 	"github.com/wsoltysiak-byte/cheetah/v3/server"
 	forge_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/forge/mocks"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
@@ -135,6 +136,67 @@ func TestCancelSendsStatusOfWorkflowsThatDidNotStart(t *testing.T) {
 			assert.NoError(t, Cancel(t.Context(), forge, s, repo, user, pipeline, nil))
 		})
 	}
+}
+
+func TestStartSupersedesOlderPushPipelinesOnSameBranch(t *testing.T) {
+	t.Setenv(asyncForgeStatusEnv, "false")
+	repo := &model.Repo{ID: 1, OrgID: 1, CancelPreviousPipelineEvents: []model.WebhookEvent{model.EventPush}}
+	user := &model.User{ID: 1}
+	pending := &model.Pipeline{ID: 20, RepoID: repo.ID, Number: 10, Status: model.StatusPending, Event: model.EventPush, Branch: "main"}
+	running := &model.Pipeline{ID: 21, RepoID: repo.ID, Number: 11, Status: model.StatusRunning, Event: model.EventPush, Branch: "main"}
+	otherBranch := &model.Pipeline{ID: 22, RepoID: repo.ID, Number: 12, Status: model.StatusRunning, Event: model.EventPush, Branch: "release"}
+	newer := &model.Pipeline{ID: 23, RepoID: repo.ID, Number: 13, Status: model.StatusPending, Event: model.EventPush, Branch: "main"}
+	newWorkflow := &model.Workflow{ID: 33, Name: "build", State: model.StatusPending}
+	newer.Workflows = []*model.Workflow{newWorkflow}
+	items := []*builder.Item{{Workflow: &builder.Workflow{ID: newWorkflow.ID, Name: newWorkflow.Name}}}
+
+	s := store_mocks.NewMockStore(t)
+	s.EXPECT().GetActivePipelineList(repo).Return([]*model.Pipeline{newer, otherBranch, running, pending}, nil).Once()
+	s.EXPECT().OrgGet(repo.OrgID).Return(&model.Org{ID: repo.OrgID}, nil).Once()
+	scheduler := scheduler_mocks.NewMockScheduler(t)
+	enqueue := scheduler.EXPECT().StartPipeline(mock.Anything, repo, newer, mock.Anything).Return(nil).Once()
+	forge := forge_mocks.NewMockForge(t)
+	forge.EXPECT().Status(mock.Anything, user, repo, newer, newWorkflow).Return(nil).Once()
+
+	pendingWorkflow := &model.Workflow{ID: 30, State: model.StatusPending}
+	skippedWorkflow := *pendingWorkflow
+	skippedWorkflow.State = model.StatusSkipped
+	s.EXPECT().WorkflowUpdate(&skippedWorkflow).Return(nil).Once()
+	forge.EXPECT().Status(mock.Anything, user, repo, mock.MatchedBy(func(p *model.Pipeline) bool {
+		return p.ID == pending.ID
+	}), &skippedWorkflow).Return(nil).Once()
+
+	for _, tt := range []struct {
+		pipeline     *model.Pipeline
+		workflow     *model.Workflow
+		workflowID   string
+		supersededAs model.StatusValue
+	}{
+		{pending, pendingWorkflow, "30", model.StatusCanceled},
+		{running, &model.Workflow{ID: 31, State: model.StatusRunning}, "31", model.StatusKilled},
+	} {
+		s.EXPECT().WorkflowGetTree(mock.MatchedBy(func(p *model.Pipeline) bool {
+			return p.ID == tt.pipeline.ID
+		})).Return([]*model.Workflow{tt.workflow}, nil).Twice()
+		persist := s.EXPECT().UpdatePipeline(mock.MatchedBy(func(p *model.Pipeline) bool {
+			return p.ID == tt.pipeline.ID
+		})).Run(func(p *model.Pipeline) {
+			assert.Equal(t, tt.supersededAs, p.Status)
+			assert.Equal(t, &model.CancelInfo{SupersededBy: newer.Number}, p.CancelInfo)
+		}).Return(nil).Once()
+		scheduler.EXPECT().CancelWorkflows(mock.Anything, []string{tt.workflowID}).Return(nil).Once()
+		scheduler.EXPECT().PublishPipelineEvent(mock.Anything, repo, mock.MatchedBy(func(p *model.Pipeline) bool {
+			return p.ID == tt.pipeline.ID
+		})).Return(nil).Once()
+		enqueue.NotBefore(persist)
+	}
+
+	previous := server.Config.Services.Scheduler
+	server.Config.Services.Scheduler = scheduler
+	t.Cleanup(func() { server.Config.Services.Scheduler = previous })
+
+	_, err := start(t.Context(), forge, s, newer, user, repo, items)
+	require.NoError(t, err)
 }
 
 func TestCancelPreviousPipelinesOrdering(t *testing.T) {

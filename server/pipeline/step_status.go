@@ -18,6 +18,7 @@ package pipeline
 import (
 	"context"
 	"fmt"
+	"sync/atomic"
 	"time"
 
 	"github.com/rs/zerolog/log"
@@ -27,6 +28,19 @@ import (
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
 )
+
+// updateCacheEpoch changes whenever a pipeline is canceled. Step-update
+// caches remember the epoch they were filled at and are dropped when it moves,
+// so a snapshot taken before a cancel can never be used after it.
+var updateCacheEpoch atomic.Uint64
+
+// UpdateCacheEpoch returns the current cancel epoch; read it before loading
+// data that is going to be cached.
+func UpdateCacheEpoch() uint64 { return updateCacheEpoch.Load() }
+
+// invalidateWorkflowUpdatePipeline drops every cached workflow-update snapshot.
+// Cancels are rare, so one global epoch is cheaper than tracking pipelines.
+func invalidateWorkflowUpdatePipeline(_ int64) { updateCacheEpoch.Add(1) }
 
 func CalcStepStatus(step model.Step, state rpc.StepState) (_ *model.Step, cancelPipelineFromStep bool, _ error) {
 	log.Debug().Str("StepUUID", step.UUID).Msgf("Update step %#v state %#v", step, state)

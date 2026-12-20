@@ -1,0 +1,18 @@
+{
+  "name": "cheetah-mcp",
+  "version": "0.1.0",
+  "description": "Stdio MCP server that lets AI coding agents trigger and inspect Cheetah CI runs",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "cheetah-mcp": "./src/index.js"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test \"test/*.test.js\""
+  }
+}

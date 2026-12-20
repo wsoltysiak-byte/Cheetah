@@ -2779,7 +2779,8 @@ const docTemplate = `{
         "/repos/{repo_id}/logs/{pipeline_number}/{step_id}": {
             "get": {
                 "produces": [
-                    "application/json"
+                    "application/json",
+                    "text/plain"
                 ],
                 "tags": [
                     "Pipeline logs"
@@ -2814,16 +2815,68 @@ const docTemplate = `{
                         "name": "step_id",
                         "in": "path",
                         "required": true
+                    },
+                    {
+                        "minimum": 1,
+                        "type": "integer",
+                        "description": "Last N entries in line order; capped by the server and cannot be combined with offset or limit",
+                        "name": "tail",
+                        "in": "query"
+                    },
+                    {
+                        "minimum": 0,
+                        "type": "integer",
+                        "description": "Zero-based entry offset; without limit the server maximum is the page size",
+                        "name": "offset",
+                        "in": "query"
+                    },
+                    {
+                        "minimum": 1,
+                        "type": "integer",
+                        "description": "Maximum entries to return; capped by the server",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "json",
+                            "text"
+                        ],
+                        "type": "string",
+                        "default": "json",
+                        "description": "Output format",
+                        "name": "format",
+                        "in": "query"
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "OK",
+                        "description": "JSON entries by default, or plain text when format=text",
                         "schema": {
                             "type": "array",
                             "items": {
                                 "$ref": "#/definitions/LogEntry"
                             }
+                        },
+                        "headers": {
+                            "X-Log-Returned-Lines": {
+                                "type": "integer",
+                                "description": "Number of entries in this response"
+                            },
+                            "X-Log-Total-Lines": {
+                                "type": "integer",
+                                "description": "Total number of entries for the step"
+                            },
+                            "X-Log-Truncated": {
+                                "type": "boolean",
+                                "description": "Whether this response omits any entries"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid log query",
+                        "schema": {
+                            "type": "string"
                         }
                     }
                 }
@@ -3122,6 +3175,12 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/PipelineOptions"
                         }
+                    },
+                    {
+                        "type": "string",
+                        "description": "Replay the original trigger for this key within 24 hours (up to 255 bytes)",
+                        "name": "Idempotency-Key",
+                        "in": "header"
                     }
                 ],
                 "responses": {
@@ -3219,6 +3278,12 @@ const docTemplate = `{
                         "description": "override the target deploy value",
                         "name": "deploy_to",
                         "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Replay the original restart for this key within 24 hours (up to 255 bytes)",
+                        "name": "Idempotency-Key",
+                        "in": "header"
                     }
                 ],
                 "responses": {
@@ -3480,6 +3545,63 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/metadata.Metadata"
                         }
+                    }
+                }
+            }
+        },
+        "/repos/{repo_id}/pipelines/{pipeline_number}/result": {
+            "get": {
+                "description": "Returns the current result, optionally waiting for completion or for the pipeline to become blocked on approval.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Pipelines"
+                ],
+                "summary": "Get a structured pipeline result",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "default": "Bearer \u003cpersonal access token\u003e",
+                        "description": "Insert your personal access token",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "the repository id",
+                        "name": "repo_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "the number of the pipeline",
+                        "name": "pipeline_number",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "minimum": 0,
+                        "type": "integer",
+                        "description": "seconds to wait for a result, clamped to 120",
+                        "name": "wait",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/PipelineResult"
+                        }
+                    },
+                    "400": {
+                        "description": "invalid pipeline number or wait"
+                    },
+                    "404": {
+                        "description": "pipeline not found"
                     }
                 }
             }
@@ -4420,6 +4542,119 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/User"
                         }
+                    }
+                }
+            }
+        },
+        "/user/agent-tokens": {
+            "get": {
+                "description": "Requires CHEETAH_AGENT_TOKENS. Credentials are never returned.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "User"
+                ],
+                "summary": "List the scoped agent tokens of the current user",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "default": "Bearer \u003cpersonal access token\u003e",
+                        "description": "Insert your personal access token",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/ScopedAgentToken"
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "Requires CHEETAH_AGENT_TOKENS. The user needs read access to every repo, and push access for trigger or cancel. The credential is only returned here.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "User"
+                ],
+                "summary": "Create a scoped agent token",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "default": "Bearer \u003cpersonal access token\u003e",
+                        "description": "Insert your personal access token",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "description": "the repos, scopes and expiry (Unix seconds) of the token",
+                        "name": "token",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/ScopedAgentTokenRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/ScopedAgentTokenCreated"
+                        }
+                    },
+                    "400": {
+                        "description": "invalid repos, scopes, name or expiry"
+                    },
+                    "403": {
+                        "description": "missing access to a requested repo"
+                    }
+                }
+            }
+        },
+        "/user/agent-tokens/{token_id}": {
+            "delete": {
+                "description": "Requires CHEETAH_AGENT_TOKENS.",
+                "tags": [
+                    "User"
+                ],
+                "summary": "Revoke a scoped agent token of the current user",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "default": "Bearer \u003cpersonal access token\u003e",
+                        "description": "Insert your personal access token",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "the token id",
+                        "name": "token_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "404": {
+                        "description": "token not found or already revoked"
                     }
                 }
             }
@@ -5436,6 +5671,161 @@ const docTemplate = `{
                 }
             }
         },
+        "PipelineResult": {
+            "type": "object",
+            "properties": {
+                "branch": {
+                    "type": "string"
+                },
+                "cancel_previous_pipeline_events": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/WebhookEvent"
+                    }
+                },
+                "commit": {
+                    "type": "string"
+                },
+                "created": {
+                    "type": "integer"
+                },
+                "duration_ms": {
+                    "type": "integer"
+                },
+                "errors": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/errors.PipelineError"
+                    }
+                },
+                "event": {
+                    "$ref": "#/definitions/WebhookEvent"
+                },
+                "failing_steps": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "failure_classification": {
+                    "type": "string",
+                    "enum": [
+                        "config_error",
+                        "clone_failed",
+                        "step_failed",
+                        "canceled",
+                        "timeout",
+                        "infra_error"
+                    ]
+                },
+                "finished": {
+                    "type": "integer"
+                },
+                "pipeline_id": {
+                    "type": "integer"
+                },
+                "pipeline_number": {
+                    "type": "integer"
+                },
+                "ref": {
+                    "type": "string"
+                },
+                "repo_full_name": {
+                    "type": "string"
+                },
+                "repo_id": {
+                    "type": "integer"
+                },
+                "started": {
+                    "type": "integer"
+                },
+                "status": {
+                    "$ref": "#/definitions/StatusValue"
+                },
+                "steps": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/PipelineResultStep"
+                    }
+                },
+                "superseded_by": {
+                    "type": "integer"
+                },
+                "workflows": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/PipelineResultWorkflow"
+                    }
+                }
+            }
+        },
+        "PipelineResultStep": {
+            "type": "object",
+            "properties": {
+                "duration_ms": {
+                    "type": "integer"
+                },
+                "error": {
+                    "type": "string"
+                },
+                "exit_code": {
+                    "type": "integer"
+                },
+                "finished": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "log_url": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "pid": {
+                    "type": "integer"
+                },
+                "ppid": {
+                    "type": "integer"
+                },
+                "started": {
+                    "type": "integer"
+                },
+                "state": {
+                    "$ref": "#/definitions/StatusValue"
+                },
+                "workflow_id": {
+                    "type": "integer"
+                }
+            }
+        },
+        "PipelineResultWorkflow": {
+            "type": "object",
+            "properties": {
+                "error": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "pid": {
+                    "type": "integer"
+                },
+                "state": {
+                    "$ref": "#/definitions/StatusValue"
+                },
+                "steps": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/PipelineResultStep"
+                    }
+                }
+            }
+        },
         "PullRequest": {
             "type": "object",
             "properties": {
@@ -5857,6 +6247,107 @@ const docTemplate = `{
                 "VisibilityPrivate",
                 "VisibilityInternal"
             ]
+        },
+        "ScopedAgentToken": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "integer"
+                },
+                "expires_at": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "repos": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "revoked_at": {
+                    "type": "integer"
+                },
+                "scopes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/model.ScopedAgentScope"
+                    }
+                },
+                "user_id": {
+                    "type": "integer"
+                }
+            }
+        },
+        "ScopedAgentTokenCreated": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "integer"
+                },
+                "expires_at": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "repos": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "revoked_at": {
+                    "type": "integer"
+                },
+                "scopes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/model.ScopedAgentScope"
+                    }
+                },
+                "token": {
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "integer"
+                }
+            }
+        },
+        "ScopedAgentTokenRequest": {
+            "type": "object",
+            "properties": {
+                "expires_at": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "repos": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "scopes": {
+                    "type": "array",
+                    "items": {
+                        "enum": [
+                            "read",
+                            "trigger",
+                            "cancel"
+                        ],
+                        "$ref": "#/definitions/model.ScopedAgentScope"
+                    }
+                }
+            }
         },
         "Secret": {
             "type": "object",
@@ -6629,6 +7120,19 @@ const docTemplate = `{
                     }
                 }
             }
+        },
+        "model.ScopedAgentScope": {
+            "type": "string",
+            "enum": [
+                "read",
+                "trigger",
+                "cancel"
+            ],
+            "x-enum-varnames": [
+                "ScopedAgentRead",
+                "ScopedAgentTrigger",
+                "ScopedAgentCancel"
+            ]
         },
         "model.TrustedConfiguration": {
             "type": "object",

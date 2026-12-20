@@ -50,9 +50,13 @@ import (
 //	@Param		Authorization	header	string			true	"Insert your personal access token"	default(Bearer <personal access token>)
 //	@Param		repo_id			path	int				true	"the repository id"
 //	@Param		pipelineOptions	body	PipelineOptions	true	"the options for the pipeline to run"
+//	@Param		Idempotency-Key	header	string			false	"Replay the original trigger for this key within 24 hours (up to 255 bytes)"
 func CreatePipeline(c *gin.Context) {
-	_store := store.FromContext(c)
 	repo := session.Repo(c)
+	_store, ok := pipelineTriggerStore(c, repo, "create")
+	if !ok {
+		return
+	}
 	_forge, err := server.Config.Services.Manager.ForgeFromRepo(repo)
 	if err != nil {
 		log.Error().Err(err).Msg("Cannot get forge from repo")
@@ -342,29 +346,6 @@ func GetPipelineLastByBranch(c *gin.Context) {
 	c.JSON(http.StatusOK, pl.ToAPIModel())
 }
 
-// GetStepLogs
-//
-//	@Summary	Get logs for a pipeline step
-//	@Router		/repos/{repo_id}/logs/{pipeline_number}/{step_id} [get]
-//	@Produce	json
-//	@Success	200	{array}	LogEntry
-//	@Tags		Pipeline logs
-//	@Param		Authorization	header	string	true	"Insert your personal access token"	default(Bearer <personal access token>)
-//	@Param		repo_id			path	int		true	"the repository id"
-//	@Param		pipeline_number	path	int		true	"the number of the pipeline"
-//	@Param		step_id			path	int		true	"the step id"
-func GetStepLogs(c *gin.Context) {
-	step := session.Step(c)
-
-	logs, err := server.Config.Services.LogStore.LogFind(c, step)
-	if err != nil {
-		handleDBError(c, err)
-		return
-	}
-
-	c.JSON(http.StatusOK, logs)
-}
-
 // DownloadStepLogs
 //
 //	@Summary	Download logs for a pipeline step
@@ -615,10 +596,14 @@ func GetPipelineQueue(c *gin.Context) {
 //	@Param			pipeline_number	path	int		true	"the number of the pipeline"
 //	@Param			event			query	string	false	"override the event type"
 //	@Param			deploy_to		query	string	false	"override the target deploy value"
+//	@Param			Idempotency-Key	header	string	false	"Replay the original restart for this key within 24 hours (up to 255 bytes)"
 func PostPipeline(c *gin.Context) {
-	_store := store.FromContext(c)
 	repo := session.Repo(c)
 	pl := session.Pipeline(c)
+	_store, ok := pipelineTriggerStore(c, repo, "restart:"+strconv.FormatInt(pl.Number, 10))
+	if !ok {
+		return
+	}
 
 	user, err := _store.GetUser(repo.UserID)
 	if err != nil {

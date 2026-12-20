@@ -18,6 +18,10 @@ import (
 	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
 
+// NextTimingMetadata lets tracing agents request the optional pipeline ID in
+// the workflow payload, even when the server is not recording timing events.
+const NextTimingMetadata = "cheetah-pipeline-timing"
+
 type (
 	// Filter defines filters for fetching items from the queue.
 	Filter struct {

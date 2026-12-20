@@ -20,6 +20,8 @@ type Config struct {
 	Network string    `json:"network"`  // network definition
 	Volume  string    `json:"volume"`   // volume definition
 	Secrets []*Secret `json:"secrets"`  // secret definitions
+	// TimingPipelineID is optional agent/server timing metadata. It is not a step environment variable.
+	TimingPipelineID int64 `json:"timing_pipeline_id,omitempty"`
 }
 
 // CliCommand is the context key to pass cli context to backends if needed.

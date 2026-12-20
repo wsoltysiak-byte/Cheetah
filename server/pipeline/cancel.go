@@ -33,6 +33,11 @@ func Cancel(ctx context.Context, _forge forge.Forge, store store.Store, repo *mo
 		return &ErrBadRequest{Msg: "Cannot cancel a non-running or non-pending or non-blocked pipeline"}
 	}
 
+	// Cached step-update state of the pipeline must not outlive the cancel,
+	// including state cached while the cancel is still writing.
+	invalidateWorkflowUpdatePipeline(pipeline.ID)
+	defer invalidateWorkflowUpdatePipeline(pipeline.ID)
+
 	workflows, err := store.WorkflowGetTree(pipeline)
 	if err != nil {
 		return &ErrNotFound{Msg: err.Error()}

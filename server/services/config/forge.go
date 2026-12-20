@@ -20,6 +20,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -28,17 +29,25 @@ import (
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/envx"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/timing"
 )
 
 type forgeFetcher struct {
+	store            store.Store
+	cacheConfigPath  bool
 	timeout          time.Duration
 	retryCount       uint
 	configPaths      []string
 	configExtensions []string
 }
 
-func NewForge(timeout time.Duration, retries uint, configPaths, configExtensions []string) Service {
+func NewForge(store store.Store, timeout time.Duration, retries uint, configPaths, configExtensions []string) Service {
+	cache, err := strconv.ParseBool(envx.Get("CHEETAH_CONFIG_PATH_CACHE"))
 	return &forgeFetcher{
+		store:            store,
+		cacheConfigPath:  err != nil || cache,
 		timeout:          timeout,
 		retryCount:       retries,
 		configPaths:      configPaths,
@@ -47,24 +56,31 @@ func NewForge(timeout time.Duration, retries uint, configPaths, configExtensions
 }
 
 func (f *forgeFetcher) Fetch(ctx context.Context, forge forge.Forge, user *model.User, repo *model.Repo, pipeline *model.Pipeline, oldConfigData []*types.FileMeta, restart bool) (files []*types.FileMeta, err error) {
+	// On restart the new pipeline has no ID yet. The caller records the fetch
+	// return against the new ID once it has been assigned.
+	if timing.Enabled() && !restart && pipeline != nil && pipeline.ID > 0 {
+		defer func() {
+			timing.Record(pipeline.ID, "forge_config_fetch_return", "outcome", timing.Outcome(err))
+		}()
+	}
+
 	// skip fetching if we are restarting and have the old config
 	if restart && len(oldConfigData) > 0 {
 		return oldConfigData, nil
 	}
 
 	ffc := &forgeFetcherContext{
-		forge:            forge,
-		user:             user,
-		repo:             repo,
-		pipeline:         pipeline,
-		timeout:          f.timeout,
-		configPaths:      f.configPaths,
-		configExtensions: f.configExtensions,
+		forgeFetcher: f,
+		forge:        forge,
+		user:         user,
+		repo:         repo,
+		pipeline:     pipeline,
 	}
 
+	config := strings.TrimSpace(repo.Config)
 	// try to fetch multiple times
 	for i := 0; i < int(f.retryCount); i++ {
-		files, err = ffc.fetch(ctx, strings.TrimSpace(repo.Config))
+		files, err = ffc.fetch(ctx, config)
 		if err != nil {
 			log.Trace().Err(err).Msgf("Fetching config files: Attempt #%d failed", i+1)
 		} else {
@@ -80,13 +96,11 @@ func (f *forgeFetcher) Fetch(ctx context.Context, forge forge.Forge, user *model
 }
 
 type forgeFetcherContext struct {
-	forge            forge.Forge
-	user             *model.User
-	repo             *model.Repo
-	pipeline         *model.Pipeline
-	timeout          time.Duration
-	configPaths      []string
-	configExtensions []string
+	*forgeFetcher
+	forge    forge.Forge
+	user     *model.User
+	repo     *model.Repo
+	pipeline *model.Pipeline
 }
 
 // fetch attempts to fetch the configuration file(s) for the given config string.
@@ -100,7 +114,7 @@ func (f *forgeFetcherContext) fetch(c context.Context, config string) ([]*types.
 		// could be adapted to allow the user to supply a list like we do in the defaults
 		configs := []string{config}
 
-		fileMetas, err := f.getFirstAvailableConfig(ctx, configs)
+		fileMetas, _, err := f.getFirstAvailableConfig(ctx, configs, "")
 		if err == nil {
 			return fileMetas, nil
 		}
@@ -112,9 +126,19 @@ func (f *forgeFetcherContext) fetch(c context.Context, config string) ([]*types.
 	}
 
 	log.Trace().Msgf("configFetcher[%s]: user did not define own config, following default procedure", f.repo.FullName)
-	// for the order see shared/constants/constants.go
-	fileMetas, err := f.getFirstAvailableConfig(ctx, f.configPaths)
+	var cachedPath string
+	// Only use hints from the current default search list.
+	if f.cacheConfigPath && slices.Contains(f.configPaths, f.repo.LastConfigPath) {
+		cachedPath = f.repo.LastConfigPath
+	}
+	fileMetas, path, err := f.getFirstAvailableConfig(ctx, f.configPaths, cachedPath)
 	if err == nil {
+		// Workflow previews do not have a persisted pipeline and must stay read-only.
+		if f.cacheConfigPath && path != f.repo.LastConfigPath && f.pipeline != nil && f.pipeline.ID > 0 {
+			if err := f.store.UpdateRepoLastConfigPath(c, f.repo.ID, path); err != nil {
+				log.Warn().Err(err).Str("repo", f.repo.FullName).Msg("could not cache default config path")
+			}
+		}
 		return fileMetas, nil
 	}
 	if f.timedOut(c, ctx) {
@@ -150,59 +174,60 @@ func (f *forgeFetcherContext) filterPipelineFiles(files []*types.FileMeta) []*ty
 	return res
 }
 
-func (f *forgeFetcherContext) checkPipelineFile(c context.Context, config string) ([]*types.FileMeta, error) {
-	file, err := f.forge.File(c, f.user, f.repo, f.pipeline, config)
-
-	if err == nil && len(file) != 0 {
-		log.Trace().Msgf("configFetcher[%s]: found file '%s'", f.repo.FullName, config)
-
-		return []*types.FileMeta{{
-			Name: config,
-			Data: file,
-		}}, nil
+func (f *forgeFetcherContext) fetchConfigPath(c context.Context, path string) ([]*types.FileMeta, error) {
+	log.Trace().Msgf("fetching %s from forge", path)
+	if dir, ok := strings.CutSuffix(path, "/"); ok {
+		files, err := f.forge.Dir(c, f.user, f.repo, f.pipeline, dir)
+		if errors.Is(err, types.ErrNotImplemented) {
+			log.Debug().Msg("Could not fetch config folder as forge adapter did not implement it")
+			return nil, nil
+		}
+		if err != nil {
+			if !errors.Is(err, &types.ErrConfigNotFound{}) {
+				log.Error().Err(err).Str("repo", f.repo.FullName).Str("user", f.user.Login).Msg("could not get folder from forge")
+			}
+			return nil, err
+		}
+		if files := f.filterPipelineFiles(files); len(files) != 0 {
+			log.Trace().Msgf("configFetcher[%s]: found %d files in '%s'", f.repo.FullName, len(files), path)
+			return files, nil
+		}
 	}
 
-	return nil, err
+	file, err := f.forge.File(c, f.user, f.repo, f.pipeline, path)
+	if err != nil || len(file) == 0 {
+		return nil, err
+	}
+	log.Trace().Msgf("configFetcher[%s]: found file '%s'", f.repo.FullName, path)
+	return []*types.FileMeta{{Name: path, Data: file}}, nil
 }
 
-func (f *forgeFetcherContext) getFirstAvailableConfig(c context.Context, configs []string) ([]*types.FileMeta, error) {
+func (f *forgeFetcherContext) getFirstAvailableConfig(c context.Context, configs []string, cachedPath string) ([]*types.FileMeta, string, error) {
 	var forgeErr []error
-	for _, fileOrFolder := range configs {
-		log.Trace().Msgf("fetching %s from forge", fileOrFolder)
-		if cut, has := strings.CutSuffix(fileOrFolder, "/"); has {
-			// config is a folder
-			files, err := f.forge.Dir(c, f.user, f.repo, f.pipeline, cut)
-			// if folder is not supported we will get a "Not implemented" error and continue
-			if err != nil {
-				if errors.Is(err, types.ErrNotImplemented) {
-					log.Debug().Msg("Could not fetch config folder as forge adapter did not implement it")
-				} else if !errors.Is(err, &types.ErrConfigNotFound{}) {
-					log.Error().Err(err).Str("repo", f.repo.FullName).Str("user", f.user.Login).Msgf("could not get folder from forge: %s", err)
-					forgeErr = append(forgeErr, err)
-				}
-				continue
-			}
-			files = f.filterPipelineFiles(files)
-			if len(files) != 0 {
-				log.Trace().Msgf("configFetcher[%s]: found %d files in '%s'", f.repo.FullName, len(files), fileOrFolder)
-				return files, nil
-			}
-		}
-
-		// config is a file
-		if fileMeta, err := f.checkPipelineFile(c, fileOrFolder); err == nil {
-			log.Trace().Msgf("configFetcher[%s]: found file: '%s'", f.repo.FullName, fileOrFolder)
-			return fileMeta, nil
-		} else if !errors.Is(err, &types.ErrConfigNotFound{}) {
+	probe := func(path string) []*types.FileMeta {
+		files, err := f.fetchConfigPath(c, path)
+		if err != nil && !errors.Is(err, &types.ErrConfigNotFound{}) {
 			forgeErr = append(forgeErr, err)
 		}
+		return files
 	}
 
-	// got unexpected errors
+	if cachedPath != "" {
+		if files := probe(cachedPath); len(files) != 0 {
+			return files, cachedPath, nil
+		}
+	}
+	for _, path := range configs {
+		if cachedPath != "" && path == cachedPath {
+			continue
+		}
+		if files := probe(path); len(files) != 0 {
+			return files, path, nil
+		}
+	}
+
 	if len(forgeErr) != 0 {
-		return nil, errors.Join(forgeErr...)
+		return nil, "", errors.Join(forgeErr...)
 	}
-
-	// nothing found
-	return nil, &types.ErrConfigNotFound{Configs: configs}
+	return nil, "", &types.ErrConfigNotFound{Configs: configs}
 }

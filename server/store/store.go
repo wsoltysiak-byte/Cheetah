@@ -54,8 +54,10 @@ type Store interface {
 	GetRepoCount() (int64, error)
 	// CreateRepo creates a new repository.
 	CreateRepo(*model.Repo) error
-	// UpdateRepo updates a user repository.
+	// UpdateRepo updates a user repository without changing the cached config path.
 	UpdateRepo(*model.Repo) error
+	// UpdateRepoLastConfigPath updates only the last discovered default config path.
+	UpdateRepoLastConfigPath(ctx context.Context, repoID int64, path string) error
 	// DeleteRepo deletes a user repository.
 	DeleteRepo(*model.Repo) error
 
@@ -88,6 +90,11 @@ type Store interface {
 	GetPipelineCount() (int64, error)
 	// CreatePipeline creates a new pipeline and steps.
 	CreatePipeline(*model.Pipeline, ...*model.Step) error
+	// GetPipelineForIdempotencyKey finds the original run for a non-expired trigger key.
+	GetPipelineForIdempotencyKey(context.Context, model.IdempotencyKey) (*model.Pipeline, error)
+	// CreatePipelineWithIdempotencyKey records the key and creates the pipeline atomically,
+	// or returns a *types.PipelineReplay if the key was already used.
+	CreatePipelineWithIdempotencyKey(context.Context, model.IdempotencyKey, *model.Pipeline, ...*model.Step) error
 	// UpdatePipeline updates a pipeline.
 	UpdatePipeline(*model.Pipeline) error
 	// DeletePipeline deletes a pipeline.
@@ -208,6 +215,16 @@ type Store interface {
 
 	// Org repos
 	OrgRepoList(*model.Org, *model.ListOptionsWithAll) ([]*model.Repo, error)
+
+	// Scoped agent tokens
+	// CreateScopedAgentToken stores a token's metadata and credential hash.
+	CreateScopedAgentToken(*model.ScopedAgentToken) error
+	// GetScopedAgentToken gets a token by its credential hash.
+	GetScopedAgentToken(hash string) (*model.ScopedAgentToken, error)
+	// ListScopedAgentTokens lists a user's tokens, newest first.
+	ListScopedAgentTokens(userID int64) ([]*model.ScopedAgentToken, error)
+	// RevokeScopedAgentToken marks an unrevoked token of a user revoked.
+	RevokeScopedAgentToken(userID, id, revokedAt int64) error
 
 	// Store operations
 	Ping() error

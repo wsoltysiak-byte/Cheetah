@@ -27,6 +27,7 @@ import (
 	"github.com/wsoltysiak-byte/cheetah/v3/server/pubsub"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/queue"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/timing"
 )
 
 type impl struct {
@@ -147,6 +148,7 @@ func (p *impl) StartPipeline(c context.Context, repo *model.Repo, pipeline *mode
 		log.Error().Err(err).Msg("could not push pipeline status change to pubsub provider")
 	}
 
+	timing.Record(pipeline.ID, "enqueue_start")
 	return p.q.PushAtOnce(c, tasks)
 }
 

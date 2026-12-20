@@ -270,7 +270,7 @@ func TestSetupConfigService(t *testing.T) {
 		}, flags...)}
 	}
 
-	_, err := setupConfigService(command(&cli.UintFlag{Name: "forge-retry"}, &cli.StringFlag{Name: "config-extension-endpoint"}, &cli.BoolFlag{Name: "config-extension-exclusive"}), nil)
+	_, err := setupConfigService(command(&cli.UintFlag{Name: "forge-retry"}, &cli.StringFlag{Name: "config-extension-endpoint"}, &cli.BoolFlag{Name: "config-extension-exclusive"}), nil, nil)
 	assert.EqualError(t, err, "CHEETAH_FORGE_RETRY can not be 0")
 
 	server := extensionServer(t)
@@ -302,7 +302,7 @@ func TestSetupConfigService(t *testing.T) {
 				&cli.UintFlag{Name: "forge-retry", Value: 1},
 				&cli.StringFlag{Name: "config-extension-endpoint", Value: tc.endpoint},
 				&cli.BoolFlag{Name: "config-extension-exclusive", Value: tc.exclusive},
-			), client)
+			), nil, client)
 			require.NoError(t, err)
 
 			configs, err := service.Fetch(t.Context(), newForge(t, tc.forgeCalls), &model.User{}, &model.Repo{Config: ".cheetah.yaml"}, &model.Pipeline{}, nil, false)

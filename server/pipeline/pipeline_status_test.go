@@ -26,6 +26,7 @@ import (
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store/mocks"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/timing"
 )
 
 func mockStorePipeline(t *testing.T) store.Store {
@@ -104,4 +105,24 @@ func TestUpdateToStatusKilled(t *testing.T) {
 	assert.NotNil(t, pipeline.CancelInfo)
 	assert.EqualValues(t, 2, pipeline.CancelInfo.SupersededBy)
 	assert.LessOrEqual(t, now, pipeline.Finished)
+}
+
+func TestTerminalPipelineStatusRecordsRunFinishOnlyAfterPersist(t *testing.T) {
+	var got []timing.Event
+	stop := timing.Capture(func(e timing.Event) { got = append(got, e) })
+	defer stop()
+
+	_, err := UpdateStatusToDone(mockStorePipeline(t), model.Pipeline{ID: 88}, model.StatusFailure, 10)
+	assert.NoError(t, err)
+	if assert.Len(t, got, 1) {
+		assert.Equal(t, "run_finish", got[0].Stage)
+		assert.Equal(t, int64(88), got[0].PipelineID)
+		assert.Equal(t, "failure", got[0].Details["status"])
+	}
+
+	failing := mocks.NewMockStore(t)
+	failing.On("UpdatePipeline", mock.Anything).Return(errors.New("db"))
+	_, err = UpdateToStatusError(failing, model.Pipeline{ID: 89}, errors.New("x"))
+	assert.Error(t, err)
+	assert.Len(t, got, 1)
 }

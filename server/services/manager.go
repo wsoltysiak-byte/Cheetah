@@ -100,7 +100,7 @@ func NewManager(c *cli.Command, store store.Store, setupForge SetupForge) (Manag
 		return nil, err
 	}
 
-	configService, err := setupConfigService(c, client)
+	configService, err := setupConfigService(c, store, client)
 	if err != nil {
 		return nil, err
 	}

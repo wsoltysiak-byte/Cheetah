@@ -62,13 +62,13 @@ func setupSecretService(store store.Store, endpoint string, client *utils.Client
 	return secret.NewDB(store)
 }
 
-func setupConfigService(c *cli.Command, client *utils.Client) (config.Service, error) {
+func setupConfigService(c *cli.Command, store store.Store, client *utils.Client) (config.Service, error) {
 	timeout := c.Duration("forge-timeout")
 	retries := c.Uint("forge-retry")
 	if retries == 0 {
 		return nil, fmt.Errorf("CHEETAH_FORGE_RETRY can not be 0")
 	}
-	configFetcher := config.NewForge(timeout, retries, c.StringSlice("default-pipeline-configs"), c.StringSlice("default-pipeline-config-extensions"))
+	configFetcher := config.NewForge(store, timeout, retries, c.StringSlice("default-pipeline-configs"), c.StringSlice("default-pipeline-config-extensions"))
 
 	if endpoint := c.String("config-extension-endpoint"); endpoint != "" {
 		httpFetcher := config.NewHTTP(endpoint, client, c.Bool("config-extension-netrc"))

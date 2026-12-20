@@ -32,6 +32,7 @@ var pipelineStartCmd = &cli.Command{
 	ArgsUsage: "<repo-id|repo-full-name> [pipeline]",
 	Action:    pipelineStart,
 	Flags: []cli.Flag{
+		triggerIdempotencyKeyFlag(),
 		&cli.StringSliceFlag{
 			Name:    "param",
 			Aliases: []string{"p"},
@@ -77,7 +78,11 @@ func pipelineStart(ctx context.Context, c *cli.Command) (err error) {
 		Params: internal.ParseKeyPair(c.StringSlice("param")),
 	}
 
-	pipeline, err := client.PipelineStart(repoID, number, opt)
+	pipelineClient, err := internal.PipelineClient(client)
+	if err != nil {
+		return err
+	}
+	pipeline, err := pipelineClient.PipelineStartWith(repoID, number, opt, c.String("idempotency-key"))
 	if err != nil {
 		return err
 	}

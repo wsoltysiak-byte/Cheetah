@@ -25,6 +25,8 @@ import (
 	forge_types "github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/timing"
 	"github.com/wsoltysiak-byte/cheetah/v3/version"
 )
 
@@ -62,6 +64,7 @@ func Restart(ctx context.Context, store store.Store, lastPipeline *model.Pipelin
 		}
 	}
 
+	configFetchedAt := timing.Mark()
 	newPipeline := createNewOutOfOld(lastPipeline)
 	newPipeline.Parent = lastPipeline.Number
 	newPipeline.RerunCount++
@@ -69,10 +72,18 @@ func Restart(ctx context.Context, store store.Store, lastPipeline *model.Pipelin
 
 	err = store.CreatePipeline(newPipeline)
 	if err != nil {
+		var replay *types.PipelineReplay
+		if errors.As(err, &replay) {
+			return nil, err
+		}
 		msg := fmt.Sprintf("failure to save pipeline for %s", repo.FullName)
 		log.Error().Err(err).Msg(msg)
 		return nil, errors.New(msg)
 	}
+
+	insertedAt := timing.Mark()
+	timing.RecordAt(configFetchedAt, newPipeline.ID, "config_fetch_return", "outcome", "ok")
+	timing.RecordAt(insertedAt, newPipeline.ID, "pipeline_inserted")
 
 	// Guard on the newly fetched config: a pipeline that errored before
 	// persisting any config has no old rows but can still fetch a valid definition.
@@ -119,7 +130,8 @@ func Restart(ctx context.Context, store store.Store, lastPipeline *model.Pipelin
 		return nil, errors.New(msg)
 	}
 
-	publishPipeline(ctx, forge, newPipeline, repo, user)
+	// start sends the forge status once the pipeline is queued
+	publishPipelineEvent(ctx, newPipeline, repo)
 
 	newPipeline, err = start(ctx, forge, store, newPipeline, user, repo, pipelineItems)
 	if err != nil {

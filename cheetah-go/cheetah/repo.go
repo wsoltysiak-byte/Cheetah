@@ -15,7 +15,9 @@
 package cheetah
 
 import (
+	"context"
 	"fmt"
+	"net/http"
 	"net/url"
 	"strconv"
 	"strings"
@@ -361,18 +363,30 @@ func (c *client) PipelineDelete(repoID, pipeline int64) error {
 
 // PipelineCreate creates a new pipeline for the specified repository.
 func (c *client) PipelineCreate(repoID int64, options *PipelineOptions) (*Pipeline, error) {
+	return c.PipelineCreateWith(repoID, options, "")
+}
+
+// PipelineCreateWith optionally sets the trigger's idempotency key.
+func (c *client) PipelineCreateWith(repoID int64, options *PipelineOptions, idempotencyKey string) (*Pipeline, error) {
 	var out *Pipeline
 	uri := fmt.Sprintf(pathPipelines, c.addr, repoID)
-	err := c.post(uri, options, &out)
+	err := c.doRequest(context.Background(), uri, http.MethodPost, idempotencyKey, options, &out)
 	return out, err
 }
 
 // PipelineStart re-starts a stopped pipeline.
 func (c *client) PipelineStart(repoID, pipeline int64, opt PipelineStartOptions) (*Pipeline, error) {
+	return c.PipelineStartWith(repoID, pipeline, opt, "")
+}
+
+// PipelineStartWith optionally sets the trigger's idempotency key.
+func (c *client) PipelineStartWith(repoID, pipeline int64, opt PipelineStartOptions, idempotencyKey string) (*Pipeline, error) {
 	out := new(Pipeline)
-	uri, _ := url.Parse(fmt.Sprintf(pathPipeline, c.addr, repoID, pipeline))
-	uri.RawQuery = opt.QueryEncode()
-	err := c.post(uri.String(), nil, out)
+	uri := fmt.Sprintf(pathPipeline, c.addr, repoID, pipeline)
+	if query := opt.QueryEncode(); query != "" {
+		uri += "?" + query
+	}
+	err := c.doRequest(context.Background(), uri, http.MethodPost, idempotencyKey, nil, out)
 	return out, err
 }
 

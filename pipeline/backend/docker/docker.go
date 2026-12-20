@@ -41,6 +41,7 @@ import (
 
 	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/httputil"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/timing"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/utils"
 )
 
@@ -209,9 +210,16 @@ func (e *docker) StartStep(ctx context.Context, step *backend_types.Step, taskUU
 		pullOpts.RegistryAuth, _ = encodeAuthToBase64(step.AuthConfig)
 	}
 
+	pipelineID := timing.PipelineID(ctx)
+	imageDetails := []string{"workflow_id", taskUUID, "step_id", step.UUID, "step", step.Name, "step_type", string(step.Type), "image", config.Image}
+	timing.Record(pipelineID, "image_prepare_start", imageDetails...)
+	pulled := false
+
 	// automatically pull the latest version of the image if requested
 	// by the process configuration.
 	if step.Pull {
+		pulled = true
+		timing.Record(pipelineID, "image_pull_start", imageDetails...)
 		responseBody, pErr := e.client.ImagePull(ctx, config.Image, pullOpts)
 		if pErr == nil {
 			// TODO(1936): show image pull progress in web-ui
@@ -221,6 +229,7 @@ func (e *docker) StartStep(ctx context.Context, step *backend_types.Step, taskUU
 			}
 			responseBody.Close()
 		}
+		timing.Record(pipelineID, "image_pull_return", append(imageDetails, "outcome", timing.Outcome(pErr))...)
 		// Fix "Show warning when fail to auth to docker registry"
 		// (https://web.archive.org/web/20201023145804/https://github.com/drone/drone/issues/1917)
 		if pErr != nil && step.AuthConfig.Password != "" {
@@ -239,8 +248,12 @@ func (e *docker) StartStep(ctx context.Context, step *backend_types.Step, taskUU
 	if errdefs.IsNotFound(err) {
 		// automatically pull and try to re-create the image if the
 		// failure is caused because the image does not exist.
+		timing.Record(pipelineID, "image_cache", append(imageDetails, "cache", "miss")...)
+		timing.Record(pipelineID, "image_pull_start", imageDetails...)
+		pulled = true
 		responseBody, pErr := e.client.ImagePull(ctx, config.Image, pullOpts)
 		if pErr != nil {
+			timing.Record(pipelineID, "image_pull_return", append(imageDetails, "outcome", "error")...)
 			return pErr
 		}
 		// TODO(1936): show image pull progress in web-ui
@@ -249,13 +262,18 @@ func (e *docker) StartStep(ctx context.Context, step *backend_types.Step, taskUU
 			log.Error().Err(err).Msg("DisplayJSONMessagesStream")
 		}
 		responseBody.Close()
+		timing.Record(pipelineID, "image_pull_return", append(imageDetails, "outcome", "ok")...)
 
 		_, err = e.client.ContainerCreate(ctx, client.ContainerCreateOptions{
 			Config:     config,
 			HostConfig: hostConfig,
 			Name:       containerName,
 		})
+	} else if err == nil && !pulled {
+		// Creation succeeded without any pull, so the image was already local.
+		timing.Record(pipelineID, "image_cache", append(imageDetails, "cache", "hit")...)
 	}
+	timing.Record(pipelineID, "image_prepare_return", append(imageDetails, "outcome", timing.Outcome(err))...)
 	if err != nil {
 		return err
 	}

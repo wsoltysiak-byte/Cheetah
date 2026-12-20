@@ -25,6 +25,7 @@ import (
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/timing"
 )
 
 // start a pipeline, make sure it was stored persistent in the store before.
@@ -45,20 +46,31 @@ func start(ctx context.Context, forge forge.Forge, store store.Store, activePipe
 		return nil, err
 	}
 
-	// announce the new pipeline to UI subscribers and enqueue its tasks in one go
-	if err := server.Config.Services.Scheduler.StartPipeline(ctx, repo, activePipeline, tasks); err != nil {
+	// Reserve status order before enqueue: an agent can pick up the tasks
+	// and report a newer status before StartPipeline returns.
+	reportStatus := preparePipelineStatus(ctx, forge, activePipeline, repo, user)
+	err = server.Config.Services.Scheduler.StartPipeline(ctx, repo, activePipeline, tasks)
+	timing.Record(activePipeline.ID, "start_pipeline_return", "outcome", timing.Outcome(err))
+	reportStatus(err == nil)
+	if err != nil {
 		log.Error().Err(err).Msg("startPipeline")
 		return nil, err
 	}
 
-	updatePipelineStatusOnForge(ctx, forge, activePipeline, repo, user)
-
 	return activePipeline, nil
 }
 
+// publishPipeline notifies UI subscribers and sends the forge status, both
+// before it returns.
 func publishPipeline(ctx context.Context, forge forge.Forge, pipeline *model.Pipeline, repo *model.Repo, repoUser *model.User) {
+	publishPipelineEvent(ctx, pipeline, repo)
+	updatePipelineStatusOnForge(ctx, forge, pipeline, repo, repoUser)
+}
+
+// publishPipelineEvent notifies UI subscribers only; the forge status follows
+// once the pipeline is queued or blocked.
+func publishPipelineEvent(ctx context.Context, pipeline *model.Pipeline, repo *model.Repo) {
 	if err := server.Config.Services.Scheduler.PublishPipelineEvent(ctx, repo, pipeline); err != nil {
 		log.Error().Err(err).Msg("could not push pipeline status change to pubsub provider")
 	}
-	updatePipelineStatusOnForge(ctx, forge, pipeline, repo, repoUser)
 }

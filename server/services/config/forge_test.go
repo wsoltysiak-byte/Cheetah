@@ -308,6 +308,7 @@ func TestFetch(t *testing.T) {
 			f.On("Dir", mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything).Return(nil, fmt.Errorf("directory not found"))
 
 			configFetcher := config.NewForge(
+				nil,
 				time.Second*3,
 				3,
 				constant.DefaultConfigOrder,
@@ -375,7 +376,7 @@ func TestFetchTimeout(t *testing.T) {
 			f.On("File", mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything).Run(blockUntilDone).Return(nil, httpDeadlineErr)
 			f.On("Dir", mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything).Run(blockUntilDone).Return(nil, httpDeadlineErr)
 
-			configFetcher := config.NewForge(20*time.Millisecond, 2, constant.DefaultConfigOrder, []string{".yaml", ".yml"})
+			configFetcher := config.NewForge(nil, 20*time.Millisecond, 2, constant.DefaultConfigOrder, []string{".yaml", ".yml"})
 			files, err := configFetcher.Fetch(
 				t.Context(),
 				f,
@@ -402,7 +403,7 @@ func TestFetchTimeout(t *testing.T) {
 		f.On("File", mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything).Run(blockUntilDone).Return(nil, httpDeadlineErr)
 		f.On("Dir", mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything).Run(blockUntilDone).Return(nil, httpDeadlineErr)
 
-		configFetcher := config.NewForge(time.Minute, 1, constant.DefaultConfigOrder, []string{".yaml", ".yml"})
+		configFetcher := config.NewForge(nil, time.Minute, 1, constant.DefaultConfigOrder, []string{".yaml", ".yml"})
 		_, err := configFetcher.Fetch(
 			ctx,
 			f,
