@@ -185,8 +185,31 @@ func (e *docker) Load(ctx context.Context) (*backend_types.BackendInfo, error) {
 func (e *docker) SetupWorkflow(ctx context.Context, conf *backend_types.Config, taskUUID string) error {
 	log.Trace().Str("taskUUID", taskUUID).Msg("create workflow environment")
 
+	if conf.SharedWorkspace == "" {
+		if err := e.createWorkspaceVolume(ctx, conf.Volume); err != nil {
+			return err
+		}
+	} else if e.info.OSType != "linux" {
+		return fmt.Errorf("split workflow workspaces require a Linux Docker daemon (got %q)", e.info.OSType)
+	}
+
+	networkDriver := networkDriverBridge
+	if e.info.OSType == "windows" {
+		networkDriver = networkDriverNAT
+	}
+	result, err := e.client.NetworkCreate(ctx, conf.Network, client.NetworkCreateOptions{
+		Driver:     networkDriver,
+		EnableIPv6: &e.config.enableIPv6,
+	})
+	if err == nil && conf.SharedWorkspace == "" && e.warmPool != nil && result.ID != "" {
+		e.warmWorkflows.Store(taskUUID, &warmWorkflow{network: conf.Network, networkID: result.ID, volume: conf.Volume})
+	}
+	return err
+}
+
+func (e *docker) createWorkspaceVolume(ctx context.Context, volume string) error {
 	volumeOpts := client.VolumeCreateOptions{
-		Name:   conf.Volume,
+		Name:   volume,
 		Driver: volumeDriver,
 	}
 	if e.config.workspaceTmpfs {
@@ -204,28 +227,43 @@ func (e *docker) SetupWorkflow(ctx context.Context, conf *backend_types.Config, 
 
 	if _, err := e.client.VolumeCreate(ctx, volumeOpts); err != nil {
 		if e.config.workspaceTmpfs {
-			return fmt.Errorf("could not create tmpfs workspace volume %q: %w", conf.Volume, err)
+			return fmt.Errorf("could not create tmpfs workspace volume %q: %w", volume, err)
 		}
 		return err
 	}
 	if e.config.workspaceTmpfs {
-		if err := e.startWorkspaceHolder(ctx, conf.Volume); err != nil {
-			return fmt.Errorf("could not mount tmpfs workspace volume %q: %w", conf.Volume, err)
+		if err := e.startWorkspaceHolder(ctx, volume); err != nil {
+			return fmt.Errorf("could not mount tmpfs workspace volume %q: %w", volume, err)
+		}
+	}
+	return nil
+}
+
+// removeWorkspaceVolume reports whether the optional tmpfs holder was removed.
+func (e *docker) removeWorkspaceVolume(ctx context.Context, volume string, hasCacheLease bool) bool {
+	holderRemoved := true
+	if e.config.workspaceTmpfs {
+		name := workspaceHolderName(volume)
+		if _, err := e.client.ContainerRemove(ctx, name, client.ContainerRemoveOptions{Force: true}); !isContainerRemoved(err, hasCacheLease) {
+			holderRemoved = false
+			log.Error().Err(err).Str("container", name).Msg("could not remove tmpfs workspace holder")
 		}
 	}
 
-	networkDriver := networkDriverBridge
-	if e.info.OSType == "windows" {
-		networkDriver = networkDriverNAT
+	_, err := backoff.Retry(ctx, func() (any, error) {
+		_, err := e.client.VolumeRemove(ctx, volume, client.VolumeRemoveOptions{Force: true})
+		if err != nil && isErrVolumeInUse(err) {
+			return nil, err
+		}
+		return nil, nil
+	}, backoff.WithMaxTries(maxRetry), backoff.WithBackOff(&backoff.ExponentialBackOff{
+		InitialInterval: volumeRetryWait,
+		Multiplier:      2, //nolint:mnd
+	}))
+	if err != nil {
+		log.Error().Err(err).Msgf("could not remove volume '%s'", volume)
 	}
-	result, err := e.client.NetworkCreate(ctx, conf.Network, client.NetworkCreateOptions{
-		Driver:     networkDriver,
-		EnableIPv6: &e.config.enableIPv6,
-	})
-	if err == nil && e.warmPool != nil && result.ID != "" {
-		e.warmWorkflows.Store(taskUUID, &warmWorkflow{network: conf.Network, networkID: result.ID, volume: conf.Volume})
-	}
-	return err
+	return holderRemoved
 }
 
 func workspaceHolderName(volume string) string {
@@ -612,29 +650,8 @@ func (e *docker) DestroyWorkflow(ctx context.Context, conf *backend_types.Config
 			log.Error().Err(err).Str("taskUUID", taskUUID).Msg("could not remove warm workflow containers")
 		}
 	}
-	if e.config.workspaceTmpfs {
-		name := workspaceHolderName(conf.Volume)
-		if _, err := e.client.ContainerRemove(ctx, name, client.ContainerRemoveOptions{Force: true}); !isContainerRemoved(err, hasCacheLease) {
-			containersRemoved = false
-			log.Error().Err(err).Str("container", name).Msg("could not remove tmpfs workspace holder")
-		}
-	}
-
-	_, err := backoff.Retry(ctx, func() (any, error) {
-		_, err := e.client.VolumeRemove(ctx, conf.Volume, client.VolumeRemoveOptions{
-			Force: true,
-		})
-		if err == nil || !isErrVolumeInUse(err) {
-			// if it worked or if we have no "in use error" do not retry
-			return nil, nil
-		}
-		return nil, err
-	}, backoff.WithMaxTries(maxRetry), backoff.WithBackOff(&backoff.ExponentialBackOff{
-		InitialInterval: volumeRetryWait,
-		Multiplier:      2, //nolint:mnd
-	}))
-	if err != nil {
-		log.Error().Err(err).Msgf("could not remove volume '%s'", conf.Volume)
+	if conf.SharedWorkspace == "" && !e.removeWorkspaceVolume(ctx, conf.Volume, hasCacheLease) {
+		containersRemoved = false
 	}
 
 	if _, err := e.client.NetworkRemove(ctx, conf.Network, client.NetworkRemoveOptions{}); err != nil {
@@ -646,6 +663,7 @@ func (e *docker) DestroyWorkflow(ctx context.Context, conf *backend_types.Config
 			return fmt.Errorf("release build cache for workflow %q: %w", taskUUID, err)
 		}
 	}
+
 	return nil
 }
 

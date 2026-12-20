@@ -21,6 +21,7 @@ import (
 	"github.com/wsoltysiak-byte/cheetah/v3/server/cache"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/logging"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/pipeline/split"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/scheduler"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/services"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/services/log"
@@ -88,6 +89,7 @@ var Config = struct {
 		DefaultApprovalMode                 model.ApprovalMode
 		DefaultWorkflowLabels               map[string]string
 		TrustRouting                        TrustRoutingConfig
+		SplitWorkflow                       split.Config
 		DefaultClonePlugin                  string
 		TrustedClonePlugins                 []string
 		Volumes                             []string

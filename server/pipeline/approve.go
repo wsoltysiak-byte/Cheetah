@@ -52,7 +52,7 @@ func Approve(ctx context.Context, store store.Store, currentPipeline *model.Pipe
 		yamls = append(yamls, &forge_types.FileMeta{Data: y.Data, Name: y.Name})
 	}
 
-	// Release the gate before building workflows: saveWorkflowsFromPipelineBuilder
+	// Release the gate before building workflows: workflowsFromPipelineBuilder
 	// derives workflow and step state from the pipeline status, so the status
 	// must already be pending when the new workflows are persisted.
 	currentPipeline.Status = model.StatusPending
