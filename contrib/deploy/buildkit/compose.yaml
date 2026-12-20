@@ -1,0 +1,28 @@
+services:
+  buildkit:
+    image: moby/buildkit:v0.21.1
+    restart: unless-stopped
+    privileged: true
+    depends_on:
+      - local-registry
+    # Same-host clients mount the socket directory; no gRPC port is published.
+    # With mTLS configured in buildkitd.toml, a host-only TCP alternative can
+    # publish '127.0.0.1:1234:1234'. Never bind TCP to 0.0.0.0 without mTLS:
+    # clients that can reach the unauthenticated API can submit builds.
+    volumes:
+      - ./buildkitd.toml:/etc/buildkit/buildkitd.toml:ro
+      - /var/lib/cheetah/buildkit-socket:/run/buildkit
+      - buildkit-cache:/var/lib/buildkit
+
+  local-registry:
+    image: registry:3.1.4
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:5001:5000'
+    volumes:
+      - ./registry.yaml:/etc/distribution/config.yml:ro
+      - registry-data:/var/lib/registry
+
+volumes:
+  buildkit-cache:
+  registry-data:
