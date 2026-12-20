@@ -119,21 +119,7 @@ func (e *local) execClone(ctx context.Context, step *types.Step, state *workflow
 	cmd.Env = env
 	cmd.Dir = state.workspaceDir
 
-	reader, err := cmd.StdoutPipe()
-	if err != nil {
-		return err
-	}
-
-	// Save state
-	state.stepState.Store(step.UUID, &stepState{
-		cmd:    cmd,
-		output: reader,
-	})
-
-	// Get output and redirect Stderr to Stdout
-	cmd.Stderr = cmd.Stdout
-
-	return cmd.Start()
+	return state.startStep(step.UUID, cmd, false)
 }
 
 // writeNetRC write a netrc file into the home dir of a given workflow state.

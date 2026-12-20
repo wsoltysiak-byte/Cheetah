@@ -109,13 +109,22 @@ func TestStepInOwnProcessGroup(t *testing.T) {
 	require.NoError(t, backend.DestroyStep(ctx, step, taskUUID))
 }
 
-// TestStepCancelKillsGrandchildren ensures that canceling a step also kills
-// processes spawned by the step's shell. Default exec.CommandContext only
+// TestStepTeardownKillsGrandchildren ensures that canceling or destroying a step
+// also kills processes spawned by the step's shell. Default exec.CommandContext only
 // signals the direct child; without a group-aware cancel hook the
 // grandchildren (e.g. `make`, `nix`, `cc1`) become orphans and keep running.
 //
 // Regression test for: orphan grandchildren after step cancel.
-func TestStepCancelKillsGrandchildren(t *testing.T) {
+func TestStepTeardownKillsGrandchildren(t *testing.T) {
+	for _, mode := range []string{"cancel", "destroy step", "destroy workflow"} {
+		t.Run(mode, func(t *testing.T) {
+			testStepTeardownKillsGrandchildren(t, mode)
+		})
+	}
+}
+
+func testStepTeardownKillsGrandchildren(t *testing.T, mode string) {
+	t.Helper()
 	path := resolveTestPath(t, "sh", "sleep")
 	prepairEnv(t)
 	//nolint:usetesting // see prepairEnv
@@ -164,16 +173,31 @@ func TestStepCancelKillsGrandchildren(t *testing.T) {
 		return true
 	}, 3*time.Second, 20*time.Millisecond, "grandchild never wrote its pid")
 
-	// Cancel the context — this should fire the step's cancel hook and kill
-	// the entire process group, taking the grandchild with it.
-	cancel(nil)
-
-	_, _ = backend.WaitStep(t.Context(), step, taskUUID)
+	output, err := backend.TailStep(ctx, step, taskUUID)
+	require.NoError(t, err)
+	switch mode {
+	case "cancel":
+		cancel(nil)
+		waitCtx, stop := context.WithTimeout(t.Context(), 3*time.Second)
+		defer stop()
+		result, err := backend.WaitStep(waitCtx, step, taskUUID)
+		require.NoError(t, err)
+		require.NoError(t, result.Error)
+		assert.Equal(t, -1, result.ExitCode)
+	case "destroy step":
+		require.NoError(t, backend.DestroyStep(ctx, step, taskUUID))
+	case "destroy workflow":
+		require.NoError(t, backend.DestroyWorkflow(ctx, &types.Config{}, taskUUID))
+	}
+	if mode != "cancel" {
+		_, err := output.Read(make([]byte, 1))
+		assert.ErrorIs(t, err, os.ErrClosed)
+	}
 
 	require.Eventuallyf(t, func() bool {
 		return !pidAlive(grandchildPID)
 	}, 3*time.Second, 50*time.Millisecond,
-		"grandchild pid %d is still alive after step cancel; cancel did not propagate to the process group",
+		"grandchild pid %d is still alive after step teardown",
 		grandchildPID)
 }
 

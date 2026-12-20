@@ -25,6 +25,7 @@ import (
 	"runtime"
 	"slices"
 	"sync"
+	"time"
 
 	"github.com/rs/zerolog/log"
 	"github.com/urfave/cli/v3"
@@ -42,17 +43,29 @@ type workflowState struct {
 }
 
 type stepState struct {
-	cmd    *exec.Cmd
-	output io.ReadCloser
+	cmd     *exec.Cmd
+	output  io.ReadCloser
+	done    chan struct{}
+	waitErr error // Read only after done is closed.
+	cleanup sync.Once
+}
+
+func (s *stepState) destroy() {
+	s.cleanup.Do(func() {
+		_ = s.cmd.Cancel()
+		_ = s.output.Close()
+		<-s.done
+	})
 }
 
 type local struct {
-	tempDir          string
-	isolatedHome     bool
-	workflows        sync.Map
-	pluginGitBinary  string
-	pluginGitVersion string
-	os, arch         string
+	tempDir                 string
+	isolatedHome            bool
+	preserveToolchainCaches bool
+	workflows               sync.Map
+	pluginGitBinary         string
+	pluginGitVersion        string
+	os, arch                string
 }
 
 var CLIWorkaroundExecAtDir string // To handle edge case for running local backend via cli exec
@@ -88,6 +101,7 @@ func (e *local) Load(ctx context.Context) (*types.BackendInfo, error) {
 	if ok {
 		e.tempDir = c.String("backend-local-temp-dir")
 		e.isolatedHome = c.Bool("backend-local-isolated-home")
+		e.preserveToolchainCaches = c.Bool("backend-local-preserve-toolchain-caches")
 		e.pluginGitVersion = c.String("backend-local-plugin-git-version")
 	}
 
@@ -150,21 +164,7 @@ func (e *local) StartStep(ctx context.Context, step *types.Step, taskUUID string
 		return err
 	}
 
-	// Get environment variables
-	env := os.Environ()
-	for a, b := range step.Environment {
-		// append allowed env vars to command env
-		if !slices.Contains(notAllowedEnvVarOverwrites, a) {
-			env = append(env, a+"="+b)
-		}
-	}
-
-	if e.isolatedHome {
-		env = append(env, "HOME="+state.homeDir)
-		env = append(env, "USERPROFILE="+state.homeDir)
-	}
-
-	env = append(env, "CI_WORKSPACE="+state.workspaceDir)
+	env := e.stepEnvironment(step, state)
 
 	switch step.Type {
 	case types.StepTypeClone:
@@ -178,16 +178,104 @@ func (e *local) StartStep(ctx context.Context, step *types.Step, taskUUID string
 	}
 }
 
+func (e *local) stepEnvironment(step *types.Step, state *workflowState) []string {
+	env := os.Environ()
+	if e.isolatedHome && e.preserveToolchainCaches {
+		env = appendToolchainCacheDefaults(env, step.Environment, e.os)
+	}
+	for key, value := range step.Environment {
+		if !slices.Contains(notAllowedEnvVarOverwrites, key) {
+			env = append(env, key+"="+value)
+		}
+	}
+
+	if e.isolatedHome {
+		env = append(env, "HOME="+state.homeDir, "USERPROFILE="+state.homeDir)
+		if e.preserveToolchainCaches {
+			env = append(env, "XDG_CONFIG_HOME="+state.homeDir)
+		}
+	}
+
+	return append(env, "CI_WORKSPACE="+state.workspaceDir)
+}
+
+func appendToolchainCacheDefaults(env []string, stepEnv map[string]string, goos string) []string {
+	hostHome, err := os.UserHomeDir()
+	if err != nil {
+		return env
+	}
+
+	var goCache, pipCache, brewCache string
+	switch goos {
+	case "darwin":
+		goCache, pipCache, brewCache = "Library/Caches/go-build", "Library/Caches/pip", "Library/Caches/Homebrew"
+	case "linux":
+		goCache, pipCache = ".cache/go-build", ".cache/pip"
+	}
+
+	// Host values (including PNPM_STORE_DIR and UV_CACHE_DIR) are already inherited.
+	for _, cache := range [...]struct{ key, path string }{
+		{"GOCACHE", goCache},
+		{"GOMODCACHE", "go/pkg/mod"},
+		{"CARGO_HOME", ".cargo"},
+		{"RUSTUP_HOME", ".rustup"},
+		{"NPM_CONFIG_CACHE", ".npm"},
+		{"PIP_CACHE_DIR", pipCache},
+		{"HOMEBREW_CACHE", brewCache},
+	} {
+		if cache.path == "" {
+			continue
+		}
+		if _, overridden := stepEnv[cache.key]; overridden {
+			continue
+		}
+		if _, inherited := os.LookupEnv(cache.key); !inherited {
+			env = append(env, cache.key+"="+filepath.Join(hostHome, cache.path))
+		}
+	}
+	return env
+}
+
+func (s *workflowState) startStep(stepUUID string, cmd *exec.Cmd, decodeOutput bool) error {
+	// Own the log pipe so cmd.Wait can reap the process without closing the
+	// reader before the runtime has drained its logs.
+	reader, writer, err := os.Pipe()
+	if err != nil {
+		return err
+	}
+	cmd.Stdout, cmd.Stderr = writer, writer
+	err = cmd.Start()
+	_ = writer.Close()
+	if err != nil {
+		_ = reader.Close()
+		return err
+	}
+
+	state := &stepState{cmd: cmd, output: reader, done: make(chan struct{})}
+	if decodeOutput {
+		state.output = windowsLogReader(reader)
+	}
+
+	s.stepState.Store(stepUUID, state)
+	go func() {
+		defer close(state.done)
+		state.waitErr = cmd.Wait()
+		if cmd.WaitDelay > 0 {
+			// The runtime drains logs before calling WaitStep. Bound that read
+			// too, in case a descendant still holds the write end open.
+			_ = reader.SetReadDeadline(time.Now().Add(cmd.WaitDelay))
+		}
+	}()
+	return nil
+}
+
 func (e *local) WaitStep(ctx context.Context, step *types.Step, taskUUID string) (*types.State, error) {
 	log.Trace().Str("taskUUID", taskUUID).Msgf("wait for step %s", step.Name)
 
-	stepState := &types.State{
-		Exited: true,
-	}
-
+	result := &types.State{Exited: true}
 	if err := ctx.Err(); err != nil {
-		stepState.Error = err
-		return stepState, nil
+		result.Error = err
+		return result, nil
 	}
 
 	state, err := e.getStepState(taskUUID, step.UUID)
@@ -195,34 +283,24 @@ func (e *local) WaitStep(ctx context.Context, step *types.Step, taskUUID string)
 		return nil, err
 	}
 
-	if state.cmd == nil {
-		return nil, errors.New("exec: step command not set up")
+	select {
+	case <-ctx.Done():
+		result.Error = ctx.Err()
+		return result, nil
+	case <-state.done:
 	}
-
-	// normally we use cmd.Wait() to wait for *exec.Cmd, but cmd.StdoutPipe() tells us not
-	// as Wait() would close the io pipe even if not all logs where read and send back
-	// so we have to do use the underlying functions
-	if state.cmd.Process == nil {
-		return nil, errors.New("exec: not started")
+	if err := ctx.Err(); err != nil {
+		result.Error = err
+		return result, nil
 	}
-	if state.cmd.ProcessState == nil {
-		cmdState, err := state.cmd.Process.Wait()
-		if err != nil {
-			return nil, err
+	if state.waitErr != nil {
+		var exitErr *exec.ExitError
+		if !errors.As(state.waitErr, &exitErr) {
+			return nil, state.waitErr
 		}
-		if cmdState == nil {
-			return nil, errors.New("exec: cmd state after Wait() can not be nil but is")
-		}
-		stepState.ExitCode = cmdState.ExitCode()
-		// can be nil if step got canceled
-		if state.cmd != nil {
-			state.cmd.ProcessState = cmdState
-		}
-	} else {
-		stepState.ExitCode = state.cmd.ProcessState.ExitCode()
 	}
-
-	return stepState, err
+	result.ExitCode = state.cmd.ProcessState.ExitCode()
+	return result, nil
 }
 
 func (e *local) TailStep(_ context.Context, step *types.Step, taskUUID string) (io.ReadCloser, error) {
@@ -244,16 +322,7 @@ func (e *local) DestroyStep(_ context.Context, step *types.Step, taskUUID string
 		return err
 	}
 
-	// As WaitStep can not use cmd.Wait() witch ensures the process already finished and
-	// the io pipe is closed on process end, we make sure it is done.
-	if state.output != nil {
-		_ = state.output.Close()
-		state.output = nil
-	}
-	if state.cmd != nil {
-		_ = state.cmd.Cancel()
-		state.cmd = nil
-	}
+	state.destroy()
 	workflowState, err := e.getWorkflowState(taskUUID)
 	if err != nil {
 		return err
@@ -273,16 +342,7 @@ func (e *local) DestroyWorkflow(_ context.Context, _ *types.Config, taskUUID str
 
 	// clean up steps not cleaned up because of context cancel or detached function
 	state.stepState.Range(func(_, value any) bool {
-		if state, ok := value.(*stepState); ok && state != nil {
-			if state.output != nil {
-				_ = state.output.Close()
-				state.output = nil
-			}
-			if state.cmd != nil {
-				_ = state.cmd.Cancel()
-				state.cmd = nil
-			}
-		}
+		value.(*stepState).destroy()
 		return true
 	})
 

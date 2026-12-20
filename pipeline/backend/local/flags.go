@@ -34,6 +34,11 @@ var Flags = []cli.Flag{
 		Usage:   "set HOME, USERPROFILE and other variables to an isolated directory, if false we ignore netrc",
 		Value:   true,
 	},
+	&cli.BoolFlag{
+		Name:    "backend-local-preserve-toolchain-caches",
+		Sources: cli.EnvVars("CHEETAH_BACKEND_LOCAL_PRESERVE_TOOLCHAIN_CACHES", "WOODPECKER_BACKEND_LOCAL_PRESERVE_TOOLCHAIN_CACHES"),
+		Usage:   "when isolated-home is enabled, preserve persistent host toolchain cache env vars (Go, Rust, Node, Python, Homebrew) so native builds reuse warm caches while keeping HOME and .netrc isolated",
+	},
 	&cli.StringFlag{
 		Sources: cli.EnvVars("CHEETAH_BACKEND_LOCAL_PLUGIN_GIT_VERSION", "WOODPECKER_BACKEND_LOCAL_PLUGIN_GIT_VERSION"),
 		Name:    "backend-local-plugin-git-version",

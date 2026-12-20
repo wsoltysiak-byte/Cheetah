@@ -89,6 +89,109 @@ func TestLoad(t *testing.T) {
 	})
 }
 
+func TestToolchainCacheEnvironment(t *testing.T) {
+	cacheKeys := []string{
+		"GOCACHE", "GOMODCACHE", "CARGO_HOME", "RUSTUP_HOME", "NPM_CONFIG_CACHE",
+		"PNPM_STORE_DIR", "UV_CACHE_DIR", "PIP_CACHE_DIR", "HOMEBREW_CACHE",
+	}
+	for _, key := range cacheKeys {
+		t.Setenv(key, "")
+		require.NoError(t, os.Unsetenv(key))
+	}
+	host := t.TempDir()
+	t.Setenv("HOME", host)
+	t.Setenv("USERPROFILE", host)
+	t.Setenv("XDG_CONFIG_HOME", filepath.Join(host, ".config"))
+	workflow := &workflowState{homeDir: t.TempDir(), workspaceDir: t.TempDir()}
+
+	stepEnv := func(backend *local, overrides map[string]string) map[string]string {
+		cmd := exec.Cmd{Env: backend.stepEnvironment(&types.Step{Environment: overrides}, workflow)}
+		env := make(map[string]string)
+		for _, entry := range cmd.Environ() {
+			key, value, _ := strings.Cut(entry, "=")
+			env[key] = value
+		}
+		return env
+	}
+	assertCaches := func(t *testing.T, env, want map[string]string) {
+		t.Helper()
+		for _, key := range cacheKeys {
+			got, present := env[key]
+			value, expected := want[key]
+			assert.Equal(t, expected, present, key)
+			assert.Equal(t, value, got, key)
+		}
+	}
+
+	t.Run("off by default", func(t *testing.T) {
+		t.Setenv("GOCACHE", filepath.Join(host, "existing-go-cache"))
+		env := stepEnv(&local{os: "linux", isolatedHome: true}, nil)
+		assertCaches(t, env, map[string]string{"GOCACHE": filepath.Join(host, "existing-go-cache")})
+		assert.Equal(t, workflow.homeDir, env["HOME"])
+		assert.Equal(t, workflow.homeDir, env["USERPROFILE"])
+		assert.Equal(t, filepath.Join(host, ".config"), env["XDG_CONFIG_HOME"])
+	})
+
+	t.Run("requires isolated home", func(t *testing.T) {
+		env := stepEnv(&local{os: "darwin", preserveToolchainCaches: true}, nil)
+		assertCaches(t, env, nil)
+		assert.Equal(t, host, env["HOME"])
+	})
+
+	for _, goos := range []string{"darwin", "linux"} {
+		t.Run(goos+" defaults", func(t *testing.T) {
+			env := stepEnv(&local{os: goos, isolatedHome: true, preserveToolchainCaches: true}, map[string]string{
+				"HOME":            "/step/home",
+				"USERPROFILE":     "/step/profile",
+				"XDG_CONFIG_HOME": "/step/config",
+			})
+			want := map[string]string{
+				"GOMODCACHE":       filepath.Join(host, "go/pkg/mod"),
+				"CARGO_HOME":       filepath.Join(host, ".cargo"),
+				"RUSTUP_HOME":      filepath.Join(host, ".rustup"),
+				"NPM_CONFIG_CACHE": filepath.Join(host, ".npm"),
+			}
+			if goos == "darwin" {
+				want["GOCACHE"] = filepath.Join(host, "Library/Caches/go-build")
+				want["PIP_CACHE_DIR"] = filepath.Join(host, "Library/Caches/pip")
+				want["HOMEBREW_CACHE"] = filepath.Join(host, "Library/Caches/Homebrew")
+			} else {
+				want["GOCACHE"] = filepath.Join(host, ".cache/go-build")
+				want["PIP_CACHE_DIR"] = filepath.Join(host, ".cache/pip")
+			}
+			assertCaches(t, env, want)
+			assert.Equal(t, workflow.homeDir, env["HOME"])
+			assert.Equal(t, workflow.homeDir, env["USERPROFILE"])
+			assert.Equal(t, workflow.homeDir, env["XDG_CONFIG_HOME"])
+		})
+	}
+
+	t.Run("inherit host values and honor step overrides", func(t *testing.T) {
+		want := make(map[string]string)
+		for _, key := range cacheKeys {
+			want[key] = filepath.Join(host, key)
+			t.Setenv(key, want[key])
+		}
+		require.NoError(t, os.Unsetenv("PIP_CACHE_DIR"))
+		t.Setenv("RUSTUP_HOME", "")
+		overrides := map[string]string{"GOCACHE": "/step/cache", "CARGO_HOME": "", "PIP_CACHE_DIR": "/step/pip"}
+		want["RUSTUP_HOME"] = ""
+		for key, value := range overrides {
+			want[key] = value
+		}
+		env := stepEnv(&local{os: "darwin", isolatedHome: true, preserveToolchainCaches: true}, overrides)
+		assertCaches(t, env, want)
+	})
+
+	t.Run("no host home", func(t *testing.T) {
+		t.Setenv("HOME", "")
+		t.Setenv("UV_CACHE_DIR", "/host/uv")
+		env := stepEnv(&local{os: "linux", isolatedHome: true, preserveToolchainCaches: true}, nil)
+		assertCaches(t, env, map[string]string{"UV_CACHE_DIR": "/host/uv"})
+		assert.Equal(t, workflow.homeDir, env["HOME"])
+	})
+}
+
 func TestSetupWorkflow(t *testing.T) {
 	backend, _ := New().(*local)
 	backend.tempDir = t.TempDir()
