@@ -25,6 +25,7 @@ import (
 	forge_types "github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/timing"
 	"github.com/wsoltysiak-byte/cheetah/v3/version"
 )
 
@@ -62,6 +63,7 @@ func Restart(ctx context.Context, store store.Store, lastPipeline *model.Pipelin
 		}
 	}
 
+	configFetchedAt := timing.Mark()
 	newPipeline := createNewOutOfOld(lastPipeline)
 	newPipeline.Parent = lastPipeline.Number
 	newPipeline.RerunCount++
@@ -73,6 +75,10 @@ func Restart(ctx context.Context, store store.Store, lastPipeline *model.Pipelin
 		log.Error().Err(err).Msg(msg)
 		return nil, errors.New(msg)
 	}
+
+	insertedAt := timing.Mark()
+	timing.RecordAt(configFetchedAt, newPipeline.ID, "config_fetch_return", "outcome", "ok")
+	timing.RecordAt(insertedAt, newPipeline.ID, "pipeline_inserted")
 
 	// Guard on the newly fetched config: a pipeline that errored before
 	// persisting any config has no old rows but can still fetch a valid definition.

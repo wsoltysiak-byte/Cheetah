@@ -32,6 +32,7 @@ import (
 	pipeline_runtime "github.com/wsoltysiak-byte/cheetah/v3/pipeline/runtime"
 	"github.com/wsoltysiak-byte/cheetah/v3/rpc"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/constant"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/timing"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/utils"
 )
 
@@ -87,13 +88,19 @@ func (r *Runner) Run(runnerCtx context.Context) error {
 	ctxMeta := metadata.NewOutgoingContext(runnerCtx, meta)
 
 	// Fetch next workflow from the queue
-	workflow, err := r.client.Next(runnerCtx, r.filter)
+	nextCtx := runnerCtx
+	if timing.Enabled() {
+		nextCtx = metadata.AppendToOutgoingContext(nextCtx, rpc.NextTimingMetadata, "1")
+	}
+	workflow, err := r.client.Next(nextCtx, r.filter)
 	if err != nil {
 		return err
 	}
 	if workflow == nil {
 		return nil
 	}
+	pipelineID := workflow.Config.TimingPipelineID
+	timing.Record(pipelineID, "next_return", "workflow_id", workflow.ID)
 
 	// Compute workflow timeout
 	timeout := time.Hour
@@ -118,7 +125,7 @@ func (r *Runner) Run(runnerCtx context.Context) error {
 
 	// Workflow execution context.
 	// This context is the SINGLE source of truth for cancellation.
-	workflowCtx, cancelTimeout := context.WithTimeout(ctxMeta, timeout)
+	workflowCtx, cancelTimeout := context.WithTimeout(timing.WithPipelineID(ctxMeta, pipelineID), timeout)
 	defer cancelTimeout()
 	workflowCtx, cancelWorkflowCtx := context.WithCancelCause(workflowCtx)
 	defer cancelWorkflowCtx(nil)
@@ -205,6 +212,7 @@ func (r *Runner) Run(runnerCtx context.Context) error {
 		}),
 	).Run(runnerCtx)
 
+	timing.Record(pipelineID, "workflow_finish", "workflow_id", workflow.ID)
 	state.Finished = time.Now().Unix()
 
 	if err != nil {
@@ -232,7 +240,9 @@ func (r *Runner) Run(runnerCtx context.Context) error {
 		doneCtx = metadata.NewOutgoingContext(shutdownCtx, meta)
 	}
 
-	if err := r.client.Done(doneCtx, workflow.ID, state); err != nil {
+	err = r.client.Done(doneCtx, workflow.ID, state)
+	timing.Record(pipelineID, "done_return", "workflow_id", workflow.ID, "outcome", timing.Outcome(err))
+	if err != nil {
 		logger.Error().Err(err).Msg("failed to update workflow status")
 	} else {
 		logger.Debug().Msg("signaling workflow stopped done")

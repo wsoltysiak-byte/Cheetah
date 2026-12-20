@@ -135,6 +135,15 @@ Configures the logging level. Possible values are `trace`, `debug`, `info`, `war
 
 ---
 
+### TRACE_PIPELINE_TIMING
+
+- Name: `CHEETAH_TRACE_PIPELINE_TIMING`
+- Default: `false`
+
+Writes workflow and step lifecycle timings (`Next`, workflow setup, step start and exit, image preparation, `Done`) to stderr as one JSON object per line, independent of the log level. Timestamps are monotonic nanoseconds since process start and can only be compared within one process.
+
+---
+
 ### DEBUG_PRETTY
 
 - Name: `CHEETAH_DEBUG_PRETTY`

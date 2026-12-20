@@ -28,6 +28,7 @@ import (
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/timing"
 )
 
 type forgeFetcher struct {
@@ -47,6 +48,14 @@ func NewForge(timeout time.Duration, retries uint, configPaths, configExtensions
 }
 
 func (f *forgeFetcher) Fetch(ctx context.Context, forge forge.Forge, user *model.User, repo *model.Repo, pipeline *model.Pipeline, oldConfigData []*types.FileMeta, restart bool) (files []*types.FileMeta, err error) {
+	// On restart the new pipeline has no ID yet. The caller records the fetch
+	// return against the new ID once it has been assigned.
+	if timing.Enabled() && !restart && pipeline != nil && pipeline.ID > 0 {
+		defer func() {
+			timing.Record(pipeline.ID, "forge_config_fetch_return", "outcome", timing.Outcome(err))
+		}()
+	}
+
 	// skip fetching if we are restarting and have the old config
 	if restart && len(oldConfigData) > 0 {
 		return oldConfigData, nil

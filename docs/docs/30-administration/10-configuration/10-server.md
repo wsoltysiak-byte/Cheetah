@@ -496,6 +496,15 @@ Output destination for logs.
 
 ---
 
+### TRACE_PIPELINE_TIMING
+
+- Name: `CHEETAH_TRACE_PIPELINE_TIMING`
+- Default: `false`
+
+Writes pipeline lifecycle timings (webhook received, pipeline inserted, config fetched, enqueue, `Next`, `Done`, run finished, log delivery) to stderr as one JSON object per line, independent of the log level. Timestamps are monotonic nanoseconds since process start and can only be compared within one process. The `bench/` harness reads these lines with `-trace-log`.
+
+---
+
 ### DATABASE_LOG
 
 - Name: `CHEETAH_DATABASE_LOG`

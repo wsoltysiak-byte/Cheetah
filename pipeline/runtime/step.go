@@ -26,6 +26,7 @@ import (
 	pipeline_errors "github.com/wsoltysiak-byte/cheetah/v3/pipeline/errors"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/state"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/timing"
 )
 
 // executeStep is the single entry point called per step from runStage.
@@ -121,9 +122,11 @@ func (r *Runtime) setStepEnv(step *backend_types.Step) error {
 // must not call waitForLogs.
 func (r *Runtime) startStep(step *backend_types.Step) (func(), int64, error) {
 	if err := r.engine.StartStep(r.ctx, step, r.taskUUID); err != nil {
+		r.recordStepTiming(step, "step_start_failed", "outcome", "error")
 		return nil, 0, err
 	}
 	startTime := time.Now().Unix()
+	r.recordStepTiming(step, "step_start", "outcome", "ok")
 
 	rc, err := r.engine.TailStep(r.ctx, step, r.taskUUID)
 	if err != nil {
@@ -140,6 +143,15 @@ func (r *Runtime) startStep(step *backend_types.Step) (func(), int64, error) {
 	})
 
 	return wg.Wait, startTime, nil
+}
+
+// recordStepTiming describes the actual backend operation, retaining the
+// authored name and type rather than guessing what arbitrary commands do.
+func (r *Runtime) recordStepTiming(step *backend_types.Step, stage string, details ...string) {
+	if pipelineID := timing.PipelineID(r.ctx); pipelineID > 0 {
+		keys := []string{"workflow_id", r.taskUUID, "step_id", step.UUID, "step", step.Name, "step_type", string(step.Type)}
+		timing.Record(pipelineID, stage, append(keys, details...)...)
+	}
 }
 
 // cancelFallout reports whether err is a consequence of the workflow being
@@ -176,6 +188,7 @@ func (r *Runtime) completeStep(runnerCtx context.Context, step *backend_types.St
 
 	waitState, err := r.engine.WaitStep(r.ctx, step, r.taskUUID) //nolint:contextcheck
 	if err != nil {
+		r.recordStepTiming(step, "step_wait_failed", "outcome", "error")
 		if !r.cancelFallout(err) {
 			return nil, err
 		}
@@ -184,6 +197,8 @@ func (r *Runtime) completeStep(runnerCtx context.Context, step *backend_types.St
 		}
 		waitState.Exited = true
 		waitState.Error = r.cancelErr(err, step)
+	} else if waitState != nil && waitState.Exited && timing.Enabled() {
+		r.recordStepTiming(step, "step_exit", "exit_code", strconv.Itoa(waitState.ExitCode), "outcome", timing.Outcome(waitState.Error))
 	}
 
 	// Use runnerCtx here: the workflow context may already be canceled but we

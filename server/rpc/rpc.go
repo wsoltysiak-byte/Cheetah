@@ -39,6 +39,7 @@ import (
 	"github.com/wsoltysiak-byte/cheetah/v3/server/scheduler"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/timing"
 )
 
 type ctxKey struct{}
@@ -90,7 +91,7 @@ func (s *RPC) Next(c context.Context, agentFilter rpc.Filter) (*rpc.Workflow, er
 		// a skipped workflow is finalized through the regular Done flow; it
 		// was never initialized by an agent, so lock it to this agent first
 		// to satisfy the workflow ownership check.
-		if err := s.lockAgentToWorkflow(c, agent, taskID); err != nil {
+		if _, err := s.lockAgentToWorkflow(agent, taskID); err != nil {
 			return err
 		}
 		return s.Done(c, taskID, rpc.WorkflowState{})
@@ -99,9 +100,14 @@ func (s *RPC) Next(c context.Context, agentFilter rpc.Filter) (*rpc.Workflow, er
 		return nil, err
 	}
 
-	if err := s.lockAgentToWorkflow(c, agent, rpcWorkflow.ID); err != nil {
+	pipelineID, err := s.lockAgentToWorkflow(agent, rpcWorkflow.ID)
+	if err != nil {
 		return nil, err
 	}
+	if rpcWorkflow.Config != nil && (timing.Enabled() || len(grpc_metadata.ValueFromIncomingContext(c, rpc.NextTimingMetadata)) > 0) {
+		rpcWorkflow.Config.TimingPipelineID = pipelineID
+	}
+	timing.Record(pipelineID, "server_next_return", "workflow_id", rpcWorkflow.ID)
 
 	return rpcWorkflow, nil
 }
@@ -314,7 +320,7 @@ func (s *RPC) Init(c context.Context, strWorkflowID string, state rpc.WorkflowSt
 }
 
 // Done marks the workflow with the given ID as stopped.
-func (s *RPC) Done(c context.Context, strWorkflowID string, state rpc.WorkflowState) error {
+func (s *RPC) Done(c context.Context, strWorkflowID string, state rpc.WorkflowState) (returnErr error) {
 	workflowID, err := strconv.ParseInt(strWorkflowID, 10, 64)
 	if err != nil {
 		return err
@@ -361,6 +367,11 @@ func (s *RPC) Done(c context.Context, strWorkflowID string, state rpc.WorkflowSt
 	// sanitize agent input: reject states no compatible agent can produce
 	if err := checkAgentReportedDoneState(agent.ID, state); err != nil {
 		return err
+	}
+	if timing.Enabled() {
+		defer func(pipelineID int64) {
+			timing.Record(pipelineID, "server_done_return", "workflow_id", strWorkflowID, "outcome", timing.Outcome(returnErr))
+		}(currentPipeline.ID)
 	}
 
 	logger := log.With().
@@ -520,11 +531,20 @@ func (s *RPC) Log(c context.Context, stepUUID string, rpcLogEntries []*rpc.LogEn
 
 	// Entries the agent sends again after a retry are already stored and rejected
 	// by the unique index; that is the only error that is safe to drop.
-	if err = server.Config.Services.LogStore.LogAppend(c, step, logEntries); err != nil && !errors.Is(err, types.ErrInsertDuplicateDetected) {
+	err = server.Config.Services.LogStore.LogAppend(c, step, logEntries)
+	duplicate := errors.Is(err, types.ErrInsertDuplicateDetected)
+	if timing.Enabled() {
+		outcome := timing.Outcome(err)
+		if duplicate {
+			outcome = "duplicate"
+		}
+		timing.Record(step.PipelineID, "log_delivery", "workflow_id", strconv.FormatInt(workflow.ID, 10),
+			"step_id", stepUUID, "step", step.Name, "entries", strconv.Itoa(len(logEntries)), "outcome", outcome)
+	}
+	if err != nil && !duplicate {
 		log.Error().Err(err).Msg("could not store log entries")
 		return err
 	}
-
 	return nil
 }
 

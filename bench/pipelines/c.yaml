@@ -1,0 +1,20 @@
+steps:
+  - name: dependency-restore
+    image: golang:1.25-alpine
+    commands:
+      - go mod download
+
+  - name: build
+    image: golang:1.25-alpine
+    commands:
+      - GOMAXPROCS=2 go build -p 1 ./...
+
+  - name: test
+    image: golang:1.25-alpine
+    commands:
+      - GOMAXPROCS=2 go test -p 1 -count=1 ./...
+      - |
+        if [ "$BENCH_FAIL" = 1 ]; then
+          echo 'BENCH_FAILURE: deliberate pipeline C failure' >&2
+          exit 1
+        fi

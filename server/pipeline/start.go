@@ -25,6 +25,7 @@ import (
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/timing"
 )
 
 // start a pipeline, make sure it was stored persistent in the store before.
@@ -46,7 +47,9 @@ func start(ctx context.Context, forge forge.Forge, store store.Store, activePipe
 	}
 
 	// announce the new pipeline to UI subscribers and enqueue its tasks in one go
-	if err := server.Config.Services.Scheduler.StartPipeline(ctx, repo, activePipeline, tasks); err != nil {
+	err = server.Config.Services.Scheduler.StartPipeline(ctx, repo, activePipeline, tasks)
+	timing.Record(activePipeline.ID, "start_pipeline_return", "outcome", timing.Outcome(err))
+	if err != nil {
 		log.Error().Err(err).Msg("startPipeline")
 		return nil, err
 	}
