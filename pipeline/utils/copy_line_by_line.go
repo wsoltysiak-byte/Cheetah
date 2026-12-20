@@ -15,93 +15,67 @@
 package utils
 
 import (
-	"bufio"
 	"bytes"
 	"errors"
 	"io"
+	"sync"
 )
 
-func writeChunks(dst io.Writer, data []byte, size int) error {
-	if len(data) <= size {
-		_, err := dst.Write(data)
-		return err
-	}
+const copyLineReadBufferSize = 16 * 1024
 
-	for len(data) > size {
-		if _, err := dst.Write(data[:size]); err != nil {
-			return err
-		}
-		data = data[size:]
-	}
-
-	if len(data) > 0 {
-		_, err := dst.Write(data)
-		return err
-	}
-
-	return nil
+var copyLineReadBuffers = sync.Pool{
+	New: func() any { return new([copyLineReadBufferSize]byte) },
 }
 
+// CopyLineByLine writes each line, including its newline, in chunks no larger
+// than maxSize. A final unterminated line is flushed on EOF. maxSize must be positive.
 func CopyLineByLine(dst io.Writer, src io.Reader, maxSize int) error {
-	r := bufio.NewReader(src)
-	// buffer to cache
-	var buf []byte
-	// buffer to read
-	readBuf := make([]byte, maxSize)
+	if maxSize <= 0 {
+		return errors.New("maximum line size must be positive")
+	}
+
+	buffer := copyLineReadBuffers.Get().(*[copyLineReadBufferSize]byte)
+	defer copyLineReadBuffers.Put(buffer)
+	readBuf := buffer[:min(maxSize, len(buffer))]
+	var pending []byte
 
 	for {
-		n, err := r.Read(readBuf)
-
-		// handle the data first
-		if n > 0 {
-			// if it has data, cache into the buffer
-			buf = append(buf, readBuf[:n]...)
-
-		processBuffer:
-			for len(buf) > 0 {
-				// find the index to anchor the new line
-				idx := bytes.IndexByte(buf, '\n')
-				switch {
-				case idx >= 0:
-					// found the new line, write to the dst
-					lineEnd := idx + 1
-					if lineEnd > maxSize {
-						if wErr := writeChunks(dst, buf[:lineEnd], maxSize); wErr != nil {
-							return wErr
-						}
-					} else {
-						if _, wErr := dst.Write(buf[:lineEnd]); wErr != nil {
-							return wErr
-						}
-					}
-					// remove the line written from the buffer
-					buf = buf[lineEnd:]
-				case len(buf) >= maxSize:
-					if _, wErr := dst.Write(buf[:maxSize]); wErr != nil {
-						return wErr
-					}
-					buf = buf[maxSize:]
-				default:
-					// no newline found and buffer not full, read more data
-					break processBuffer
-				}
+		n, err := src.Read(readBuf)
+		for data := readBuf[:n]; len(data) > 0; {
+			chunk := data[:min(len(data), maxSize-len(pending))]
+			newline := bytes.IndexByte(chunk, '\n')
+			if newline >= 0 {
+				chunk = chunk[:newline+1]
 			}
-		}
+			data = data[len(chunk):]
 
-		// and then if it is EOF, write the remaining data and break the loop
-		if errors.Is(err, io.EOF) {
-			if len(buf) == 0 {
+			if newline < 0 && len(pending)+len(chunk) < maxSize {
+				pending = append(pending, chunk...)
 				break
 			}
-			if _, wErr := dst.Write(buf); wErr != nil {
-				return wErr
+
+			// Write directly from readBuf unless the chunk spans multiple reads.
+			if len(pending) > 0 {
+				pending = append(pending, chunk...)
+				chunk = pending
 			}
-			break
+			if _, writeErr := dst.Write(chunk); writeErr != nil {
+				return writeErr
+			}
+			pending = pending[:0]
 		}
 
+		if errors.Is(err, io.EOF) {
+			break
+		}
 		if err != nil {
 			return err
 		}
+	}
+
+	if len(pending) > 0 {
+		_, err := dst.Write(pending)
+		return err
 	}
 	return nil
 }
