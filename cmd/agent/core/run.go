@@ -26,6 +26,7 @@ import (
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/common/cache"
 	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/logger"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/profile"
 	"github.com/wsoltysiak-byte/cheetah/v3/version"
 )
 
@@ -34,6 +35,9 @@ func GenApp(backends []backend_types.Backend) *cli.Command {
 	app.Name = "cheetah-agent"
 	app.Version = version.String()
 	app.Usage = "cheetah agent"
+	app.Before = func(ctx context.Context, c *cli.Command) (context.Context, error) {
+		return ctx, profile.ApplyAgent(c)
+	}
 	app.Action = runWithRetry(backends)
 	app.Commands = []*cli.Command{
 		{
@@ -48,7 +52,7 @@ func GenApp(backends []backend_types.Backend) *cli.Command {
 			Action: shared.Base64Decoder,
 		},
 	}
-	agentFlags := slices.Concat(flags, logger.GlobalLoggerFlags, cache.PolicyFlags())
+	agentFlags := slices.Concat([]cli.Flag{profile.Flag()}, flags, logger.GlobalLoggerFlags, cache.PolicyFlags())
 	for _, b := range backends {
 		agentFlags = slices.Concat(agentFlags, b.Flags())
 	}

@@ -28,6 +28,12 @@ CHEETAH_MAX_WORKFLOWS=4
 
 On multi-socket Linux hosts, see [scaling Docker agents across NUMA nodes](./41-numa-scale.md) to split workflow slots across dedicated daemons.
 
+## Hardware profile
+
+On an M4 Pro with 32 GB of unified memory, opt in with `--profile mac-m4-pro-32gb` or `CHEETAH_PROFILE=mac-m4-pro-32gb` (`WOODPECKER_PROFILE` is also accepted). Explicit command-line flags and environment variables still override profile defaults. Without a profile, the usual defaults apply.
+
+The profile sets four parallel workflows, buffers up to 64 log entries, and enables Docker workspace tmpfs with a 2 GiB limit on Linux Docker hosts. It sets a build cache cap of 16 GiB, a Git mirror cap of 8 GiB, and Microsandbox resources of 2 CPUs and 2048 MB per workflow. It also sets the Docker warm pool limits to four containers total, one per image, and a five-minute idle timeout. The warm pool stays disabled unless you enable it, and only allowlisted images can use it.
+
 ## Agent registration
 
 When the agent starts it connects to the server using the token from `CHEETAH_AGENT_SECRET`. The server identifies the agent and registers the agent in its database if it wasn't connected before.

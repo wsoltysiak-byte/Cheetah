@@ -15,8 +15,11 @@
 package main
 
 import (
+	"context"
+
 	"github.com/urfave/cli/v3"
 
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/profile"
 	"github.com/wsoltysiak-byte/cheetah/v3/version"
 )
 
@@ -25,6 +28,9 @@ func genApp() *cli.Command {
 	app.Name = "cheetah-server"
 	app.Version = version.String()
 	app.Usage = "cheetah server"
+	app.Before = func(ctx context.Context, c *cli.Command) (context.Context, error) {
+		return ctx, profile.ApplyServer(c)
+	}
 	app.Action = run
 	app.Commands = []*cli.Command{
 		{
@@ -33,7 +39,7 @@ func genApp() *cli.Command {
 			Action: pinger,
 		},
 	}
-	app.Flags = flags
+	app.Flags = append([]cli.Flag{profile.Flag()}, flags...)
 
 	return app
 }

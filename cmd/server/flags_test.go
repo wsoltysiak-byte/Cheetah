@@ -70,6 +70,74 @@ func TestSplitWorkflowFlagEnvironment(t *testing.T) {
 	})
 }
 
+func TestServerHardwareProfile(t *testing.T) {
+	for _, key := range []string{
+		"CHEETAH_PROFILE", "WOODPECKER_PROFILE",
+		"CHEETAH_DATABASE_MAX_CONNECTIONS", "WOODPECKER_DATABASE_MAX_CONNECTIONS",
+		"CHEETAH_DATABASE_IDLE_CONNECTIONS", "WOODPECKER_DATABASE_IDLE_CONNECTIONS",
+	} {
+		unsetEnvForTest(t, key)
+	}
+
+	const macProfile = "mac-m4-pro-32gb"
+	for _, tt := range []struct {
+		name     string
+		args     []string
+		env      map[string]string
+		wantOpen int
+		wantErr  string
+	}{
+		{name: "no profile", wantOpen: 100},
+		{name: "Mac profile", args: []string{"--profile", macProfile}, wantOpen: 4},
+		{
+			name:     "explicit CLI flag",
+			args:     []string{"--profile", macProfile, "--db-max-open-connections", "0"},
+			wantOpen: 0,
+		},
+		{
+			name:     "explicit environment variable",
+			env:      map[string]string{"WOODPECKER_PROFILE": macProfile, "CHEETAH_DATABASE_MAX_CONNECTIONS": "9"},
+			wantOpen: 9,
+		},
+		{
+			name:    "unknown profile",
+			args:    []string{"--profile", "unknown"},
+			wantErr: `unknown profile "unknown" (supported: mac-m4-pro-32gb)`,
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			for key, value := range tt.env {
+				t.Setenv(key, value)
+			}
+			app := genApp()
+			// Isolate the real flags used by the profile from other CLI runs.
+			var profileFlags []cli.Flag
+			for _, flag := range app.Flags {
+				switch flag.Names()[0] {
+				case "profile":
+					profileFlags = append(profileFlags, flag)
+				case "db-max-open-connections", "db-max-idle-connections":
+					copy := *flag.(*cli.IntFlag)
+					profileFlags = append(profileFlags, &copy)
+				}
+			}
+			app.Flags = profileFlags
+			app.Action = func(_ context.Context, c *cli.Command) error {
+				require.Empty(t, tt.wantErr, "startup must stop on an invalid profile")
+				assert.Equal(t, tt.wantOpen, c.Int("db-max-open-connections"))
+				assert.Equal(t, 2, c.Int("db-max-idle-connections"))
+				return nil
+			}
+			err := app.Run(t.Context(), append([]string{"cheetah-server"}, tt.args...))
+			if tt.wantErr != "" {
+				require.EqualError(t, err, tt.wantErr)
+			} else {
+				require.NoError(t, err)
+			}
+		})
+	}
+}
+
 func TestDatasourceDefaultValue(t *testing.T) {
 	t.Run("outside container", func(t *testing.T) {
 		unsetEnvForTest(t, "CHEETAH_IN_CONTAINER")

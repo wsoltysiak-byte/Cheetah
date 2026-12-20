@@ -17,6 +17,8 @@ package core
 import (
 	"context"
 	"io"
+	"maps"
+	"os"
 	"os/exec"
 	"reflect"
 	"strings"
@@ -31,6 +33,7 @@ import (
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/docker"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/kubernetes"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/local"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/microsandbox"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/envx"
 )
@@ -105,9 +108,9 @@ func TestGrpcDialConfigUsesRegisteredKeepaliveFlags(t *testing.T) {
 	assert.Equal(t, 30*time.Second, dialConfig.KeepaliveTimeout)
 }
 
-func TestCacheFlagsWithDockerAndKubernetes(t *testing.T) {
-	app := GenApp([]types.Backend{docker.New(), kubernetes.New()})
-	// Keep CLI parsing state local instead of mutating package-level flags.
+// isolatedAgentApp keeps CLI parsing state local instead of mutating package-level flags.
+func isolatedAgentApp(backends ...types.Backend) *cli.Command {
+	app := GenApp(backends)
 	for i, flag := range app.Flags {
 		src := reflect.ValueOf(flag).Elem()
 		dst := reflect.New(src.Type())
@@ -118,7 +121,11 @@ func TestCacheFlagsWithDockerAndKubernetes(t *testing.T) {
 		}
 		app.Flags[i] = dst.Interface().(cli.Flag)
 	}
+	return app
+}
 
+func TestCacheFlagsWithDockerAndKubernetes(t *testing.T) {
+	app := isolatedAgentApp(docker.New(), kubernetes.New())
 	const dockerMount = "/var/cache/cheetah/docker/{repo_id}:/build-cache"
 	const k8sMount = "/var/cache/cheetah/k8s/{repo_id}:/build-cache"
 	app.Action = func(_ context.Context, c *cli.Command) error {
@@ -135,6 +142,112 @@ func TestCacheFlagsWithDockerAndKubernetes(t *testing.T) {
 		"--cache-untrusted-mode", "isolated",
 		"--cache-max-size", "2g",
 	}))
+}
+
+func TestAgentHardwareProfile(t *testing.T) {
+	for _, suffix := range []string{
+		"PROFILE", "MAX_WORKFLOWS", "MAX_PROCS", "LOG_ENTRY_STREAM_BUFFER_SIZE",
+		"BACKEND_DOCKER_WORKSPACE_TMPFS", "BACKEND_DOCKER_WORKSPACE_TMPFS_SIZE",
+		"BACKEND_DOCKER_WARM_POOL", "BACKEND_DOCKER_WARM_POOL_MAX_SIZE",
+		"BACKEND_DOCKER_WARM_POOL_PER_IMAGE", "BACKEND_DOCKER_WARM_POOL_IDLE_TTL",
+		"BACKEND_DOCKER_WARM_POOL_IMAGES", "CACHE_MAX_SIZE", "AGENT_GIT_MIRROR_MAX_SIZE",
+		"BACKEND_MICROSANDBOX_CPUS", "BACKEND_MICROSANDBOX_MEMORY_MB",
+	} {
+		for _, prefix := range []string{"CHEETAH_", "WOODPECKER_"} {
+			key := prefix + suffix
+			t.Setenv(key, "")
+			require.NoError(t, os.Unsetenv(key))
+		}
+	}
+
+	regular := map[string]any{
+		"max-workflows":                       1,
+		"log-entry-stream-buffer-size":        100,
+		"backend-docker-workspace-tmpfs":      false,
+		"backend-docker-workspace-tmpfs-size": "",
+		"backend-docker-warm-pool-max-size":   8,
+		"backend-docker-warm-pool-per-image":  2,
+		"backend-docker-warm-pool-idle-ttl":   10 * time.Minute,
+		"backend-docker-warm-pool":            false,
+		"cache-max-size":                      "",
+		"git-mirror-max-size":                 "",
+		"backend-microsandbox-cpus":           2,
+		"backend-microsandbox-memory-mb":      2048,
+	}
+	mac := map[string]any{
+		"max-workflows":                       4,
+		"log-entry-stream-buffer-size":        64,
+		"backend-docker-workspace-tmpfs":      true,
+		"backend-docker-workspace-tmpfs-size": "2g",
+		"backend-docker-warm-pool-max-size":   4,
+		"backend-docker-warm-pool-per-image":  1,
+		"backend-docker-warm-pool-idle-ttl":   5 * time.Minute,
+		"backend-docker-warm-pool":            false,
+		"cache-max-size":                      "16GiB",
+		"git-mirror-max-size":                 "8GiB",
+		"backend-microsandbox-cpus":           2,
+		"backend-microsandbox-memory-mb":      2048,
+	}
+	const macProfile = "mac-m4-pro-32gb"
+	for _, tt := range []struct {
+		name      string
+		args      []string
+		env       map[string]string
+		profile   bool
+		overrides map[string]any
+	}{
+		{name: "no profile"},
+		{name: "Mac profile", args: []string{"--profile", macProfile}, profile: true},
+		{
+			name:    "explicit CLI flags",
+			args:    []string{"--profile", macProfile, "--max-workflows", "3", "--backend-docker-workspace-tmpfs=false"},
+			profile: true,
+			overrides: map[string]any{
+				"max-workflows":                  3,
+				"backend-docker-workspace-tmpfs": false,
+			},
+		},
+		{
+			name: "explicit environment variables",
+			env: map[string]string{
+				"CHEETAH_PROFILE":                      macProfile,
+				"CHEETAH_CACHE_MAX_SIZE":               "",
+				"WOODPECKER_AGENT_GIT_MIRROR_MAX_SIZE": "5g",
+				"WOODPECKER_MAX_WORKFLOWS":             "7",
+			},
+			profile: true,
+			overrides: map[string]any{
+				"cache-max-size":      "",
+				"git-mirror-max-size": "5g",
+				"max-workflows":       7,
+			},
+		},
+		{
+			name:      "warm pool remains opt-in",
+			args:      []string{"--profile", macProfile, "--backend-docker-warm-pool", "--backend-docker-warm-pool-images=alpine:3"},
+			profile:   true,
+			overrides: map[string]any{"backend-docker-warm-pool": true, "backend-docker-warm-pool-images": []string{"alpine:3"}},
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			for key, value := range tt.env {
+				t.Setenv(key, value)
+			}
+			want := maps.Clone(regular)
+			if tt.profile {
+				maps.Copy(want, mac)
+			}
+			maps.Copy(want, tt.overrides)
+			app := isolatedAgentApp(docker.New(), microsandbox.New())
+			app.Action = func(_ context.Context, c *cli.Command) error {
+				for name, value := range want {
+					assert.Equal(t, value, c.Value(name), "--%s", name)
+				}
+				return nil
+			}
+			require.NoError(t, app.Run(t.Context(), append([]string{"cheetah-agent"}, tt.args...)))
+		})
+	}
 }
 
 func TestAgentSecretNotInEnvironment(t *testing.T) {

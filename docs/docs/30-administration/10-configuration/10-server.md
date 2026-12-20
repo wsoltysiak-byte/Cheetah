@@ -53,6 +53,8 @@ The default database engine of Cheetah is an embedded SQLite database which requ
 
 - Cheetah does not perform database backups. This should be handled by separate third party tools provided by your database vendor of choice.
 
+On an M4 Pro with 32 GB of unified memory, `--profile mac-m4-pro-32gb` or `CHEETAH_PROFILE=mac-m4-pro-32gb` (`WOODPECKER_PROFILE` is also accepted) reduces the default maximum number of open database connections to four. Set `--db-max-open-connections` or `CHEETAH_DATABASE_MAX_CONNECTIONS` explicitly to override it. The profile does not change the database driver or the idle connection setting.
+
 ### SQLite
 
 By default Cheetah uses a SQLite database stored under `/var/lib/cheetah/`. If using containers, you can mount a [data volume](https://docs.docker.com/storage/volumes/#create-and-manage-volumes) to persist the SQLite database.
