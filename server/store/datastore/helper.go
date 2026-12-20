@@ -38,6 +38,19 @@ func retryWrite(fn func() error) error {
 	return retryWriteCtx(context.Background(), fn)
 }
 
+// writeTransaction runs one attempt, releasing the session before any retry.
+func (s storage) writeTransaction(write func(*xorm.Session) error) error {
+	sess := s.engine.NewSession()
+	defer sess.Close()
+	if err := sess.Begin(); err != nil {
+		return wrapUpdate(0, err)
+	}
+	if err := write(sess); err != nil {
+		return err
+	}
+	return wrapUpdate(0, sess.Commit())
+}
+
 // retryWriteCtx is retryWrite that stops once ctx is done.
 func retryWriteCtx(ctx context.Context, fn func() error) error {
 	_, err := backoff.Retry(ctx, func() (struct{}, error) {
@@ -133,7 +146,7 @@ func wrapInsert(c int64, err error) error {
 
 func (s storage) paginate(p *model.ListOptionsWithAll) *xorm.Session {
 	if p == nil || p.All {
-		return s.engine.NewSession()
+		return s.readEngine.NewSession()
 	}
 	if p.PerPage < 1 {
 		p.PerPage = 1
@@ -141,7 +154,7 @@ func (s storage) paginate(p *model.ListOptionsWithAll) *xorm.Session {
 	if p.Page < 1 {
 		p.Page = 1
 	}
-	return s.engine.Limit(p.PerPage, p.PerPage*(p.Page-1))
+	return s.readEngine.Limit(p.PerPage, p.PerPage*(p.Page-1))
 }
 
 func callerName(skip int) string {

@@ -15,6 +15,8 @@
 package utils_test
 
 import (
+	"errors"
+	"fmt"
 	"io"
 	"strings"
 	"sync"
@@ -223,7 +225,6 @@ func TestCopyLineByLineNewlineCharacter(t *testing.T) {
 	assert.Equal(t, "123\n-4567-8\n-123\n-4567-8", writtenData)
 }
 
-// TestCopyLineByLineLongLine is for the long line testing to trigger the writeChunks function.
 func TestCopyLineByLineLongLine(t *testing.T) {
 	r, w := io.Pipe()
 
@@ -246,7 +247,6 @@ func TestCopyLineByLineLongLine(t *testing.T) {
 	// wait for the goroutine to start
 	time.Sleep(time.Millisecond)
 
-	// will trigger the writeChunks function
 	if _, err := w.Write([]byte("this is a very long line\n")); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -276,8 +276,7 @@ func TestCopyLineByLineLongLine(t *testing.T) {
 	}
 }
 
-// TestCopyLineByLineWriteChunks is for the writeChunks function testing.
-func TestCopyLineByLineWriteChunks(t *testing.T) {
+func TestCopyLineByLineChunkBoundaries(t *testing.T) {
 	r, w := io.Pipe()
 
 	testWriter := &testWriter{
@@ -298,7 +297,7 @@ func TestCopyLineByLineWriteChunks(t *testing.T) {
 
 	// first line: 20 chars + newline = 21 bytes (will be chunked: 8 + 8 + 5)
 	// second line: 5 chars + newline = 6 bytes (normal write, no chunking)
-	// third line: 16 chars + newline = 17 bytes (will be chunked: 8 + 9)
+	// third line: 16 chars + newline = 17 bytes (will be chunked: 8 + 8 + 1)
 	input := "12345678901234567890\n" +
 		"short\n" +
 		"abcdefghijklmnop\n"
@@ -346,5 +345,187 @@ func TestCopyLineByLineWriteChunks(t *testing.T) {
 	case <-done:
 	case <-time.After(time.Second):
 		t.Fatal("timeout waiting for goroutine to finish")
+	}
+}
+
+// terminalErrorReader returns the terminal error along with the last bytes.
+type terminalErrorReader struct {
+	*strings.Reader
+	err error
+}
+
+func (r terminalErrorReader) Read(p []byte) (int, error) {
+	n, err := r.Reader.Read(p)
+	if r.Len() == 0 {
+		return n, r.err
+	}
+	return n, err
+}
+
+type copyLineWriterFunc func([]byte) (int, error)
+
+func (f copyLineWriterFunc) Write(p []byte) (int, error) { return f(p) }
+
+func TestCopyLineByLineReads(t *testing.T) {
+	const maxLogLineSize = 1 << 20
+	const longChunkSize = 64 << 10
+	longA := strings.Repeat("a", longChunkSize)
+	longB := strings.Repeat("b", longChunkSize)
+	readErr := errors.New("read failed")
+
+	tests := []struct {
+		name        string
+		input       string
+		maxSize     int
+		terminalErr error
+		wantWrites  []string
+		wantErr     error
+	}{
+		{
+			name:    "empty",
+			maxSize: maxLogLineSize,
+		},
+		{
+			name:       "single line with newline",
+			input:      "line\n",
+			maxSize:    maxLogLineSize,
+			wantWrites: []string{"line\n"},
+		},
+		{
+			name:       "single line without newline",
+			input:      "line",
+			maxSize:    maxLogLineSize,
+			wantWrites: []string{"line"},
+		},
+		{
+			name:       "multiple lines in one read",
+			input:      "first\n\nsecond\r\nlast",
+			maxSize:    maxLogLineSize,
+			wantWrites: []string{"first\n", "\n", "second\r\n", "last"},
+		},
+		{
+			name:       "lines spanning multiple reads",
+			input:      longA + "\n" + longB + "\nlast",
+			maxSize:    maxLogLineSize,
+			wantWrites: []string{longA + "\n", longB + "\n", "last"},
+		},
+		{
+			name:       "line spanning reads and exceeding the cap",
+			input:      longA + longB + "\nlast",
+			maxSize:    longChunkSize,
+			wantWrites: []string{longA, longB, "\n", "last"},
+		},
+		{
+			name:       "newline at and after the cap",
+			input:      "123\n4567\n89012",
+			maxSize:    4,
+			wantWrites: []string{"123\n", "4567", "\n", "8901", "2"},
+		},
+		{
+			name:       "one byte cap",
+			input:      "a\nb",
+			maxSize:    1,
+			wantWrites: []string{"a", "\n", "b"},
+		},
+		{
+			name:        "data with EOF",
+			input:       "a\nbcde\nend",
+			maxSize:     4,
+			terminalErr: io.EOF,
+			wantWrites:  []string{"a\n", "bcde", "\n", "end"},
+		},
+		{
+			name:        "partial line with wrapped EOF",
+			input:       "part",
+			maxSize:     maxLogLineSize,
+			terminalErr: fmt.Errorf("read ended: %w", io.EOF),
+			wantWrites:  []string{"part"},
+		},
+		{
+			name:        "read error after data does not flush incomplete line",
+			input:       "first\npartial",
+			maxSize:     maxLogLineSize,
+			terminalErr: readErr,
+			wantWrites:  []string{"first\n"},
+			wantErr:     readErr,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var src io.Reader = strings.NewReader(tt.input)
+			if tt.terminalErr != nil {
+				src = terminalErrorReader{strings.NewReader(tt.input), tt.terminalErr}
+			}
+			var writes []string
+			dst := copyLineWriterFunc(func(p []byte) (int, error) {
+				writes = append(writes, string(p))
+				return len(p), nil
+			})
+
+			assert.ErrorIs(t, utils.CopyLineByLine(dst, src, tt.maxSize), tt.wantErr)
+			assert.Equal(t, tt.wantWrites, writes)
+		})
+	}
+}
+
+func TestCopyLineByLineInvalidMaxSize(t *testing.T) {
+	for _, maxSize := range []int{0, -1} {
+		assert.Error(t, utils.CopyLineByLine(io.Discard, strings.NewReader("line\n"), maxSize))
+	}
+}
+
+func TestCopyLineByLineWriteError(t *testing.T) {
+	readErr := errors.New("read failed")
+	writeErr := errors.New("write failed")
+	for _, tt := range []struct {
+		name        string
+		input       string
+		maxSize     int
+		terminalErr error
+		wantWrites  []string
+	}{
+		{"complete line before read error", "first\nsecond\n", 1024, readErr, []string{"first\n"}},
+		{"chunk spanning reads", "a\nbcde\nnext\n", 4, io.EOF, []string{"a\n", "bcde"}},
+		{"EOF flush", "first\nlast", 1024, io.EOF, []string{"first\n", "last"}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			src := terminalErrorReader{strings.NewReader(tt.input), tt.terminalErr}
+			var writes []string
+			dst := copyLineWriterFunc(func(p []byte) (int, error) {
+				writes = append(writes, string(p))
+				if len(writes) == len(tt.wantWrites) {
+					return 0, writeErr
+				}
+				return len(p), nil
+			})
+
+			assert.ErrorIs(t, utils.CopyLineByLine(dst, src, tt.maxSize), writeErr)
+			assert.Equal(t, tt.wantWrites, writes)
+		})
+	}
+}
+
+func BenchmarkCopyLineByLine(b *testing.B) {
+	const maxLogLineSize = 1 << 20
+	for _, bb := range []struct {
+		name  string
+		input string
+	}{
+		{"short_step", "build complete\n"},
+		{"many_lines", strings.Repeat("streaming step output\n", 256)},
+		{"long_line", strings.Repeat("x", 64<<10) + "\n"},
+	} {
+		b.Run(bb.name, func(b *testing.B) {
+			b.ReportAllocs()
+			b.SetBytes(int64(len(bb.input)))
+			var src strings.Reader
+			for b.Loop() {
+				src.Reset(bb.input)
+				if err := utils.CopyLineByLine(io.Discard, &src, maxLogLineSize); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
 	}
 }

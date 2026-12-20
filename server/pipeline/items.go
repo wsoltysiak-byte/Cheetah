@@ -183,7 +183,7 @@ func handleParseErrors(pipeline *model.Pipeline, parseErr error) (blocking bool)
 }
 
 // The createPipelineItems parses the pipeline config and persists the resulting
-// workflows. It is the shared core of Create, Approve, and Restart.
+// workflows. It is the shared core of Approve and Restart.
 //
 // Returns two errors: parseErr carries pipeline config diagnostics, which
 // callers classify with handleParseErrors and report as a blocking failure in
@@ -195,31 +195,38 @@ func createPipelineItems(ctx context.Context, forge forge.Forge, store store.Sto
 	currentPipeline *model.Pipeline, user *model.User, repo *model.Repo,
 	yamls []*forge_types.FileMeta, replaceExisting bool,
 ) (pipeline *model.Pipeline, items []*builder.Item, parseErr, err error) {
-	pipelineItems, parseErr := parsePipeline(ctx, forge, store, currentPipeline, user, repo, yamls)
-	if pipeline_errors.HasBlockingErrors(parseErr) {
-		return currentPipeline, nil, parseErr, nil
-	}
-
-	// An empty pipeline (e.g. everything filtered out) has no workflows to
-	// persist. Return early so the caller can filter it without us touching
-	// the store.
+	pipelineItems, workflows, parseErr := buildPipelineItems(ctx, forge, store, currentPipeline, user, repo, yamls)
 	if len(pipelineItems) == 0 {
 		return currentPipeline, pipelineItems, parseErr, nil
-	}
-
-	enrichPipelineItemSteps(pipelineItems, repo, currentPipeline)
-	workflows := workflowsFromPipelineBuilder(currentPipeline, pipelineItems)
-	pipelineItems, workflows, err = planWorkflowTasks(repo, currentPipeline, pipelineItems, workflows, server.Config.Pipeline.SplitWorkflow, server.Config.Pipeline.TrustRouting)
-	if err != nil {
-		splitErr := &pipeline_errors.PipelineError{Type: pipeline_errors.PipelineErrorTypeCompiler, Message: err.Error()}
-		return currentPipeline, nil, multierr.Append(parseErr, splitErr), nil
 	}
 	if err := saveWorkflows(store, currentPipeline, workflows, replaceExisting); err != nil {
 		// Callers use the returned pipeline before they check err.
 		return currentPipeline, nil, parseErr, err
 	}
-	setPipelineItemWorkflowIDs(pipelineItems, currentPipeline.Workflows)
+	setPipelineItemWorkflowIDs(pipelineItems, workflows)
 	return currentPipeline, pipelineItems, parseErr, nil
+}
+
+func buildPipelineItems(ctx context.Context, forge forge.Forge, store store.Store,
+	pipeline *model.Pipeline, user *model.User, repo *model.Repo,
+	yamls []*forge_types.FileMeta,
+) ([]*builder.Item, []*model.Workflow, error) {
+	items, parseErr := parsePipeline(ctx, forge, store, pipeline, user, repo, yamls)
+	if pipeline_errors.HasBlockingErrors(parseErr) {
+		return nil, nil, parseErr
+	}
+	if len(items) == 0 {
+		return items, nil, parseErr
+	}
+
+	enrichPipelineItemSteps(items, repo, pipeline)
+	workflows := workflowsFromPipelineBuilder(pipeline, items)
+	items, workflows, err := planWorkflowTasks(repo, pipeline, items, workflows, server.Config.Pipeline.SplitWorkflow, server.Config.Pipeline.TrustRouting)
+	if err != nil {
+		splitErr := &pipeline_errors.PipelineError{Type: pipeline_errors.PipelineErrorTypeCompiler, Message: err.Error()}
+		return nil, nil, multierr.Append(parseErr, splitErr)
+	}
+	return items, workflows, parseErr
 }
 
 // enrichPipelineItemSteps stamps server-side fields onto the backend step

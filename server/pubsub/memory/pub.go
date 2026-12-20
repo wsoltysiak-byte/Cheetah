@@ -19,6 +19,7 @@ import (
 	"fmt"
 	"slices"
 	"sync"
+	"sync/atomic"
 
 	"github.com/rs/zerolog/log"
 
@@ -28,7 +29,8 @@ import (
 type publisher struct {
 	sync.RWMutex
 
-	subs map[*pubsub.Receiver][]string
+	subs     map[*pubsub.Receiver][]string
+	subCount atomic.Int64
 }
 
 // New creates an in-memory publisher.
@@ -36,6 +38,10 @@ func New() pubsub.PubSub {
 	return &publisher{
 		subs: make(map[*pubsub.Receiver][]string),
 	}
+}
+
+func (p *publisher) HasSubscribers() bool {
+	return p.subCount.Load() > 0
 }
 
 func (p *publisher) Publish(_ context.Context, topics pubsub.Topics, message pubsub.Message) error {
@@ -77,11 +83,13 @@ func (p *publisher) Subscribe(c context.Context, topics pubsub.Topics, receiver 
 	defer func() {
 		p.Lock()
 		delete(p.subs, &receiver)
+		p.subCount.Add(-1)
 		p.Unlock()
 	}()
 
 	p.Lock()
 	p.subs[&receiver] = tl
+	p.subCount.Add(1)
 	p.Unlock()
 
 	<-c.Done()

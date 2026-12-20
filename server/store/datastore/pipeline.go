@@ -28,19 +28,19 @@ import (
 
 func (s storage) GetPipeline(id int64) (*model.Pipeline, error) {
 	pipeline := &model.Pipeline{}
-	return pipeline, wrapGet(s.engine.ID(id).Get(pipeline))
+	return pipeline, wrapGet(s.readEngine.ID(id).Get(pipeline))
 }
 
 func (s storage) GetPipelineNumber(repo *model.Repo, num int64) (*model.Pipeline, error) {
 	pipeline := new(model.Pipeline)
-	return pipeline, wrapGet(s.engine.Where(
+	return pipeline, wrapGet(s.readEngine.Where(
 		builder.Eq{"repo_id": repo.ID, "number": num},
 	).Get(pipeline))
 }
 
 func (s storage) GetPipelineBadge(repo *model.Repo, branch string, events []model.WebhookEvent) (*model.Pipeline, error) {
 	pipeline := new(model.Pipeline)
-	return pipeline, wrapGet(s.engine.
+	return pipeline, wrapGet(s.readEngine.
 		Desc("number").
 		Where(builder.Eq{"repo_id": repo.ID, "branch": branch}).
 		Where(builder.In("event", events)).
@@ -50,7 +50,7 @@ func (s storage) GetPipelineBadge(repo *model.Repo, branch string, events []mode
 
 func (s storage) GetPipelineLastByBranch(repo *model.Repo, branch string) (*model.Pipeline, error) {
 	pipeline := new(model.Pipeline)
-	return pipeline, wrapGet(s.engine.
+	return pipeline, wrapGet(s.readEngine.
 		Desc("number").
 		Where(builder.Eq{"repo_id": repo.ID, "branch": branch, "event": model.EventPush}).
 		Get(pipeline))
@@ -60,7 +60,7 @@ func (s storage) GetPipelineLastByBranch(repo *model.Repo, branch string) (*mode
 // given pipeline number.
 func (s storage) GetPipelineLastBefore(repo *model.Repo, branch string, num int64) (*model.Pipeline, error) {
 	pipeline := new(model.Pipeline)
-	return pipeline, wrapGet(s.engine.
+	return pipeline, wrapGet(s.readEngine.
 		Desc("number").
 		Where(builder.Lt{"number": num}.
 			And(builder.Eq{"repo_id": repo.ID, "branch": branch})).
@@ -115,7 +115,7 @@ func (s storage) GetRepoLatestPipelines(repoIDs []int64) ([]*model.Pipeline, err
 	}
 
 	latest := make([]*repoLatest, 0, len(repoIDs))
-	if err := s.engine.Select("repo_id, MAX(number) AS number").
+	if err := s.readEngine.Select("repo_id, MAX(number) AS number").
 		Table("pipelines").
 		Where(builder.In("repo_id", repoIDs)).
 		GroupBy("repo_id").
@@ -132,13 +132,13 @@ func (s storage) GetRepoLatestPipelines(repoIDs []int64) ([]*model.Pipeline, err
 		cond = cond.Or(builder.Eq{"repo_id": l.RepoID, "number": l.Number})
 	}
 
-	return pipelines, s.engine.Where(cond).Find(&pipelines)
+	return pipelines, s.readEngine.Where(cond).Find(&pipelines)
 }
 
 // GetActivePipelineList get all pipelines that are pending, running or blocked.
 func (s storage) GetActivePipelineList(repo *model.Repo) ([]*model.Pipeline, error) {
 	pipelines := make([]*model.Pipeline, 0)
-	query := s.engine.
+	query := s.readEngine.
 		Where("repo_id = ?", repo.ID).
 		In("status", model.StatusPending, model.StatusRunning, model.StatusBlocked).
 		Desc("number")
@@ -146,7 +146,7 @@ func (s storage) GetActivePipelineList(repo *model.Repo) ([]*model.Pipeline, err
 }
 
 func (s storage) GetPipelineCount() (int64, error) {
-	return s.engine.Count(new(model.Pipeline))
+	return s.readEngine.Count(new(model.Pipeline))
 }
 
 // CreatePipeline creates a new pipeline with retry logic for unique constraint errors.
@@ -219,8 +219,70 @@ func (s storage) createPipeline(ctx context.Context, key *model.IdempotencyKey, 
 
 func (s storage) UpdatePipeline(pipeline *model.Pipeline) error {
 	return retryWrite(func() error {
-		return wrapUpdate(s.engine.ID(pipeline.ID).AllCols().Update(pipeline))
+		return updatePipeline(s.engine.ID(pipeline.ID), pipeline)
 	})
+}
+
+func updatePipeline(byID *xorm.Session, pipeline *model.Pipeline) error {
+	return wrapUpdate(byID.AllCols().Update(pipeline))
+}
+
+func (s storage) SavePipelineCreation(pipeline *model.Pipeline, configs []*model.Config, workflows []*model.Workflow) error {
+	// Inserts assign IDs before commit. Reset generated IDs on rollback so
+	// a retry cannot try to insert those IDs after another writer takes them.
+	var inlineIDs [16]*int64
+	generatedIDs := inlineIDs[:0]
+	for _, workflow := range workflows {
+		if workflow.ID == 0 {
+			generatedIDs = append(generatedIDs, &workflow.ID)
+		}
+		for _, step := range workflow.Children {
+			if step.ID == 0 {
+				generatedIDs = append(generatedIDs, &step.ID)
+			}
+		}
+	}
+
+	updated := pipeline.Updated
+	return retryWrite(func() error {
+		err := s.writeTransaction(func(sess *xorm.Session) error {
+			for _, config := range configs {
+				if err := wrapInsert(sess.Insert(&model.PipelineConfig{ConfigID: config.ID, PipelineID: pipeline.ID})); err != nil {
+					return err
+				}
+			}
+			if err := s.workflowsCreate(sess, workflows); err != nil {
+				return err
+			}
+			if pipeline.Status == model.StatusBlocked {
+				return nil
+			}
+			return updatePipeline(sess.ID(pipeline.ID), pipeline)
+		})
+		if err != nil {
+			for _, id := range generatedIDs {
+				*id = 0
+			}
+			pipeline.Updated = updated
+		}
+		return err
+	})
+}
+
+func (s storage) UpdatePipelineAndWorkflow(pipeline *model.Pipeline, workflow *model.Workflow) error {
+	updated := pipeline.Updated
+	err := retryWrite(func() error {
+		return s.writeTransaction(func(sess *xorm.Session) error {
+			if err := updatePipeline(sess.ID(pipeline.ID), pipeline); err != nil {
+				return err
+			}
+			return updateWorkflow(sess.ID(workflow.ID), workflow)
+		})
+	})
+	if err != nil {
+		pipeline.Updated = updated
+	}
+	return err
 }
 
 func (s storage) DeletePipeline(pipeline *model.Pipeline) error {

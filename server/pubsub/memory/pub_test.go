@@ -21,6 +21,7 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	"github.com/wsoltysiak-byte/cheetah/v3/server/pubsub"
 )
@@ -60,29 +61,52 @@ func TestPubsub(t *testing.T) {
 	cancel(nil)
 }
 
+func TestHasSubscribers(t *testing.T) {
+	broker := New()
+	checker := broker.(pubsub.SubscriberChecker)
+	assert.False(t, checker.HasSubscribers())
+
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	closed := make(chan error, 1)
+	go func() {
+		closed <- broker.Subscribe(ctx, pubsub.Topics{"test": {}}, func(pubsub.Message) {})
+	}()
+
+	require.Eventually(t, checker.HasSubscribers, time.Second, time.Millisecond)
+	cancel()
+	require.NoError(t, <-closed)
+	assert.False(t, checker.HasSubscribers())
+}
+
 func TestPubsubConcurrentCancel(t *testing.T) {
 	testTopic := map[string]struct{}{"test": {}}
 	broker := New()
+	checker := broker.(pubsub.SubscriberChecker)
 
 	for range 100 {
 		ctx, cancel := context.WithCancelCause(t.Context())
 		ch := make(chan []byte) // Unbuffered to force blocking sends
 
 		var wg sync.WaitGroup
-		wg.Go(func() {
-			_ = broker.Subscribe(ctx, testTopic, func(m pubsub.Message) {
-				select {
-				case <-ctx.Done():
-				case ch <- m.Data:
-				}
+		for range 2 {
+			wg.Go(func() {
+				_ = broker.Subscribe(ctx, testTopic, func(m pubsub.Message) {
+					select {
+					case <-ctx.Done():
+					case ch <- m.Data:
+					}
+				})
 			})
-		})
+		}
 
 		// Start publishing many messages to increase chance of blocking send
 		var pubWg sync.WaitGroup
 		for range 100 {
 			pubWg.Go(func() {
-				_ = broker.Publish(ctx, testTopic, pubsub.Message{Data: []byte("x")})
+				if checker.HasSubscribers() {
+					_ = broker.Publish(ctx, testTopic, pubsub.Message{Data: []byte("x")})
+				}
 			})
 		}
 
@@ -90,5 +114,6 @@ func TestPubsubConcurrentCancel(t *testing.T) {
 		cancel(nil)
 		pubWg.Wait()
 		wg.Wait()
+		require.False(t, checker.HasSubscribers())
 	}
 }

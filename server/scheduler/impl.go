@@ -111,9 +111,22 @@ func (p *impl) Subscribe(c context.Context, t pubsub.Topics, r pubsub.Receiver) 
 // Scheduler.
 //
 
+// HasEventSubscribers reports whether the scheduler may have event subscribers.
+// Providers without subscriber tracking are assumed to have subscribers.
+func (p *impl) HasEventSubscribers() bool {
+	if checker, ok := p.ps.(pubsub.SubscriberChecker); ok {
+		return checker.HasSubscribers()
+	}
+	return true
+}
+
 // PublishPipelineEvent builds a pipeline state-change event and publishes it
 // to the repo topic (and the public topic for public cheetah repos).
 func (p *impl) PublishPipelineEvent(c context.Context, repo *model.Repo, pipeline *model.Pipeline) error {
+	if !p.HasEventSubscribers() {
+		return nil
+	}
+
 	data, err := json.Marshal(model.Event{
 		Repo:     *repo,
 		Pipeline: *pipeline,

@@ -19,6 +19,7 @@ package datastore
 import (
 	_ "github.com/go-sql-driver/mysql"
 	_ "github.com/lib/pq"
+	"xorm.io/xorm"
 )
 
 // Supported database drivers.
@@ -34,4 +35,8 @@ func SupportedDriver(driver string) bool {
 	default:
 		return false
 	}
+}
+
+func newSQLiteFileEngine(dsn, _ string) (*xorm.Engine, error) {
+	return xorm.NewEngine("sqlite3", dsn)
 }

@@ -41,7 +41,7 @@ func (s storage) orgCreate(org *model.Org, sess *xorm.Session) error {
 
 func (s storage) OrgGet(id int64) (*model.Org, error) {
 	org := new(model.Org)
-	return org, wrapGet(s.engine.ID(id).Get(org))
+	return org, wrapGet(s.readEngine.ID(id).Get(org))
 }
 
 func (s storage) OrgUpdate(org *model.Org) error {
@@ -83,7 +83,7 @@ func (s storage) orgDelete(sess *xorm.Session, id int64) error {
 }
 
 func (s storage) OrgFindByName(name string, forgeID int64) (*model.Org, error) {
-	return s.orgFindByName(s.engine.NewSession(), name, forgeID)
+	return s.orgFindByName(s.readEngine.NewSession(), name, forgeID)
 }
 
 func (s storage) orgFindByName(sess *xorm.Session, name string, forgeID int64) (*model.Org, error) {
@@ -95,7 +95,7 @@ func (s storage) orgFindByName(sess *xorm.Session, name string, forgeID int64) (
 func (s storage) OrgLookup(name string) (*model.Org, error) {
 	var orgs []*model.Org
 	// we limit to 2 orgs, if we have >= 2 we return an error anyways.
-	err := s.engine.Where("LOWER(name) = ?", strings.ToLower(name)).Limit(2).Find(&orgs) //nolint:mnd
+	err := s.readEngine.Where("LOWER(name) = ?", strings.ToLower(name)).Limit(2).Find(&orgs) //nolint:mnd
 	if err != nil {
 		return nil, err
 	}

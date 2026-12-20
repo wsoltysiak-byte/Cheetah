@@ -49,7 +49,7 @@ pipelines.tag_title as pipeline_tag_title`
 
 func (s storage) GetPipelineQueue() ([]*model.Feed, error) {
 	feed := make([]*model.Feed, 0, perPage)
-	err := s.engine.Table("pipelines").
+	err := s.readEngine.Table("pipelines").
 		Select(s.getFeedSelect()).
 		Join("INNER", "repos", "pipelines.repo_id = repos.id").
 		In("pipelines.status", model.StatusPending, model.StatusRunning).
@@ -59,7 +59,7 @@ func (s storage) GetPipelineQueue() ([]*model.Feed, error) {
 
 func (s storage) UserFeed(user *model.User) ([]*model.Feed, error) {
 	feed := make([]*model.Feed, 0, perPage)
-	err := s.engine.Table("repos").
+	err := s.readEngine.Table("repos").
 		Select(s.getFeedSelect()).
 		Join("INNER", "perms", "repos.id = perms.repo_id").
 		Join("INNER", "pipelines", "repos.id = pipelines.repo_id").
@@ -74,7 +74,7 @@ func (s storage) UserFeed(user *model.User) ([]*model.Feed, error) {
 func (s storage) RepoListLatest(user *model.User) ([]*model.Feed, error) {
 	feed := make([]*model.Feed, 0, perPage)
 
-	err := s.engine.Table("repos").
+	err := s.readEngine.Table("repos").
 		Select(s.getFeedSelect()).
 		Join("INNER", "perms", "repos.id = perms.repo_id").
 		Join("LEFT", "pipelines", "pipelines.id = "+`(

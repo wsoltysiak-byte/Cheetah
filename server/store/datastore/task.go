@@ -20,7 +20,7 @@ import (
 
 func (s storage) TaskList() ([]*model.Task, error) {
 	tasks := make([]*model.Task, 0, perPage)
-	return tasks, s.engine.Find(&tasks)
+	return tasks, s.readEngine.Find(&tasks)
 }
 
 func (s storage) TaskInsert(task *model.Task) error {
@@ -35,7 +35,7 @@ func (s storage) TaskSetAgent(id string, agentID int64) error {
 			return wrapUpdate(count, err)
 		}
 		// MySQL only counts changed rows, so an unchanged agent also reports zero.
-		return wrapGet(s.engine.Exist(&model.Task{ID: id}))
+		return wrapGet(s.readEngine.Exist(&model.Task{ID: id}))
 	})
 }
 

@@ -34,11 +34,11 @@ const pgBatchSize = 1000
 // them, which is the order their line numbers carry.
 func (s storage) LogFind(ctx context.Context, step *model.Step) ([]*model.LogEntry, error) {
 	var logEntries []*model.LogEntry
-	return logEntries, s.engine.Context(ctx).Asc("line").Where("step_id = ?", step.ID).Find(&logEntries)
+	return logEntries, s.readEngine.Context(ctx).Asc("line").Where("step_id = ?", step.ID).Find(&logEntries)
 }
 
 func (s storage) LogFindPage(ctx context.Context, step *model.Step, page service_log.Page) ([]*model.LogEntry, int64, error) {
-	query := s.engine.Context(ctx).Where("step_id = ?", step.ID)
+	query := s.readEngine.Context(ctx).Where("step_id = ?", step.ID)
 	if page.Tail {
 		query.Desc("line").Limit(page.Limit)
 	} else {

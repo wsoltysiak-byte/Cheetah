@@ -59,6 +59,13 @@ type RPC struct {
 	updates       *updateCache
 }
 
+func (s *RPC) hasEventSubscribers() bool {
+	if checker, ok := s.scheduler.(interface{ HasEventSubscribers() bool }); ok {
+		return checker.HasEventSubscribers()
+	}
+	return true
+}
+
 // Next blocks until it provides the next workflow to execute.
 func (s *RPC) Next(c context.Context, agentFilter rpc.Filter) (*rpc.Workflow, error) {
 	if hostname, err := s.getHostnameFromContext(c); err == nil {
@@ -263,6 +270,10 @@ func (s *RPC) update(c context.Context, workflowID int64, state rpc.StepState) e
 		}
 	}
 
+	if !s.hasEventSubscribers() {
+		return nil
+	}
+
 	if currentPipeline.Workflows, err = s.store.WorkflowGetTree(currentPipeline); err != nil {
 		log.Error().Err(err).Msg("cannot build tree from step list")
 		return err
@@ -317,13 +328,10 @@ func (s *RPC) Init(c context.Context, strWorkflowID string, state rpc.WorkflowSt
 		return err
 	}
 
-	if currentPipeline.Status == model.StatusPending {
-		if currentPipeline, err = pipeline.UpdateToStatusRunning(s.store, *currentPipeline, state.Started); err != nil {
-			log.Error().Err(err).Msgf("init: cannot update pipeline %d state", currentPipeline.ID)
-		}
-	}
-
 	defer func() {
+		if !s.hasEventSubscribers() {
+			return
+		}
 		currentPipeline.Workflows, _ = s.store.WorkflowGetTree(currentPipeline)
 
 		if err := s.scheduler.PublishPipelineEvent(c, repo, currentPipeline); err != nil {
@@ -331,12 +339,28 @@ func (s *RPC) Init(c context.Context, strWorkflowID string, state rpc.WorkflowSt
 		}
 	}()
 
-	workflow, err = pipeline.UpdateWorkflowStatusToRunning(s.store, *workflow, state)
-	if err != nil {
-		return err
+	if batch, ok := s.store.(store.WorkflowInitStore); ok && currentPipeline.Status == model.StatusPending {
+		startedPipeline, startedWorkflow := *currentPipeline, *workflow
+		startedPipeline.Status, startedPipeline.Started = model.StatusRunning, state.Started
+		startedWorkflow.State, startedWorkflow.Started = model.StatusRunning, state.Started
+		if err := batch.UpdatePipelineAndWorkflow(&startedPipeline, &startedWorkflow); err != nil {
+			log.Error().Err(err).Msgf("init: cannot update pipeline %d and workflow %d state", currentPipeline.ID, workflow.ID)
+			return err
+		}
+		currentPipeline, workflow = &startedPipeline, &startedWorkflow
+	} else {
+		if currentPipeline.Status == model.StatusPending {
+			if currentPipeline, err = pipeline.UpdateToStatusRunning(s.store, *currentPipeline, state.Started); err != nil {
+				log.Error().Err(err).Msgf("init: cannot update pipeline %d state", currentPipeline.ID)
+			}
+		}
+		workflow, err = pipeline.UpdateWorkflowStatusToRunning(s.store, *workflow, state)
+		if err != nil {
+			return err
+		}
 	}
 	s.updates.put(workflowID, currentPipeline, epoch)
-	s.updateForgeStatus(c, repo, currentPipeline, workflow, true)
+	s.updateForgeStatus(c, repo, currentPipeline, workflow, true, false)
 
 	return s.updateAgentLastWork(agent)
 }
@@ -432,7 +456,18 @@ func (s *RPC) Done(c context.Context, strWorkflowID string, state rpc.WorkflowSt
 		logger.Error().Err(queueErr).Msg("queue.Done: cannot ack workflow")
 	}
 
-	currentPipeline.Workflows, err = s.store.WorkflowGetTree(currentPipeline)
+	// Use the same subscriber snapshot for loading and publishing so an event
+	// never contains a workflow list without its steps.
+	hasEventSubscribers := s.hasEventSubscribers()
+	lister, canListWorkflows := s.store.(interface {
+		WorkflowList(*model.Pipeline) ([]*model.Workflow, error)
+	})
+	workflowListOnly := !hasEventSubscribers && canListWorkflows
+	if workflowListOnly {
+		currentPipeline.Workflows, err = lister.WorkflowList(currentPipeline)
+	} else {
+		currentPipeline.Workflows, err = s.store.WorkflowGetTree(currentPipeline)
+	}
 	if err != nil {
 		return err
 	}
@@ -452,7 +487,7 @@ func (s *RPC) Done(c context.Context, strWorkflowID string, state rpc.WorkflowSt
 		}
 	}
 
-	s.updateForgeStatus(c, repo, currentPipeline, workflow, false)
+	s.updateForgeStatus(c, repo, currentPipeline, workflow, false, workflowListOnly)
 
 	// make sure writes to pubsub are non blocking (https://github.com/wsoltysiak-byte/Cheetah/blob/c919f32e0b6432a95e1a6d3d0ad662f591adf73f/server/logging/log.go#L9)
 	go func() {
@@ -470,8 +505,10 @@ func (s *RPC) Done(c context.Context, strWorkflowID string, state rpc.WorkflowSt
 		}
 	}()
 
-	if err := s.scheduler.PublishPipelineEvent(c, repo, currentPipeline); err != nil {
-		return err
+	if hasEventSubscribers {
+		if err := s.scheduler.PublishPipelineEvent(c, repo, currentPipeline); err != nil {
+			return err
+		}
 	}
 
 	if currentPipeline.Status == model.StatusSuccess || currentPipeline.Status == model.StatusFailure {
@@ -644,7 +681,7 @@ func (s *RPC) completeChildrenIfParentCompleted(completedWorkflow *model.Workflo
 	}
 }
 
-func (s *RPC) updateForgeStatus(ctx context.Context, repo *model.Repo, currentPipeline *model.Pipeline, workflow *model.Workflow, async bool) {
+func (s *RPC) updateForgeStatus(ctx context.Context, repo *model.Repo, currentPipeline *model.Pipeline, workflow *model.Workflow, async, workflowListOnly bool) {
 	user, err := s.store.GetUser(repo.UserID)
 	if err != nil {
 		log.Error().Err(err).Msgf("cannot get user with id '%d'", repo.UserID)
@@ -659,10 +696,23 @@ func (s *RPC) updateForgeStatus(ctx context.Context, repo *model.Repo, currentPi
 
 	forge.Refresh(ctx, _forge, s.store, user)
 
-	// only do status updates for parent steps
-	if workflow != nil {
-		pipeline.ReportWorkflowStatus(ctx, _forge, currentPipeline, repo, user, workflow, async)
+	if workflow == nil {
+		return
 	}
+
+	if workflowListOnly {
+		// Forge addons receive the full pipeline over RPC and may use its steps.
+		if checker, ok := _forge.(interface{ NeedsStatusWorkflowTree() bool }); ok && checker.NeedsStatusWorkflowTree() {
+			workflows, err := s.store.WorkflowGetTree(currentPipeline)
+			if err != nil {
+				log.Error().Err(err).Msg("cannot build workflow tree for forge status")
+				return
+			}
+			currentPipeline.Workflows = workflows
+		}
+	}
+
+	pipeline.ReportWorkflowStatus(ctx, _forge, currentPipeline, repo, user, workflow, async)
 }
 
 func (s *RPC) getAgentFromContext(ctx context.Context) (*model.Agent, error) {

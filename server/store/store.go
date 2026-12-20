@@ -20,6 +20,20 @@ import (
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
+// PipelineCreationStore is an optional Store capability for finalizing a new
+// pipeline. It links persisted configs and inserts workflows and steps,
+// assigning their IDs on success. It saves the pipeline's pending state in the
+// same transaction, or leaves the pipeline row untouched if it is blocked.
+type PipelineCreationStore interface {
+	SavePipelineCreation(pipeline *model.Pipeline, configs []*model.Config, workflows []*model.Workflow) error
+}
+
+// WorkflowInitStore is an optional Store capability for saving the running
+// state of a pending pipeline and its initializing workflow atomically.
+type WorkflowInitStore interface {
+	UpdatePipelineAndWorkflow(pipeline *model.Pipeline, workflow *model.Workflow) error
+}
+
 // TODO: CreateX func should return new object to not indirect let storage change an existing object (alter ID etc...)
 
 type Store interface {

@@ -23,19 +23,19 @@ import (
 
 func (s storage) StepLoad(pipelineID, stepID int64) (*model.Step, error) {
 	step := new(model.Step)
-	return step, wrapGet(s.engine.ID(stepID).Where(builder.Eq{"pipeline_id": pipelineID}).Get(step))
+	return step, wrapGet(s.readEngine.ID(stepID).Where(builder.Eq{"pipeline_id": pipelineID}).Get(step))
 }
 
 func (s storage) StepByUUID(uuid string) (*model.Step, error) {
 	step := new(model.Step)
-	return step, wrapGet(s.engine.Where(
+	return step, wrapGet(s.readEngine.Where(
 		builder.Eq{"uuid": uuid},
 	).Get(step))
 }
 
 func (s storage) StepList(pipelineID int64) ([]*model.Step, error) {
 	stepList := make([]*model.Step, 0)
-	return stepList, s.engine.
+	return stepList, s.readEngine.
 		Where("pipeline_id = ?", pipelineID).
 		OrderBy("pid, ppid").
 		Find(&stepList)
@@ -43,7 +43,7 @@ func (s storage) StepList(pipelineID int64) ([]*model.Step, error) {
 
 func (s storage) StepListFromWorkflowFind(workflow *model.Workflow) ([]*model.Step, error) {
 	stepList := make([]*model.Step, 0)
-	return stepList, s.engine.
+	return stepList, s.readEngine.
 		Where("pipeline_id = ?", workflow.PipelineID).
 		Where("ppid = ?", workflow.PID).
 		OrderBy("pid").

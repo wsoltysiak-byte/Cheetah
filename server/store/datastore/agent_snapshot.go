@@ -119,5 +119,5 @@ func agentSnapshotsLock(sess *xorm.Session) error {
 
 func (s storage) AgentSnapshotFind(id int64) (*model.AgentSnapshot, error) {
 	snapshot := new(model.AgentSnapshot)
-	return snapshot, wrapGet(s.engine.ID(id).Get(snapshot))
+	return snapshot, wrapGet(s.readEngine.ID(id).Get(snapshot))
 }
