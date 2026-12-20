@@ -1,0 +1,23 @@
+services:
+  hub:
+    image: registry:3.1.4
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:5000:5000'
+    volumes:
+      - ./hub.yaml:/etc/distribution/config.yml:ro
+      - hub-cache:/var/lib/registry
+
+  # Optional: uncomment this service and the ghcr-cache volume below.
+  # ghcr:
+  #   image: registry:3.1.4
+  #   restart: unless-stopped
+  #   ports:
+  #     - '127.0.0.1:5002:5000'
+  #   volumes:
+  #     - ./ghcr.yaml:/etc/distribution/config.yml:ro
+  #     - ghcr-cache:/var/lib/registry
+
+volumes:
+  hub-cache:
+  # ghcr-cache:
