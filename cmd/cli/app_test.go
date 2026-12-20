@@ -55,3 +55,26 @@ func TestNewAppRunsDecodeBase64WithoutConfig(t *testing.T) {
 	require.NoError(t, err, string(output))
 	assert.Equal(t, "+ echo hi\n", string(output))
 }
+
+func TestNewAppRunsSelectiveWithoutConfig(t *testing.T) {
+	if os.Getenv("CHEETAH_TEST_SELECTIVE_COMMAND") == "1" {
+		err := newApp().Run(t.Context(), []string{"cheetah-cli", "selective", "--full"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		os.Exit(0)
+	}
+
+	command := exec.CommandContext(t.Context(), os.Args[0], "-test.run=^TestNewAppRunsSelectiveWithoutConfig$")
+	command.Env = append(os.Environ(),
+		"CHEETAH_TEST_SELECTIVE_COMMAND=1",
+		"CHEETAH_DISABLE_UPDATE_CHECK=false",
+		"CHEETAH_CONFIG=",
+		"CHEETAH_SERVER=",
+		"CHEETAH_TOKEN=",
+		"XDG_CONFIG_HOME="+t.TempDir(),
+	)
+	output, err := command.CombinedOutput()
+	require.NoError(t, err, string(output))
+	assert.Equal(t, "./...\n", string(output))
+}

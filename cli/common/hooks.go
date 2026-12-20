@@ -41,8 +41,8 @@ func Before(ctx context.Context, c *cli.Command) (context.Context, error) {
 			return
 		}
 
-		// Don't check for updates when the update command is executed
-		if firstArg := c.Args().First(); firstArg == "update" {
+		// The update command checks itself; selective must also work offline.
+		if firstArg := c.Args().First(); firstArg == "update" || firstArg == "selective" {
 			return
 		}
 
