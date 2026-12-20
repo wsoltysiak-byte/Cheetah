@@ -1,0 +1,28 @@
+when:
+  - event: pull_request
+  - event: push
+    branch:
+      - ${CI_REPO_DEFAULT_BRANCH}
+      - release/*
+
+variables:
+  - &node_image 'docker.io/node:26-alpine'
+  - &when
+    path:
+      # related config files
+      - '.cheetah/mcp.yaml'
+      # MCP server source code
+      - 'contrib/mcp/**'
+      # API contracts the MCP server depends on
+      - 'server/api/result.go'
+      - 'server/api/logs.go'
+      - 'server/api/idempotency.go'
+
+steps:
+  test:
+    image: *node_image
+    directory: contrib/mcp/
+    commands:
+      # zero dependencies: nothing to install, tests spawn the stdio server against a local mock API
+      - npm test
+    when: *when

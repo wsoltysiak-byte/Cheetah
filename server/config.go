@@ -56,6 +56,10 @@ var Config = struct {
 		CustomJsFile          string
 		AsyncRepositoryUpdate bool
 		WebhookSyncTimeout    time.Duration
+		// ScopedAgentTokens enables repo- and operation-scoped API tokens.
+		ScopedAgentTokens bool
+		// ScopedAgentTriggerRateLimit is the per-token trigger and restart limit per minute; 0 disables it.
+		ScopedAgentTriggerRateLimit uint
 	}
 	Agent struct {
 		DisableUserRegisteredAgentRegistration bool

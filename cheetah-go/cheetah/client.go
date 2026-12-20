@@ -16,6 +16,7 @@ package cheetah
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -122,26 +123,37 @@ func (c *client) delete(rawURL string) error {
 
 // Helper function to make an http request.
 func (c *client) do(rawURL, method string, in, out any) error {
-	body, err := c.open(rawURL, method, in)
+	return c.doRequest(context.Background(), rawURL, method, "", in, out)
+}
+
+func (c *client) doRequest(ctx context.Context, rawURL, method, idempotencyKey string, in, out any) error {
+	resp, err := c.request(ctx, rawURL, method, idempotencyKey, in)
 	if err != nil {
 		return err
 	}
-	defer body.Close()
+	defer resp.Body.Close()
 	if out != nil {
-		return json.NewDecoder(body).Decode(out)
+		return json.NewDecoder(resp.Body).Decode(out)
 	}
 	return nil
 }
 
 // Helper function to open an http request.
 func (c *client) open(rawURL, method string, in any) (io.ReadCloser, error) {
-	uri, err := url.Parse(rawURL)
+	resp, err := c.request(context.Background(), rawURL, method, "", in)
 	if err != nil {
 		return nil, err
 	}
-	req, err := http.NewRequest(method, uri.String(), nil)
+	return resp.Body, nil
+}
+
+func (c *client) request(ctx context.Context, rawURL, method, idempotencyKey string, in any) (*http.Response, error) {
+	req, err := http.NewRequestWithContext(ctx, method, rawURL, nil)
 	if err != nil {
 		return nil, err
+	}
+	if idempotencyKey != "" {
+		req.Header.Set("Idempotency-Key", idempotencyKey)
 	}
 	if in != nil {
 		decoded, decodeErr := json.Marshal(in)
@@ -166,7 +178,7 @@ func (c *client) open(rawURL, method string, in any) (io.ReadCloser, error) {
 			Message:    string(out),
 		}
 	}
-	return resp.Body, nil
+	return resp, nil
 }
 
 // mapValues converts a map to `url.Values`.

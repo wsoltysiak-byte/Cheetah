@@ -4546,6 +4546,119 @@ const docTemplate = `{
                 }
             }
         },
+        "/user/agent-tokens": {
+            "get": {
+                "description": "Requires CHEETAH_AGENT_TOKENS. Credentials are never returned.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "User"
+                ],
+                "summary": "List the scoped agent tokens of the current user",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "default": "Bearer \u003cpersonal access token\u003e",
+                        "description": "Insert your personal access token",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/ScopedAgentToken"
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "Requires CHEETAH_AGENT_TOKENS. The user needs read access to every repo, and push access for trigger or cancel. The credential is only returned here.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "User"
+                ],
+                "summary": "Create a scoped agent token",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "default": "Bearer \u003cpersonal access token\u003e",
+                        "description": "Insert your personal access token",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "description": "the repos, scopes and expiry (Unix seconds) of the token",
+                        "name": "token",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/ScopedAgentTokenRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/ScopedAgentTokenCreated"
+                        }
+                    },
+                    "400": {
+                        "description": "invalid repos, scopes, name or expiry"
+                    },
+                    "403": {
+                        "description": "missing access to a requested repo"
+                    }
+                }
+            }
+        },
+        "/user/agent-tokens/{token_id}": {
+            "delete": {
+                "description": "Requires CHEETAH_AGENT_TOKENS.",
+                "tags": [
+                    "User"
+                ],
+                "summary": "Revoke a scoped agent token of the current user",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "default": "Bearer \u003cpersonal access token\u003e",
+                        "description": "Insert your personal access token",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "the token id",
+                        "name": "token_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "404": {
+                        "description": "token not found or already revoked"
+                    }
+                }
+            }
+        },
         "/user/feed": {
             "get": {
                 "description": "The feed lists the most recent pipeline for the currently authenticated user.",
@@ -6135,6 +6248,107 @@ const docTemplate = `{
                 "VisibilityInternal"
             ]
         },
+        "ScopedAgentToken": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "integer"
+                },
+                "expires_at": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "repos": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "revoked_at": {
+                    "type": "integer"
+                },
+                "scopes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/model.ScopedAgentScope"
+                    }
+                },
+                "user_id": {
+                    "type": "integer"
+                }
+            }
+        },
+        "ScopedAgentTokenCreated": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "integer"
+                },
+                "expires_at": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "repos": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "revoked_at": {
+                    "type": "integer"
+                },
+                "scopes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/model.ScopedAgentScope"
+                    }
+                },
+                "token": {
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "integer"
+                }
+            }
+        },
+        "ScopedAgentTokenRequest": {
+            "type": "object",
+            "properties": {
+                "expires_at": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "repos": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "scopes": {
+                    "type": "array",
+                    "items": {
+                        "enum": [
+                            "read",
+                            "trigger",
+                            "cancel"
+                        ],
+                        "$ref": "#/definitions/model.ScopedAgentScope"
+                    }
+                }
+            }
+        },
         "Secret": {
             "type": "object",
             "properties": {
@@ -6906,6 +7120,19 @@ const docTemplate = `{
                     }
                 }
             }
+        },
+        "model.ScopedAgentScope": {
+            "type": "string",
+            "enum": [
+                "read",
+                "trigger",
+                "cancel"
+            ],
+            "x-enum-varnames": [
+                "ScopedAgentRead",
+                "ScopedAgentTrigger",
+                "ScopedAgentCancel"
+            ]
         },
         "model.TrustedConfiguration": {
             "type": "object",

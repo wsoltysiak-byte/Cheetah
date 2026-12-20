@@ -64,6 +64,7 @@ var migrationTasks = []*xormigrate.Migration{
 	&addAgentTokenHash,
 	&addRepoLastConfigPath,
 	&addIdempotencyKeys,
+	&addScopedAgentTokens,
 }
 
 var allBeans = []any{
@@ -87,6 +88,7 @@ var allBeans = []any{
 	new(model.Workflow),
 	new(model.Org),
 	new(model.IdempotencyKey),
+	new(model.ScopedAgentToken),
 }
 
 // TODO: make xormigrate context aware

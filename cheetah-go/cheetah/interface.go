@@ -15,8 +15,36 @@
 package cheetah
 
 import (
+	"context"
 	"net/http"
 )
+
+// PipelineClient extends Client with pipeline automation APIs. Clients returned
+// by New and NewClient implement this interface; custom Client implementations
+// do not need to implement it.
+type PipelineClient interface {
+	Client
+
+	// PipelineResult returns a structured result, optionally waiting on the server.
+	PipelineResult(repoID, pipeline int64, waitSeconds int) (*PipelineResult, error)
+
+	// PipelineResultContext is PipelineResult with request cancellation.
+	PipelineResultContext(ctx context.Context, repoID, pipeline int64, waitSeconds int) (*PipelineResult, error)
+
+	// StepLogsTail returns up to the last tail entries in JSON format.
+	StepLogsTail(repoID, pipeline, stepID int64, tail int) (*StepLogResponse, error)
+
+	// StepLogsQuery returns logs in the requested format with optional paging.
+	StepLogsQuery(repoID, pipeline, stepID int64, opt StepLogOptions) (*StepLogResponse, error)
+
+	// PipelineCreateWith creates a pipeline with an optional idempotency key.
+	PipelineCreateWith(repoID int64, opts *PipelineOptions, idempotencyKey string) (*Pipeline, error)
+
+	// PipelineStartWith restarts a pipeline with an optional idempotency key.
+	PipelineStartWith(repoID, pipeline int64, opt PipelineStartOptions, idempotencyKey string) (*Pipeline, error)
+}
+
+var _ PipelineClient = (*client)(nil)
 
 // Client is used to communicate with a Cheetah server.
 type Client interface {

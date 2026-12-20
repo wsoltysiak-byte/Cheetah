@@ -884,6 +884,24 @@ Maximum number of lines to show in a pipeline log. This also caps step log API r
 
 ---
 
+### AGENT_TOKENS
+
+- Name: `CHEETAH_AGENT_TOKENS`
+- Default: `false`
+
+Enables scoped agent tokens. Users manage them at `/api/user/agent-tokens`: `POST` with `{"name": "...", "repos": [repo IDs], "scopes": ["read", "trigger", "cancel"], "expires_at": <Unix seconds>}` returns the credential once, `GET` lists metadata, and `DELETE /api/user/agent-tokens/<id>` revokes a token. A scoped token can only read, trigger or restart, and cancel pipelines of its repos, and only while its owner keeps the needed repo permission. It cannot access secrets, settings, user, or admin endpoints. When disabled, these endpoints return `404` and scoped tokens are rejected; personal tokens work the same either way.
+
+---
+
+### AGENT_TOKEN_TRIGGER_RATE_LIMIT
+
+- Name: `CHEETAH_AGENT_TOKEN_TRIGGER_RATE_LIMIT`
+- Default: `30`
+
+Pipeline trigger and restart requests allowed per scoped agent token each minute on each server. Excess requests return `429 Too Many Requests` with `Retry-After`. `0` disables the limit.
+
+---
+
 ### WEBHOOK_SYNC_TIMEOUT
 
 - Name: `CHEETAH_WEBHOOK_SYNC_TIMEOUT`

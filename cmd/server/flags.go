@@ -419,6 +419,17 @@ var flags = append([]cli.Flag{
 		Value:   false,
 	},
 	&cli.BoolFlag{
+		Sources: cli.EnvVars("CHEETAH_AGENT_TOKENS", "WOODPECKER_AGENT_TOKENS"),
+		Name:    "agent-tokens",
+		Usage:   "enable repo- and operation-scoped API tokens for agents",
+	},
+	&cli.UintFlag{
+		Sources: cli.EnvVars("CHEETAH_AGENT_TOKEN_TRIGGER_RATE_LIMIT", "WOODPECKER_AGENT_TOKEN_TRIGGER_RATE_LIMIT"),
+		Name:    "agent-token-trigger-rate-limit",
+		Usage:   "pipeline trigger and restart requests allowed per scoped agent token each minute on each server; 0 disables the limit",
+		Value:   30,
+	},
+	&cli.BoolFlag{
 		Sources: cli.EnvVars("CHEETAH_ENABLE_SWAGGER", "WOODPECKER_ENABLE_SWAGGER"),
 		Name:    "enable-swagger",
 		Value:   true,

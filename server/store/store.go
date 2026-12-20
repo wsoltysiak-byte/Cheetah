@@ -216,6 +216,16 @@ type Store interface {
 	// Org repos
 	OrgRepoList(*model.Org, *model.ListOptionsWithAll) ([]*model.Repo, error)
 
+	// Scoped agent tokens
+	// CreateScopedAgentToken stores a token's metadata and credential hash.
+	CreateScopedAgentToken(*model.ScopedAgentToken) error
+	// GetScopedAgentToken gets a token by its credential hash.
+	GetScopedAgentToken(hash string) (*model.ScopedAgentToken, error)
+	// ListScopedAgentTokens lists a user's tokens, newest first.
+	ListScopedAgentTokens(userID int64) ([]*model.ScopedAgentToken, error)
+	// RevokeScopedAgentToken marks an unrevoked token of a user revoked.
+	RevokeScopedAgentToken(userID, id, revokedAt int64) error
+
 	// Store operations
 	Ping() error
 	Close() error

@@ -44,9 +44,11 @@ var Command = &cli.Command{
 		pipelinePsCmd,
 		pipelinePurgeCmd,
 		pipelineQueueCmd,
+		buildPipelineResultCmd(),
 		pipelineShowCmd,
 		pipelineStartCmd,
 		pipelineStopCmd,
+		buildPipelineWaitCmd(),
 	},
 }
 

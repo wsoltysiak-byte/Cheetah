@@ -31,6 +31,7 @@ var pipelineCreateCmd = &cli.Command{
 	ArgsUsage: "<repo-id|repo-full-name>",
 	Action:    pipelineCreate,
 	Flags: append(common.OutputFlags("table"), []cli.Flag{
+		triggerIdempotencyKeyFlag(),
 		&cli.StringFlag{
 			Name:     "branch",
 			Usage:    "branch to create pipeline from",
@@ -77,10 +78,21 @@ func pipelineCreate(ctx context.Context, c *cli.Command) error {
 		Workflow:  c.String("workflow"),
 	}
 
-	pipeline, err := client.PipelineCreate(repoID, options)
+	pipelineClient, err := internal.PipelineClient(client)
+	if err != nil {
+		return err
+	}
+	pipeline, err := pipelineClient.PipelineCreateWith(repoID, options, c.String("idempotency-key"))
 	if err != nil {
 		return err
 	}
 
 	return pipelineOutput(c, []*cheetah.Pipeline{pipeline})
+}
+
+func triggerIdempotencyKeyFlag() cli.Flag {
+	return &cli.StringFlag{
+		Name:  "idempotency-key",
+		Usage: "reuse the original pipeline for retries with the same key",
+	}
 }

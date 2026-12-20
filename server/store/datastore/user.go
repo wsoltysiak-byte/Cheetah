@@ -116,6 +116,10 @@ func (s storage) DeleteUser(user *model.User) error {
 			return fmt.Errorf("failed to delete perms: %w", err)
 		}
 
+		if _, err := sess.Where("user_id = ?", user.ID).Delete(new(model.ScopedAgentToken)); err != nil {
+			return fmt.Errorf("failed to delete scoped agent tokens: %w", err)
+		}
+
 		return sess.Commit()
 	})
 }
