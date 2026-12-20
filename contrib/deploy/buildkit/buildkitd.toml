@@ -1,0 +1,38 @@
+root = "/var/lib/buildkit"
+
+[grpc]
+  address = ["unix:///run/buildkit/buildkitd.sock"]
+
+[worker.oci]
+  gc = true
+  reservedSpace = "10GB"
+  maxUsedSpace = "50GB"
+
+  # Reclaim old local contexts and cache mounts first, then enforce the
+  # overall cache target. Custom policies do not inherit the worker limits.
+  [[worker.oci.gcpolicy]]
+    filters = ["type==source.local", "type==exec.cachemount", "type==source.git.checkout"]
+    keepDuration = "48h"
+    reservedSpace = "1GB"
+    maxUsedSpace = "2GB"
+
+  [[worker.oci.gcpolicy]]
+    all = true
+    reservedSpace = "10GB"
+    maxUsedSpace = "50GB"
+
+# Plain HTTP is only for the dedicated Compose network and host loopback.
+[registry."local-registry:5000"]
+  http = true
+
+# For a builder running in the host network namespace. Inside the default
+# BuildKit container this address refers to the container, not the host.
+[registry."127.0.0.1:5001"]
+  http = true
+
+# Optional P3.4 Docker Hub mirror. Attach buildkit to the registry-mirror
+# Compose network before uncommenting. Use the mirror only for base pulls.
+# [registry."docker.io"]
+#   mirrors = ["hub:5000"]
+# [registry."hub:5000"]
+#   http = true

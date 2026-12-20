@@ -1,0 +1,22 @@
+labels:
+  backend: docker
+  pipeline-d: dagger
+  dagger: local
+
+when:
+  - event: [push, manual]
+
+steps:
+  - name: pipeline-d
+    image: registry.dagger.io/engine:v0.20.3
+    volumes:
+      - /var/lib/cheetah/dagger-socket:/run/dagger:ro
+    environment:
+      _EXPERIMENTAL_DAGGER_RUNNER_HOST: unix:///run/dagger/buildkitd.sock
+      DO_NOT_TRACK: '1'
+      DAGGER_NO_UPDATE_CHECK: '1'
+    commands:
+      - unset DAGGER_CLOUD_TOKEN DAGGER_CLOUD_URL DAGGER_CLOUD_ENGINE
+      - >-
+        dagger --progress=plain shell -c
+        "host | directory bench/pipelines/d | docker-build | publish local-registry:5000/pipeline-d/dagger:$CI_PIPELINE_NUMBER"

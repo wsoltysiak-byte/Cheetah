@@ -1,0 +1,30 @@
+labels:
+  backend: docker
+  buildkit: local
+
+when:
+  - event: [push, manual]
+
+steps:
+  - name: pipeline-d
+    image: moby/buildkit:v0.21.1
+    # A trusted repository can mount the socket directory on the builder host.
+    # Read-only prevents changing directory entries, not submitting builds.
+    volumes:
+      - /var/lib/cheetah/buildkit-socket:/run/buildkit:ro
+    environment:
+      BUILDKIT_HOST: unix:///run/buildkit/buildkitd.sock
+    # For TCP, remove the socket mount. 127.0.0.1:1234 is for a host client,
+    # not an isolated step. For a reachable mTLS endpoint, set BUILDKIT_HOST
+    # to tcp://<builder>:1234 and pass --tlsdir /run/buildkit-tls before
+    # 'build', with the CA, client certificate and key mounted there.
+    commands:
+      - >-
+        buildctl build
+        --progress=plain
+        --frontend=dockerfile.v0
+        --local context=.
+        --local dockerfile=.
+        --import-cache type=registry,ref=local-registry:5000/pipeline-d/hello:buildcache
+        --export-cache type=registry,ref=local-registry:5000/pipeline-d/hello:buildcache,mode=max
+        --output type=image,name=local-registry:5000/pipeline-d/hello:latest,push=true

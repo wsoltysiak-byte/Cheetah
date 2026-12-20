@@ -1,0 +1,25 @@
+labels:
+  backend: docker
+  pipeline-d: buildkit
+  buildkit: local
+
+when:
+  - event: [push, manual]
+
+steps:
+  - name: pipeline-d
+    image: moby/buildkit:v0.21.1
+    volumes:
+      - /var/lib/cheetah/buildkit-socket:/run/buildkit:ro
+    environment:
+      BUILDKIT_HOST: unix:///run/buildkit/buildkitd.sock
+    commands:
+      - >-
+        buildctl build
+        --progress=plain
+        --frontend=dockerfile.v0
+        --local context=bench/pipelines/d
+        --local dockerfile=bench/pipelines/d
+        --import-cache type=registry,ref=local-registry:5000/pipeline-d/buildkit:buildcache
+        --export-cache type=registry,ref=local-registry:5000/pipeline-d/buildkit:buildcache,mode=max
+        --output "type=image,name=local-registry:5000/pipeline-d/buildkit:$CI_PIPELINE_NUMBER,push=true"

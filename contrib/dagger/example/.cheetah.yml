@@ -1,0 +1,22 @@
+labels:
+  backend: docker
+  dagger: local
+
+when:
+  - event: [push, manual]
+
+steps:
+  - name: dagger-check
+    # The engine image also includes the matching Dagger CLI. Workflow commands
+    # run the CLI, not the image's privileged engine entrypoint.
+    image: registry.dagger.io/engine:v0.20.3
+    # Read-only prevents changing directory entries, not submitting builds.
+    volumes:
+      - /var/lib/cheetah/dagger-socket:/run/dagger:ro
+    environment:
+      DO_NOT_TRACK: '1'
+      DAGGER_NO_UPDATE_CHECK: '1'
+      _EXPERIMENTAL_DAGGER_RUNNER_HOST: unix:///run/dagger/buildkitd.sock
+    commands:
+      - unset DAGGER_CLOUD_TOKEN DAGGER_CLOUD_URL DAGGER_CLOUD_ENGINE
+      - dagger call --progress=plain check --source=.

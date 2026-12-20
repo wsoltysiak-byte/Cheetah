@@ -1,0 +1,20 @@
+services:
+  dagger:
+    image: registry.dagger.io/engine:v0.20.3
+    restart: unless-stopped
+    privileged: true
+    environment:
+      DO_NOT_TRACK: '1'
+    # The engine always serves its API on unix:///run/buildkit/buildkitd.sock,
+    # in addition to the internal /run/dagger/engine.sock. Share only that
+    # socket's directory; CI steps mount it at /run/dagger. No port is published.
+    # A TCP listener (tcp://<host>:<port>) is plaintext and does not
+    # authenticate clients: Dagger does not encrypt traffic over the wire. Never
+    # expose it outside loopback or a firewall-restricted, trusted private network.
+    volumes:
+      - ./engine.json:/etc/dagger/engine.json:ro
+      - /var/lib/cheetah/dagger-socket:/run/buildkit
+      - dagger-cache:/var/lib/dagger
+
+volumes:
+  dagger-cache:

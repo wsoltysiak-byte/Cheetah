@@ -1,0 +1,17 @@
+labels:
+  backend: docker
+  pipeline-d: alone
+
+when:
+  - event: [push, manual]
+
+steps:
+  - name: pipeline-d
+    image: docker:28.5.2-cli
+    # Benchmark agents only: Docker socket access controls the host daemon,
+    # even through a read-only mount. Cheetah adds no persistent builder.
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    commands:
+      - docker build --progress=plain -t "127.0.0.1:5001/pipeline-d/alone:$CI_PIPELINE_NUMBER" bench/pipelines/d
+      - docker push "127.0.0.1:5001/pipeline-d/alone:$CI_PIPELINE_NUMBER"
