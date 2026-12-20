@@ -25,7 +25,7 @@ import (
 )
 
 //nolint:mnd
-var flags = []cli.Flag{
+var flags = append([]cli.Flag{
 	&cli.StringFlag{
 		Sources: cli.EnvVars("CHEETAH_SERVER", "WOODPECKER_SERVER"),
 		Name:    "server",
@@ -154,4 +154,28 @@ var flags = []cli.Flag{
 		Usage:   "duration to wait before retrying to connect to the server",
 		Value:   time.Second * 2,
 	},
+}, gitMirrorFlags()...)
+
+// gitMirrorFlags returns new instances of the agent git mirror flags.
+func gitMirrorFlags() []cli.Flag {
+	return []cli.Flag{
+		&cli.BoolFlag{
+			Sources: cli.EnvVars("CHEETAH_AGENT_GIT_MIRROR", "WOODPECKER_AGENT_GIT_MIRROR"),
+			Name:    "git-mirror",
+			Usage:   "serve clone steps from a persistent per-repository git mirror on the agent host (local backend only, falls back to the clone plugin)",
+			Value:   false,
+		},
+		&cli.StringFlag{
+			Sources:     cli.EnvVars("CHEETAH_AGENT_GIT_MIRROR_DIR", "WOODPECKER_AGENT_GIT_MIRROR_DIR"),
+			Name:        "git-mirror-dir",
+			Usage:       "directory holding the git mirrors, must not be shared with another agent",
+			DefaultText: "<user cache dir>/cheetah/git-mirror",
+		},
+		&cli.StringFlag{
+			Sources:     cli.EnvVars("CHEETAH_AGENT_GIT_MIRROR_MAX_SIZE", "WOODPECKER_AGENT_GIT_MIRROR_MAX_SIZE"),
+			Name:        "git-mirror-max-size",
+			Usage:       "total size cap of the git mirrors, e.g. 500m or 20g; least recently used idle mirrors are evicted",
+			DefaultText: "unlimited",
+		},
+	}
 }

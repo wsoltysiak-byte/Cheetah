@@ -70,6 +70,16 @@ func (e *local) setupClone(ctx context.Context, state *workflowState) error {
 	return e.downloadGitPluginBinary(ctx, state.pluginGitBinary)
 }
 
+// HostWorkspace returns the directory clone steps clone into, so the agent
+// git mirror can populate it without running plugin-git.
+func (e *local) HostWorkspace(taskUUID string) (string, error) {
+	state, err := e.getWorkflowState(taskUUID)
+	if err != nil {
+		return "", err
+	}
+	return state.workspaceDir, nil
+}
+
 // execClone executes a clone-step locally.
 func (e *local) execClone(ctx context.Context, step *types.Step, state *workflowState, env []string) error {
 	if err := checkGitCloneCap(); err != nil {

@@ -97,6 +97,28 @@ Instance-wide agents and agents of other organizations then never pick up these 
 The option applies to pipelines started after it was changed. Workflows already waiting in the queue keep their previous behavior.
 :::
 
+## Git mirror
+
+By default every workflow clones its repository with the injected clone step. With the agent Git mirror the agent keeps a bare mirror of each repository on the host and fills the workflow workspace from it, so a repeated clone fetches only new objects from the forge, and a commit the mirror already has needs no network at all. It is off by default and needs `git` on the agent's `PATH`.
+
+```ini
+CHEETAH_AGENT_GIT_MIRROR=true
+CHEETAH_AGENT_GIT_MIRROR_DIR=/var/cache/cheetah/git-mirror
+CHEETAH_AGENT_GIT_MIRROR_MAX_SIZE=20g
+```
+
+Scope and limits:
+
+- It applies to `plugin-git` clone steps (such as the default clone step) on the **local backend**, whose workspace is a directory on the agent host. The Docker and Kubernetes backends keep using `plugin-git`; nothing is mounted into containers.
+- Each repository has its own mirror directory, named by a SHA-256 of the forge, repository ID and clone URL. Workspaces are filled by a plain fetch from that one mirror (no alternates or hardlinks), so objects of one repository never appear in another repository's workspace.
+- Clone credentials are passed to the fetch through a transient Git credential helper and the environment of that one process. They are never written to the mirror, its Git config, the remote URL or the step log.
+- The directory is private to one agent process (locking is in-process). All workflows on that agent, and anything running as the same user, can access it. This is not a security boundary: use it only with the local backend and workflows you trust (see [local backend](./11-backends/30-local.md)).
+- Supported: HTTP and HTTPS remotes (TLS is verified by Git), commit SHAs, refs, tags, force-pushed branches and shallow clones. Unsupported clone settings (e.g. `sparse`, `use_ssh`, `skip_verify`), repositories with submodules or LFS when those are enabled, and any mirror error fall back to the normal clone in the same step. The workspace is independent of the cache; modifying it does not change the cache.
+- A mirror holds the full history of all branches and tags, so its first clone can take longer than a shallow clone; later clones are fast.
+- A mirror that is invalid or fails `git fsck` after an error is removed automatically and recreated by the next clone. To reset by hand, stop the agent and remove the affected entry or the whole cache directory.
+
+Also see the [registry mirror](./35-registry-mirror.md) for caching container images.
+
 ## Environment variables
 
 ### SERVER
@@ -199,6 +221,33 @@ Configures the agent to exit (shutdown) after executing one workflow. When confi
 
 This one-shot mode is useful in ephemeral environments that are provisioned on demand
 by external automation — for example, when an autoscaler spins up a dedicated machine. In these setups, the agent starts, executes exactly one workflow, and exits, allowing the environment to be cleanly torn down afterward.
+
+---
+
+### AGENT_GIT_MIRROR
+
+- Name: `CHEETAH_AGENT_GIT_MIRROR` (alias `WOODPECKER_AGENT_GIT_MIRROR`)
+- Default: `false`
+
+Enables the [Git mirror](#git-mirror).
+
+---
+
+### AGENT_GIT_MIRROR_DIR
+
+- Name: `CHEETAH_AGENT_GIT_MIRROR_DIR` (alias `WOODPECKER_AGENT_GIT_MIRROR_DIR`)
+- Default: `$XDG_CACHE_HOME/cheetah/git-mirror` (the OS user cache directory, e.g. `~/.cache/cheetah/git-mirror` on Linux)
+
+Directory of the Git mirror cache. It must be private to the agent's user.
+
+---
+
+### AGENT_GIT_MIRROR_MAX_SIZE
+
+- Name: `CHEETAH_AGENT_GIT_MIRROR_MAX_SIZE` (alias `WOODPECKER_AGENT_GIT_MIRROR_MAX_SIZE`)
+- Default: unlimited
+
+Soft limit for the cache size: a number of bytes, or with a `k`, `m`, `g` or `t` suffix (binary units, e.g. `20g` is 20 GiB). When exceeded, the agent evicts least recently used entries that are not in use. The entry just used is kept even if it alone exceeds the limit. This is best effort, so the cache can temporarily exceed the limit.
 
 ---
 
