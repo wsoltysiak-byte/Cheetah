@@ -1,0 +1,4 @@
+!/docker-compose.yml
+/bin/
+/*.env
+/.env.postgres
