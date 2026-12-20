@@ -1,0 +1,4011 @@
+{
+  "commit": "51ec32346",
+  "mode": "local",
+  "started_at": "2026-12-20T15:27:48.065621353Z",
+  "duration_s": 37.734523957,
+  "environment": {
+    "goos": "linux",
+    "goarch": "amd64",
+    "go_version": "go1.27.3",
+    "kernel": "6.12.115+",
+    "cpu_model": "Intel(R) Xeon(R) Processor",
+    "logical_cpus": 8,
+    "memory_total": "16386408 kB",
+    "docker_cli_available": false,
+    "backend": "local (in-process agent, host processes)"
+  },
+  "settings": {
+    "branch": "main",
+    "poll_ms": 20,
+    "agent_poll_ms": 250,
+    "forge_file_delay_ms": 0,
+    "forge_dir_delay_ms": 0,
+    "forge_status_delay_ms": 0,
+    "throughput_concurrency": [
+      1,
+      8,
+      32
+    ],
+    "throughput_rounds": 2
+  },
+  "scenarios": [
+    {
+      "pipeline": "a",
+      "kind": "sequential",
+      "concurrency": 1,
+      "trigger": "rest",
+      "client_latency": {
+        "count": 20,
+        "min_ms": 23.918,
+        "p50_ms": 24.476,
+        "p95_ms": 25.934,
+        "p99_ms": 30.511,
+        "max_ms": 30.511,
+        "mean_ms": 24.87
+      },
+      "wall_ms": 497.425557,
+      "completions_per_min": 2412.421282165846,
+      "trace": {
+        "metrics": [
+          {
+            "name": "pipeline_inserted_to_config_fetch_return",
+            "count": 20,
+            "min_ms": 0.006,
+            "p50_ms": 0.006,
+            "p95_ms": 0.011,
+            "p99_ms": 0.27,
+            "max_ms": 0.27,
+            "mean_ms": 0.02
+          },
+          {
+            "name": "pipeline_inserted_to_enqueue_start",
+            "count": 20,
+            "min_ms": 0.98,
+            "p50_ms": 1.061,
+            "p95_ms": 2.081,
+            "p99_ms": 4.865,
+            "max_ms": 4.865,
+            "mean_ms": 1.325
+          },
+          {
+            "name": "enqueue_start_to_start_pipeline_return",
+            "count": 20,
+            "min_ms": 0.048,
+            "p50_ms": 0.053,
+            "p95_ms": 0.1,
+            "p99_ms": 0.107,
+            "max_ms": 0.107,
+            "mean_ms": 0.06
+          },
+          {
+            "name": "queue_to_start_server_next_return",
+            "count": 20,
+            "min_ms": 0.59,
+            "p50_ms": 0.774,
+            "p95_ms": 1.522,
+            "p99_ms": 1.814,
+            "max_ms": 1.814,
+            "mean_ms": 0.861
+          },
+          {
+            "name": "queue_to_start_agent_next_return",
+            "count": 20,
+            "min_ms": 0.764,
+            "p50_ms": 0.975,
+            "p95_ms": 1.892,
+            "p99_ms": 2.041,
+            "max_ms": 2.041,
+            "mean_ms": 1.069
+          },
+          {
+            "name": "next_return_to_setup_workflow_return",
+            "count": 20,
+            "min_ms": 1.308,
+            "p50_ms": 1.38,
+            "p95_ms": 1.834,
+            "p99_ms": 2.358,
+            "max_ms": 2.358,
+            "mean_ms": 1.469
+          },
+          {
+            "name": "setup_workflow_return_to_first_step_start",
+            "count": 20,
+            "min_ms": 0.95,
+            "p50_ms": 1.056,
+            "p95_ms": 1.205,
+            "p99_ms": 1.284,
+            "max_ms": 1.284,
+            "mean_ms": 1.061
+          },
+          {
+            "name": "pipeline_inserted_to_first_step_start",
+            "count": 20,
+            "min_ms": 4.17,
+            "p50_ms": 4.493,
+            "p95_ms": 6.502,
+            "p99_ms": 9.402,
+            "max_ms": 9.402,
+            "mean_ms": 4.924
+          },
+          {
+            "name": "last_step_exit_to_done_return",
+            "count": 20,
+            "min_ms": 2.427,
+            "p50_ms": 2.656,
+            "p95_ms": 3.706,
+            "p99_ms": 7.998,
+            "max_ms": 7.998,
+            "mean_ms": 3.078
+          },
+          {
+            "name": "last_step_exit_to_last_log_delivery",
+            "count": 20,
+            "min_ms": 0.591,
+            "p50_ms": 0.65,
+            "p95_ms": 0.867,
+            "p99_ms": 1.258,
+            "max_ms": 1.258,
+            "mean_ms": 0.713
+          },
+          {
+            "name": "run_finish_to_server_done_return",
+            "count": 20,
+            "min_ms": 0.063,
+            "p50_ms": 0.069,
+            "p95_ms": 0.092,
+            "p99_ms": 0.136,
+            "max_ms": 0.136,
+            "mean_ms": 0.076
+          },
+          {
+            "name": "run_finish_to_agent_done_return",
+            "count": 20,
+            "min_ms": 0.133,
+            "p50_ms": 0.159,
+            "p95_ms": 0.201,
+            "p99_ms": 0.25,
+            "max_ms": 0.25,
+            "mean_ms": 0.164
+          },
+          {
+            "name": "pipeline_inserted_to_run_finish",
+            "count": 20,
+            "min_ms": 7.223,
+            "p50_ms": 7.55,
+            "p95_ms": 12.692,
+            "p99_ms": 12.957,
+            "max_ms": 12.957,
+            "mean_ms": 8.301
+          },
+          {
+            "name": "step:noop",
+            "count": 20,
+            "min_ms": 0.407,
+            "p50_ms": 0.438,
+            "p95_ms": 0.559,
+            "p99_ms": 0.561,
+            "max_ms": 0.561,
+            "mean_ms": 0.463
+          }
+        ],
+        "event_counts": {
+          "config_fetch_return": 20,
+          "done_return": 20,
+          "enqueue_start": 20,
+          "forge_config_fetch_return": 20,
+          "log_delivery": 20,
+          "next_return": 20,
+          "pipeline_inserted": 20,
+          "run_finish": 20,
+          "server_done_return": 20,
+          "server_next_return": 20,
+          "setup_workflow_return": 20,
+          "start_pipeline_return": 20,
+          "step_exit": 20,
+          "step_start": 20,
+          "workflow_finish": 20
+        }
+      },
+      "runs": [
+        {
+          "pipeline_id": 1,
+          "pipeline_number": 1,
+          "status": "success",
+          "latency_ms": 30.51072,
+          "api_calls": 3
+        },
+        {
+          "pipeline_id": 2,
+          "pipeline_number": 2,
+          "status": "success",
+          "latency_ms": 25.933976,
+          "api_calls": 3
+        },
+        {
+          "pipeline_id": 3,
+          "pipeline_number": 3,
+          "status": "success",
+          "latency_ms": 24.297016,
+          "api_calls": 3
+        },
+        {
+          "pipeline_id": 4,
+          "pipeline_number": 4,
+          "status": "success",
+          "latency_ms": 25.009704,
+          "api_calls": 3
+        },
+        {
+          "pipeline_id": 5,
+          "pipeline_number": 5,
+          "status": "success",
+          "latency_ms": 24.649861,
+          "api_calls": 3
+        },
+        {
+          "pipeline_id": 6,
+          "pipeline_number": 6,
+          "status": "success",
+          "latency_ms": 24.239193,
+          "api_calls": 3
+        },
+        {
+          "pipeline_id": 7,
+          "pipeline_number": 7,
+          "status": "success",
+          "latency_ms": 24.40563,
+          "api_calls": 3
+        },
+        {
+          "pipeline_id": 8,
+          "pipeline_number": 8,
+          "status": "success",
+          "latency_ms": 24.475745,
+          "api_calls": 3
+        },
+        {
+          "pipeline_id": 9,
+          "pipeline_number": 9,
+          "status": "success",
+          "latency_ms": 23.947983,
+          "api_calls": 3
+        },
+        {
+          "pipeline_id": 10,
+          "pipeline_number": 10,
+          "status": "success",
+          "latency_ms": 23.918462,
+          "api_calls": 3
+        },
+        {
+          "pipeline_id": 11,
+          "pipeline_number": 11,
+          "status": "success",
+          "latency_ms": 24.564956,
+          "api_calls": 3
+        },
+        {
+          "pipeline_id": 12,
+          "pipeline_number": 12,
+          "status": "success",
+          "latency_ms": 24.2122,
+          "api_calls": 3
+        },
+        {
+          "pipeline_id": 13,
+          "pipeline_number": 13,
+          "status": "success",
+          "latency_ms": 24.736533,
+          "api_calls": 3
+        },
+        {
+          "pipeline_id": 14,
+          "pipeline_number": 14,
+          "status": "success",
+          "latency_ms": 24.164725,
+          "api_calls": 3
+        },
+        {
+          "pipeline_id": 15,
+          "pipeline_number": 15,
+          "status": "success",
+          "latency_ms": 25.515622,
+          "api_calls": 3
+        },
+        {
+          "pipeline_id": 16,
+          "pipeline_number": 16,
+          "status": "success",
+          "latency_ms": 24.233354,
+          "api_calls": 3
+        },
+        {
+          "pipeline_id": 17,
+          "pipeline_number": 17,
+          "status": "success",
+          "latency_ms": 24.118584,
+          "api_calls": 3
+        },
+        {
+          "pipeline_id": 18,
+          "pipeline_number": 18,
+          "status": "success",
+          "latency_ms": 24.582785,
+          "api_calls": 3
+        },
+        {
+          "pipeline_id": 19,
+          "pipeline_number": 19,
+          "status": "success",
+          "latency_ms": 25.014741,
+          "api_calls": 3
+        },
+        {
+          "pipeline_id": 20,
+          "pipeline_number": 20,
+          "status": "success",
+          "latency_ms": 24.874983,
+          "api_calls": 3
+        }
+      ]
+    },
+    {
+      "pipeline": "a",
+      "kind": "webhook",
+      "concurrency": 1,
+      "trigger": "webhook",
+      "client_latency": {
+        "count": 10,
+        "min_ms": 24.109,
+        "p50_ms": 24.414,
+        "p95_ms": 28.121,
+        "p99_ms": 28.121,
+        "max_ms": 28.121,
+        "mean_ms": 24.901
+      },
+      "wall_ms": 249.019874,
+      "completions_per_min": 2409.4462436359595,
+      "trace": {
+        "metrics": [
+          {
+            "name": "webhook_to_pipeline_inserted",
+            "count": 10,
+            "min_ms": 0.546,
+            "p50_ms": 0.609,
+            "p95_ms": 4.715,
+            "p99_ms": 4.715,
+            "max_ms": 4.715,
+            "mean_ms": 1.021
+          },
+          {
+            "name": "webhook_to_first_step_start",
+            "count": 10,
+            "min_ms": 4.924,
+            "p50_ms": 5.043,
+            "p95_ms": 9.047,
+            "p99_ms": 9.047,
+            "max_ms": 9.047,
+            "mean_ms": 5.665
+          },
+          {
+            "name": "pipeline_inserted_to_config_fetch_return",
+            "count": 10,
+            "min_ms": 0.007,
+            "p50_ms": 0.007,
+            "p95_ms": 0.017,
+            "p99_ms": 0.017,
+            "max_ms": 0.017,
+            "mean_ms": 0.008
+          },
+          {
+            "name": "pipeline_inserted_to_enqueue_start",
+            "count": 10,
+            "min_ms": 1.013,
+            "p50_ms": 1.034,
+            "p95_ms": 2.194,
+            "p99_ms": 2.194,
+            "max_ms": 2.194,
+            "mean_ms": 1.187
+          },
+          {
+            "name": "enqueue_start_to_start_pipeline_return",
+            "count": 10,
+            "min_ms": 0.047,
+            "p50_ms": 0.052,
+            "p95_ms": 0.067,
+            "p99_ms": 0.067,
+            "max_ms": 0.067,
+            "mean_ms": 0.053
+          },
+          {
+            "name": "queue_to_start_server_next_return",
+            "count": 10,
+            "min_ms": 0.715,
+            "p50_ms": 0.778,
+            "p95_ms": 1.267,
+            "p99_ms": 1.267,
+            "max_ms": 1.267,
+            "mean_ms": 0.835
+          },
+          {
+            "name": "queue_to_start_agent_next_return",
+            "count": 10,
+            "min_ms": 0.903,
+            "p50_ms": 0.962,
+            "p95_ms": 1.487,
+            "p99_ms": 1.487,
+            "max_ms": 1.487,
+            "mean_ms": 1.031
+          },
+          {
+            "name": "next_return_to_setup_workflow_return",
+            "count": 10,
+            "min_ms": 1.319,
+            "p50_ms": 1.371,
+            "p95_ms": 1.742,
+            "p99_ms": 1.742,
+            "max_ms": 1.742,
+            "mean_ms": 1.403
+          },
+          {
+            "name": "setup_workflow_return_to_first_step_start",
+            "count": 10,
+            "min_ms": 0.923,
+            "p50_ms": 1.018,
+            "p95_ms": 1.112,
+            "p99_ms": 1.112,
+            "max_ms": 1.112,
+            "mean_ms": 1.023
+          },
+          {
+            "name": "pipeline_inserted_to_first_step_start",
+            "count": 10,
+            "min_ms": 4.332,
+            "p50_ms": 4.408,
+            "p95_ms": 5.577,
+            "p99_ms": 5.577,
+            "max_ms": 5.577,
+            "mean_ms": 4.644
+          },
+          {
+            "name": "last_step_exit_to_done_return",
+            "count": 10,
+            "min_ms": 2.499,
+            "p50_ms": 2.64,
+            "p95_ms": 3.619,
+            "p99_ms": 3.619,
+            "max_ms": 3.619,
+            "mean_ms": 2.833
+          },
+          {
+            "name": "last_step_exit_to_last_log_delivery",
+            "count": 10,
+            "min_ms": 0.626,
+            "p50_ms": 0.649,
+            "p95_ms": 1.07,
+            "p99_ms": 1.07,
+            "max_ms": 1.07,
+            "mean_ms": 0.694
+          },
+          {
+            "name": "run_finish_to_server_done_return",
+            "count": 10,
+            "min_ms": 0.066,
+            "p50_ms": 0.068,
+            "p95_ms": 0.126,
+            "p99_ms": 0.126,
+            "max_ms": 0.126,
+            "mean_ms": 0.075
+          },
+          {
+            "name": "run_finish_to_agent_done_return",
+            "count": 10,
+            "min_ms": 0.147,
+            "p50_ms": 0.157,
+            "p95_ms": 0.224,
+            "p99_ms": 0.224,
+            "max_ms": 0.224,
+            "mean_ms": 0.169
+          },
+          {
+            "name": "pipeline_inserted_to_run_finish",
+            "count": 10,
+            "min_ms": 7.156,
+            "p50_ms": 7.434,
+            "p95_ms": 8.507,
+            "p99_ms": 8.507,
+            "max_ms": 8.507,
+            "mean_ms": 7.763
+          },
+          {
+            "name": "step:noop",
+            "count": 10,
+            "min_ms": 0.401,
+            "p50_ms": 0.43,
+            "p95_ms": 0.558,
+            "p99_ms": 0.558,
+            "max_ms": 0.558,
+            "mean_ms": 0.454
+          }
+        ],
+        "event_counts": {
+          "config_fetch_return": 10,
+          "done_return": 10,
+          "enqueue_start": 10,
+          "forge_config_fetch_return": 10,
+          "log_delivery": 10,
+          "next_return": 10,
+          "pipeline_inserted": 10,
+          "run_finish": 10,
+          "server_done_return": 10,
+          "server_next_return": 10,
+          "setup_workflow_return": 10,
+          "start_pipeline_return": 10,
+          "step_exit": 10,
+          "step_start": 10,
+          "webhook_received": 10,
+          "workflow_finish": 10
+        }
+      },
+      "runs": [
+        {
+          "pipeline_id": 21,
+          "pipeline_number": 21,
+          "status": "success",
+          "latency_ms": 24.41421,
+          "api_calls": 2
+        },
+        {
+          "pipeline_id": 22,
+          "pipeline_number": 22,
+          "status": "success",
+          "latency_ms": 24.447319,
+          "api_calls": 2
+        },
+        {
+          "pipeline_id": 23,
+          "pipeline_number": 23,
+          "status": "success",
+          "latency_ms": 25.410226,
+          "api_calls": 2
+        },
+        {
+          "pipeline_id": 24,
+          "pipeline_number": 24,
+          "status": "success",
+          "latency_ms": 25.302485,
+          "api_calls": 2
+        },
+        {
+          "pipeline_id": 25,
+          "pipeline_number": 25,
+          "status": "success",
+          "latency_ms": 24.255488,
+          "api_calls": 2
+        },
+        {
+          "pipeline_id": 26,
+          "pipeline_number": 26,
+          "status": "success",
+          "latency_ms": 24.273847,
+          "api_calls": 2
+        },
+        {
+          "pipeline_id": 27,
+          "pipeline_number": 27,
+          "status": "success",
+          "latency_ms": 28.120544,
+          "api_calls": 2
+        },
+        {
+          "pipeline_id": 28,
+          "pipeline_number": 28,
+          "status": "success",
+          "latency_ms": 24.231843,
+          "api_calls": 2
+        },
+        {
+          "pipeline_id": 29,
+          "pipeline_number": 29,
+          "status": "success",
+          "latency_ms": 24.109495,
+          "api_calls": 2
+        },
+        {
+          "pipeline_id": 30,
+          "pipeline_number": 30,
+          "status": "success",
+          "latency_ms": 24.44534,
+          "api_calls": 2
+        }
+      ]
+    },
+    {
+      "pipeline": "b",
+      "kind": "sequential",
+      "concurrency": 1,
+      "trigger": "rest",
+      "client_latency": {
+        "count": 20,
+        "min_ms": 233.789,
+        "p50_ms": 235.598,
+        "p95_ms": 256.178,
+        "p99_ms": 256.745,
+        "max_ms": 256.745,
+        "mean_ms": 240.839
+      },
+      "wall_ms": 4816.816243,
+      "completions_per_min": 249.12721172286578,
+      "trace": {
+        "metrics": [
+          {
+            "name": "pipeline_inserted_to_config_fetch_return",
+            "count": 20,
+            "min_ms": 0.007,
+            "p50_ms": 0.008,
+            "p95_ms": 0.009,
+            "p99_ms": 0.011,
+            "max_ms": 0.011,
+            "mean_ms": 0.008
+          },
+          {
+            "name": "pipeline_inserted_to_enqueue_start",
+            "count": 20,
+            "min_ms": 1.205,
+            "p50_ms": 1.26,
+            "p95_ms": 2.18,
+            "p99_ms": 2.541,
+            "max_ms": 2.541,
+            "mean_ms": 1.402
+          },
+          {
+            "name": "enqueue_start_to_start_pipeline_return",
+            "count": 20,
+            "min_ms": 0.059,
+            "p50_ms": 0.065,
+            "p95_ms": 0.082,
+            "p99_ms": 0.099,
+            "max_ms": 0.099,
+            "mean_ms": 0.069
+          },
+          {
+            "name": "queue_to_start_server_next_return",
+            "count": 20,
+            "min_ms": 0.751,
+            "p50_ms": 1.013,
+            "p95_ms": 1.402,
+            "p99_ms": 7.492,
+            "max_ms": 7.492,
+            "mean_ms": 1.362
+          },
+          {
+            "name": "queue_to_start_agent_next_return",
+            "count": 20,
+            "min_ms": 1.063,
+            "p50_ms": 1.304,
+            "p95_ms": 1.693,
+            "p99_ms": 7.8,
+            "max_ms": 7.8,
+            "mean_ms": 1.658
+          },
+          {
+            "name": "next_return_to_setup_workflow_return",
+            "count": 20,
+            "min_ms": 1.3,
+            "p50_ms": 1.391,
+            "p95_ms": 1.79,
+            "p99_ms": 1.953,
+            "max_ms": 1.953,
+            "mean_ms": 1.462
+          },
+          {
+            "name": "setup_workflow_return_to_first_step_start",
+            "count": 20,
+            "min_ms": 0.955,
+            "p50_ms": 1.116,
+            "p95_ms": 1.387,
+            "p99_ms": 2.638,
+            "max_ms": 2.638,
+            "mean_ms": 1.217
+          },
+          {
+            "name": "pipeline_inserted_to_first_step_start",
+            "count": 20,
+            "min_ms": 4.736,
+            "p50_ms": 5.326,
+            "p95_ms": 6.329,
+            "p99_ms": 13.2,
+            "max_ms": 13.2,
+            "mean_ms": 5.739
+          },
+          {
+            "name": "last_step_exit_to_done_return",
+            "count": 20,
+            "min_ms": 4.128,
+            "p50_ms": 4.437,
+            "p95_ms": 5.138,
+            "p99_ms": 5.374,
+            "max_ms": 5.374,
+            "mean_ms": 4.576
+          },
+          {
+            "name": "last_step_exit_to_last_log_delivery",
+            "count": 20,
+            "min_ms": 0.764,
+            "p50_ms": 0.872,
+            "p95_ms": 0.934,
+            "p99_ms": 1.37,
+            "max_ms": 1.37,
+            "mean_ms": 0.897
+          },
+          {
+            "name": "run_finish_to_server_done_return",
+            "count": 20,
+            "min_ms": 0.077,
+            "p50_ms": 0.082,
+            "p95_ms": 0.117,
+            "p99_ms": 0.131,
+            "max_ms": 0.131,
+            "mean_ms": 0.089
+          },
+          {
+            "name": "run_finish_to_agent_done_return",
+            "count": 20,
+            "min_ms": 0.155,
+            "p50_ms": 0.192,
+            "p95_ms": 0.234,
+            "p99_ms": 0.239,
+            "max_ms": 0.239,
+            "mean_ms": 0.192
+          },
+          {
+            "name": "pipeline_inserted_to_run_finish",
+            "count": 20,
+            "min_ms": 219.261,
+            "p50_ms": 228.449,
+            "p95_ms": 238.219,
+            "p99_ms": 249.975,
+            "max_ms": 249.975,
+            "mean_ms": 230.454
+          },
+          {
+            "name": "step:clone",
+            "count": 20,
+            "min_ms": 8.432,
+            "p50_ms": 9.13,
+            "p95_ms": 9.923,
+            "p99_ms": 12.149,
+            "max_ms": 12.149,
+            "mean_ms": 9.284
+          },
+          {
+            "name": "step:compile-test",
+            "count": 20,
+            "min_ms": 196.783,
+            "p50_ms": 206.54,
+            "p95_ms": 215.227,
+            "p99_ms": 229.212,
+            "max_ms": 229.212,
+            "mean_ms": 207.906
+          }
+        ],
+        "event_counts": {
+          "config_fetch_return": 20,
+          "done_return": 20,
+          "enqueue_start": 20,
+          "forge_config_fetch_return": 20,
+          "log_delivery": 60,
+          "next_return": 20,
+          "pipeline_inserted": 20,
+          "run_finish": 20,
+          "server_done_return": 20,
+          "server_next_return": 20,
+          "setup_workflow_return": 20,
+          "start_pipeline_return": 20,
+          "step_exit": 40,
+          "step_start": 40,
+          "workflow_finish": 20
+        }
+      },
+      "runs": [
+        {
+          "pipeline_id": 32,
+          "pipeline_number": 2,
+          "status": "success",
+          "latency_ms": 234.456255,
+          "api_calls": 13
+        },
+        {
+          "pipeline_id": 33,
+          "pipeline_number": 3,
+          "status": "success",
+          "latency_ms": 234.502263,
+          "api_calls": 13
+        },
+        {
+          "pipeline_id": 34,
+          "pipeline_number": 4,
+          "status": "success",
+          "latency_ms": 255.528745,
+          "api_calls": 14
+        },
+        {
+          "pipeline_id": 35,
+          "pipeline_number": 5,
+          "status": "success",
+          "latency_ms": 235.80436,
+          "api_calls": 13
+        },
+        {
+          "pipeline_id": 36,
+          "pipeline_number": 6,
+          "status": "success",
+          "latency_ms": 235.692986,
+          "api_calls": 13
+        },
+        {
+          "pipeline_id": 37,
+          "pipeline_number": 7,
+          "status": "success",
+          "latency_ms": 234.885068,
+          "api_calls": 13
+        },
+        {
+          "pipeline_id": 38,
+          "pipeline_number": 8,
+          "status": "success",
+          "latency_ms": 233.789171,
+          "api_calls": 13
+        },
+        {
+          "pipeline_id": 39,
+          "pipeline_number": 9,
+          "status": "success",
+          "latency_ms": 255.717404,
+          "api_calls": 14
+        },
+        {
+          "pipeline_id": 40,
+          "pipeline_number": 10,
+          "status": "success",
+          "latency_ms": 236.613569,
+          "api_calls": 13
+        },
+        {
+          "pipeline_id": 41,
+          "pipeline_number": 11,
+          "status": "success",
+          "latency_ms": 255.742013,
+          "api_calls": 14
+        },
+        {
+          "pipeline_id": 42,
+          "pipeline_number": 12,
+          "status": "success",
+          "latency_ms": 235.153551,
+          "api_calls": 13
+        },
+        {
+          "pipeline_id": 43,
+          "pipeline_number": 13,
+          "status": "success",
+          "latency_ms": 235.072865,
+          "api_calls": 13
+        },
+        {
+          "pipeline_id": 44,
+          "pipeline_number": 14,
+          "status": "success",
+          "latency_ms": 237.023781,
+          "api_calls": 13
+        },
+        {
+          "pipeline_id": 45,
+          "pipeline_number": 15,
+          "status": "success",
+          "latency_ms": 235.341218,
+          "api_calls": 13
+        },
+        {
+          "pipeline_id": 46,
+          "pipeline_number": 16,
+          "status": "success",
+          "latency_ms": 235.598322,
+          "api_calls": 13
+        },
+        {
+          "pipeline_id": 47,
+          "pipeline_number": 17,
+          "status": "success",
+          "latency_ms": 235.385339,
+          "api_calls": 13
+        },
+        {
+          "pipeline_id": 48,
+          "pipeline_number": 18,
+          "status": "success",
+          "latency_ms": 234.313883,
+          "api_calls": 13
+        },
+        {
+          "pipeline_id": 49,
+          "pipeline_number": 19,
+          "status": "success",
+          "latency_ms": 256.745269,
+          "api_calls": 14
+        },
+        {
+          "pipeline_id": 50,
+          "pipeline_number": 20,
+          "status": "success",
+          "latency_ms": 256.1783,
+          "api_calls": 14
+        },
+        {
+          "pipeline_id": 51,
+          "pipeline_number": 21,
+          "status": "success",
+          "latency_ms": 243.24041,
+          "api_calls": 13
+        }
+      ]
+    },
+    {
+      "pipeline": "c",
+      "kind": "cold",
+      "concurrency": 1,
+      "trigger": "rest",
+      "client_latency": {
+        "count": 1,
+        "min_ms": 12334.086,
+        "p50_ms": 12334.086,
+        "p95_ms": 12334.086,
+        "p99_ms": 12334.086,
+        "max_ms": 12334.086,
+        "mean_ms": 12334.086
+      },
+      "wall_ms": 12334.088165,
+      "completions_per_min": 4.86456714086574,
+      "trace": {
+        "metrics": [
+          {
+            "name": "pipeline_inserted_to_config_fetch_return",
+            "count": 1,
+            "min_ms": 0.046,
+            "p50_ms": 0.046,
+            "p95_ms": 0.046,
+            "p99_ms": 0.046,
+            "max_ms": 0.046,
+            "mean_ms": 0.046
+          },
+          {
+            "name": "pipeline_inserted_to_enqueue_start",
+            "count": 1,
+            "min_ms": 1.657,
+            "p50_ms": 1.657,
+            "p95_ms": 1.657,
+            "p99_ms": 1.657,
+            "max_ms": 1.657,
+            "mean_ms": 1.657
+          },
+          {
+            "name": "enqueue_start_to_start_pipeline_return",
+            "count": 1,
+            "min_ms": 0.08,
+            "p50_ms": 0.08,
+            "p95_ms": 0.08,
+            "p99_ms": 0.08,
+            "max_ms": 0.08,
+            "mean_ms": 0.08
+          },
+          {
+            "name": "queue_to_start_server_next_return",
+            "count": 1,
+            "min_ms": 0.873,
+            "p50_ms": 0.873,
+            "p95_ms": 0.873,
+            "p99_ms": 0.873,
+            "max_ms": 0.873,
+            "mean_ms": 0.873
+          },
+          {
+            "name": "queue_to_start_agent_next_return",
+            "count": 1,
+            "min_ms": 1.23,
+            "p50_ms": 1.23,
+            "p95_ms": 1.23,
+            "p99_ms": 1.23,
+            "max_ms": 1.23,
+            "mean_ms": 1.23
+          },
+          {
+            "name": "next_return_to_setup_workflow_return",
+            "count": 1,
+            "min_ms": 1.428,
+            "p50_ms": 1.428,
+            "p95_ms": 1.428,
+            "p99_ms": 1.428,
+            "max_ms": 1.428,
+            "mean_ms": 1.428
+          },
+          {
+            "name": "setup_workflow_return_to_first_step_start",
+            "count": 1,
+            "min_ms": 1.448,
+            "p50_ms": 1.448,
+            "p95_ms": 1.448,
+            "p99_ms": 1.448,
+            "max_ms": 1.448,
+            "mean_ms": 1.448
+          },
+          {
+            "name": "pipeline_inserted_to_first_step_start",
+            "count": 1,
+            "min_ms": 5.762,
+            "p50_ms": 5.762,
+            "p95_ms": 5.762,
+            "p99_ms": 5.762,
+            "max_ms": 5.762,
+            "mean_ms": 5.762
+          },
+          {
+            "name": "last_step_exit_to_done_return",
+            "count": 1,
+            "min_ms": 5.741,
+            "p50_ms": 5.741,
+            "p95_ms": 5.741,
+            "p99_ms": 5.741,
+            "max_ms": 5.741,
+            "mean_ms": 5.741
+          },
+          {
+            "name": "last_step_exit_to_last_log_delivery",
+            "count": 1,
+            "min_ms": 0.932,
+            "p50_ms": 0.932,
+            "p95_ms": 0.932,
+            "p99_ms": 0.932,
+            "max_ms": 0.932,
+            "mean_ms": 0.932
+          },
+          {
+            "name": "run_finish_to_server_done_return",
+            "count": 1,
+            "min_ms": 0.116,
+            "p50_ms": 0.116,
+            "p95_ms": 0.116,
+            "p99_ms": 0.116,
+            "max_ms": 0.116,
+            "mean_ms": 0.116
+          },
+          {
+            "name": "run_finish_to_agent_done_return",
+            "count": 1,
+            "min_ms": 0.249,
+            "p50_ms": 0.249,
+            "p95_ms": 0.249,
+            "p99_ms": 0.249,
+            "max_ms": 0.249,
+            "mean_ms": 0.249
+          },
+          {
+            "name": "pipeline_inserted_to_run_finish",
+            "count": 1,
+            "min_ms": 12314.945,
+            "p50_ms": 12314.945,
+            "p95_ms": 12314.945,
+            "p99_ms": 12314.945,
+            "max_ms": 12314.945,
+            "mean_ms": 12314.945
+          },
+          {
+            "name": "step:build",
+            "count": 1,
+            "min_ms": 20.146,
+            "p50_ms": 20.146,
+            "p95_ms": 20.146,
+            "p99_ms": 20.146,
+            "max_ms": 20.146,
+            "mean_ms": 20.146
+          },
+          {
+            "name": "step:clone",
+            "count": 1,
+            "min_ms": 9.128,
+            "p50_ms": 9.128,
+            "p95_ms": 9.128,
+            "p99_ms": 9.128,
+            "max_ms": 9.128,
+            "mean_ms": 9.128
+          },
+          {
+            "name": "step:dependency-restore",
+            "count": 1,
+            "min_ms": 3.913,
+            "p50_ms": 3.913,
+            "p95_ms": 3.913,
+            "p99_ms": 3.913,
+            "max_ms": 3.913,
+            "mean_ms": 3.913
+          },
+          {
+            "name": "step:test",
+            "count": 1,
+            "min_ms": 12260.897,
+            "p50_ms": 12260.897,
+            "p95_ms": 12260.897,
+            "p99_ms": 12260.897,
+            "max_ms": 12260.897,
+            "mean_ms": 12260.897
+          }
+        ],
+        "event_counts": {
+          "config_fetch_return": 1,
+          "done_return": 1,
+          "enqueue_start": 1,
+          "forge_config_fetch_return": 1,
+          "log_delivery": 5,
+          "next_return": 1,
+          "pipeline_inserted": 1,
+          "run_finish": 1,
+          "server_done_return": 1,
+          "server_next_return": 1,
+          "setup_workflow_return": 1,
+          "start_pipeline_return": 1,
+          "step_exit": 4,
+          "step_start": 4,
+          "workflow_finish": 1
+        }
+      },
+      "runs": [
+        {
+          "pipeline_id": 52,
+          "pipeline_number": 1,
+          "status": "success",
+          "latency_ms": 12334.086415,
+          "api_calls": 588
+        }
+      ]
+    },
+    {
+      "pipeline": "c",
+      "kind": "first-warm",
+      "concurrency": 1,
+      "trigger": "rest",
+      "client_latency": {
+        "count": 1,
+        "min_ms": 281.403,
+        "p50_ms": 281.403,
+        "p95_ms": 281.403,
+        "p99_ms": 281.403,
+        "max_ms": 281.403,
+        "mean_ms": 281.403
+      },
+      "wall_ms": 281.404706,
+      "completions_per_min": 213.21605048069097,
+      "trace": {
+        "metrics": [
+          {
+            "name": "pipeline_inserted_to_config_fetch_return",
+            "count": 1,
+            "min_ms": 0.016,
+            "p50_ms": 0.016,
+            "p95_ms": 0.016,
+            "p99_ms": 0.016,
+            "max_ms": 0.016,
+            "mean_ms": 0.016
+          },
+          {
+            "name": "pipeline_inserted_to_enqueue_start",
+            "count": 1,
+            "min_ms": 2.342,
+            "p50_ms": 2.342,
+            "p95_ms": 2.342,
+            "p99_ms": 2.342,
+            "max_ms": 2.342,
+            "mean_ms": 2.342
+          },
+          {
+            "name": "enqueue_start_to_start_pipeline_return",
+            "count": 1,
+            "min_ms": 0.108,
+            "p50_ms": 0.108,
+            "p95_ms": 0.108,
+            "p99_ms": 0.108,
+            "max_ms": 0.108,
+            "mean_ms": 0.108
+          },
+          {
+            "name": "queue_to_start_server_next_return",
+            "count": 1,
+            "min_ms": 0.973,
+            "p50_ms": 0.973,
+            "p95_ms": 0.973,
+            "p99_ms": 0.973,
+            "max_ms": 0.973,
+            "mean_ms": 0.973
+          },
+          {
+            "name": "queue_to_start_agent_next_return",
+            "count": 1,
+            "min_ms": 1.407,
+            "p50_ms": 1.407,
+            "p95_ms": 1.407,
+            "p99_ms": 1.407,
+            "max_ms": 1.407,
+            "mean_ms": 1.407
+          },
+          {
+            "name": "next_return_to_setup_workflow_return",
+            "count": 1,
+            "min_ms": 1.515,
+            "p50_ms": 1.515,
+            "p95_ms": 1.515,
+            "p99_ms": 1.515,
+            "max_ms": 1.515,
+            "mean_ms": 1.515
+          },
+          {
+            "name": "setup_workflow_return_to_first_step_start",
+            "count": 1,
+            "min_ms": 1.248,
+            "p50_ms": 1.248,
+            "p95_ms": 1.248,
+            "p99_ms": 1.248,
+            "max_ms": 1.248,
+            "mean_ms": 1.248
+          },
+          {
+            "name": "pipeline_inserted_to_first_step_start",
+            "count": 1,
+            "min_ms": 6.511,
+            "p50_ms": 6.511,
+            "p95_ms": 6.511,
+            "p99_ms": 6.511,
+            "max_ms": 6.511,
+            "mean_ms": 6.511
+          },
+          {
+            "name": "last_step_exit_to_done_return",
+            "count": 1,
+            "min_ms": 5.038,
+            "p50_ms": 5.038,
+            "p95_ms": 5.038,
+            "p99_ms": 5.038,
+            "max_ms": 5.038,
+            "mean_ms": 5.038
+          },
+          {
+            "name": "last_step_exit_to_last_log_delivery",
+            "count": 1,
+            "min_ms": 0.959,
+            "p50_ms": 0.959,
+            "p95_ms": 0.959,
+            "p99_ms": 0.959,
+            "max_ms": 0.959,
+            "mean_ms": 0.959
+          },
+          {
+            "name": "run_finish_to_server_done_return",
+            "count": 1,
+            "min_ms": 0.119,
+            "p50_ms": 0.119,
+            "p95_ms": 0.119,
+            "p99_ms": 0.119,
+            "max_ms": 0.119,
+            "mean_ms": 0.119
+          },
+          {
+            "name": "run_finish_to_agent_done_return",
+            "count": 1,
+            "min_ms": 0.23,
+            "p50_ms": 0.23,
+            "p95_ms": 0.23,
+            "p99_ms": 0.23,
+            "max_ms": 0.23,
+            "mean_ms": 0.23
+          },
+          {
+            "name": "pipeline_inserted_to_run_finish",
+            "count": 1,
+            "min_ms": 261.869,
+            "p50_ms": 261.869,
+            "p95_ms": 261.869,
+            "p99_ms": 261.869,
+            "max_ms": 261.869,
+            "mean_ms": 261.869
+          },
+          {
+            "name": "step:build",
+            "count": 1,
+            "min_ms": 14.225,
+            "p50_ms": 14.225,
+            "p95_ms": 14.225,
+            "p99_ms": 14.225,
+            "max_ms": 14.225,
+            "mean_ms": 14.225
+          },
+          {
+            "name": "step:clone",
+            "count": 1,
+            "min_ms": 10.467,
+            "p50_ms": 10.467,
+            "p95_ms": 10.467,
+            "p99_ms": 10.467,
+            "max_ms": 10.467,
+            "mean_ms": 10.467
+          },
+          {
+            "name": "step:dependency-restore",
+            "count": 1,
+            "min_ms": 4.141,
+            "p50_ms": 4.141,
+            "p95_ms": 4.141,
+            "p99_ms": 4.141,
+            "max_ms": 4.141,
+            "mean_ms": 4.141
+          },
+          {
+            "name": "step:test",
+            "count": 1,
+            "min_ms": 211.749,
+            "p50_ms": 211.749,
+            "p95_ms": 211.749,
+            "p99_ms": 211.749,
+            "max_ms": 211.749,
+            "mean_ms": 211.749
+          }
+        ],
+        "event_counts": {
+          "config_fetch_return": 1,
+          "done_return": 1,
+          "enqueue_start": 1,
+          "forge_config_fetch_return": 1,
+          "log_delivery": 5,
+          "next_return": 1,
+          "pipeline_inserted": 1,
+          "run_finish": 1,
+          "server_done_return": 1,
+          "server_next_return": 1,
+          "setup_workflow_return": 1,
+          "start_pipeline_return": 1,
+          "step_exit": 4,
+          "step_start": 4,
+          "workflow_finish": 1
+        }
+      },
+      "runs": [
+        {
+          "pipeline_id": 53,
+          "pipeline_number": 2,
+          "status": "success",
+          "latency_ms": 281.402656,
+          "api_calls": 15
+        }
+      ]
+    },
+    {
+      "pipeline": "c",
+      "kind": "repeated-unchanged",
+      "concurrency": 1,
+      "trigger": "rest",
+      "client_latency": {
+        "count": 3,
+        "min_ms": 256.911,
+        "p50_ms": 256.992,
+        "p95_ms": 257.348,
+        "p99_ms": 257.348,
+        "max_ms": 257.348,
+        "mean_ms": 257.084
+      },
+      "wall_ms": 771.256388,
+      "completions_per_min": 233.38542513310114,
+      "trace": {
+        "metrics": [
+          {
+            "name": "pipeline_inserted_to_config_fetch_return",
+            "count": 3,
+            "min_ms": 0.008,
+            "p50_ms": 0.008,
+            "p95_ms": 0.01,
+            "p99_ms": 0.01,
+            "max_ms": 0.01,
+            "mean_ms": 0.009
+          },
+          {
+            "name": "pipeline_inserted_to_enqueue_start",
+            "count": 3,
+            "min_ms": 1.6,
+            "p50_ms": 1.735,
+            "p95_ms": 2.264,
+            "p99_ms": 2.264,
+            "max_ms": 2.264,
+            "mean_ms": 1.866
+          },
+          {
+            "name": "enqueue_start_to_start_pipeline_return",
+            "count": 3,
+            "min_ms": 0.074,
+            "p50_ms": 0.075,
+            "p95_ms": 0.085,
+            "p99_ms": 0.085,
+            "max_ms": 0.085,
+            "mean_ms": 0.078
+          },
+          {
+            "name": "queue_to_start_server_next_return",
+            "count": 3,
+            "min_ms": 0.862,
+            "p50_ms": 0.905,
+            "p95_ms": 0.99,
+            "p99_ms": 0.99,
+            "max_ms": 0.99,
+            "mean_ms": 0.919
+          },
+          {
+            "name": "queue_to_start_agent_next_return",
+            "count": 3,
+            "min_ms": 1.269,
+            "p50_ms": 1.319,
+            "p95_ms": 1.633,
+            "p99_ms": 1.633,
+            "max_ms": 1.633,
+            "mean_ms": 1.407
+          },
+          {
+            "name": "next_return_to_setup_workflow_return",
+            "count": 3,
+            "min_ms": 1.408,
+            "p50_ms": 1.454,
+            "p95_ms": 2.327,
+            "p99_ms": 2.327,
+            "max_ms": 2.327,
+            "mean_ms": 1.729
+          },
+          {
+            "name": "setup_workflow_return_to_first_step_start",
+            "count": 3,
+            "min_ms": 0.969,
+            "p50_ms": 1.197,
+            "p95_ms": 1.378,
+            "p99_ms": 1.378,
+            "max_ms": 1.378,
+            "mean_ms": 1.181
+          },
+          {
+            "name": "pipeline_inserted_to_first_step_start",
+            "count": 3,
+            "min_ms": 5.702,
+            "p50_ms": 5.96,
+            "p95_ms": 6.891,
+            "p99_ms": 6.891,
+            "max_ms": 6.891,
+            "mean_ms": 6.184
+          },
+          {
+            "name": "last_step_exit_to_done_return",
+            "count": 3,
+            "min_ms": 4.467,
+            "p50_ms": 4.49,
+            "p95_ms": 4.503,
+            "p99_ms": 4.503,
+            "max_ms": 4.503,
+            "mean_ms": 4.486
+          },
+          {
+            "name": "last_step_exit_to_last_log_delivery",
+            "count": 3,
+            "min_ms": 0.892,
+            "p50_ms": 0.937,
+            "p95_ms": 0.943,
+            "p99_ms": 0.943,
+            "max_ms": 0.943,
+            "mean_ms": 0.924
+          },
+          {
+            "name": "run_finish_to_server_done_return",
+            "count": 3,
+            "min_ms": 0.087,
+            "p50_ms": 0.088,
+            "p95_ms": 0.106,
+            "p99_ms": 0.106,
+            "max_ms": 0.106,
+            "mean_ms": 0.094
+          },
+          {
+            "name": "run_finish_to_agent_done_return",
+            "count": 3,
+            "min_ms": 0.172,
+            "p50_ms": 0.185,
+            "p95_ms": 0.233,
+            "p99_ms": 0.233,
+            "max_ms": 0.233,
+            "mean_ms": 0.197
+          },
+          {
+            "name": "pipeline_inserted_to_run_finish",
+            "count": 3,
+            "min_ms": 245.104,
+            "p50_ms": 248.287,
+            "p95_ms": 251.845,
+            "p99_ms": 251.845,
+            "max_ms": 251.845,
+            "mean_ms": 248.412
+          },
+          {
+            "name": "step:build",
+            "count": 3,
+            "min_ms": 12.521,
+            "p50_ms": 12.753,
+            "p95_ms": 15.042,
+            "p99_ms": 15.042,
+            "max_ms": 15.042,
+            "mean_ms": 13.439
+          },
+          {
+            "name": "step:clone",
+            "count": 3,
+            "min_ms": 8.749,
+            "p50_ms": 8.834,
+            "p95_ms": 8.926,
+            "p99_ms": 8.926,
+            "max_ms": 8.926,
+            "mean_ms": 8.836
+          },
+          {
+            "name": "step:dependency-restore",
+            "count": 3,
+            "min_ms": 3.991,
+            "p50_ms": 4.097,
+            "p95_ms": 4.125,
+            "p99_ms": 4.125,
+            "max_ms": 4.125,
+            "mean_ms": 4.071
+          },
+          {
+            "name": "step:test",
+            "count": 3,
+            "min_ms": 201.02,
+            "p50_ms": 204.228,
+            "p95_ms": 204.271,
+            "p99_ms": 204.271,
+            "max_ms": 204.271,
+            "mean_ms": 203.173
+          }
+        ],
+        "event_counts": {
+          "config_fetch_return": 3,
+          "done_return": 3,
+          "enqueue_start": 3,
+          "forge_config_fetch_return": 3,
+          "log_delivery": 15,
+          "next_return": 3,
+          "pipeline_inserted": 3,
+          "run_finish": 3,
+          "server_done_return": 3,
+          "server_next_return": 3,
+          "setup_workflow_return": 3,
+          "start_pipeline_return": 3,
+          "step_exit": 12,
+          "step_start": 12,
+          "workflow_finish": 3
+        }
+      },
+      "runs": [
+        {
+          "pipeline_id": 54,
+          "pipeline_number": 3,
+          "status": "success",
+          "latency_ms": 256.911308,
+          "api_calls": 14
+        },
+        {
+          "pipeline_id": 55,
+          "pipeline_number": 4,
+          "status": "success",
+          "latency_ms": 257.348102,
+          "api_calls": 14
+        },
+        {
+          "pipeline_id": 56,
+          "pipeline_number": 5,
+          "status": "success",
+          "latency_ms": 256.991735,
+          "api_calls": 14
+        }
+      ]
+    },
+    {
+      "pipeline": "a",
+      "kind": "throughput",
+      "concurrency": 1,
+      "trigger": "rest",
+      "client_latency": {
+        "count": 2,
+        "min_ms": 23.872,
+        "p50_ms": 23.872,
+        "p95_ms": 24.792,
+        "p99_ms": 24.792,
+        "max_ms": 24.792,
+        "mean_ms": 24.332
+      },
+      "wall_ms": 48.686296,
+      "completions_per_min": 2464.7592825710135,
+      "trace": {
+        "metrics": [
+          {
+            "name": "pipeline_inserted_to_config_fetch_return",
+            "count": 2,
+            "min_ms": 0.008,
+            "p50_ms": 0.008,
+            "p95_ms": 0.01,
+            "p99_ms": 0.01,
+            "max_ms": 0.01,
+            "mean_ms": 0.009
+          },
+          {
+            "name": "pipeline_inserted_to_enqueue_start",
+            "count": 2,
+            "min_ms": 1.151,
+            "p50_ms": 1.151,
+            "p95_ms": 1.249,
+            "p99_ms": 1.249,
+            "max_ms": 1.249,
+            "mean_ms": 1.2
+          },
+          {
+            "name": "enqueue_start_to_start_pipeline_return",
+            "count": 2,
+            "min_ms": 0.053,
+            "p50_ms": 0.053,
+            "p95_ms": 0.059,
+            "p99_ms": 0.059,
+            "max_ms": 0.059,
+            "mean_ms": 0.056
+          },
+          {
+            "name": "queue_to_start_server_next_return",
+            "count": 2,
+            "min_ms": 0.844,
+            "p50_ms": 0.844,
+            "p95_ms": 0.976,
+            "p99_ms": 0.976,
+            "max_ms": 0.976,
+            "mean_ms": 0.91
+          },
+          {
+            "name": "queue_to_start_agent_next_return",
+            "count": 2,
+            "min_ms": 1.041,
+            "p50_ms": 1.041,
+            "p95_ms": 1.159,
+            "p99_ms": 1.159,
+            "max_ms": 1.159,
+            "mean_ms": 1.1
+          },
+          {
+            "name": "next_return_to_setup_workflow_return",
+            "count": 2,
+            "min_ms": 1.329,
+            "p50_ms": 1.329,
+            "p95_ms": 1.512,
+            "p99_ms": 1.512,
+            "max_ms": 1.512,
+            "mean_ms": 1.421
+          },
+          {
+            "name": "setup_workflow_return_to_first_step_start",
+            "count": 2,
+            "min_ms": 1.075,
+            "p50_ms": 1.075,
+            "p95_ms": 1.125,
+            "p99_ms": 1.125,
+            "max_ms": 1.125,
+            "mean_ms": 1.1
+          },
+          {
+            "name": "pipeline_inserted_to_first_step_start",
+            "count": 2,
+            "min_ms": 4.713,
+            "p50_ms": 4.713,
+            "p95_ms": 4.927,
+            "p99_ms": 4.927,
+            "max_ms": 4.927,
+            "mean_ms": 4.82
+          },
+          {
+            "name": "last_step_exit_to_done_return",
+            "count": 2,
+            "min_ms": 2.725,
+            "p50_ms": 2.725,
+            "p95_ms": 3.789,
+            "p99_ms": 3.789,
+            "max_ms": 3.789,
+            "mean_ms": 3.257
+          },
+          {
+            "name": "last_step_exit_to_last_log_delivery",
+            "count": 2,
+            "min_ms": 0.668,
+            "p50_ms": 0.668,
+            "p95_ms": 1.279,
+            "p99_ms": 1.279,
+            "max_ms": 1.279,
+            "mean_ms": 0.974
+          },
+          {
+            "name": "run_finish_to_server_done_return",
+            "count": 2,
+            "min_ms": 0.072,
+            "p50_ms": 0.072,
+            "p95_ms": 0.088,
+            "p99_ms": 0.088,
+            "max_ms": 0.088,
+            "mean_ms": 0.08
+          },
+          {
+            "name": "run_finish_to_agent_done_return",
+            "count": 2,
+            "min_ms": 0.152,
+            "p50_ms": 0.152,
+            "p95_ms": 0.163,
+            "p99_ms": 0.163,
+            "max_ms": 0.163,
+            "mean_ms": 0.157
+          },
+          {
+            "name": "pipeline_inserted_to_run_finish",
+            "count": 2,
+            "min_ms": 8.007,
+            "p50_ms": 8.007,
+            "p95_ms": 8.815,
+            "p99_ms": 8.815,
+            "max_ms": 8.815,
+            "mean_ms": 8.411
+          },
+          {
+            "name": "step:noop",
+            "count": 2,
+            "min_ms": 0.464,
+            "p50_ms": 0.464,
+            "p95_ms": 0.518,
+            "p99_ms": 0.518,
+            "max_ms": 0.518,
+            "mean_ms": 0.491
+          }
+        ],
+        "event_counts": {
+          "config_fetch_return": 2,
+          "done_return": 2,
+          "enqueue_start": 2,
+          "forge_config_fetch_return": 2,
+          "log_delivery": 2,
+          "next_return": 2,
+          "pipeline_inserted": 2,
+          "run_finish": 2,
+          "server_done_return": 2,
+          "server_next_return": 2,
+          "setup_workflow_return": 2,
+          "start_pipeline_return": 2,
+          "step_exit": 2,
+          "step_start": 2,
+          "workflow_finish": 2
+        }
+      },
+      "runs": [
+        {
+          "pipeline_id": 57,
+          "pipeline_number": 31,
+          "status": "success",
+          "latency_ms": 24.792079,
+          "api_calls": 3
+        },
+        {
+          "pipeline_id": 58,
+          "pipeline_number": 32,
+          "status": "success",
+          "latency_ms": 23.87246,
+          "api_calls": 3
+        }
+      ]
+    },
+    {
+      "pipeline": "a",
+      "kind": "throughput",
+      "concurrency": 8,
+      "trigger": "rest",
+      "client_latency": {
+        "count": 16,
+        "min_ms": 47.461,
+        "p50_ms": 64.394,
+        "p95_ms": 80.917,
+        "p99_ms": 80.917,
+        "max_ms": 80.917,
+        "mean_ms": 64.817
+      },
+      "wall_ms": 149.868768,
+      "completions_per_min": 6405.604134945581,
+      "trace": {
+        "metrics": [
+          {
+            "name": "pipeline_inserted_to_config_fetch_return",
+            "count": 16,
+            "min_ms": 0.002,
+            "p50_ms": 0.004,
+            "p95_ms": 0.008,
+            "p99_ms": 0.008,
+            "max_ms": 0.008,
+            "mean_ms": 0.005
+          },
+          {
+            "name": "pipeline_inserted_to_enqueue_start",
+            "count": 16,
+            "min_ms": 2.646,
+            "p50_ms": 6.132,
+            "p95_ms": 25.671,
+            "p99_ms": 25.671,
+            "max_ms": 25.671,
+            "mean_ms": 8.836
+          },
+          {
+            "name": "enqueue_start_to_start_pipeline_return",
+            "count": 16,
+            "min_ms": 0.12,
+            "p50_ms": 0.716,
+            "p95_ms": 2.162,
+            "p99_ms": 2.162,
+            "max_ms": 2.162,
+            "mean_ms": 0.878
+          },
+          {
+            "name": "queue_to_start_server_next_return",
+            "count": 16,
+            "min_ms": 2.125,
+            "p50_ms": 6.234,
+            "p95_ms": 14.841,
+            "p99_ms": 14.841,
+            "max_ms": 14.841,
+            "mean_ms": 7.764
+          },
+          {
+            "name": "queue_to_start_agent_next_return",
+            "count": 16,
+            "min_ms": 2.293,
+            "p50_ms": 6.418,
+            "p95_ms": 15.513,
+            "p99_ms": 15.513,
+            "max_ms": 15.513,
+            "mean_ms": 8.004
+          },
+          {
+            "name": "next_return_to_setup_workflow_return",
+            "count": 16,
+            "min_ms": 3.904,
+            "p50_ms": 7.21,
+            "p95_ms": 22.082,
+            "p99_ms": 22.082,
+            "max_ms": 22.082,
+            "mean_ms": 10.82
+          },
+          {
+            "name": "setup_workflow_return_to_first_step_start",
+            "count": 16,
+            "min_ms": 1.885,
+            "p50_ms": 3.95,
+            "p95_ms": 8.138,
+            "p99_ms": 8.138,
+            "max_ms": 8.138,
+            "mean_ms": 4.246
+          },
+          {
+            "name": "pipeline_inserted_to_first_step_start",
+            "count": 16,
+            "min_ms": 24.684,
+            "p50_ms": 28.482,
+            "p95_ms": 40.12,
+            "p99_ms": 40.12,
+            "max_ms": 40.12,
+            "mean_ms": 31.905
+          },
+          {
+            "name": "last_step_exit_to_done_return",
+            "count": 16,
+            "min_ms": 14.262,
+            "p50_ms": 16.802,
+            "p95_ms": 20.576,
+            "p99_ms": 20.576,
+            "max_ms": 20.576,
+            "mean_ms": 17.464
+          },
+          {
+            "name": "last_step_exit_to_last_log_delivery",
+            "count": 16,
+            "min_ms": 3.698,
+            "p50_ms": 5.316,
+            "p95_ms": 6.072,
+            "p99_ms": 6.072,
+            "max_ms": 6.072,
+            "mean_ms": 5.111
+          },
+          {
+            "name": "run_finish_to_server_done_return",
+            "count": 16,
+            "min_ms": 0.07,
+            "p50_ms": 0.243,
+            "p95_ms": 0.722,
+            "p99_ms": 0.722,
+            "max_ms": 0.722,
+            "mean_ms": 0.266
+          },
+          {
+            "name": "run_finish_to_agent_done_return",
+            "count": 16,
+            "min_ms": 0.139,
+            "p50_ms": 0.318,
+            "p95_ms": 0.826,
+            "p99_ms": 0.826,
+            "max_ms": 0.826,
+            "mean_ms": 0.344
+          },
+          {
+            "name": "pipeline_inserted_to_run_finish",
+            "count": 16,
+            "min_ms": 41.746,
+            "p50_ms": 46.86,
+            "p95_ms": 57.733,
+            "p99_ms": 57.733,
+            "max_ms": 57.733,
+            "mean_ms": 49.573
+          },
+          {
+            "name": "step:noop",
+            "count": 16,
+            "min_ms": 0.385,
+            "p50_ms": 0.428,
+            "p95_ms": 1.144,
+            "p99_ms": 1.144,
+            "max_ms": 1.144,
+            "mean_ms": 0.548
+          }
+        ],
+        "event_counts": {
+          "config_fetch_return": 16,
+          "done_return": 16,
+          "enqueue_start": 16,
+          "forge_config_fetch_return": 16,
+          "log_delivery": 16,
+          "next_return": 16,
+          "pipeline_inserted": 16,
+          "run_finish": 16,
+          "server_done_return": 16,
+          "server_next_return": 16,
+          "setup_workflow_return": 16,
+          "start_pipeline_return": 16,
+          "step_exit": 16,
+          "step_start": 16,
+          "workflow_finish": 16
+        }
+      },
+      "runs": [
+        {
+          "pipeline_id": 61,
+          "pipeline_number": 35,
+          "status": "success",
+          "latency_ms": 63.795937,
+          "api_calls": 4
+        },
+        {
+          "pipeline_id": 60,
+          "pipeline_number": 34,
+          "status": "success",
+          "latency_ms": 76.234476,
+          "api_calls": 4
+        },
+        {
+          "pipeline_id": 65,
+          "pipeline_number": 39,
+          "status": "success",
+          "latency_ms": 64.393507,
+          "api_calls": 4
+        },
+        {
+          "pipeline_id": 66,
+          "pipeline_number": 40,
+          "status": "success",
+          "latency_ms": 80.916657,
+          "api_calls": 4
+        },
+        {
+          "pipeline_id": 59,
+          "pipeline_number": 33,
+          "status": "success",
+          "latency_ms": 63.433841,
+          "api_calls": 4
+        },
+        {
+          "pipeline_id": 64,
+          "pipeline_number": 38,
+          "status": "success",
+          "latency_ms": 70.280897,
+          "api_calls": 4
+        },
+        {
+          "pipeline_id": 63,
+          "pipeline_number": 37,
+          "status": "success",
+          "latency_ms": 59.829841,
+          "api_calls": 4
+        },
+        {
+          "pipeline_id": 62,
+          "pipeline_number": 36,
+          "status": "success",
+          "latency_ms": 76.315492,
+          "api_calls": 4
+        },
+        {
+          "pipeline_id": 70,
+          "pipeline_number": 44,
+          "status": "success",
+          "latency_ms": 56.066663,
+          "api_calls": 4
+        },
+        {
+          "pipeline_id": 74,
+          "pipeline_number": 48,
+          "status": "success",
+          "latency_ms": 55.092182,
+          "api_calls": 4
+        },
+        {
+          "pipeline_id": 69,
+          "pipeline_number": 43,
+          "status": "success",
+          "latency_ms": 47.461268,
+          "api_calls": 3
+        },
+        {
+          "pipeline_id": 71,
+          "pipeline_number": 45,
+          "status": "success",
+          "latency_ms": 55.750205,
+          "api_calls": 4
+        },
+        {
+          "pipeline_id": 73,
+          "pipeline_number": 47,
+          "status": "success",
+          "latency_ms": 68.777576,
+          "api_calls": 4
+        },
+        {
+          "pipeline_id": 72,
+          "pipeline_number": 46,
+          "status": "success",
+          "latency_ms": 64.938396,
+          "api_calls": 4
+        },
+        {
+          "pipeline_id": 67,
+          "pipeline_number": 41,
+          "status": "success",
+          "latency_ms": 66.59474,
+          "api_calls": 4
+        },
+        {
+          "pipeline_id": 68,
+          "pipeline_number": 42,
+          "status": "success",
+          "latency_ms": 67.195914,
+          "api_calls": 4
+        }
+      ]
+    },
+    {
+      "pipeline": "a",
+      "kind": "throughput",
+      "concurrency": 32,
+      "trigger": "rest",
+      "client_latency": {
+        "count": 64,
+        "min_ms": 235.68,
+        "p50_ms": 282.066,
+        "p95_ms": 332.244,
+        "p99_ms": 335.157,
+        "max_ms": 335.157,
+        "mean_ms": 288.256
+      },
+      "wall_ms": 622.719414,
+      "completions_per_min": 6166.501178008881,
+      "trace": {
+        "metrics": [
+          {
+            "name": "pipeline_inserted_to_config_fetch_return",
+            "count": 64,
+            "min_ms": 0.002,
+            "p50_ms": 0.004,
+            "p95_ms": 0.01,
+            "p99_ms": 0.011,
+            "max_ms": 0.011,
+            "mean_ms": 0.005
+          },
+          {
+            "name": "pipeline_inserted_to_enqueue_start",
+            "count": 64,
+            "min_ms": 1.018,
+            "p50_ms": 28.501,
+            "p95_ms": 56.568,
+            "p99_ms": 73.051,
+            "max_ms": 73.051,
+            "mean_ms": 31.492
+          },
+          {
+            "name": "enqueue_start_to_start_pipeline_return",
+            "count": 64,
+            "min_ms": 0.057,
+            "p50_ms": 3.649,
+            "p95_ms": 16.071,
+            "p99_ms": 18.336,
+            "max_ms": 18.336,
+            "mean_ms": 5.057
+          },
+          {
+            "name": "queue_to_start_server_next_return",
+            "count": 64,
+            "min_ms": 0.51,
+            "p50_ms": 23.975,
+            "p95_ms": 42.827,
+            "p99_ms": 52.349,
+            "max_ms": 52.349,
+            "mean_ms": 24.581
+          },
+          {
+            "name": "queue_to_start_agent_next_return",
+            "count": 64,
+            "min_ms": 1.767,
+            "p50_ms": 25.174,
+            "p95_ms": 42.992,
+            "p99_ms": 52.541,
+            "max_ms": 52.541,
+            "mean_ms": 25.401
+          },
+          {
+            "name": "next_return_to_setup_workflow_return",
+            "count": 64,
+            "min_ms": 15.764,
+            "p50_ms": 41.368,
+            "p95_ms": 73.53,
+            "p99_ms": 103.655,
+            "max_ms": 103.655,
+            "mean_ms": 44.167
+          },
+          {
+            "name": "setup_workflow_return_to_first_step_start",
+            "count": 64,
+            "min_ms": 6.096,
+            "p50_ms": 19.387,
+            "p95_ms": 52.523,
+            "p99_ms": 68.803,
+            "max_ms": 68.803,
+            "mean_ms": 23.102
+          },
+          {
+            "name": "pipeline_inserted_to_first_step_start",
+            "count": 64,
+            "min_ms": 89.303,
+            "p50_ms": 125.554,
+            "p95_ms": 147.236,
+            "p99_ms": 154.537,
+            "max_ms": 154.537,
+            "mean_ms": 124.162
+          },
+          {
+            "name": "last_step_exit_to_done_return",
+            "count": 64,
+            "min_ms": 95.929,
+            "p50_ms": 112.789,
+            "p95_ms": 140.318,
+            "p99_ms": 152.817,
+            "max_ms": 152.817,
+            "mean_ms": 116.125
+          },
+          {
+            "name": "last_step_exit_to_last_log_delivery",
+            "count": 64,
+            "min_ms": 24.989,
+            "p50_ms": 39.158,
+            "p95_ms": 48.46,
+            "p99_ms": 59.376,
+            "max_ms": 59.376,
+            "mean_ms": 39.503
+          },
+          {
+            "name": "run_finish_to_server_done_return",
+            "count": 64,
+            "min_ms": 0.109,
+            "p50_ms": 1.9,
+            "p95_ms": 14.087,
+            "p99_ms": 15.602,
+            "max_ms": 15.602,
+            "mean_ms": 3.607
+          },
+          {
+            "name": "run_finish_to_agent_done_return",
+            "count": 64,
+            "min_ms": 0.18,
+            "p50_ms": 1.961,
+            "p95_ms": 14.142,
+            "p99_ms": 15.706,
+            "max_ms": 15.706,
+            "mean_ms": 3.712
+          },
+          {
+            "name": "pipeline_inserted_to_run_finish",
+            "count": 64,
+            "min_ms": 204.037,
+            "p50_ms": 235.292,
+            "p95_ms": 260.517,
+            "p99_ms": 283.579,
+            "max_ms": 283.579,
+            "mean_ms": 237.133
+          },
+          {
+            "name": "step:noop",
+            "count": 64,
+            "min_ms": 0.341,
+            "p50_ms": 0.479,
+            "p95_ms": 0.835,
+            "p99_ms": 2.906,
+            "max_ms": 2.906,
+            "mean_ms": 0.558
+          }
+        ],
+        "event_counts": {
+          "config_fetch_return": 64,
+          "done_return": 64,
+          "enqueue_start": 64,
+          "forge_config_fetch_return": 64,
+          "log_delivery": 64,
+          "next_return": 64,
+          "pipeline_inserted": 64,
+          "run_finish": 64,
+          "server_done_return": 64,
+          "server_next_return": 64,
+          "setup_workflow_return": 64,
+          "start_pipeline_return": 64,
+          "step_exit": 64,
+          "step_start": 64,
+          "workflow_finish": 64
+        }
+      },
+      "runs": [
+        {
+          "pipeline_id": 99,
+          "pipeline_number": 73,
+          "status": "success",
+          "latency_ms": 335.156969,
+          "api_calls": 9
+        },
+        {
+          "pipeline_id": 84,
+          "pipeline_number": 58,
+          "status": "success",
+          "latency_ms": 286.294464,
+          "api_calls": 7
+        },
+        {
+          "pipeline_id": 75,
+          "pipeline_number": 49,
+          "status": "success",
+          "latency_ms": 310.080939,
+          "api_calls": 9
+        },
+        {
+          "pipeline_id": 94,
+          "pipeline_number": 68,
+          "status": "success",
+          "latency_ms": 319.438593,
+          "api_calls": 9
+        },
+        {
+          "pipeline_id": 100,
+          "pipeline_number": 74,
+          "status": "success",
+          "latency_ms": 328.84648,
+          "api_calls": 9
+        },
+        {
+          "pipeline_id": 80,
+          "pipeline_number": 54,
+          "status": "success",
+          "latency_ms": 330.515611,
+          "api_calls": 9
+        },
+        {
+          "pipeline_id": 104,
+          "pipeline_number": 78,
+          "status": "success",
+          "latency_ms": 301.434043,
+          "api_calls": 7
+        },
+        {
+          "pipeline_id": 93,
+          "pipeline_number": 67,
+          "status": "success",
+          "latency_ms": 314.890964,
+          "api_calls": 7
+        },
+        {
+          "pipeline_id": 97,
+          "pipeline_number": 71,
+          "status": "success",
+          "latency_ms": 289.424579,
+          "api_calls": 7
+        },
+        {
+          "pipeline_id": 91,
+          "pipeline_number": 65,
+          "status": "success",
+          "latency_ms": 310.296092,
+          "api_calls": 8
+        },
+        {
+          "pipeline_id": 92,
+          "pipeline_number": 66,
+          "status": "success",
+          "latency_ms": 309.373036,
+          "api_calls": 7
+        },
+        {
+          "pipeline_id": 105,
+          "pipeline_number": 79,
+          "status": "success",
+          "latency_ms": 305.404223,
+          "api_calls": 7
+        },
+        {
+          "pipeline_id": 79,
+          "pipeline_number": 53,
+          "status": "success",
+          "latency_ms": 282.066382,
+          "api_calls": 7
+        },
+        {
+          "pipeline_id": 85,
+          "pipeline_number": 59,
+          "status": "success",
+          "latency_ms": 311.063905,
+          "api_calls": 7
+        },
+        {
+          "pipeline_id": 88,
+          "pipeline_number": 62,
+          "status": "success",
+          "latency_ms": 332.879037,
+          "api_calls": 8
+        },
+        {
+          "pipeline_id": 106,
+          "pipeline_number": 80,
+          "status": "success",
+          "latency_ms": 321.375147,
+          "api_calls": 8
+        },
+        {
+          "pipeline_id": 77,
+          "pipeline_number": 51,
+          "status": "success",
+          "latency_ms": 302.883692,
+          "api_calls": 9
+        },
+        {
+          "pipeline_id": 78,
+          "pipeline_number": 52,
+          "status": "success",
+          "latency_ms": 284.98477,
+          "api_calls": 9
+        },
+        {
+          "pipeline_id": 86,
+          "pipeline_number": 60,
+          "status": "success",
+          "latency_ms": 307.214514,
+          "api_calls": 8
+        },
+        {
+          "pipeline_id": 101,
+          "pipeline_number": 75,
+          "status": "success",
+          "latency_ms": 314.951424,
+          "api_calls": 8
+        },
+        {
+          "pipeline_id": 96,
+          "pipeline_number": 70,
+          "status": "success",
+          "latency_ms": 319.724859,
+          "api_calls": 7
+        },
+        {
+          "pipeline_id": 89,
+          "pipeline_number": 63,
+          "status": "success",
+          "latency_ms": 309.132004,
+          "api_calls": 8
+        },
+        {
+          "pipeline_id": 95,
+          "pipeline_number": 69,
+          "status": "success",
+          "latency_ms": 313.236221,
+          "api_calls": 7
+        },
+        {
+          "pipeline_id": 82,
+          "pipeline_number": 56,
+          "status": "success",
+          "latency_ms": 332.244155,
+          "api_calls": 8
+        },
+        {
+          "pipeline_id": 83,
+          "pipeline_number": 57,
+          "status": "success",
+          "latency_ms": 309.832496,
+          "api_calls": 8
+        },
+        {
+          "pipeline_id": 98,
+          "pipeline_number": 72,
+          "status": "success",
+          "latency_ms": 311.884761,
+          "api_calls": 7
+        },
+        {
+          "pipeline_id": 81,
+          "pipeline_number": 55,
+          "status": "success",
+          "latency_ms": 313.67784,
+          "api_calls": 8
+        },
+        {
+          "pipeline_id": 90,
+          "pipeline_number": 64,
+          "status": "success",
+          "latency_ms": 297.383117,
+          "api_calls": 8
+        },
+        {
+          "pipeline_id": 102,
+          "pipeline_number": 76,
+          "status": "success",
+          "latency_ms": 312.700843,
+          "api_calls": 7
+        },
+        {
+          "pipeline_id": 103,
+          "pipeline_number": 77,
+          "status": "success",
+          "latency_ms": 334.170233,
+          "api_calls": 8
+        },
+        {
+          "pipeline_id": 87,
+          "pipeline_number": 61,
+          "status": "success",
+          "latency_ms": 271.375153,
+          "api_calls": 8
+        },
+        {
+          "pipeline_id": 76,
+          "pipeline_number": 50,
+          "status": "success",
+          "latency_ms": 315.431256,
+          "api_calls": 10
+        },
+        {
+          "pipeline_id": 134,
+          "pipeline_number": 108,
+          "status": "success",
+          "latency_ms": 275.993004,
+          "api_calls": 9
+        },
+        {
+          "pipeline_id": 111,
+          "pipeline_number": 85,
+          "status": "success",
+          "latency_ms": 267.118599,
+          "api_calls": 8
+        },
+        {
+          "pipeline_id": 135,
+          "pipeline_number": 109,
+          "status": "success",
+          "latency_ms": 283.440943,
+          "api_calls": 8
+        },
+        {
+          "pipeline_id": 123,
+          "pipeline_number": 97,
+          "status": "success",
+          "latency_ms": 267.241628,
+          "api_calls": 7
+        },
+        {
+          "pipeline_id": 130,
+          "pipeline_number": 104,
+          "status": "success",
+          "latency_ms": 279.274831,
+          "api_calls": 7
+        },
+        {
+          "pipeline_id": 115,
+          "pipeline_number": 89,
+          "status": "success",
+          "latency_ms": 262.679729,
+          "api_calls": 7
+        },
+        {
+          "pipeline_id": 120,
+          "pipeline_number": 94,
+          "status": "success",
+          "latency_ms": 268.24042,
+          "api_calls": 7
+        },
+        {
+          "pipeline_id": 107,
+          "pipeline_number": 81,
+          "status": "success",
+          "latency_ms": 250.82891,
+          "api_calls": 8
+        },
+        {
+          "pipeline_id": 125,
+          "pipeline_number": 99,
+          "status": "success",
+          "latency_ms": 272.925932,
+          "api_calls": 8
+        },
+        {
+          "pipeline_id": 119,
+          "pipeline_number": 93,
+          "status": "success",
+          "latency_ms": 262.118841,
+          "api_calls": 8
+        },
+        {
+          "pipeline_id": 118,
+          "pipeline_number": 92,
+          "status": "success",
+          "latency_ms": 278.92621,
+          "api_calls": 8
+        },
+        {
+          "pipeline_id": 138,
+          "pipeline_number": 112,
+          "status": "success",
+          "latency_ms": 261.651185,
+          "api_calls": 7
+        },
+        {
+          "pipeline_id": 129,
+          "pipeline_number": 103,
+          "status": "success",
+          "latency_ms": 266.025673,
+          "api_calls": 8
+        },
+        {
+          "pipeline_id": 112,
+          "pipeline_number": 86,
+          "status": "success",
+          "latency_ms": 267.64969,
+          "api_calls": 8
+        },
+        {
+          "pipeline_id": 126,
+          "pipeline_number": 100,
+          "status": "success",
+          "latency_ms": 239.632604,
+          "api_calls": 6
+        },
+        {
+          "pipeline_id": 109,
+          "pipeline_number": 83,
+          "status": "success",
+          "latency_ms": 235.679969,
+          "api_calls": 7
+        },
+        {
+          "pipeline_id": 136,
+          "pipeline_number": 110,
+          "status": "success",
+          "latency_ms": 253.927676,
+          "api_calls": 7
+        },
+        {
+          "pipeline_id": 132,
+          "pipeline_number": 106,
+          "status": "success",
+          "latency_ms": 257.678051,
+          "api_calls": 7
+        },
+        {
+          "pipeline_id": 121,
+          "pipeline_number": 95,
+          "status": "success",
+          "latency_ms": 265.239784,
+          "api_calls": 7
+        },
+        {
+          "pipeline_id": 117,
+          "pipeline_number": 91,
+          "status": "success",
+          "latency_ms": 279.389733,
+          "api_calls": 8
+        },
+        {
+          "pipeline_id": 110,
+          "pipeline_number": 84,
+          "status": "success",
+          "latency_ms": 261.080374,
+          "api_calls": 7
+        },
+        {
+          "pipeline_id": 128,
+          "pipeline_number": 102,
+          "status": "success",
+          "latency_ms": 263.340877,
+          "api_calls": 7
+        },
+        {
+          "pipeline_id": 127,
+          "pipeline_number": 101,
+          "status": "success",
+          "latency_ms": 269.861865,
+          "api_calls": 8
+        },
+        {
+          "pipeline_id": 108,
+          "pipeline_number": 82,
+          "status": "success",
+          "latency_ms": 266.165041,
+          "api_calls": 8
+        },
+        {
+          "pipeline_id": 137,
+          "pipeline_number": 111,
+          "status": "success",
+          "latency_ms": 279.918636,
+          "api_calls": 8
+        },
+        {
+          "pipeline_id": 131,
+          "pipeline_number": 105,
+          "status": "success",
+          "latency_ms": 266.468309,
+          "api_calls": 8
+        },
+        {
+          "pipeline_id": 133,
+          "pipeline_number": 107,
+          "status": "success",
+          "latency_ms": 275.900845,
+          "api_calls": 8
+        },
+        {
+          "pipeline_id": 113,
+          "pipeline_number": 87,
+          "status": "success",
+          "latency_ms": 287.248158,
+          "api_calls": 8
+        },
+        {
+          "pipeline_id": 116,
+          "pipeline_number": 90,
+          "status": "success",
+          "latency_ms": 266.250851,
+          "api_calls": 8
+        },
+        {
+          "pipeline_id": 114,
+          "pipeline_number": 88,
+          "status": "success",
+          "latency_ms": 241.151207,
+          "api_calls": 7
+        },
+        {
+          "pipeline_id": 122,
+          "pipeline_number": 96,
+          "status": "success",
+          "latency_ms": 272.85288,
+          "api_calls": 7
+        },
+        {
+          "pipeline_id": 124,
+          "pipeline_number": 98,
+          "status": "success",
+          "latency_ms": 263.118082,
+          "api_calls": 7
+        }
+      ]
+    },
+    {
+      "pipeline": "b",
+      "kind": "throughput",
+      "concurrency": 1,
+      "trigger": "rest",
+      "client_latency": {
+        "count": 2,
+        "min_ms": 233.979,
+        "p50_ms": 233.979,
+        "p95_ms": 256.275,
+        "p99_ms": 256.275,
+        "max_ms": 256.275,
+        "mean_ms": 245.127
+      },
+      "wall_ms": 490.274988,
+      "completions_per_min": 244.76059953521428,
+      "trace": {
+        "metrics": [
+          {
+            "name": "pipeline_inserted_to_config_fetch_return",
+            "count": 2,
+            "min_ms": 0.007,
+            "p50_ms": 0.007,
+            "p95_ms": 0.008,
+            "p99_ms": 0.008,
+            "max_ms": 0.008,
+            "mean_ms": 0.007
+          },
+          {
+            "name": "pipeline_inserted_to_enqueue_start",
+            "count": 2,
+            "min_ms": 1.221,
+            "p50_ms": 1.221,
+            "p95_ms": 1.242,
+            "p99_ms": 1.242,
+            "max_ms": 1.242,
+            "mean_ms": 1.232
+          },
+          {
+            "name": "enqueue_start_to_start_pipeline_return",
+            "count": 2,
+            "min_ms": 0.065,
+            "p50_ms": 0.065,
+            "p95_ms": 0.103,
+            "p99_ms": 0.103,
+            "max_ms": 0.103,
+            "mean_ms": 0.084
+          },
+          {
+            "name": "queue_to_start_server_next_return",
+            "count": 2,
+            "min_ms": 0.726,
+            "p50_ms": 0.726,
+            "p95_ms": 1.028,
+            "p99_ms": 1.028,
+            "max_ms": 1.028,
+            "mean_ms": 0.877
+          },
+          {
+            "name": "queue_to_start_agent_next_return",
+            "count": 2,
+            "min_ms": 0.968,
+            "p50_ms": 0.968,
+            "p95_ms": 1.381,
+            "p99_ms": 1.381,
+            "max_ms": 1.381,
+            "mean_ms": 1.174
+          },
+          {
+            "name": "next_return_to_setup_workflow_return",
+            "count": 2,
+            "min_ms": 1.365,
+            "p50_ms": 1.365,
+            "p95_ms": 1.425,
+            "p99_ms": 1.425,
+            "max_ms": 1.425,
+            "mean_ms": 1.395
+          },
+          {
+            "name": "setup_workflow_return_to_first_step_start",
+            "count": 2,
+            "min_ms": 1.023,
+            "p50_ms": 1.023,
+            "p95_ms": 1.443,
+            "p99_ms": 1.443,
+            "max_ms": 1.443,
+            "mean_ms": 1.233
+          },
+          {
+            "name": "pipeline_inserted_to_first_step_start",
+            "count": 2,
+            "min_ms": 4.598,
+            "p50_ms": 4.598,
+            "p95_ms": 5.47,
+            "p99_ms": 5.47,
+            "max_ms": 5.47,
+            "mean_ms": 5.034
+          },
+          {
+            "name": "last_step_exit_to_done_return",
+            "count": 2,
+            "min_ms": 4.472,
+            "p50_ms": 4.472,
+            "p95_ms": 4.635,
+            "p99_ms": 4.635,
+            "max_ms": 4.635,
+            "mean_ms": 4.553
+          },
+          {
+            "name": "last_step_exit_to_last_log_delivery",
+            "count": 2,
+            "min_ms": 0.873,
+            "p50_ms": 0.873,
+            "p95_ms": 1.135,
+            "p99_ms": 1.135,
+            "max_ms": 1.135,
+            "mean_ms": 1.004
+          },
+          {
+            "name": "run_finish_to_server_done_return",
+            "count": 2,
+            "min_ms": 0.079,
+            "p50_ms": 0.079,
+            "p95_ms": 0.094,
+            "p99_ms": 0.094,
+            "max_ms": 0.094,
+            "mean_ms": 0.087
+          },
+          {
+            "name": "run_finish_to_agent_done_return",
+            "count": 2,
+            "min_ms": 0.172,
+            "p50_ms": 0.172,
+            "p95_ms": 0.208,
+            "p99_ms": 0.208,
+            "max_ms": 0.208,
+            "mean_ms": 0.19
+          },
+          {
+            "name": "pipeline_inserted_to_run_finish",
+            "count": 2,
+            "min_ms": 225.116,
+            "p50_ms": 225.116,
+            "p95_ms": 243.358,
+            "p99_ms": 243.358,
+            "max_ms": 243.358,
+            "mean_ms": 234.237
+          },
+          {
+            "name": "step:clone",
+            "count": 2,
+            "min_ms": 8.831,
+            "p50_ms": 8.831,
+            "p95_ms": 9.111,
+            "p99_ms": 9.111,
+            "max_ms": 9.111,
+            "mean_ms": 8.971
+          },
+          {
+            "name": "step:compile-test",
+            "count": 2,
+            "min_ms": 204.483,
+            "p50_ms": 204.483,
+            "p95_ms": 222.077,
+            "p99_ms": 222.077,
+            "max_ms": 222.077,
+            "mean_ms": 213.28
+          }
+        ],
+        "event_counts": {
+          "config_fetch_return": 2,
+          "done_return": 2,
+          "enqueue_start": 2,
+          "forge_config_fetch_return": 2,
+          "log_delivery": 6,
+          "next_return": 2,
+          "pipeline_inserted": 2,
+          "run_finish": 2,
+          "server_done_return": 2,
+          "server_next_return": 2,
+          "setup_workflow_return": 2,
+          "start_pipeline_return": 2,
+          "step_exit": 4,
+          "step_start": 4,
+          "workflow_finish": 2
+        }
+      },
+      "runs": [
+        {
+          "pipeline_id": 139,
+          "pipeline_number": 22,
+          "status": "success",
+          "latency_ms": 233.979159,
+          "api_calls": 13
+        },
+        {
+          "pipeline_id": 140,
+          "pipeline_number": 23,
+          "status": "success",
+          "latency_ms": 256.274536,
+          "api_calls": 14
+        }
+      ]
+    },
+    {
+      "pipeline": "b",
+      "kind": "throughput",
+      "concurrency": 8,
+      "trigger": "rest",
+      "client_latency": {
+        "count": 16,
+        "min_ms": 365.621,
+        "p50_ms": 388.683,
+        "p95_ms": 412.26,
+        "p99_ms": 412.26,
+        "max_ms": 412.26,
+        "mean_ms": 389.589
+      },
+      "wall_ms": 810.263454,
+      "completions_per_min": 1184.7998268474294,
+      "trace": {
+        "metrics": [
+          {
+            "name": "pipeline_inserted_to_config_fetch_return",
+            "count": 16,
+            "min_ms": 0.002,
+            "p50_ms": 0.004,
+            "p95_ms": 0.013,
+            "p99_ms": 0.013,
+            "max_ms": 0.013,
+            "mean_ms": 0.005
+          },
+          {
+            "name": "pipeline_inserted_to_enqueue_start",
+            "count": 16,
+            "min_ms": 5.374,
+            "p50_ms": 6.873,
+            "p95_ms": 12.15,
+            "p99_ms": 12.15,
+            "max_ms": 12.15,
+            "mean_ms": 8.085
+          },
+          {
+            "name": "enqueue_start_to_start_pipeline_return",
+            "count": 16,
+            "min_ms": 0.206,
+            "p50_ms": 0.797,
+            "p95_ms": 2.977,
+            "p99_ms": 2.977,
+            "max_ms": 2.977,
+            "mean_ms": 0.968
+          },
+          {
+            "name": "queue_to_start_server_next_return",
+            "count": 16,
+            "min_ms": 4.276,
+            "p50_ms": 5.683,
+            "p95_ms": 12.941,
+            "p99_ms": 12.941,
+            "max_ms": 12.941,
+            "mean_ms": 6.555
+          },
+          {
+            "name": "queue_to_start_agent_next_return",
+            "count": 16,
+            "min_ms": 4.542,
+            "p50_ms": 5.899,
+            "p95_ms": 13.22,
+            "p99_ms": 13.22,
+            "max_ms": 13.22,
+            "mean_ms": 6.822
+          },
+          {
+            "name": "next_return_to_setup_workflow_return",
+            "count": 16,
+            "min_ms": 6.161,
+            "p50_ms": 9.88,
+            "p95_ms": 15.978,
+            "p99_ms": 15.978,
+            "max_ms": 15.978,
+            "mean_ms": 10.478
+          },
+          {
+            "name": "setup_workflow_return_to_first_step_start",
+            "count": 16,
+            "min_ms": 3.077,
+            "p50_ms": 5.991,
+            "p95_ms": 19.241,
+            "p99_ms": 19.241,
+            "max_ms": 19.241,
+            "mean_ms": 9.33
+          },
+          {
+            "name": "pipeline_inserted_to_first_step_start",
+            "count": 16,
+            "min_ms": 25.301,
+            "p50_ms": 31.821,
+            "p95_ms": 46.979,
+            "p99_ms": 46.979,
+            "max_ms": 46.979,
+            "mean_ms": 34.715
+          },
+          {
+            "name": "last_step_exit_to_done_return",
+            "count": 16,
+            "min_ms": 4.402,
+            "p50_ms": 6.037,
+            "p95_ms": 19.42,
+            "p99_ms": 19.42,
+            "max_ms": 19.42,
+            "mean_ms": 8.489
+          },
+          {
+            "name": "last_step_exit_to_last_log_delivery",
+            "count": 16,
+            "min_ms": -6.354,
+            "p50_ms": 0.717,
+            "p95_ms": 10.778,
+            "p99_ms": 10.778,
+            "max_ms": 10.778,
+            "mean_ms": 0.388
+          },
+          {
+            "name": "run_finish_to_server_done_return",
+            "count": 16,
+            "min_ms": 0.063,
+            "p50_ms": 0.087,
+            "p95_ms": 0.342,
+            "p99_ms": 0.342,
+            "max_ms": 0.342,
+            "mean_ms": 0.131
+          },
+          {
+            "name": "run_finish_to_agent_done_return",
+            "count": 16,
+            "min_ms": 0.159,
+            "p50_ms": 0.2,
+            "p95_ms": 2.258,
+            "p99_ms": 2.258,
+            "max_ms": 2.258,
+            "mean_ms": 0.431
+          },
+          {
+            "name": "pipeline_inserted_to_run_finish",
+            "count": 16,
+            "min_ms": 346.431,
+            "p50_ms": 376.471,
+            "p95_ms": 407.75,
+            "p99_ms": 407.75,
+            "max_ms": 407.75,
+            "mean_ms": 376.031
+          },
+          {
+            "name": "step:clone",
+            "count": 16,
+            "min_ms": 8.392,
+            "p50_ms": 11.324,
+            "p95_ms": 15.649,
+            "p99_ms": 15.649,
+            "max_ms": 15.649,
+            "mean_ms": 11.615
+          },
+          {
+            "name": "step:compile-test",
+            "count": 16,
+            "min_ms": 274.606,
+            "p50_ms": 299.386,
+            "p95_ms": 326.465,
+            "p99_ms": 326.465,
+            "max_ms": 326.465,
+            "mean_ms": 305.923
+          }
+        ],
+        "event_counts": {
+          "config_fetch_return": 16,
+          "done_return": 16,
+          "enqueue_start": 16,
+          "forge_config_fetch_return": 16,
+          "log_delivery": 68,
+          "next_return": 16,
+          "pipeline_inserted": 16,
+          "run_finish": 16,
+          "server_done_return": 16,
+          "server_next_return": 16,
+          "setup_workflow_return": 16,
+          "start_pipeline_return": 16,
+          "step_exit": 32,
+          "step_start": 32,
+          "workflow_finish": 16
+        }
+      },
+      "runs": [
+        {
+          "pipeline_id": 142,
+          "pipeline_number": 25,
+          "status": "success",
+          "latency_ms": 369.384622,
+          "api_calls": 17
+        },
+        {
+          "pipeline_id": 143,
+          "pipeline_number": 26,
+          "status": "success",
+          "latency_ms": 412.259528,
+          "api_calls": 19
+        },
+        {
+          "pipeline_id": 146,
+          "pipeline_number": 29,
+          "status": "success",
+          "latency_ms": 365.620836,
+          "api_calls": 16
+        },
+        {
+          "pipeline_id": 144,
+          "pipeline_number": 27,
+          "status": "success",
+          "latency_ms": 388.683139,
+          "api_calls": 17
+        },
+        {
+          "pipeline_id": 148,
+          "pipeline_number": 31,
+          "status": "success",
+          "latency_ms": 410.142401,
+          "api_calls": 18
+        },
+        {
+          "pipeline_id": 147,
+          "pipeline_number": 30,
+          "status": "success",
+          "latency_ms": 388.518565,
+          "api_calls": 17
+        },
+        {
+          "pipeline_id": 145,
+          "pipeline_number": 28,
+          "status": "success",
+          "latency_ms": 408.541022,
+          "api_calls": 18
+        },
+        {
+          "pipeline_id": 141,
+          "pipeline_number": 24,
+          "status": "success",
+          "latency_ms": 409.391487,
+          "api_calls": 19
+        },
+        {
+          "pipeline_id": 151,
+          "pipeline_number": 34,
+          "status": "success",
+          "latency_ms": 376.047401,
+          "api_calls": 18
+        },
+        {
+          "pipeline_id": 155,
+          "pipeline_number": 38,
+          "status": "success",
+          "latency_ms": 395.082196,
+          "api_calls": 18
+        },
+        {
+          "pipeline_id": 150,
+          "pipeline_number": 33,
+          "status": "success",
+          "latency_ms": 389.044828,
+          "api_calls": 19
+        },
+        {
+          "pipeline_id": 149,
+          "pipeline_number": 32,
+          "status": "success",
+          "latency_ms": 369.513868,
+          "api_calls": 18
+        },
+        {
+          "pipeline_id": 156,
+          "pipeline_number": 39,
+          "status": "success",
+          "latency_ms": 397.920063,
+          "api_calls": 19
+        },
+        {
+          "pipeline_id": 153,
+          "pipeline_number": 36,
+          "status": "success",
+          "latency_ms": 372.045625,
+          "api_calls": 18
+        },
+        {
+          "pipeline_id": 154,
+          "pipeline_number": 37,
+          "status": "success",
+          "latency_ms": 387.995303,
+          "api_calls": 18
+        },
+        {
+          "pipeline_id": 152,
+          "pipeline_number": 35,
+          "status": "success",
+          "latency_ms": 393.238383,
+          "api_calls": 19
+        }
+      ]
+    },
+    {
+      "pipeline": "b",
+      "kind": "throughput",
+      "concurrency": 32,
+      "trigger": "rest",
+      "client_latency": {
+        "count": 64,
+        "min_ms": 866.811,
+        "p50_ms": 1455.273,
+        "p95_ms": 1542.981,
+        "p99_ms": 1559.816,
+        "max_ms": 1559.816,
+        "mean_ms": 1413.045
+      },
+      "wall_ms": 3088.352011,
+      "completions_per_min": 1243.381579017807,
+      "trace": {
+        "metrics": [
+          {
+            "name": "pipeline_inserted_to_config_fetch_return",
+            "count": 64,
+            "min_ms": 0.003,
+            "p50_ms": 0.007,
+            "p95_ms": 0.009,
+            "p99_ms": 0.025,
+            "max_ms": 0.025,
+            "mean_ms": 0.007
+          },
+          {
+            "name": "pipeline_inserted_to_enqueue_start",
+            "count": 64,
+            "min_ms": 11.756,
+            "p50_ms": 33.642,
+            "p95_ms": 70.086,
+            "p99_ms": 77.876,
+            "max_ms": 77.876,
+            "mean_ms": 38.465
+          },
+          {
+            "name": "enqueue_start_to_start_pipeline_return",
+            "count": 64,
+            "min_ms": 0.121,
+            "p50_ms": 3.253,
+            "p95_ms": 18.282,
+            "p99_ms": 46.455,
+            "max_ms": 46.455,
+            "mean_ms": 6.072
+          },
+          {
+            "name": "queue_to_start_server_next_return",
+            "count": 64,
+            "min_ms": 8.734,
+            "p50_ms": 27.847,
+            "p95_ms": 59.229,
+            "p99_ms": 69.633,
+            "max_ms": 69.633,
+            "mean_ms": 30.931
+          },
+          {
+            "name": "queue_to_start_agent_next_return",
+            "count": 64,
+            "min_ms": 8.981,
+            "p50_ms": 28.104,
+            "p95_ms": 59.467,
+            "p99_ms": 69.89,
+            "max_ms": 69.89,
+            "mean_ms": 31.201
+          },
+          {
+            "name": "next_return_to_setup_workflow_return",
+            "count": 64,
+            "min_ms": 22.056,
+            "p50_ms": 48.72,
+            "p95_ms": 85.08,
+            "p99_ms": 95.89,
+            "max_ms": 95.89,
+            "mean_ms": 52.289
+          },
+          {
+            "name": "setup_workflow_return_to_first_step_start",
+            "count": 64,
+            "min_ms": 6.242,
+            "p50_ms": 27.764,
+            "p95_ms": 49.69,
+            "p99_ms": 63.808,
+            "max_ms": 63.808,
+            "mean_ms": 28.705
+          },
+          {
+            "name": "pipeline_inserted_to_first_step_start",
+            "count": 64,
+            "min_ms": 84.867,
+            "p50_ms": 153.729,
+            "p95_ms": 178.957,
+            "p99_ms": 186.533,
+            "max_ms": 186.533,
+            "mean_ms": 150.66
+          },
+          {
+            "name": "last_step_exit_to_done_return",
+            "count": 64,
+            "min_ms": 3.929,
+            "p50_ms": 31.547,
+            "p95_ms": 89.947,
+            "p99_ms": 197.501,
+            "max_ms": 197.501,
+            "mean_ms": 38.562
+          },
+          {
+            "name": "last_step_exit_to_last_log_delivery",
+            "count": 64,
+            "min_ms": -19.244,
+            "p50_ms": 2.679,
+            "p95_ms": 40.661,
+            "p99_ms": 123.192,
+            "max_ms": 123.192,
+            "mean_ms": 8.743
+          },
+          {
+            "name": "run_finish_to_server_done_return",
+            "count": 64,
+            "min_ms": 0.056,
+            "p50_ms": 0.215,
+            "p95_ms": 5.484,
+            "p99_ms": 28.784,
+            "max_ms": 28.784,
+            "mean_ms": 1.624
+          },
+          {
+            "name": "run_finish_to_agent_done_return",
+            "count": 64,
+            "min_ms": 0.157,
+            "p50_ms": 1.189,
+            "p95_ms": 11.077,
+            "p99_ms": 34.238,
+            "max_ms": 34.238,
+            "mean_ms": 2.726
+          },
+          {
+            "name": "pipeline_inserted_to_run_finish",
+            "count": 64,
+            "min_ms": 826.531,
+            "p50_ms": 1407.483,
+            "p95_ms": 1518.487,
+            "p99_ms": 1535.144,
+            "max_ms": 1535.144,
+            "mean_ms": 1377.253
+          },
+          {
+            "name": "step:clone",
+            "count": 64,
+            "min_ms": 7.1,
+            "p50_ms": 14.17,
+            "p95_ms": 31.903,
+            "p99_ms": 35.238,
+            "max_ms": 35.238,
+            "mean_ms": 17.281
+          },
+          {
+            "name": "step:compile-test",
+            "count": 64,
+            "min_ms": 560.129,
+            "p50_ms": 1005.693,
+            "p95_ms": 1160.953,
+            "p99_ms": 1192.076,
+            "max_ms": 1192.076,
+            "mean_ms": 982.394
+          }
+        ],
+        "event_counts": {
+          "config_fetch_return": 64,
+          "done_return": 64,
+          "enqueue_start": 64,
+          "forge_config_fetch_return": 64,
+          "log_delivery": 228,
+          "next_return": 64,
+          "pipeline_inserted": 64,
+          "run_finish": 64,
+          "server_done_return": 64,
+          "server_next_return": 64,
+          "setup_workflow_return": 64,
+          "start_pipeline_return": 64,
+          "step_exit": 128,
+          "step_start": 128,
+          "workflow_finish": 64
+        }
+      },
+      "runs": [
+        {
+          "pipeline_id": 166,
+          "pipeline_number": 49,
+          "status": "success",
+          "latency_ms": 1472.071339,
+          "api_calls": 36
+        },
+        {
+          "pipeline_id": 169,
+          "pipeline_number": 52,
+          "status": "success",
+          "latency_ms": 1393.993311,
+          "api_calls": 34
+        },
+        {
+          "pipeline_id": 162,
+          "pipeline_number": 45,
+          "status": "success",
+          "latency_ms": 1394.000664,
+          "api_calls": 33
+        },
+        {
+          "pipeline_id": 177,
+          "pipeline_number": 60,
+          "status": "success",
+          "latency_ms": 1481.447757,
+          "api_calls": 37
+        },
+        {
+          "pipeline_id": 181,
+          "pipeline_number": 64,
+          "status": "success",
+          "latency_ms": 1339.534365,
+          "api_calls": 32
+        },
+        {
+          "pipeline_id": 172,
+          "pipeline_number": 55,
+          "status": "success",
+          "latency_ms": 1363.658936,
+          "api_calls": 32
+        },
+        {
+          "pipeline_id": 174,
+          "pipeline_number": 57,
+          "status": "success",
+          "latency_ms": 1473.855548,
+          "api_calls": 33
+        },
+        {
+          "pipeline_id": 171,
+          "pipeline_number": 54,
+          "status": "success",
+          "latency_ms": 1480.346398,
+          "api_calls": 37
+        },
+        {
+          "pipeline_id": 180,
+          "pipeline_number": 63,
+          "status": "success",
+          "latency_ms": 1389.245331,
+          "api_calls": 35
+        },
+        {
+          "pipeline_id": 185,
+          "pipeline_number": 68,
+          "status": "success",
+          "latency_ms": 1484.781441,
+          "api_calls": 36
+        },
+        {
+          "pipeline_id": 184,
+          "pipeline_number": 67,
+          "status": "success",
+          "latency_ms": 1458.476738,
+          "api_calls": 35
+        },
+        {
+          "pipeline_id": 170,
+          "pipeline_number": 53,
+          "status": "success",
+          "latency_ms": 1336.976689,
+          "api_calls": 31
+        },
+        {
+          "pipeline_id": 187,
+          "pipeline_number": 70,
+          "status": "success",
+          "latency_ms": 1458.693741,
+          "api_calls": 33
+        },
+        {
+          "pipeline_id": 160,
+          "pipeline_number": 43,
+          "status": "success",
+          "latency_ms": 1174.487227,
+          "api_calls": 28
+        },
+        {
+          "pipeline_id": 161,
+          "pipeline_number": 44,
+          "status": "success",
+          "latency_ms": 1295.270731,
+          "api_calls": 31
+        },
+        {
+          "pipeline_id": 159,
+          "pipeline_number": 42,
+          "status": "success",
+          "latency_ms": 866.810636,
+          "api_calls": 21
+        },
+        {
+          "pipeline_id": 173,
+          "pipeline_number": 56,
+          "status": "success",
+          "latency_ms": 1479.954185,
+          "api_calls": 37
+        },
+        {
+          "pipeline_id": 176,
+          "pipeline_number": 59,
+          "status": "success",
+          "latency_ms": 1472.045311,
+          "api_calls": 37
+        },
+        {
+          "pipeline_id": 168,
+          "pipeline_number": 51,
+          "status": "success",
+          "latency_ms": 1475.576953,
+          "api_calls": 38
+        },
+        {
+          "pipeline_id": 175,
+          "pipeline_number": 58,
+          "status": "success",
+          "latency_ms": 1528.026095,
+          "api_calls": 39
+        },
+        {
+          "pipeline_id": 186,
+          "pipeline_number": 69,
+          "status": "success",
+          "latency_ms": 1454.739379,
+          "api_calls": 32
+        },
+        {
+          "pipeline_id": 188,
+          "pipeline_number": 71,
+          "status": "success",
+          "latency_ms": 1458.118687,
+          "api_calls": 37
+        },
+        {
+          "pipeline_id": 165,
+          "pipeline_number": 48,
+          "status": "success",
+          "latency_ms": 1445.635265,
+          "api_calls": 36
+        },
+        {
+          "pipeline_id": 178,
+          "pipeline_number": 61,
+          "status": "success",
+          "latency_ms": 1481.904281,
+          "api_calls": 37
+        },
+        {
+          "pipeline_id": 179,
+          "pipeline_number": 62,
+          "status": "success",
+          "latency_ms": 1527.93543,
+          "api_calls": 39
+        },
+        {
+          "pipeline_id": 163,
+          "pipeline_number": 46,
+          "status": "success",
+          "latency_ms": 1433.090607,
+          "api_calls": 32
+        },
+        {
+          "pipeline_id": 164,
+          "pipeline_number": 47,
+          "status": "success",
+          "latency_ms": 1154.782492,
+          "api_calls": 28
+        },
+        {
+          "pipeline_id": 183,
+          "pipeline_number": 66,
+          "status": "success",
+          "latency_ms": 1450.128927,
+          "api_calls": 33
+        },
+        {
+          "pipeline_id": 167,
+          "pipeline_number": 50,
+          "status": "success",
+          "latency_ms": 1476.135058,
+          "api_calls": 38
+        },
+        {
+          "pipeline_id": 182,
+          "pipeline_number": 65,
+          "status": "success",
+          "latency_ms": 1455.272556,
+          "api_calls": 35
+        },
+        {
+          "pipeline_id": 158,
+          "pipeline_number": 41,
+          "status": "success",
+          "latency_ms": 1392.764905,
+          "api_calls": 34
+        },
+        {
+          "pipeline_id": 157,
+          "pipeline_number": 40,
+          "status": "success",
+          "latency_ms": 1527.826626,
+          "api_calls": 36
+        },
+        {
+          "pipeline_id": 191,
+          "pipeline_number": 74,
+          "status": "success",
+          "latency_ms": 1541.953113,
+          "api_calls": 37
+        },
+        {
+          "pipeline_id": 219,
+          "pipeline_number": 102,
+          "status": "success",
+          "latency_ms": 1541.521398,
+          "api_calls": 36
+        },
+        {
+          "pipeline_id": 209,
+          "pipeline_number": 92,
+          "status": "success",
+          "latency_ms": 1558.51896,
+          "api_calls": 35
+        },
+        {
+          "pipeline_id": 200,
+          "pipeline_number": 83,
+          "status": "success",
+          "latency_ms": 1328.428574,
+          "api_calls": 29
+        },
+        {
+          "pipeline_id": 202,
+          "pipeline_number": 85,
+          "status": "success",
+          "latency_ms": 1387.352394,
+          "api_calls": 31
+        },
+        {
+          "pipeline_id": 212,
+          "pipeline_number": 95,
+          "status": "success",
+          "latency_ms": 1516.143602,
+          "api_calls": 35
+        },
+        {
+          "pipeline_id": 214,
+          "pipeline_number": 97,
+          "status": "success",
+          "latency_ms": 1308.663,
+          "api_calls": 25
+        },
+        {
+          "pipeline_id": 196,
+          "pipeline_number": 79,
+          "status": "success",
+          "latency_ms": 1477.056225,
+          "api_calls": 34
+        },
+        {
+          "pipeline_id": 213,
+          "pipeline_number": 96,
+          "status": "success",
+          "latency_ms": 1370.149421,
+          "api_calls": 28
+        },
+        {
+          "pipeline_id": 215,
+          "pipeline_number": 98,
+          "status": "success",
+          "latency_ms": 1387.464401,
+          "api_calls": 27
+        },
+        {
+          "pipeline_id": 199,
+          "pipeline_number": 82,
+          "status": "success",
+          "latency_ms": 1328.270624,
+          "api_calls": 26
+        },
+        {
+          "pipeline_id": 211,
+          "pipeline_number": 94,
+          "status": "success",
+          "latency_ms": 1559.815819,
+          "api_calls": 35
+        },
+        {
+          "pipeline_id": 206,
+          "pipeline_number": 89,
+          "status": "success",
+          "latency_ms": 1499.655105,
+          "api_calls": 34
+        },
+        {
+          "pipeline_id": 216,
+          "pipeline_number": 99,
+          "status": "success",
+          "latency_ms": 1265.938052,
+          "api_calls": 27
+        },
+        {
+          "pipeline_id": 197,
+          "pipeline_number": 80,
+          "status": "success",
+          "latency_ms": 1522.475358,
+          "api_calls": 32
+        },
+        {
+          "pipeline_id": 217,
+          "pipeline_number": 100,
+          "status": "success",
+          "latency_ms": 1365.458421,
+          "api_calls": 28
+        },
+        {
+          "pipeline_id": 207,
+          "pipeline_number": 90,
+          "status": "success",
+          "latency_ms": 1398.973555,
+          "api_calls": 32
+        },
+        {
+          "pipeline_id": 193,
+          "pipeline_number": 76,
+          "status": "success",
+          "latency_ms": 1558.117555,
+          "api_calls": 36
+        },
+        {
+          "pipeline_id": 195,
+          "pipeline_number": 78,
+          "status": "success",
+          "latency_ms": 1519.434587,
+          "api_calls": 35
+        },
+        {
+          "pipeline_id": 204,
+          "pipeline_number": 87,
+          "status": "success",
+          "latency_ms": 1520.662505,
+          "api_calls": 35
+        },
+        {
+          "pipeline_id": 205,
+          "pipeline_number": 88,
+          "status": "success",
+          "latency_ms": 1520.790609,
+          "api_calls": 35
+        },
+        {
+          "pipeline_id": 192,
+          "pipeline_number": 75,
+          "status": "success",
+          "latency_ms": 1142.378294,
+          "api_calls": 25
+        },
+        {
+          "pipeline_id": 194,
+          "pipeline_number": 77,
+          "status": "success",
+          "latency_ms": 1360.322305,
+          "api_calls": 31
+        },
+        {
+          "pipeline_id": 203,
+          "pipeline_number": 86,
+          "status": "success",
+          "latency_ms": 1328.401109,
+          "api_calls": 30
+        },
+        {
+          "pipeline_id": 210,
+          "pipeline_number": 93,
+          "status": "success",
+          "latency_ms": 1540.273106,
+          "api_calls": 36
+        },
+        {
+          "pipeline_id": 208,
+          "pipeline_number": 91,
+          "status": "success",
+          "latency_ms": 1542.981449,
+          "api_calls": 34
+        },
+        {
+          "pipeline_id": 190,
+          "pipeline_number": 73,
+          "status": "success",
+          "latency_ms": 1398.693998,
+          "api_calls": 31
+        },
+        {
+          "pipeline_id": 189,
+          "pipeline_number": 72,
+          "status": "success",
+          "latency_ms": 1020.638257,
+          "api_calls": 18
+        },
+        {
+          "pipeline_id": 220,
+          "pipeline_number": 103,
+          "status": "success",
+          "latency_ms": 1437.27441,
+          "api_calls": 30
+        },
+        {
+          "pipeline_id": 198,
+          "pipeline_number": 81,
+          "status": "success",
+          "latency_ms": 1542.510104,
+          "api_calls": 35
+        },
+        {
+          "pipeline_id": 218,
+          "pipeline_number": 101,
+          "status": "success",
+          "latency_ms": 1541.987366,
+          "api_calls": 33
+        },
+        {
+          "pipeline_id": 201,
+          "pipeline_number": 84,
+          "status": "success",
+          "latency_ms": 1024.99744,
+          "api_calls": 20
+        }
+      ]
+    }
+  ],
+  "agent_loop": {
+    "runs": [
+      {
+        "pipeline_id": 221,
+        "pipeline_number": 1,
+        "failing_step": "test",
+        "error": "BENCH_FAILURE: deliberate pipeline C failure",
+        "exit_code": 1,
+        "base64_json": true,
+        "log_fetches": 1,
+        "final_log_body_bytes": 815,
+        "finish_source": "local monotonic run_finish",
+        "finish_to_read_ms": 4.16448,
+        "total_ms": 255.946596,
+        "api_calls": 4,
+        "response_body_bytes": 7962
+      },
+      {
+        "pipeline_id": 222,
+        "pipeline_number": 2,
+        "failing_step": "test",
+        "error": "BENCH_FAILURE: deliberate pipeline C failure",
+        "exit_code": 1,
+        "base64_json": true,
+        "log_fetches": 1,
+        "final_log_body_bytes": 815,
+        "finish_source": "local monotonic run_finish",
+        "finish_to_read_ms": 3.168136,
+        "total_ms": 257.043252,
+        "api_calls": 4,
+        "response_body_bytes": 7962
+      },
+      {
+        "pipeline_id": 223,
+        "pipeline_number": 3,
+        "failing_step": "test",
+        "error": "BENCH_FAILURE: deliberate pipeline C failure",
+        "exit_code": 1,
+        "base64_json": true,
+        "log_fetches": 1,
+        "final_log_body_bytes": 815,
+        "finish_source": "local monotonic run_finish",
+        "finish_to_read_ms": 2.126496,
+        "total_ms": 255.607957,
+        "api_calls": 4,
+        "response_body_bytes": 7962
+      },
+      {
+        "pipeline_id": 224,
+        "pipeline_number": 4,
+        "failing_step": "test",
+        "error": "BENCH_FAILURE: deliberate pipeline C failure",
+        "exit_code": 1,
+        "base64_json": true,
+        "log_fetches": 1,
+        "final_log_body_bytes": 815,
+        "finish_source": "local monotonic run_finish",
+        "finish_to_read_ms": 8.262817,
+        "total_ms": 255.667287,
+        "api_calls": 4,
+        "response_body_bytes": 7962
+      },
+      {
+        "pipeline_id": 225,
+        "pipeline_number": 5,
+        "failing_step": "test",
+        "error": "BENCH_FAILURE: deliberate pipeline C failure",
+        "exit_code": 1,
+        "base64_json": true,
+        "log_fetches": 1,
+        "final_log_body_bytes": 815,
+        "finish_source": "local monotonic run_finish",
+        "finish_to_read_ms": 14.182646,
+        "total_ms": 256.166689,
+        "api_calls": 4,
+        "response_body_bytes": 7962
+      }
+    ],
+    "finish_to_read": {
+      "count": 5,
+      "min_ms": 2.126,
+      "p50_ms": 4.164,
+      "p95_ms": 14.183,
+      "p99_ms": 14.183,
+      "max_ms": 14.183,
+      "mean_ms": 6.381
+    },
+    "trigger_to_read": {
+      "count": 5,
+      "min_ms": 255.608,
+      "p50_ms": 255.947,
+      "p95_ms": 257.043,
+      "p99_ms": 257.043,
+      "max_ms": 257.043,
+      "mean_ms": 256.086
+    },
+    "api_calls": [
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "log_fetches": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "final_log_body_bytes": [
+      815,
+      815,
+      815,
+      815,
+      815
+    ],
+    "response_body_bytes": [
+      7962,
+      7962,
+      7962,
+      7962,
+      7962
+    ],
+    "base64_json_logs": true
+  },
+  "notes": [
+    "client_latency is trigger request start to the poll that observed a terminal state; it is quantized by the poll interval.",
+    "trace metrics come from CHEETAH_TRACE_PIPELINE_TIMING events and pair stages only when both events share one process clock.",
+    "completions_per_min is completed pipelines divided by the scenario's wall time; throughput rounds are separated by a barrier.",
+    "pipeline B runs one excluded warm-up first; pipeline C kinds are cold (first run), first-warm (second) and repeated-unchanged.",
+    "local mode runs the Cheetah HTTP API, SQLite datastore, FIFO queue, a fake forge and the local backend agent in one process; it does not use Docker or container images.",
+    "Docker-backed B/C cold-image and container-start numbers require Docker on the target EPYC/Mac hardware (external mode)."
+  ]
+}
