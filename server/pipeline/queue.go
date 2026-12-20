@@ -21,10 +21,12 @@ import (
 	"strings"
 	"time"
 
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/builder"
 	"github.com/wsoltysiak-byte/cheetah/v3/rpc"
 	"github.com/wsoltysiak-byte/cheetah/v3/server"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/pipeline/split"
 )
 
 // pipelineTasks builds the queue tasks for a pipeline's workflow items.
@@ -54,7 +56,18 @@ func pipelineTasks(repo *model.Repo, org *model.Org, activePipeline *model.Pipel
 			return nil, err
 		}
 		task.ApplyLabelsFromOrg(org)
-		task.Dependencies = getTaskDependencies(item.DependsOn.Names(), pipelineItems)
+		if item.Config != nil && item.Config.SharedWorkspace != "" {
+			task.Labels[pipeline.LabelFilterBackend] = "docker"
+			task.Labels[split.AgentLabel] = "true"
+		}
+		if item.QueueDependencies == nil {
+			task.Dependencies = getTaskDependencies(item.DependsOn.Names(), pipelineItems)
+		} else {
+			task.Dependencies = make([]string, 0, len(item.QueueDependencies))
+			for _, dep := range item.QueueDependencies {
+				task.Dependencies = append(task.Dependencies, fmt.Sprint(dep.ID))
+			}
+		}
 		task.RunOn = item.RunsOn
 		task.DepStatus = make(map[string]model.StatusValue)
 
@@ -83,6 +96,31 @@ func pipelineTasks(repo *model.Repo, org *model.Org, activePipeline *model.Pipel
 		tasks = append(tasks, task)
 	}
 	return tasks, nil
+}
+
+// planWorkflowTasks runs before workflows and their steps get persisted. Split
+// units can then use the same numeric IDs and lifecycle as node-local workflows.
+func planWorkflowTasks(repo *model.Repo, activePipeline *model.Pipeline, items []*builder.Item, rows []*model.Workflow, cfg split.Config, routing server.TrustRoutingConfig) ([]*builder.Item, []*model.Workflow, error) {
+	if !cfg.Enabled || activePipeline.FromFork || !repo.Trusted.Volumes {
+		return items, rows, nil
+	}
+	if routing.Enabled && (routeToSandbox(repo, activePipeline, routing.SandboxRepos) || routing.LabelKey == split.AgentLabel) {
+		return items, rows, nil
+	}
+	return cfg.Expand(items, rows, func(item *builder.Item) bool {
+		label := func(key string) string {
+			if routing.Enabled && routing.LabelKey == key {
+				return routing.TrustedValue
+			}
+			return item.Labels[key]
+		}
+		backend := label(pipeline.LabelFilterBackend)
+		platform := label(pipeline.LabelFilterPlatform)
+		workspace := label(split.AgentLabel)
+		return (backend == "" || backend == "docker") &&
+			(platform == "" || strings.HasPrefix(platform, "linux/")) &&
+			(workspace == "" || workspace == "true")
+	})
 }
 
 func routeToSandbox(repo *model.Repo, activePipeline *model.Pipeline, sandboxRepos []string) bool {

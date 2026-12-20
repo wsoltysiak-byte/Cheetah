@@ -307,6 +307,17 @@ func TestDestroyWorkflowWorkspaceVolume(t *testing.T) {
 	}
 }
 
+func TestSplitWorkflowPreservesSharedWorkspace(t *testing.T) {
+	api := &fakeWorkflowAPI{}
+	engine := newWorkflowEngine(api, config{workspaceTmpfs: true})
+	conf := workflowConfig()
+	conf.SharedWorkspace = "/mnt/ci/run"
+
+	require.NoError(t, engine.SetupWorkflow(t.Context(), conf, "task"))
+	require.NoError(t, engine.DestroyWorkflow(t.Context(), conf, "task"))
+	assert.Equal(t, []string{"network-create", "network-remove"}, api.calls)
+}
+
 func TestValidTmpfsSize(t *testing.T) {
 	for _, size := range []string{"1", "1048576", "512k", "512K", "512m", "512M", "2g", "2G", "8589934591g"} {
 		assert.True(t, validTmpfsSize(size), size)

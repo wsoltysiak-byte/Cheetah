@@ -26,6 +26,7 @@ import (
 	"github.com/wsoltysiak-byte/cheetah/v3/cli/org"
 	"github.com/wsoltysiak-byte/cheetah/v3/cli/pipeline"
 	"github.com/wsoltysiak-byte/cheetah/v3/cli/repo"
+	"github.com/wsoltysiak-byte/cheetah/v3/cli/selective"
 	"github.com/wsoltysiak-byte/cheetah/v3/cli/setup"
 	"github.com/wsoltysiak-byte/cheetah/v3/cli/update"
 	"github.com/wsoltysiak-byte/cheetah/v3/cmd/shared"
@@ -63,6 +64,7 @@ func newApp() *cli.Command {
 		org.Command,
 		pipeline.Command,
 		repo.Command,
+		selective.Command,
 		setup.Command,
 		update.Command,
 	}

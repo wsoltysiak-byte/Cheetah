@@ -20,6 +20,9 @@ type Config struct {
 	Network string    `json:"network"`  // network definition
 	Volume  string    `json:"volume"`   // volume definition
 	Secrets []*Secret `json:"secrets"`  // secret definitions
+	// SharedWorkspace is the server-assigned host bind source for split workflows.
+	// The backend must not provision or remove it as a workflow-local volume.
+	SharedWorkspace string `json:"shared_workspace,omitempty"`
 	// TimingPipelineID is optional agent/server timing metadata. It is not a step environment variable.
 	TimingPipelineID int64 `json:"timing_pipeline_id,omitempty"`
 }

@@ -35,6 +35,7 @@ import (
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/setup"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/logging"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/pipeline/split"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/pubsub/memory"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/queue"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/scheduler"
@@ -163,6 +164,15 @@ func setupJWTSecret(_store store.Store) (string, error) {
 }
 
 func setupEvilGlobals(ctx context.Context, c *cli.Command, s store.Store) (err error) {
+	workflowSplit := split.Config{
+		Enabled:         c.Bool("split-workflow-nodes"),
+		SharedWorkspace: c.String("split-workflow-shared-workspace"),
+	}
+	if err := workflowSplit.Validate(); err != nil {
+		return err
+	}
+	server.Config.Pipeline.SplitWorkflow = workflowSplit
+
 	// services
 	server.Config.Services.Logs = logging.New()
 	server.Config.Services.Membership = setupMembershipService(ctx, s)

@@ -237,6 +237,17 @@ var flags = append([]cli.Flag{
 		},
 	},
 	&cli.BoolFlag{
+		Sources: cli.EnvVars("CHEETAH_SPLIT_WORKFLOW_NODES", "WOODPECKER_SPLIT_WORKFLOW_NODES"),
+		Name:    "split-workflow-nodes",
+		Usage:   "schedule eligible step DAGs across Docker agent nodes",
+	},
+	&cli.StringFlag{
+		Sources: cli.EnvVars("CHEETAH_SPLIT_WORKFLOW_SHARED_WORKSPACE", "WOODPECKER_SPLIT_WORKFLOW_SHARED_WORKSPACE"),
+		Name:    "split-workflow-shared-workspace",
+		Usage:   "absolute shared filesystem path on every Docker daemon host used for split workflows",
+		Config:  cli.StringConfig{TrimSpace: true},
+	},
+	&cli.BoolFlag{
 		Sources: cli.EnvVars("CHEETAH_TRUST_ROUTING", "WOODPECKER_TRUST_ROUTING"),
 		Name:    "trust-routing",
 		Usage:   "route workflow tasks to agent backends based on repository trust and fork status",

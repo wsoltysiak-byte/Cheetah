@@ -1,0 +1,25 @@
+services:
+  bazel-remote:
+    image: buchgr/bazel-remote-cache:v2.6.4
+    restart: on-failure
+    user: '65532:65532'
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    command:
+      # The image entrypoint already sets --dir=/data and --http_address=:8080.
+      - --profile_address=
+      - --grpc_address=:9092
+      - '--max_size=${CHEETAH_BAZEL_CACHE_MAX_SIZE_GIB:-64}'
+      - '--storage_mode=${CHEETAH_BAZEL_CACHE_STORAGE_MODE:-zstd}'
+      - '--idle_timeout=${CHEETAH_BAZEL_CACHE_IDLE_TIMEOUT:-0s}'
+      - '--enable_endpoint_metrics=${CHEETAH_BAZEL_CACHE_METRICS:-false}'
+    ports:
+      - '${CHEETAH_BAZEL_CACHE_BIND_IP:-127.0.0.1}:${CHEETAH_BAZEL_CACHE_HTTP_PORT:-8080}:8080'
+      - '${CHEETAH_BAZEL_CACHE_BIND_IP:-127.0.0.1}:${CHEETAH_BAZEL_CACHE_GRPC_PORT:-9092}:9092'
+    volumes:
+      - type: bind
+        source: '${CHEETAH_BAZEL_CACHE_DATA_DIR:-/mnt/nvme/cheetah/bazel-remote}'
+        target: /data
+        bind:
+          create_host_path: false

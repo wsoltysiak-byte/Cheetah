@@ -125,7 +125,7 @@ func TestSetPipelineStepsOnPipeline(t *testing.T) {
 	s := store_mocks.NewMockStore(t)
 	s.On("WorkflowsCreate", mock.Anything).Return(nil)
 
-	pipeline, err := saveWorkflowsFromPipelineBuilder(s, pipeline, pipelineItems, false)
+	err := saveWorkflows(s, pipeline, workflowsFromPipelineBuilder(pipeline, pipelineItems), false)
 	require.NoError(t, err)
 	if len(pipeline.Workflows) != 1 {
 		t.Fatal("Should generate three in total")
@@ -160,7 +160,7 @@ func TestSaveWorkflowsReplaceExisting(t *testing.T) {
 	s := store_mocks.NewMockStore(t)
 	s.On("WorkflowsReplace", mock.Anything, mock.Anything).Return(nil)
 
-	pipeline, err := saveWorkflowsFromPipelineBuilder(s, pipeline, pipelineItems, true)
+	err := saveWorkflows(s, pipeline, workflowsFromPipelineBuilder(pipeline, pipelineItems), true)
 	require.NoError(t, err)
 	assert.Len(t, pipeline.Workflows, 1)
 	assert.Equal(t, int64(1), pipeline.Workflows[0].PipelineID)
@@ -177,7 +177,7 @@ func TestSaveWorkflowsRejectsExistingWithoutReplace(t *testing.T) {
 
 	s := store_mocks.NewMockStore(t)
 
-	_, err := saveWorkflowsFromPipelineBuilder(s, pipeline, nil, false)
+	err := saveWorkflows(s, pipeline, nil, false)
 	require.Error(t, err)
 }
 

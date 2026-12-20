@@ -15,12 +15,60 @@
 package main
 
 import (
+	"context"
 	"os"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"github.com/urfave/cli/v3"
 )
+
+func TestSplitWorkflowFlagEnvironment(t *testing.T) {
+	const enabled = "CHEETAH_SPLIT_WORKFLOW_NODES"
+	const workspace = "CHEETAH_SPLIT_WORKFLOW_SHARED_WORKSPACE"
+	const legacyEnabled = "WOODPECKER_SPLIT_WORKFLOW_NODES"
+	const legacyWorkspace = "WOODPECKER_SPLIT_WORKFLOW_SHARED_WORKSPACE"
+	for _, key := range []string{enabled, workspace, legacyEnabled, legacyWorkspace} {
+		unsetEnvForTest(t, key)
+	}
+
+	run := func(t *testing.T, wantEnabled bool, wantWorkspace string) {
+		t.Helper()
+		app := &cli.Command{
+			Action: func(_ context.Context, c *cli.Command) error {
+				assert.Equal(t, wantEnabled, c.Bool("split-workflow-nodes"))
+				assert.Equal(t, wantWorkspace, c.String("split-workflow-shared-workspace"))
+				return nil
+			},
+		}
+		for _, flag := range flags {
+			switch flag.Names()[0] {
+			case "split-workflow-nodes":
+				copy := *flag.(*cli.BoolFlag)
+				app.Flags = append(app.Flags, &copy)
+			case "split-workflow-shared-workspace":
+				copy := *flag.(*cli.StringFlag)
+				app.Flags = append(app.Flags, &copy)
+			}
+		}
+		require.NoError(t, app.Run(t.Context(), []string{"cheetah-server"}))
+	}
+
+	t.Run("default off", func(t *testing.T) { run(t, false, "") })
+	t.Run("legacy aliases", func(t *testing.T) {
+		t.Setenv(legacyEnabled, "true")
+		t.Setenv(legacyWorkspace, "/mnt/legacy")
+		run(t, true, "/mnt/legacy")
+	})
+	t.Run("primary names win", func(t *testing.T) {
+		t.Setenv(legacyEnabled, "true")
+		t.Setenv(legacyWorkspace, "/mnt/legacy")
+		t.Setenv(enabled, "false")
+		t.Setenv(workspace, "/mnt/ci")
+		run(t, false, "/mnt/ci")
+	})
+}
 
 func TestDatasourceDefaultValue(t *testing.T) {
 	t.Run("outside container", func(t *testing.T) {

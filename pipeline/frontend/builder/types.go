@@ -29,6 +29,9 @@ type Item struct {
 	ConcurrencyLimit int
 	ConcurrencyGroup string
 	Config           *backend_types.Config
+	// QueueDependencies holds exact unit references for server-side workflow
+	// splitting. Unlike DependsOn names, these do not match other matrix axes.
+	QueueDependencies []*Workflow
 }
 
 type Workflow struct {

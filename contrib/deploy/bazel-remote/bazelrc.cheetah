@@ -1,0 +1,25 @@
+# Copy these profiles into .bazelrc or import this file from your checkout's .bazelrc.
+# Select one profile: --config=cheetah-{grpc,http}-{readonly,trusted}.
+# The endpoints below are for host-side clients. Set a reachable --remote_cache
+# after --config in containerized CI. These flags are not access controls.
+
+# gRPC uses zstd on the wire. Current Bazel also calls the compression flag
+# --remote_cache_compression. Plain grpc:// is for local development only.
+build:cheetah-grpc-readonly --remote_cache=grpc://127.0.0.1:9092
+build:cheetah-grpc-readonly --remote_timeout=30s
+build:cheetah-grpc-readonly --experimental_remote_cache_compression
+build:cheetah-grpc-readonly --remote_upload_local_results=false
+
+build:cheetah-grpc-trusted --remote_cache=grpc://127.0.0.1:9092
+build:cheetah-grpc-trusted --remote_timeout=30s
+build:cheetah-grpc-trusted --experimental_remote_cache_compression
+build:cheetah-grpc-trusted --remote_upload_local_results=true
+
+# HTTP uses the REST cache protocol; the server can still compress CAS on disk.
+build:cheetah-http-readonly --remote_cache=http://127.0.0.1:8080
+build:cheetah-http-readonly --remote_timeout=30s
+build:cheetah-http-readonly --remote_upload_local_results=false
+
+build:cheetah-http-trusted --remote_cache=http://127.0.0.1:8080
+build:cheetah-http-trusted --remote_timeout=30s
+build:cheetah-http-trusted --remote_upload_local_results=true
