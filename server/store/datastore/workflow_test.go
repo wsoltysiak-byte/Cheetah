@@ -19,6 +19,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
@@ -98,6 +99,48 @@ func TestWorkflowGetTree(t *testing.T) {
 	assert.Equal(t, 2, workflowGet.Children[0].PID)
 	assert.Equal(t, 3, workflowGet.Children[1].PID)
 	assert.Equal(t, []string{"test"}, workflowGet.Children[1].DependsOn)
+}
+
+func TestWorkflowGetTreeMultipleWorkflows(t *testing.T) {
+	store, closer := newTestStore(t, new(model.Step), new(model.Workflow))
+	defer closer()
+
+	const pipelineID = 10
+	pipeline := &model.Pipeline{ID: pipelineID}
+	require.NoError(t, store.WorkflowsCreate([]*model.Workflow{
+		{PipelineID: pipelineID, PID: 4, Name: "empty"},
+		{PipelineID: pipelineID, PID: 2, Name: "build", DependsOn: []string{"lint"}, Children: []*model.Step{
+			{PipelineID: pipelineID, PID: 8, PPID: 2, Name: "package", DependsOn: []string{"compile"}},
+			{PipelineID: pipelineID, PID: 5, PPID: 2, Name: "compile"},
+		}},
+		{PipelineID: pipelineID, PID: 1, Name: "lint", Children: []*model.Step{
+			{PipelineID: pipelineID, PID: 6, PPID: 1, Name: "check"},
+		}},
+		{PipelineID: 11, PID: 1, Name: "other pipeline", Children: []*model.Step{
+			{PipelineID: 11, PID: 6, PPID: 1, Name: "unrelated"},
+		}},
+	}))
+
+	want, err := store.WorkflowList(pipeline)
+	require.NoError(t, err)
+	for _, wf := range want {
+		wf.Children, err = store.StepListFromWorkflowFind(wf)
+		require.NoError(t, err)
+	}
+
+	tree, err := store.WorkflowGetTree(pipeline)
+	require.NoError(t, err)
+	require.Equal(t, want, tree)
+	require.Len(t, tree, 3)
+	assert.NotEqual(t, tree[0].ID, int64(tree[0].PID))
+	assert.Equal(t, "check", tree[0].Children[0].Name)
+	assert.Equal(t, "compile", tree[1].Children[0].Name)
+	assert.Equal(t, "package", tree[1].Children[1].Name)
+	assert.Empty(t, tree[2].Children)
+
+	tree, err = store.WorkflowGetTree(&model.Pipeline{ID: 12})
+	require.NoError(t, err)
+	assert.Empty(t, tree)
 }
 
 func TestWorkflowUpdate(t *testing.T) {

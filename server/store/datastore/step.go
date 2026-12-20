@@ -37,17 +37,13 @@ func (s storage) StepList(pipelineID int64) ([]*model.Step, error) {
 	stepList := make([]*model.Step, 0)
 	return stepList, s.engine.
 		Where("pipeline_id = ?", pipelineID).
-		OrderBy("pid").
+		OrderBy("pid, ppid").
 		Find(&stepList)
 }
 
 func (s storage) StepListFromWorkflowFind(workflow *model.Workflow) ([]*model.Step, error) {
-	return s.stepListWorkflow(s.engine.NewSession(), workflow)
-}
-
-func (s storage) stepListWorkflow(sess *xorm.Session, workflow *model.Workflow) ([]*model.Step, error) {
 	stepList := make([]*model.Step, 0)
-	return stepList, sess.
+	return stepList, s.engine.
 		Where("pipeline_id = ?", workflow.PipelineID).
 		Where("ppid = ?", workflow.PID).
 		OrderBy("pid").

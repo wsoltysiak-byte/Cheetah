@@ -21,20 +21,27 @@ import (
 )
 
 func (s storage) WorkflowGetTree(pipeline *model.Pipeline) ([]*model.Workflow, error) {
-	sess := s.engine.NewSession()
-	wfList, err := s.workflowList(sess, pipeline)
+	wfList, err := s.WorkflowList(pipeline)
+	if err != nil || len(wfList) == 0 {
+		return wfList, err
+	}
+
+	steps, err := s.StepList(pipeline.ID)
 	if err != nil {
 		return nil, err
 	}
 
+	byPID := make(map[int]*model.Workflow, len(wfList))
 	for _, wf := range wfList {
-		wf.Children, err = s.stepListWorkflow(sess, wf)
-		if err != nil {
-			return nil, err
+		wf.Children = []*model.Step{} // preserve an empty list for workflows without steps
+		byPID[wf.PID] = wf
+	}
+	for _, step := range steps {
+		if wf := byPID[step.PPID]; wf != nil {
+			wf.Children = append(wf.Children, step)
 		}
 	}
-
-	return wfList, sess.Commit()
+	return wfList, nil
 }
 
 func (s storage) WorkflowsCreate(workflows []*model.Workflow) error {
@@ -121,14 +128,10 @@ func (s storage) workflowsDelete(sess *xorm.Session, pipelineID int64) error {
 	return wrapUpdate(sess.Where("pipeline_id = ?", pipelineID).Delete(new(model.Workflow)))
 }
 
+// WorkflowList lists workflows without child steps.
 func (s storage) WorkflowList(pipeline *model.Pipeline) ([]*model.Workflow, error) {
-	return s.workflowList(s.engine.NewSession(), pipeline)
-}
-
-// workflowList lists workflows without child steps.
-func (s storage) workflowList(sess *xorm.Session, pipeline *model.Pipeline) ([]*model.Workflow, error) {
 	var wfList []*model.Workflow
-	err := sess.Where("pipeline_id = ?", pipeline.ID).
+	err := s.engine.Where("pipeline_id = ?", pipeline.ID).
 		OrderBy("pid").
 		Find(&wfList)
 	if err != nil {
