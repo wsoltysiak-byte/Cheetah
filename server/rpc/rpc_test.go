@@ -30,6 +30,7 @@ import (
 
 	"github.com/wsoltysiak-byte/cheetah/v3/rpc"
 	"github.com/wsoltysiak-byte/cheetah/v3/server"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/forge"
 	forge_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/forge/mocks"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/logging"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/metric"
@@ -259,7 +260,6 @@ func TestRPCUpdateCache(t *testing.T) {
 		mockStore.On("GetRepo", int64(10)).Return(defaultRepo(), nil).Maybe()
 		mockStore.On("GetUser", mock.Anything).Return(nil, errors.New("user not found")).Maybe()
 		mockStore.On("WorkflowUpdate", mock.Anything).Return(nil).Maybe()
-		mockStore.On("WorkflowGetTree", mock.Anything).Return([]*model.Workflow{workflow}, nil).Maybe()
 		mockStore.On("AgentUpdate", mock.Anything).Return(nil).Maybe()
 		mockStore.On("StepByUUID", "step-uuid-123").Return(step, nil).Maybe()
 		mockStore.On("StepByUUID", "unknown").Return(nil, errors.New("not found")).Maybe()
@@ -284,12 +284,11 @@ func TestRPCUpdateCache(t *testing.T) {
 			reads[c.Method]++
 		}
 		assert.Equal(t, map[string]int{
-			"WorkflowLoad":    3,
-			"AgentFind":       3,
-			"StepByUUID":      3,
-			"GetRepo":         3,
-			"WorkflowGetTree": 3,
-			"StepUpdate":      3, // exactly one write per state change
+			"WorkflowLoad": 3,
+			"AgentFind":    3,
+			"StepByUUID":   3,
+			"GetRepo":      3,
+			"StepUpdate":   3, // exactly one write per state change
 		}, reads)
 	})
 
@@ -302,7 +301,7 @@ func TestRPCUpdateCache(t *testing.T) {
 	})
 
 	t.Run("a canceled pipeline is reloaded", func(t *testing.T) {
-		rpcInst, mockStore, ctx, _ := setup(t)
+		rpcInst, mockStore, ctx, workflow := setup(t)
 		require.NoError(t, rpcInst.Init(ctx, "30", rpc.WorkflowState{Started: 100}))
 		require.NoError(t, rpcInst.Update(ctx, "30", stepState))
 		require.Equal(t, 1, storeCalls(mockStore, "GetPipeline"))
@@ -315,6 +314,9 @@ func TestRPCUpdateCache(t *testing.T) {
 		server.Config.Services.Scheduler = sched
 		t.Cleanup(func() { server.Config.Services.Scheduler = origSched })
 		running := defaultPipeline(model.StatusRunning)
+		mockStore.On("WorkflowGetTree", mock.MatchedBy(func(p *model.Pipeline) bool {
+			return p.ID == running.ID
+		})).Return([]*model.Workflow{workflow}, nil).Twice()
 		mockForge := forge_mocks.NewMockForge(t)
 		mockForge.EXPECT().Status(mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything).Return(nil).Maybe()
 		require.NoError(t, pipeline.Cancel(ctx, mockForge, mockStore, defaultRepo(), &model.User{}, running, &model.CancelInfo{}))
@@ -451,7 +453,6 @@ func TestRPCUpdate(t *testing.T) {
 		mockStore.On("GetRepo", int64(10)).Return(repo, nil)
 		// pipeline.UpdateStepStatus calls StepUpdate
 		mockStore.On("StepUpdate", mock.Anything).Return(nil)
-		mockStore.On("WorkflowGetTree", mock.Anything).Return([]*model.Workflow{workflow}, nil)
 
 		rpcInst := newTestRPC(t, mockStore, nil)
 		ctx := context.WithValue(t.Context(), agentIDKey, int64(1))
@@ -484,7 +485,6 @@ func TestRPCUpdate(t *testing.T) {
 		mockStore.On("StepByUUID", "step-uuid-123").Return(step, nil)
 		mockStore.On("GetRepo", int64(10)).Return(defaultRepo(), nil)
 		mockStore.On("StepUpdate", mock.Anything).Return(nil)
-		mockStore.On("WorkflowGetTree", mock.Anything).Return([]*model.Workflow{workflow}, nil)
 		mockLogStore.On("StepFinished", mock.Anything, mock.Anything).Return(nil)
 
 		rpcInst := newTestRPC(t, mockStore, nil)
@@ -683,8 +683,6 @@ func TestRPCInit(t *testing.T) {
 		mockStore.On("GetUser", mock.Anything).Return(nil, errors.New("user not found"))
 		// pipeline.UpdateWorkflowStatusToRunning -> WorkflowUpdate
 		mockStore.On("WorkflowUpdate", mock.Anything).Return(nil)
-		// pubsub deferred -> WorkflowGetTree
-		mockStore.On("WorkflowGetTree", mock.Anything).Return([]*model.Workflow{workflow}, nil)
 		// updateAgentLastWork -> AgentUpdate
 		mockStore.On("AgentUpdate", mock.Anything).Return(nil)
 
@@ -709,7 +707,6 @@ func TestRPCInit(t *testing.T) {
 		// updateForgeStatus -> GetUser returns error so forge interaction is skipped
 		mockStore.On("GetUser", mock.Anything).Return(nil, errors.New("user not found"))
 		mockStore.On("WorkflowUpdate", mock.Anything).Return(nil)
-		mockStore.On("WorkflowGetTree", mock.Anything).Return([]*model.Workflow{workflow}, nil)
 		mockStore.On("AgentUpdate", mock.Anything).Return(nil)
 
 		rpcInst := newTestRPC(t, mockStore, nil)
@@ -735,7 +732,6 @@ func TestRPCInit(t *testing.T) {
 		mockStore.On("GetRepo", int64(10)).Return(repo, nil)
 		mockStore.On("GetUser", int64(40)).Return(user, nil)
 		mockStore.On("WorkflowUpdate", mock.Anything).Return(nil)
-		mockStore.On("WorkflowGetTree", mock.Anything).Return([]*model.Workflow{workflow}, nil)
 		mockStore.On("AgentUpdate", mock.Anything).Return(nil)
 
 		forge := forge_mocks.NewMockForge(t)
@@ -956,6 +952,150 @@ func TestRPCDone(t *testing.T) {
 		err := rpcInst.Done(ctx, "invalid", rpc.WorkflowState{})
 		assert.Error(t, err)
 	})
+}
+
+type eventSubscriberScheduler struct {
+	scheduler.Scheduler
+	subscribed bool
+}
+
+func (s eventSubscriberScheduler) HasEventSubscribers() bool {
+	return s.subscribed
+}
+
+type workflowListStore struct {
+	*store_mocks.MockStore
+	workflow *model.Workflow
+	calls    int
+}
+
+func (s *workflowListStore) WorkflowList(*model.Pipeline) ([]*model.Workflow, error) {
+	s.calls++
+	snapshot := *s.workflow
+	snapshot.Children = nil
+	return []*model.Workflow{&snapshot}, nil
+}
+
+type workflowTreeForge struct {
+	forge.Forge
+}
+
+func (workflowTreeForge) NeedsStatusWorkflowTree() bool {
+	return true
+}
+
+func TestRPCLifecycleEvents(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		subscribed bool
+		legacy     bool
+		addon      bool
+	}{
+		{name: "no subscribers"},
+		{name: "active subscribers", subscribed: true},
+		{name: "scheduler without subscriber check", legacy: true},
+		{name: "no subscribers with a forge addon", addon: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv("CHEETAH_ASYNC_FORGE_STATUS", "false")
+			mockStore := store_mocks.NewMockStore(t)
+			mockScheduler := scheduler_mocks.NewMockScheduler(t)
+			logStore := log_mocks.NewMockService(t)
+			oldLogStore := server.Config.Services.LogStore
+			server.Config.Services.LogStore = logStore
+			t.Cleanup(func() { server.Config.Services.LogStore = oldLogStore })
+
+			agent := defaultAgent()
+			repo := defaultRepo()
+			storedPipeline := defaultPipeline(model.StatusPending)
+			workflow := defaultWorkflow(model.StatusPending)
+			step := defaultStep(model.StatusPending)
+			mockStore.EXPECT().WorkflowLoad(workflow.ID).Return(workflow, nil)
+			mockStore.EXPECT().AgentFind(agent.ID).Return(agent, nil)
+			mockStore.EXPECT().GetPipeline(storedPipeline.ID).RunAndReturn(func(int64) (*model.Pipeline, error) {
+				snapshot := *storedPipeline
+				return &snapshot, nil
+			})
+			mockStore.EXPECT().GetRepo(repo.ID).Return(repo, nil)
+			mockStore.EXPECT().AgentUpdate(agent).Return(nil).Once()
+			mockStore.EXPECT().WorkflowUpdate(mock.Anything).Run(func(updated *model.Workflow) {
+				*workflow = *updated
+			}).Return(nil).Twice()
+			mockStore.EXPECT().StepByUUID(step.UUID).Return(step, nil)
+			mockStore.EXPECT().StepUpdate(step).Return(nil).Twice()
+			logStore.EXPECT().StepFinished(mock.Anything, step).Return(nil).Once()
+			mockStore.EXPECT().StepListFromWorkflowFind(workflow).Return([]*model.Step{step}, nil).Once()
+			mockScheduler.EXPECT().Done(mock.Anything, "30", model.StatusSuccess).Return(nil).Once()
+
+			mockStore.EXPECT().UpdatePipeline(mock.Anything).Run(func(updated *model.Pipeline) {
+				*storedPipeline = *updated
+				storedPipeline.Workflows = nil
+			}).Return(nil).Twice()
+
+			hydrate := func(*model.Pipeline) ([]*model.Workflow, error) {
+				snapshot, stepSnapshot := *workflow, *step
+				snapshot.Children = []*model.Step{&stepSnapshot}
+				return []*model.Workflow{&snapshot}, nil
+			}
+			if tc.subscribed || tc.legacy {
+				mockStore.EXPECT().WorkflowGetTree(mock.Anything).RunAndReturn(hydrate).Times(4)
+				for _, want := range []struct {
+					pipeline, step model.StatusValue
+				}{
+					{model.StatusRunning, model.StatusPending},
+					{model.StatusRunning, model.StatusRunning},
+					{model.StatusRunning, model.StatusSuccess},
+					{model.StatusSuccess, model.StatusSuccess},
+				} {
+					mockScheduler.EXPECT().PublishPipelineEvent(mock.Anything, repo, mock.MatchedBy(func(p *model.Pipeline) bool {
+						return p.Status == want.pipeline && len(p.Workflows) == 1 &&
+							len(p.Workflows[0].Children) == 1 && p.Workflows[0].Children[0].State == want.step
+					})).Return(nil).Once()
+				}
+			}
+
+			if tc.addon {
+				user := &model.User{Expiry: time.Now().Add(time.Hour).Unix()}
+				mockStore.EXPECT().GetUser(repo.UserID).Return(user, nil)
+				mockStore.EXPECT().WorkflowGetTree(mock.Anything).RunAndReturn(hydrate).Once()
+				mockForge := forge_mocks.NewMockForge(t)
+				mockForge.EXPECT().Status(mock.Anything, user, repo, mock.Anything, mock.MatchedBy(func(w *model.Workflow) bool {
+					return w.State == model.StatusRunning
+				})).Return(nil).Once()
+				mockForge.EXPECT().Status(mock.Anything, user, repo, mock.MatchedBy(func(p *model.Pipeline) bool {
+					return p.Status == model.StatusSuccess && len(p.Workflows) == 1 &&
+						len(p.Workflows[0].Children) == 1 && p.Workflows[0].Children[0].State == model.StatusSuccess
+				}), mock.Anything).Return(nil).Once()
+				manager := manager_mocks.NewMockManager(t)
+				manager.EXPECT().ForgeFromRepo(repo).Return(workflowTreeForge{mockForge}, nil)
+				oldManager := server.Config.Services.Manager
+				server.Config.Services.Manager = manager
+				t.Cleanup(func() { server.Config.Services.Manager = oldManager })
+			} else {
+				mockStore.EXPECT().GetUser(repo.UserID).Return(nil, errors.New("user not found"))
+			}
+
+			rpcInst := newTestRPC(t, mockStore, nil)
+			listStore := &workflowListStore{MockStore: mockStore, workflow: workflow}
+			rpcInst.store = listStore
+			rpcInst.scheduler = mockScheduler
+			if !tc.legacy {
+				rpcInst.scheduler = eventSubscriberScheduler{mockScheduler, tc.subscribed}
+			}
+			ctx := context.WithValue(t.Context(), agentIDKey, agent.ID)
+			require.NoError(t, rpcInst.Init(ctx, "30", rpc.WorkflowState{Started: 100}))
+			require.NoError(t, rpcInst.Update(ctx, "30", rpc.StepState{StepUUID: step.UUID, Started: 110}))
+			require.NoError(t, rpcInst.Update(ctx, "30", rpc.StepState{StepUUID: step.UUID, Exited: true, Finished: 190}))
+			require.NoError(t, rpcInst.Done(ctx, "30", rpc.WorkflowState{Started: 100, Finished: 200}))
+			assert.Equal(t, model.StatusSuccess, storedPipeline.Status)
+			assert.EqualValues(t, 200, storedPipeline.Finished)
+			if tc.subscribed || tc.legacy {
+				assert.Zero(t, listStore.calls)
+			} else {
+				assert.Equal(t, 1, listStore.calls)
+			}
+		})
+	}
 }
 
 func TestRPCLifecycleRejectsAgentThatDoesNotOwnWorkflow(t *testing.T) {
@@ -1432,7 +1572,6 @@ func TestRPCUpdateStepTypeMetric(t *testing.T) {
 		mockStore.On("StepByUUID", "step-uuid-commands").Return(step, nil)
 		mockStore.On("GetRepo", int64(10)).Return(defaultRepo(), nil)
 		mockStore.On("StepUpdate", mock.Anything).Return(nil)
-		mockStore.On("WorkflowGetTree", mock.Anything).Return([]*model.Workflow{workflow}, nil)
 		mockLogStore.On("StepFinished", mock.Anything, mock.Anything).Return(nil)
 
 		rpcInst := newTestRPC(t, mockStore, nil)
@@ -1494,7 +1633,6 @@ func TestRPCUpdateStepTypeMetric(t *testing.T) {
 		mockStore.On("StepByUUID", "step-uuid-service").Return(step, nil)
 		mockStore.On("GetRepo", int64(10)).Return(defaultRepo(), nil)
 		mockStore.On("StepUpdate", mock.Anything).Return(nil)
-		mockStore.On("WorkflowGetTree", mock.Anything).Return([]*model.Workflow{workflow}, nil)
 		mockLogStore.On("StepFinished", mock.Anything, mock.Anything).Return(nil)
 
 		rpcInst := newTestRPC(t, mockStore, nil)
@@ -1556,7 +1694,6 @@ func TestRPCUpdateStepTypeMetric(t *testing.T) {
 		mockStore.On("StepByUUID", "step-uuid-success").Return(step, nil)
 		mockStore.On("GetRepo", int64(10)).Return(defaultRepo(), nil)
 		mockStore.On("StepUpdate", mock.Anything).Return(nil)
-		mockStore.On("WorkflowGetTree", mock.Anything).Return([]*model.Workflow{workflow}, nil)
 		mockLogStore.On("StepFinished", mock.Anything, mock.Anything).Return(nil)
 
 		rpcInst := newTestRPC(t, mockStore, nil)

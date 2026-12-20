@@ -33,6 +33,12 @@ type PubSub interface {
 	Subscribe(context.Context, Topics, Receiver) error
 }
 
+// SubscriberChecker is an optional PubSub capability for skipping work when
+// there are no subscribers. The result is a snapshot across all topics.
+type SubscriberChecker interface {
+	HasSubscribers() bool
+}
+
 // Message defines a published message.
 type Message struct {
 	// ID identifies this message.

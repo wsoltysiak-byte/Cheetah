@@ -286,6 +286,12 @@ func (g *rpcForge) Dir(_ context.Context, u *model.User, r *model.Repo, b *model
 	return resp, json.Unmarshal(jsonResp, &resp)
 }
 
+// NeedsStatusWorkflowTree preserves the full pipeline payload sent to addons
+// when a workflow finishes, even if no event subscribers need it.
+func (*rpcForge) NeedsStatusWorkflowTree() bool {
+	return true
+}
+
 func (g *rpcForge) Status(_ context.Context, u *model.User, r *model.Repo, b *model.Pipeline, p *model.Workflow) error {
 	args, err := json.Marshal(&argumentsStatus{
 		U: modelUserFromModel(u),
