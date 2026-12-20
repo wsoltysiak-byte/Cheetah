@@ -25,12 +25,12 @@ func (s storage) CreateScopedAgentToken(agent *model.ScopedAgentToken) error {
 
 func (s storage) GetScopedAgentToken(hash string) (*model.ScopedAgentToken, error) {
 	agent := new(model.ScopedAgentToken)
-	return agent, wrapGet(s.engine.Where("token_hash = ?", hash).Get(agent))
+	return agent, wrapGet(s.readEngine.Where("token_hash = ?", hash).Get(agent))
 }
 
 func (s storage) ListScopedAgentTokens(userID int64) ([]*model.ScopedAgentToken, error) {
 	agents := []*model.ScopedAgentToken{}
-	return agents, s.engine.Where("user_id = ?", userID).Desc("id").Find(&agents)
+	return agents, s.readEngine.Where("user_id = ?", userID).Desc("id").Find(&agents)
 }
 
 func (s storage) RevokeScopedAgentToken(userID, id, revokedAt int64) error {

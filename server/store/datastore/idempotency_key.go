@@ -48,7 +48,7 @@ func idempotencyKeyExpiredBefore(now int64) int64 {
 // getPipelineForKey returns the pipeline of a key that has not expired at now.
 func (s storage) getPipelineForKey(ctx context.Context, key model.IdempotencyKey, now int64) (*model.Pipeline, error) {
 	pipeline := new(model.Pipeline)
-	return pipeline, wrapGet(s.engine.Context(ctx).
+	return pipeline, wrapGet(s.readEngine.Context(ctx).
 		Table("pipelines").
 		Join("INNER", "idempotency_keys", "idempotency_keys.pipeline_id = pipelines.id").
 		Where(idempotencyKeyScope(key)).

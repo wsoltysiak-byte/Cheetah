@@ -24,7 +24,7 @@ const orderSecretsBy = "name"
 
 func (s storage) SecretFind(repo *model.Repo, name string) (*model.Secret, error) {
 	secret := new(model.Secret)
-	return secret, wrapGet(s.engine.Where(
+	return secret, wrapGet(s.readEngine.Where(
 		builder.Eq{"repo_id": repo.ID, "name": name},
 	).Get(secret))
 }
@@ -41,7 +41,7 @@ func (s storage) SecretList(repo *model.Repo, includeGlobalAndOrgSecrets bool, p
 
 func (s storage) SecretListAll() ([]*model.Secret, error) {
 	var secrets []*model.Secret
-	return secrets, s.engine.Find(&secrets)
+	return secrets, s.readEngine.Find(&secrets)
 }
 
 func (s storage) SecretCreate(secret *model.Secret) error {
@@ -63,7 +63,7 @@ func (s storage) SecretDelete(secret *model.Secret) error {
 
 func (s storage) OrgSecretFind(orgID int64, name string) (*model.Secret, error) {
 	secret := new(model.Secret)
-	return secret, wrapGet(s.engine.Where(
+	return secret, wrapGet(s.readEngine.Where(
 		builder.Eq{"org_id": orgID, "name": name},
 	).Get(secret))
 }
@@ -75,7 +75,7 @@ func (s storage) OrgSecretList(orgID int64, p *model.ListOptionsWithAll) ([]*mod
 
 func (s storage) GlobalSecretFind(name string) (*model.Secret, error) {
 	secret := new(model.Secret)
-	return secret, wrapGet(s.engine.Where(
+	return secret, wrapGet(s.readEngine.Where(
 		builder.Eq{"org_id": 0, "repo_id": 0, "name": name},
 	).Get(secret))
 }

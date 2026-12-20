@@ -26,7 +26,7 @@ import (
 
 func (s storage) PermFind(user *model.User, repo *model.Repo) (*model.Perm, error) {
 	perm := new(model.Perm)
-	return perm, wrapGet(s.engine.
+	return perm, wrapGet(s.readEngine.
 		Where(builder.Eq{"user_id": user.ID, "repo_id": repo.ID}).
 		Get(perm))
 }

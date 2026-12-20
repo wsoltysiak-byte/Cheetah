@@ -69,7 +69,7 @@ func TestConfig(t *testing.T) {
 		},
 	))
 
-	foundConfig, err := store.configFindIdentical(store.engine.NewSession(), repo.ID, hash, name)
+	foundConfig, err := store.configFindIdentical(repo.ID, hash, name)
 	assert.NoError(t, err)
 	assert.EqualValues(t, config, foundConfig)
 
@@ -171,7 +171,7 @@ func TestConfigPersistConcurrentDuplicate(t *testing.T) {
 	require.NoError(t, hook.err)
 	require.NoError(t, err)
 
-	existing, err := store.configFindIdentical(store.engine.NewSession(), 2, hash, name)
+	existing, err := store.configFindIdentical(2, hash, name)
 	require.NoError(t, err)
 	assert.Equal(t, existing.ID, conf.ID)
 	assert.EqualValues(t, data, conf.Data)

@@ -24,17 +24,17 @@ import (
 
 func (s storage) GetUser(id int64) (*model.User, error) {
 	user := new(model.User)
-	return user, wrapGet(s.engine.ID(id).Get(user))
+	return user, wrapGet(s.readEngine.ID(id).Get(user))
 }
 
 func (s storage) GetUserByRemoteID(forgeID int64, userRemoteID model.ForgeRemoteID) (*model.User, error) {
-	sess := s.engine.NewSession()
+	sess := s.readEngine.NewSession()
 	user := new(model.User)
 	return user, wrapGet(sess.Where("forge_id = ? AND forge_remote_id = ?", forgeID, userRemoteID).Get(user))
 }
 
 func (s storage) GetUserByLogin(forgeID int64, login string) (*model.User, error) {
-	sess := s.engine.NewSession()
+	sess := s.readEngine.NewSession()
 	user := new(model.User)
 	return user, wrapGet(sess.Where("forge_id = ? AND login=?", forgeID, login).Get(user))
 }
@@ -45,7 +45,7 @@ func (s storage) GetUserList(p *model.ListOptionsWithAll) ([]*model.User, error)
 }
 
 func (s storage) GetUserCount() (int64, error) {
-	return s.engine.Count(new(model.User))
+	return s.readEngine.Count(new(model.User))
 }
 
 func (s storage) CreateUser(user *model.User) error {

@@ -133,7 +133,7 @@ func wrapInsert(c int64, err error) error {
 
 func (s storage) paginate(p *model.ListOptionsWithAll) *xorm.Session {
 	if p == nil || p.All {
-		return s.engine.NewSession()
+		return s.readEngine.NewSession()
 	}
 	if p.PerPage < 1 {
 		p.PerPage = 1
@@ -141,7 +141,7 @@ func (s storage) paginate(p *model.ListOptionsWithAll) *xorm.Session {
 	if p.Page < 1 {
 		p.Page = 1
 	}
-	return s.engine.Limit(p.PerPage, p.PerPage*(p.Page-1))
+	return s.readEngine.Limit(p.PerPage, p.PerPage*(p.Page-1))
 }
 
 func callerName(skip int) string {

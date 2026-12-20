@@ -29,11 +29,11 @@ import (
 
 func (s storage) GetRepo(id int64) (*model.Repo, error) {
 	repo := new(model.Repo)
-	return repo, wrapGet(s.engine.ID(id).Get(repo))
+	return repo, wrapGet(s.readEngine.ID(id).Get(repo))
 }
 
 func (s storage) GetRepoForgeID(forgeID int64, remoteID model.ForgeRemoteID) (*model.Repo, error) {
-	sess := s.engine.NewSession()
+	sess := s.readEngine.NewSession()
 	defer sess.Close()
 	return s.getRepoForgeID(sess, forgeID, remoteID)
 }
@@ -44,7 +44,7 @@ func (s storage) getRepoForgeID(e *xorm.Session, forgeID int64, remoteID model.F
 }
 
 func (s storage) GetRepoNameFallback(forgeID int64, remoteID model.ForgeRemoteID, fullName string) (*model.Repo, error) {
-	sess := s.engine.NewSession()
+	sess := s.readEngine.NewSession()
 	defer sess.Close()
 	return s.getRepoNameFallback(sess, forgeID, remoteID, fullName)
 }
@@ -58,7 +58,7 @@ func (s storage) getRepoNameFallback(e *xorm.Session, forgeID int64, remoteID mo
 }
 
 func (s storage) GetRepoName(fullName string) (*model.Repo, error) {
-	sess := s.engine.NewSession()
+	sess := s.readEngine.NewSession()
 	defer sess.Close()
 	repo, err := s.getRepoName(sess, fullName)
 	if errors.Is(err, types.ErrRecordNotExist) {
@@ -78,7 +78,7 @@ func (s storage) getRepoName(e *xorm.Session, fullName string) (*model.Repo, err
 }
 
 func (s storage) GetRepoCount() (int64, error) {
-	return s.engine.Where(builder.Eq{"active": true}).Count(new(model.Repo))
+	return s.readEngine.Where(builder.Eq{"active": true}).Count(new(model.Repo))
 }
 
 func (s storage) CreateRepo(repo *model.Repo) error {
@@ -153,7 +153,7 @@ func (s storage) deleteRepo(sess *xorm.Session, repo *model.Repo) error {
 // TODO: paginate
 func (s storage) RepoList(user *model.User, owned, active bool, f *model.RepoFilter) ([]*model.Repo, error) {
 	repos := make([]*model.Repo, 0)
-	sess := s.engine.Table("repos").
+	sess := s.readEngine.Table("repos").
 		Join("INNER", "perms", "perms.repo_id = repos.id").
 		Where("perms.user_id = ?", user.ID)
 	if owned {

@@ -131,7 +131,7 @@ func (s storage) workflowsDelete(sess *xorm.Session, pipelineID int64) error {
 // WorkflowList lists workflows without child steps.
 func (s storage) WorkflowList(pipeline *model.Pipeline) ([]*model.Workflow, error) {
 	var wfList []*model.Workflow
-	err := s.engine.Where("pipeline_id = ?", pipeline.ID).
+	err := s.readEngine.Where("pipeline_id = ?", pipeline.ID).
 		OrderBy("pid").
 		Find(&wfList)
 	if err != nil {
@@ -143,14 +143,14 @@ func (s storage) WorkflowList(pipeline *model.Pipeline) ([]*model.Workflow, erro
 
 func (s storage) WorkflowLoad(id int64) (*model.Workflow, error) {
 	workflow := new(model.Workflow)
-	return workflow, wrapGet(s.engine.ID(id).Get(workflow))
+	return workflow, wrapGet(s.readEngine.ID(id).Get(workflow))
 }
 
 // WorkflowByStep returns the workflow a step belongs to. A step's parent
 // positional id (PPID) equals the workflow's PID within the same pipeline.
 func (s storage) WorkflowByStep(step *model.Step) (*model.Workflow, error) {
 	workflow := new(model.Workflow)
-	return workflow, wrapGet(s.engine.
+	return workflow, wrapGet(s.readEngine.
 		Where("pipeline_id = ?", step.PipelineID).
 		Where("pid = ?", step.PPID).
 		Get(workflow))

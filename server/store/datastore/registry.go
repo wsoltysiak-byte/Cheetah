@@ -24,7 +24,7 @@ const orderRegistriesBy = "id"
 
 func (s storage) RegistryFind(repo *model.Repo, addr string) (*model.Registry, error) {
 	reg := new(model.Registry)
-	return reg, wrapGet(s.engine.Where(
+	return reg, wrapGet(s.readEngine.Where(
 		builder.Eq{"repo_id": repo.ID, "address": addr},
 	).Get(reg))
 }
@@ -41,7 +41,7 @@ func (s storage) RegistryList(repo *model.Repo, includeGlobalAndOrg bool, p *mod
 
 func (s storage) RegistryListAll() ([]*model.Registry, error) {
 	var registries []*model.Registry
-	return registries, s.engine.Find(&registries)
+	return registries, s.readEngine.Find(&registries)
 }
 
 func (s storage) RegistryCreate(registry *model.Registry) error {
@@ -63,7 +63,7 @@ func (s storage) RegistryDelete(registry *model.Registry) error {
 
 func (s storage) OrgRegistryFind(orgID int64, name string) (*model.Registry, error) {
 	registry := new(model.Registry)
-	return registry, wrapGet(s.engine.Where(
+	return registry, wrapGet(s.readEngine.Where(
 		builder.Eq{"org_id": orgID, "address": name},
 	).Get(registry))
 }
@@ -75,7 +75,7 @@ func (s storage) OrgRegistryList(orgID int64, p *model.ListOptionsWithAll) ([]*m
 
 func (s storage) GlobalRegistryFind(name string) (*model.Registry, error) {
 	registry := new(model.Registry)
-	return registry, wrapGet(s.engine.Where(
+	return registry, wrapGet(s.readEngine.Where(
 		builder.Eq{"org_id": 0, "repo_id": 0, "address": name},
 	).Get(registry))
 }

@@ -404,7 +404,7 @@ func TestCreatePipelineRetriesSQLiteLocks(t *testing.T) {
 			defer engine.Close()
 			require.NoError(t, engine.Sync(new(model.Repo), new(model.Pipeline)))
 
-			s := storage{engine: engine}
+			s := storage{engine: engine, readEngine: engine}
 			repo := &model.Repo{Name: "test", Owner: "test", FullName: "test/test"}
 			require.NoError(t, s.CreateRepo(repo))
 

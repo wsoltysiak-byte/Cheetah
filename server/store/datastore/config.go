@@ -20,7 +20,6 @@ import (
 	"fmt"
 
 	"xorm.io/builder"
-	"xorm.io/xorm"
 
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
@@ -28,16 +27,16 @@ import (
 
 func (s storage) ConfigsForPipeline(pipelineID int64) ([]*model.Config, error) {
 	configs := make([]*model.Config, 0, perPage)
-	return configs, s.engine.
+	return configs, s.readEngine.
 		Table("configs").
 		Join("LEFT", "pipeline_configs", "configs.id = pipeline_configs.config_id").
 		Where("pipeline_configs.pipeline_id = ?", pipelineID).
 		Find(&configs)
 }
 
-func (s storage) configFindIdentical(sess *xorm.Session, repoID int64, hash, name string) (*model.Config, error) {
+func (s storage) configFindIdentical(repoID int64, hash, name string) (*model.Config, error) {
 	conf := new(model.Config)
-	if err := wrapGet(sess.Where(
+	if err := wrapGet(s.readEngine.Where(
 		builder.Eq{"repo_id": repoID, "hash": hash, "name": name},
 	).Get(conf)); err != nil {
 		return nil, err
@@ -50,10 +49,7 @@ func (s storage) ConfigPersist(conf *model.Config) (*model.Config, error) {
 
 	// no transaction: it would not stop a concurrent insert anyway, and on postgres a
 	// failed insert aborts the transaction, which would break the lookup below
-	sess := s.engine.NewSession()
-	defer sess.Close()
-
-	existingConfig, err := s.configFindIdentical(sess, conf.RepoID, conf.Hash, conf.Name)
+	existingConfig, err := s.configFindIdentical(conf.RepoID, conf.Hash, conf.Name)
 	if err != nil && !errors.Is(err, types.ErrRecordNotExist) {
 		return nil, err
 	}
@@ -61,11 +57,11 @@ func (s storage) ConfigPersist(conf *model.Config) (*model.Config, error) {
 		return existingConfig, nil
 	}
 
-	err = s.configCreate(sess, conf)
+	err = s.configCreate(conf)
 	if errors.Is(err, types.ErrInsertDuplicateDetected) {
 		// a concurrent request persisted the identical config after our lookup,
 		// so use that one (see https://github.com/wsoltysiak-byte/Cheetah/issues/7173)
-		return s.configFindIdentical(sess, conf.RepoID, conf.Hash, conf.Name)
+		return s.configFindIdentical(conf.RepoID, conf.Hash, conf.Name)
 	}
 	if err != nil {
 		return nil, err
@@ -74,7 +70,7 @@ func (s storage) ConfigPersist(conf *model.Config) (*model.Config, error) {
 	return conf, nil
 }
 
-func (s storage) configCreate(sess *xorm.Session, config *model.Config) error {
+func (s storage) configCreate(config *model.Config) error {
 	// should never happen but just in case
 	if config.Name == "" {
 		return fmt.Errorf("insert config to store failed: 'Name' has to be set")
@@ -84,7 +80,7 @@ func (s storage) configCreate(sess *xorm.Session, config *model.Config) error {
 	}
 
 	// only Insert set auto created ID back to object
-	return wrapInsert(sess.Insert(config))
+	return wrapInsert(s.engine.Insert(config))
 }
 
 func (s storage) PipelineConfigCreate(config *model.PipelineConfig) error {

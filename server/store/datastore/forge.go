@@ -20,7 +20,7 @@ import (
 
 func (s storage) ForgeGet(id int64) (*model.Forge, error) {
 	forge := new(model.Forge)
-	return forge, wrapGet(s.engine.ID(id).Get(forge))
+	return forge, wrapGet(s.readEngine.ID(id).Get(forge))
 }
 
 func (s storage) ForgeList(p *model.ListOptionsWithAll) ([]*model.Forge, error) {

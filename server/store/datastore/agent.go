@@ -28,7 +28,7 @@ func (s storage) AgentList(p *model.ListOptionsWithAll) (agents []*model.Agent, 
 
 func (s storage) AgentFind(id int64) (*model.Agent, error) {
 	agent := new(model.Agent)
-	return agent, wrapGet(s.engine.ID(id).Get(agent))
+	return agent, wrapGet(s.readEngine.ID(id).Get(agent))
 }
 
 func (s storage) AgentFindByToken(token string) (*model.Agent, error) {
@@ -38,7 +38,7 @@ func (s storage) AgentFindByToken(token string) (*model.Agent, error) {
 	}
 	agent := new(model.Agent)
 	// never query "token = ?", see model.HashAgentToken
-	return agent, wrapGet(s.engine.Where("token_hash = ?", model.HashAgentToken(token)).Get(agent))
+	return agent, wrapGet(s.readEngine.Where("token_hash = ?", model.HashAgentToken(token)).Get(agent))
 }
 
 func (s storage) AgentCreate(agent *model.Agent) error {

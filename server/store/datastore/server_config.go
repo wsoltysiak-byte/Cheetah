@@ -18,7 +18,7 @@ import "github.com/wsoltysiak-byte/cheetah/v3/server/model"
 
 func (s storage) ServerConfigGet(key string) (string, error) {
 	config := new(model.ServerConfig)
-	err := wrapGet(s.engine.ID(key).Get(config))
+	err := wrapGet(s.readEngine.ID(key).Get(config))
 	if err != nil {
 		return "", err
 	}

@@ -38,7 +38,7 @@ func (s storage) createRedirection(e *xorm.Session, redirect *model.Redirection)
 }
 
 func (s storage) HasRedirectionForRepo(repoID int64, fullName string) (bool, error) {
-	return s.engine.Where(
+	return s.readEngine.Where(
 		builder.Eq{"repo_id": repoID, "repo_full_name": fullName},
 	).Exist(new(model.Redirection))
 }
