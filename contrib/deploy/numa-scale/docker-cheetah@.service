@@ -1,0 +1,27 @@
+[Unit]
+Description=Cheetah Docker daemon on NUMA node %i
+BindsTo=cheetah-tmpfs-layout@%i.service
+After=cheetah-tmpfs-layout@%i.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+Slice=cheetahnuma%i.slice
+Delegate=yes
+RuntimeDirectory=docker-numa%i
+# Only named local volumes are on tmpfs; images and daemon state stay on disk.
+BindPaths=/mnt/cheetah/numa%i/volumes:/var/lib/docker-numa%i/volumes
+# No default docker0 bridge or automatic firewall/NAT rules. Per-node address
+# pools for workflow bridges are configured in dockerd-numa%i.json.
+ExecStart=/usr/bin/numactl --cpunodebind=%i --membind=%i /usr/bin/dockerd \
+    --config-file=/etc/cheetah/dockerd-numa%i.json \
+    --host=unix:///run/docker-numa%i.sock \
+    --data-root=/var/lib/docker-numa%i \
+    --exec-root=/run/docker-numa%i \
+    --pidfile=/run/docker-numa%i/docker.pid \
+    --exec-opt=native.cgroupdriver=systemd --cgroup-parent=cheetahnuma%i.slice \
+    --bridge=none --iptables=false --ip6tables=false --ip-masq=false
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

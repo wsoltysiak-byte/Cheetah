@@ -27,8 +27,9 @@ import (
 // running slots and earlier queued tasks without scanning the queue again for each
 // candidate. Only starts mutate the index; other queue changes happen next tick.
 type concurrencyIndex struct {
-	queue *fifo
-	slots map[*model.Task]concurrencySlot
+	queue   *fifo
+	running map[string]int // lazy occupancy snapshot, needed only until slots is built
+	slots   map[*model.Task]concurrencySlot
 }
 
 type concurrencySlot struct {
@@ -74,11 +75,10 @@ func (index *concurrencyIndex) build() {
 		return
 	}
 
-	for _, running := range q.running {
-		if group := groups[running.item.ConcurrencyGroup]; group != nil {
-			group.running++
-		}
+	for name, group := range groups {
+		group.running = index.running[name]
 	}
+	index.running = nil
 
 	// Include unlimited members too: they reserve order and occupy running slots
 	// for limited tasks sharing their group. Fully occupied groups need no ordered
@@ -161,6 +161,21 @@ func (index *concurrencyIndex) canRun(task *model.Task) bool {
 		return true
 	}
 	if index.slots == nil {
+		if index.running == nil {
+			for _, running := range index.queue.running {
+				if group := running.item.ConcurrencyGroup; group != "" {
+					if index.running == nil {
+						index.running = make(map[string]int)
+					}
+					index.running[group]++
+				}
+			}
+		}
+		// A task with no free slot cannot use any ordering reservation.
+		// Defer scanning and sorting the backlog until a candidate can use one.
+		if index.running[task.ConcurrencyGroup] >= task.ConcurrencyLimit {
+			return false
+		}
 		index.build()
 	}
 	slot, ok := index.slots[task]
@@ -172,8 +187,11 @@ func (index *concurrencyIndex) canRun(task *model.Task) bool {
 	return slot.group.running+ahead < task.ConcurrencyLimit
 }
 
-// start updates both indexes before the next assignment in the same tick.
+// start updates the tick's occupancy and removes any queued reservation.
 func (index *concurrencyIndex) start(task *model.Task) {
+	if index.running != nil && task.ConcurrencyGroup != "" {
+		index.running[task.ConcurrencyGroup]++
+	}
 	if slot, ok := index.slots[task]; ok {
 		slot.group.queued.remove(slot.position)
 		slot.pipeline.queued.remove(slot.pipelinePosition)

@@ -16,13 +16,170 @@ package queue
 
 import (
 	"container/list"
+	"context"
 	"fmt"
 	"testing"
+	"time"
 
 	"github.com/rs/zerolog"
 
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
+
+// BenchmarkQueueDispatch isolates one locked assignment on a fixed backlog,
+// including any per-tick concurrency index construction but not task removal.
+func BenchmarkQueueDispatch(b *testing.B) {
+	benchmarkDisableDebugLogs(b)
+	for _, shape := range []string{"unfiltered", "labels-tail", "saturated-prefix"} {
+		for _, size := range []int{64, 512, 2048} {
+			b.Run(fmt.Sprintf("%s/%d", shape, size), func(b *testing.B) {
+				q, filter, want := benchmarkQueueBacklog(b, shape, size)
+				w := &worker{filter: filter}
+				q.workers[w] = struct{}{}
+				b.ReportAllocs()
+				for b.Loop() {
+					q.Lock()
+					element, gotWorker := q.assignToWorker(&concurrencyIndex{queue: q})
+					q.Unlock()
+					if element == nil || element.Value != want || gotWorker != w {
+						b.Fatal("assigned the wrong task or worker")
+					}
+				}
+			})
+		}
+	}
+}
+
+// BenchmarkQueuePoll measures actual Poll, Done and PushAtOnce cycles, with a
+// fixed backlog rather than a queue that drains during the timed loop. The
+// mixed case overlaps each push with the poll and completion on a second
+// goroutine. All cases use the production scheduler's event-driven wake path.
+func BenchmarkQueuePoll(b *testing.B) {
+	benchmarkDisableDebugLogs(b)
+	for _, shape := range []string{"unfiltered", "labels-tail", "saturated-prefix", "mixed-push-poll"} {
+		for _, size := range []int{64, 512, 2048} {
+			b.Run(fmt.Sprintf("%s/%d", shape, size), func(b *testing.B) {
+				q, filter, want := benchmarkQueueBacklog(b, shape, size)
+				if shape == "unfiltered" {
+					want = nil // This case rotates through the entire queue.
+				}
+				ctx, cancel := context.WithCancel(b.Context())
+				q.ctx = ctx
+				stopped := make(chan struct{})
+				go func() {
+					defer close(stopped)
+					q.process()
+				}()
+				b.Cleanup(func() {
+					cancel()
+					<-stopped
+				})
+
+				mixed := shape == "mixed-push-poll"
+				var push chan *model.Task
+				var pushed chan error
+				spare := &model.Task{ID: "spare"}
+				if mixed {
+					push = make(chan *model.Task, 1)
+					pushed = make(chan error, 1)
+					producerStopped := make(chan struct{})
+					go func() {
+						defer close(producerStopped)
+						for task := range push {
+							pushed <- q.PushAtOnce(ctx, []*model.Task{task})
+						}
+					}()
+					b.Cleanup(func() {
+						close(push)
+						<-producerStopped
+					})
+				}
+
+				b.ReportAllocs()
+				for b.Loop() {
+					if mixed {
+						push <- spare
+					}
+					task, err := q.Poll(ctx, 1, filter)
+					if err != nil {
+						b.Fatal(err)
+					}
+					if want != nil && task != want {
+						b.Fatalf("got task %s, want %s", task.ID, want.ID)
+					}
+					if err := q.Done(ctx, task.ID, model.StatusSuccess); err != nil {
+						b.Fatal(err)
+					}
+					task.AgentID = 0 // PushAtOnce must enqueue, not restore a lease.
+					if mixed {
+						if err := <-pushed; err != nil {
+							b.Fatal(err)
+						}
+						spare = task
+					} else if err := q.PushAtOnce(ctx, []*model.Task{task}); err != nil {
+						b.Fatal(err)
+					}
+				}
+			})
+		}
+	}
+}
+
+func benchmarkQueueBacklog(b *testing.B, shape string, size int) (q *fifo, filter func(*model.Task) (bool, int), want *model.Task) {
+	b.Helper()
+	q = &fifo{
+		pending:       list.New(),
+		waitingOnDeps: list.New(),
+		running:       make(map[string]*entry),
+		workers:       make(map[*worker]struct{}),
+		extension:     time.Hour,
+		wakeCh:        make(chan struct{}, 1),
+	}
+	filter = filterFnTrue
+	tasks := make([]*model.Task, size)
+	var groups [8]string
+	if shape == "saturated-prefix" {
+		for i := range groups {
+			groups[i] = fmt.Sprintf("group-%d", i)
+			tasks = append(tasks, &model.Task{ID: groups[i], ConcurrencyGroup: groups[i], AgentID: 2})
+		}
+	}
+
+	otherLabels := map[string]string{"platform": "other"}
+	matchLabels := map[string]string{"platform": "linux"}
+	for i := range size {
+		tasks[i] = &model.Task{ID: fmt.Sprintf("task-%d", i), PipelineID: int64(i + 1), Created: int64(i + 1)}
+		switch shape {
+		case "labels-tail":
+			tasks[i].Labels = otherLabels
+		case "saturated-prefix":
+			tasks[i].ConcurrencyGroup = groups[i%len(groups)]
+			tasks[i].ConcurrencyLimit = 1
+		}
+	}
+	switch shape {
+	case "unfiltered":
+		want = tasks[0]
+	case "labels-tail":
+		want = tasks[size-1]
+		want.Labels = matchLabels
+		filter = func(task *model.Task) (bool, int) { return task.Labels["platform"] == "linux", 10 }
+	case "saturated-prefix":
+		want = tasks[size-1]
+		want.ConcurrencyGroup = ""
+		want.ConcurrencyLimit = 0
+	}
+	if err := q.PushAtOnce(b.Context(), tasks); err != nil {
+		b.Fatal(err)
+	}
+	return q, filter, want
+}
+
+func benchmarkDisableDebugLogs(b *testing.B) {
+	level := zerolog.GlobalLevel()
+	zerolog.SetGlobalLevel(zerolog.InfoLevel)
+	b.Cleanup(func() { zerolog.SetGlobalLevel(level) })
+}
 
 // BenchmarkFilterWaiting measures steady-state filtering, including its own
 // allocations, without fixture construction or the scheduler's timer.
@@ -129,9 +286,7 @@ func BenchmarkAssignToWorker(b *testing.B) {
 // Fixture restoration is excluded, but assignment/removal/running-entry costs
 // are timed.
 func BenchmarkScheduleReady(b *testing.B) {
-	level := zerolog.GlobalLevel()
-	zerolog.SetGlobalLevel(zerolog.InfoLevel)
-	b.Cleanup(func() { zerolog.SetGlobalLevel(level) })
+	benchmarkDisableDebugLogs(b)
 	for _, limited := range []bool{false, true} {
 		for _, size := range []int{100, 1000, 10000} {
 			b.Run(fmt.Sprintf("limited=%t/%d", limited, size), func(b *testing.B) {

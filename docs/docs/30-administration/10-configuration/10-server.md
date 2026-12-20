@@ -85,6 +85,8 @@ CHEETAH_DATABASE_DRIVER=postgres
 CHEETAH_DATABASE_DATASOURCE=postgres://root:password@1.2.3.4:5432/postgres?sslmode=disable
 ```
 
+For a write-heavy CI server, see [PostgreSQL on local NVMe](./39-postgres-nvme.md) for a tuned deployment and a SQLite migration guide.
+
 ## TLS
 
 Cheetah supports SSL configuration by mounting certificates into your container.

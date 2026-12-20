@@ -113,6 +113,37 @@ Cap the workspace at a positive integer in bytes or use a binary suffix (`k`, `m
 
 ---
 
+### Docker warm container pool
+
+The pool is off by default and only runs on Linux Docker hosts. Each setting also accepts the corresponding `WOODPECKER_` alias.
+
+| Environment variable | Default | Meaning |
+| --- | --- | --- |
+| `CHEETAH_BACKEND_DOCKER_WARM_POOL` | `false` | Enable reuse of prepared Docker containers. |
+| `CHEETAH_BACKEND_DOCKER_WARM_POOL_MAX_SIZE` | `8` | Total container limit, including leased containers. |
+| `CHEETAH_BACKEND_DOCKER_WARM_POOL_PER_IMAGE` | `2` | Container limit per image across all repositories. |
+| `CHEETAH_BACKEND_DOCKER_WARM_POOL_IDLE_TTL` | `10m` | Remove idle containers after this duration. |
+| `CHEETAH_BACKEND_DOCKER_WARM_POOL_IMAGES` | empty | Comma-separated exact image references (for example, `alpine:3.22`). An empty list allows no images. |
+
+Allowlist images you control that include `/bin/sh` and `sleep`, and support a
+read-only root filesystem with temporary `/root`, `/run`, `/tmp`, and `/var/tmp`.
+Only non-privileged, foreground
+command steps from server-verified trusted repositories can use the pool.
+Services, forced pulls, custom mounts and devices, network overrides, and images
+that declare their own volumes use normal Docker containers instead.
+
+A container never crosses repository boundaries. A container with a named
+workflow workspace is also restricted to that workflow and is removed before
+workspace teardown. The shared workflow workspace retains files between steps
+as usual; do not write secrets there unless later steps should be able to read
+them. Step environment variables are supplied only to Docker exec. The pool
+stops containers between leases to terminate leftover processes and clear
+temporary files, and detaches the workflow network before making a container
+available again. Failed, canceled, or unsuccessfully cleaned containers are
+removed rather than reused.
+
+---
+
 ### BACKEND_DOCKER_APPARMOR_PROFILE
 
 - Name: `CHEETAH_BACKEND_DOCKER_APPARMOR_PROFILE`

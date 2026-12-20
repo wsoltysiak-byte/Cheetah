@@ -409,11 +409,17 @@ func (q *fifo) filterWaiting() {
 }
 
 func (q *fifo) assignToWorker(concurrency *concurrencyIndex) (*list.Element, *worker) {
-	if len(q.workers) == 0 {
+	var onlyWorker *worker
+	switch len(q.workers) {
+	case 0:
 		return nil, nil
+	case 1:
+		// A single poller can reuse the same filter throughout the scan.
+		for worker := range q.workers {
+			onlyWorker = worker
+			break
+		}
 	}
-	var bestWorker *worker
-	var bestScore int
 
 	for element := q.pending.Front(); element != nil; element = element.Next() {
 		task, _ := element.Value.(*model.Task)
@@ -424,11 +430,18 @@ func (q *fifo) assignToWorker(concurrency *concurrencyIndex) (*list.Element, *wo
 			continue
 		}
 
-		for worker := range q.workers {
-			matched, score := worker.filter(task)
-			if matched && score > bestScore {
-				bestWorker = worker
-				bestScore = score
+		var bestWorker *worker
+		var bestScore int
+		if onlyWorker != nil {
+			if matched, score := onlyWorker.filter(task); matched && score > 0 {
+				bestWorker, bestScore = onlyWorker, score
+			}
+		} else {
+			for worker := range q.workers {
+				matched, score := worker.filter(task)
+				if matched && score > bestScore {
+					bestWorker, bestScore = worker, score
+				}
 			}
 		}
 		if bestWorker != nil {

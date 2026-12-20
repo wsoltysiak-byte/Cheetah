@@ -1,0 +1,25 @@
+services:
+  postgres:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    command: [postgres, -c, config_file=/etc/postgresql/postgresql.conf]
+    environment:
+      POSTGRES_DB: cheetah
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: '${CHEETAH_POSTGRES_ADMIN_PASSWORD:?set the Postgres admin password}'
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - type: bind
+        source: '${CHEETAH_POSTGRES_DATA_DIR:-/mnt/nvme/cheetah/postgres}'
+        target: /var/lib/postgresql/data
+        bind:
+          create_host_path: false
+      - ./postgresql.conf:/etc/postgresql/postgresql.conf:ro
+    shm_size: 256mb
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 20s

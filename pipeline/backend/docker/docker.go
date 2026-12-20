@@ -41,6 +41,7 @@ import (
 	"github.com/urfave/cli/v3"
 	"golang.org/x/sync/errgroup"
 
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/docker/pool"
 	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/httputil"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/timing"
@@ -57,6 +58,9 @@ type docker struct {
 	client client.APIClient
 	info   system.Info
 	config config
+
+	warmPool      *pool.Pool
+	warmWorkflows sync.Map // task UUID -> *warmWorkflow
 
 	// stepStates tracks steps that were started and whose WaitStep has not
 	// returned yet. DestroyStep stores the exit state of such a step before it
@@ -165,6 +169,14 @@ func (e *docker) Load(ctx context.Context) (*backend_types.BackendInfo, error) {
 		return nil, fmt.Errorf("build cache mounts require a Linux Docker daemon (got %q)", e.info.OSType)
 	}
 
+	e.warmPool = nil
+	if e.config.warmPool != nil && e.info.OSType == "linux" {
+		host, err := toHostConfig(&backend_types.Step{}, &e.config)
+		if err != nil {
+			return nil, err
+		}
+		e.warmPool = pool.New(dockerWarmRuntime{client: e.client, host: *host}, *e.config.warmPool)
+	}
 	return &backend_types.BackendInfo{
 		Platform: e.info.OSType + "/" + normalizeArchType(e.info.Architecture),
 	}, nil
@@ -206,10 +218,13 @@ func (e *docker) SetupWorkflow(ctx context.Context, conf *backend_types.Config, 
 	if e.info.OSType == "windows" {
 		networkDriver = networkDriverNAT
 	}
-	_, err := e.client.NetworkCreate(ctx, conf.Network, client.NetworkCreateOptions{
+	result, err := e.client.NetworkCreate(ctx, conf.Network, client.NetworkCreateOptions{
 		Driver:     networkDriver,
 		EnableIPv6: &e.config.enableIPv6,
 	})
+	if err == nil && e.warmPool != nil && result.ID != "" {
+		e.warmWorkflows.Store(taskUUID, &warmWorkflow{network: conf.Network, networkID: result.ID, volume: conf.Volume})
+	}
 	return err
 }
 
@@ -266,6 +281,12 @@ func (e *docker) StartStep(ctx context.Context, step *backend_types.Step, taskUU
 	config, err := e.toConfig(step, options)
 	if err != nil {
 		return err
+	}
+	if e.warmPool != nil {
+		started, err := e.startWarmStep(ctx, step, taskUUID, config)
+		if started || err != nil {
+			return err
+		}
 	}
 	hostConfig, err := toHostConfig(step, &e.config)
 	if err != nil {
@@ -450,7 +471,9 @@ func stateFromInspect(info client.ContainerInspectResult) *backend_types.State {
 func (e *docker) WaitStep(ctx context.Context, step *backend_types.Step, taskUUID string) (*backend_types.State, error) {
 	log := log.Logger.With().Str("taskUUID", taskUUID).Str("stepUUID", step.UUID).Logger()
 	log.Trace().Msgf("wait for step %s", step.Name)
-
+	if run := e.warmStep(taskUUID, step.UUID); run != nil {
+		return run.wait(ctx)
+	}
 	containerName := toContainerName(step)
 
 	// If the container is removed by DestroyStep before we get to wait for it
@@ -491,7 +514,9 @@ func (e *docker) WaitStep(ctx context.Context, step *backend_types.Step, taskUUI
 
 func (e *docker) TailStep(ctx context.Context, step *backend_types.Step, taskUUID string) (io.ReadCloser, error) {
 	log.Trace().Str("taskUUID", taskUUID).Msgf("tail logs of step %s", step.Name)
-
+	if run := e.warmStep(taskUUID, step.UUID); run != nil {
+		return run.exec.tail(), nil
+	}
 	logs, err := e.client.ContainerLogs(ctx, toContainerName(step), client.ContainerLogsOptions{
 		Follow:     true,
 		ShowStdout: true,
@@ -519,7 +544,9 @@ func (e *docker) DestroyStep(ctx context.Context, step *backend_types.Step, task
 
 func (e *docker) destroyStep(ctx context.Context, step *backend_types.Step, taskUUID string, confirmRemoval bool) error {
 	log.Trace().Str("taskUUID", taskUUID).Msgf("stop step %s", step.Name)
-
+	if run := e.warmStep(taskUUID, step.UUID); run != nil {
+		return run.destroy()
+	}
 	containerName := toContainerName(step)
 	var stopErr error
 
@@ -557,7 +584,12 @@ func (e *docker) destroyStep(ctx context.Context, step *backend_types.Step, task
 
 func (e *docker) DestroyWorkflow(ctx context.Context, conf *backend_types.Config, taskUUID string) error {
 	log.Trace().Str("taskUUID", taskUUID).Msgf("delete workflow environment")
-
+	if workflow := e.warmWorkflow(taskUUID); workflow != nil {
+		workflow.mu.Lock()
+		workflow.closing = true
+		workflow.mu.Unlock()
+		defer e.warmWorkflows.Delete(taskUUID)
+	}
 	hasCacheLease := e.config.cache.HasLease(taskUUID)
 	errWG := errgroup.Group{}
 
@@ -575,6 +607,11 @@ func (e *docker) DestroyWorkflow(ctx context.Context, conf *backend_types.Config
 		log.Error().Err(err).Str("taskUUID", taskUUID).Msg("could not destroy all containers")
 	}
 
+	if e.warmPool != nil {
+		if err := e.warmPool.EvictScope(ctx, taskUUID); err != nil {
+			log.Error().Err(err).Str("taskUUID", taskUUID).Msg("could not remove warm workflow containers")
+		}
+	}
 	if e.config.workspaceTmpfs {
 		name := workspaceHolderName(conf.Volume)
 		if _, err := e.client.ContainerRemove(ctx, name, client.ContainerRemoveOptions{Force: true}); !isContainerRemoved(err, hasCacheLease) {

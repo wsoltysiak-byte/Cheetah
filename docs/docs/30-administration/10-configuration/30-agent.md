@@ -26,6 +26,8 @@ CHEETAH_AGENT_SECRET="your-shared-secret-goes-here"
 CHEETAH_MAX_WORKFLOWS=4
 ```
 
+On multi-socket Linux hosts, see [scaling Docker agents across NUMA nodes](./41-numa-scale.md) to split workflow slots across dedicated daemons.
+
 ## Agent registration
 
 When the agent starts it connects to the server using the token from `CHEETAH_AGENT_SECRET`. The server identifies the agent and registers the agent in its database if it wasn't connected before.

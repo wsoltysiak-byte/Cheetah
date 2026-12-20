@@ -812,6 +812,20 @@ func TestFifoAssignToWorker(t *testing.T) {
 			agent:   1,
 		},
 		{
+			name:    "single worker requires a positive match score",
+			pending: []*model.Task{{ID: "zero"}, {ID: "positive"}},
+			workers: map[int64]func(*model.Task) (bool, int){
+				1: func(task *model.Task) (bool, int) {
+					if task.ID == "zero" {
+						return true, 0
+					}
+					return true, 1
+				},
+			},
+			task:  "positive",
+			agent: 1,
+		},
+		{
 			name:    "highest score wins",
 			pending: []*model.Task{{ID: "free"}},
 			workers: map[int64]func(*model.Task) (bool, int){1: only("free", 1), 2: only("free", 5)},
@@ -869,6 +883,82 @@ func TestFifoAssignToWorker(t *testing.T) {
 			assert.Equal(t, tt.agent, worker.agentID)
 		})
 	}
+}
+
+func TestFifoSaturatedBacklogLifecycle(t *testing.T) {
+	ctx, _, q := setupTestQueue(t)
+	pollCtx, cancel := context.WithTimeout(ctx, 3*time.Second)
+	defer cancel()
+	linux := map[string]string{"platform": "linux"}
+	filterLinux := func(task *model.Task) (bool, int) { return task.Labels["platform"] == "linux", 10 }
+	expectPoll := func(id string, filter func(*model.Task) (bool, int)) *model.Task {
+		t.Helper()
+		task, err := q.Poll(pollCtx, 1, filter)
+		require.NoError(t, err)
+		require.Equal(t, id, task.ID)
+		return task
+	}
+	done := func(id string) {
+		t.Helper()
+		require.NoError(t, q.Done(ctx, id, model.StatusSuccess))
+	}
+	groupTask := func(id string, created int64) *model.Task {
+		return &model.Task{
+			ID: id, Labels: linux, Created: created, PipelineID: created,
+			ConcurrencyGroup: "deploy", ConcurrencyLimit: 1,
+		}
+	}
+	active := groupTask("active", 1)
+	active.AgentID = 2 // Restore a running task that fills the group.
+	dependent := func(id string) *model.Task {
+		return &model.Task{
+			ID: id, Labels: linux, Dependencies: []string{active.ID},
+			DepStatus: make(map[string]model.StatusValue),
+		}
+	}
+	require.NoError(t, q.PushAtOnce(ctx, []*model.Task{
+		{ID: "windows", Labels: map[string]string{"platform": "windows"}},
+		groupTask("later", 4),
+		groupTask("cancel-pending", 2),
+		groupTask("earlier", 3),
+		dependent("dependent"),
+		dependent("cancel-waiting"),
+		{ID: "first", Labels: linux},
+		{ID: "second", Labels: linux},
+		active,
+	}))
+
+	expectPoll("first", filterLinux)
+	// Expiring the lease must put first in front of second again.
+	q.Lock()
+	q.running["first"].deadline = time.Time{}
+	q.Unlock()
+	expectPoll("first", filterLinux)
+	done("first")
+	expectPoll("second", filterLinux)
+	done("second")
+	require.NoError(t, q.ErrorAtOnce(ctx, []string{"cancel-pending", "cancel-waiting"}, ErrCancel))
+
+	next := make(chan *model.Task, 1)
+	go func() {
+		task, _ := q.Poll(pollCtx, 1, filterLinux)
+		next <- task
+	}()
+	waitForWorkers(t, ctx, q, 1)
+	done("active")
+	expectTask(t, next, "earlier", time.Second) // Creation order wins within the group.
+
+	task := expectPoll("dependent", filterLinux) // "later" is still blocked by "earlier".
+	require.Equal(t, model.StatusSuccess, task.DepStatus["active"])
+	done("dependent")
+	done("earlier")
+	expectPoll("later", filterLinux)
+	done("later")
+	expectPoll("windows", filterFnTrue) // The mismatched head was never removed.
+	done("windows")
+	require.Zero(t, q.Info(ctx).Stats.Pending)
+	require.Zero(t, q.Info(ctx).Stats.WaitingOnDeps)
+	require.Zero(t, q.Info(ctx).Stats.Running)
 }
 
 func TestFifoConcurrencySlots(t *testing.T) {

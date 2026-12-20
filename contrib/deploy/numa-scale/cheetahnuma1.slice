@@ -1,0 +1,6 @@
+[Unit]
+Description=Node 1 resources for Cheetah and its Docker containers
+
+[Slice]
+AllowedMemoryNodes=1
+# Set AllowedCPUs with systemctl set-property using the host's CPU topology.
