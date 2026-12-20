@@ -15,12 +15,15 @@
 package datastore
 
 import (
+	"context"
+	"errors"
 	"time"
 
 	"xorm.io/builder"
 	"xorm.io/xorm"
 
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
 )
 
 func (s storage) GetPipeline(id int64) (*model.Pipeline, error) {
@@ -148,8 +151,25 @@ func (s storage) GetPipelineCount() (int64, error) {
 
 // CreatePipeline creates a new pipeline with retry logic for unique constraint errors.
 func (s storage) CreatePipeline(pipeline *model.Pipeline, stepList ...*model.Step) error {
-	return retryWrite(func() error {
-		sess := s.engine.NewSession()
+	return s.createPipeline(context.Background(), nil, pipeline, stepList)
+}
+
+func (s storage) createPipeline(ctx context.Context, key *model.IdempotencyKey, pipeline *model.Pipeline, stepList []*model.Step) error {
+	return retryWriteCtx(ctx, func() error {
+		now := time.Now().Unix()
+		if key != nil {
+			// Check again on write retries: a concurrent trigger may have won
+			// the race and committed the key together with its pipeline.
+			prior, err := s.getPipelineForKey(ctx, *key, now)
+			switch {
+			case err == nil:
+				return &types.PipelineReplay{Pipeline: prior}
+			case !errors.Is(err, types.ErrRecordNotExist):
+				return err
+			}
+		}
+
+		sess := s.engine.NewSession().Context(ctx)
 		defer sess.Close()
 		if err := sess.Begin(); err != nil {
 			return wrapUpdate(0, err)
@@ -174,7 +194,7 @@ func (s storage) CreatePipeline(pipeline *model.Pipeline, stepList ...*model.Ste
 		}
 		pipeline.Number = number + 1
 
-		pipeline.Created = time.Now().UTC().Unix()
+		pipeline.Created = now
 		// only Insert set auto created ID back to object
 		if err := wrapInsert(sess.Insert(pipeline)); err != nil {
 			return err
@@ -188,6 +208,11 @@ func (s storage) CreatePipeline(pipeline *model.Pipeline, stepList ...*model.Ste
 			}
 		}
 
+		if key != nil {
+			if err := recordPipelineKey(sess, *key, pipeline.ID, now); err != nil {
+				return err
+			}
+		}
 		return wrapUpdate(0, sess.Commit())
 	})
 }

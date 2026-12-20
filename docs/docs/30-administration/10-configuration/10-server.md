@@ -830,9 +830,14 @@ Also see [security boundaries](../../20-usage/17-security-boundaries.md#approval
 ### DEFAULT_CANCEL_PREVIOUS_PIPELINE_EVENTS
 
 - Name: `CHEETAH_DEFAULT_CANCEL_PREVIOUS_PIPELINE_EVENTS`
-- Default: `pull_request, push`
+- Legacy fallback: `WOODPECKER_DEFAULT_CANCEL_PREVIOUS_PIPELINE_EVENTS` (used when the `CHEETAH_` variable is not set)
+- Default: `push, pull_request`
 
-List of event names that will be canceled when a new pipeline for the same context (tag, branch) is created.
+Comma-separated list of events for which a newer pipeline cancels older pipelines. This sets `cancel_previous_pipeline_events` when a repository is activated for the first time. Change that repository setting to override the default, or set it to an empty list to disable automatic cancellation.
+
+When a newer pipeline starts for a configured event, Cheetah cancels older pending, running, or blocked pipelines in the same repository for the same event. Pushes match by branch and leave other branches alone. Other events match by refspec; for a pull request, this is its source and target branch pair.
+
+The older pipeline records the newer pipeline number in `cancel_info.superseded_by`. Pipelines that never started are marked `canceled`; pipelines that had started are marked `killed`.
 
 ---
 
@@ -875,7 +880,7 @@ The maximum time in minutes you can set in the repo settings before a pipeline g
 - Name: `CHEETAH_MAX_PIPELINE_LOG_LINE_COUNT`
 - Default: `5000`
 
-Maximum number of lines to show in a pipeline log.
+Maximum number of lines to show in a pipeline log. This also caps step log API requests that use `tail` or `limit`. An `offset` request without a `limit` uses this setting as its page size. Requests without pagination still return the full log.
 
 ---
 
@@ -1250,6 +1255,10 @@ Where to store logs. Possible values:
 - `database`: stores the logs in the database
 - `file`: stores logs in JSON files on the files system
 - `addon`: uses an [addon](./100-addons.md#log) to store logs
+
+The step log endpoint (`GET /api/repos/{repo_id}/logs/{pipeline_number}/{step_id}`) supports `tail=N` for the last N entries, or `offset=N&limit=N` to page through entries in line order. `format=text` returns plain text instead of the default JSON. The response headers `X-Log-Total-Lines` and `X-Log-Returned-Lines` report entry counts; `X-Log-Truncated` indicates whether the response omitted entries.
+
+The database backend fetches only the requested page of log entries. The file and addon backends load the full step log before selecting a page; a bounded response on these backends does not bound the server's memory use.
 
 ---
 

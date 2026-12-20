@@ -63,6 +63,7 @@ var migrationTasks = []*xormigrate.Migration{
 	&removeSQLiteLegacyInlineUnique,
 	&addAgentTokenHash,
 	&addRepoLastConfigPath,
+	&addIdempotencyKeys,
 }
 
 var allBeans = []any{
@@ -85,6 +86,7 @@ var allBeans = []any{
 	new(model.Forge),
 	new(model.Workflow),
 	new(model.Org),
+	new(model.IdempotencyKey),
 }
 
 // TODO: make xormigrate context aware

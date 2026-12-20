@@ -120,6 +120,7 @@ func apiRoutes(e *gin.RouterGroup) {
 					repo.GET("/workflows", session.MustPush, api.GetRepoWorkflows)
 					repo.DELETE("/pipelines/:pipeline_number", session.MustRepoAdmin(), session.SetPipeline(), api.DeletePipeline)
 					repo.GET("/pipelines/:pipeline_number", api.GetPipeline)
+					repo.GET("/pipelines/:pipeline_number/result", api.GetPipelineResult)
 					repo.GET("/pipelines/:pipeline_number/config", session.SetPipeline(), api.GetPipelineConfig)
 					repo.GET("/pipelines/:pipeline_number/metadata", session.MustPush, session.SetPipeline(), api.GetPipelineMetadata)
 					repo.GET("/pipelines/:pipeline_number/workflows/:workflow_id/agent", session.MustUser(), session.SetPipeline(), api.GetWorkflowAgent)

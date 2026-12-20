@@ -2779,7 +2779,8 @@ const docTemplate = `{
         "/repos/{repo_id}/logs/{pipeline_number}/{step_id}": {
             "get": {
                 "produces": [
-                    "application/json"
+                    "application/json",
+                    "text/plain"
                 ],
                 "tags": [
                     "Pipeline logs"
@@ -2814,16 +2815,68 @@ const docTemplate = `{
                         "name": "step_id",
                         "in": "path",
                         "required": true
+                    },
+                    {
+                        "minimum": 1,
+                        "type": "integer",
+                        "description": "Last N entries in line order; capped by the server and cannot be combined with offset or limit",
+                        "name": "tail",
+                        "in": "query"
+                    },
+                    {
+                        "minimum": 0,
+                        "type": "integer",
+                        "description": "Zero-based entry offset; without limit the server maximum is the page size",
+                        "name": "offset",
+                        "in": "query"
+                    },
+                    {
+                        "minimum": 1,
+                        "type": "integer",
+                        "description": "Maximum entries to return; capped by the server",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "json",
+                            "text"
+                        ],
+                        "type": "string",
+                        "default": "json",
+                        "description": "Output format",
+                        "name": "format",
+                        "in": "query"
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "OK",
+                        "description": "JSON entries by default, or plain text when format=text",
                         "schema": {
                             "type": "array",
                             "items": {
                                 "$ref": "#/definitions/LogEntry"
                             }
+                        },
+                        "headers": {
+                            "X-Log-Returned-Lines": {
+                                "type": "integer",
+                                "description": "Number of entries in this response"
+                            },
+                            "X-Log-Total-Lines": {
+                                "type": "integer",
+                                "description": "Total number of entries for the step"
+                            },
+                            "X-Log-Truncated": {
+                                "type": "boolean",
+                                "description": "Whether this response omits any entries"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid log query",
+                        "schema": {
+                            "type": "string"
                         }
                     }
                 }
@@ -3122,6 +3175,12 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/PipelineOptions"
                         }
+                    },
+                    {
+                        "type": "string",
+                        "description": "Replay the original trigger for this key within 24 hours (up to 255 bytes)",
+                        "name": "Idempotency-Key",
+                        "in": "header"
                     }
                 ],
                 "responses": {
@@ -3219,6 +3278,12 @@ const docTemplate = `{
                         "description": "override the target deploy value",
                         "name": "deploy_to",
                         "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Replay the original restart for this key within 24 hours (up to 255 bytes)",
+                        "name": "Idempotency-Key",
+                        "in": "header"
                     }
                 ],
                 "responses": {
@@ -3480,6 +3545,63 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/metadata.Metadata"
                         }
+                    }
+                }
+            }
+        },
+        "/repos/{repo_id}/pipelines/{pipeline_number}/result": {
+            "get": {
+                "description": "Returns the current result, optionally waiting for completion or for the pipeline to become blocked on approval.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Pipelines"
+                ],
+                "summary": "Get a structured pipeline result",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "default": "Bearer \u003cpersonal access token\u003e",
+                        "description": "Insert your personal access token",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "the repository id",
+                        "name": "repo_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "the number of the pipeline",
+                        "name": "pipeline_number",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "minimum": 0,
+                        "type": "integer",
+                        "description": "seconds to wait for a result, clamped to 120",
+                        "name": "wait",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/PipelineResult"
+                        }
+                    },
+                    "400": {
+                        "description": "invalid pipeline number or wait"
+                    },
+                    "404": {
+                        "description": "pipeline not found"
                     }
                 }
             }
@@ -5433,6 +5555,161 @@ const docTemplate = `{
                 "workflow": {
                     "description": "only run this workflow and its hard dependencies",
                     "type": "string"
+                }
+            }
+        },
+        "PipelineResult": {
+            "type": "object",
+            "properties": {
+                "branch": {
+                    "type": "string"
+                },
+                "cancel_previous_pipeline_events": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/WebhookEvent"
+                    }
+                },
+                "commit": {
+                    "type": "string"
+                },
+                "created": {
+                    "type": "integer"
+                },
+                "duration_ms": {
+                    "type": "integer"
+                },
+                "errors": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/errors.PipelineError"
+                    }
+                },
+                "event": {
+                    "$ref": "#/definitions/WebhookEvent"
+                },
+                "failing_steps": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "failure_classification": {
+                    "type": "string",
+                    "enum": [
+                        "config_error",
+                        "clone_failed",
+                        "step_failed",
+                        "canceled",
+                        "timeout",
+                        "infra_error"
+                    ]
+                },
+                "finished": {
+                    "type": "integer"
+                },
+                "pipeline_id": {
+                    "type": "integer"
+                },
+                "pipeline_number": {
+                    "type": "integer"
+                },
+                "ref": {
+                    "type": "string"
+                },
+                "repo_full_name": {
+                    "type": "string"
+                },
+                "repo_id": {
+                    "type": "integer"
+                },
+                "started": {
+                    "type": "integer"
+                },
+                "status": {
+                    "$ref": "#/definitions/StatusValue"
+                },
+                "steps": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/PipelineResultStep"
+                    }
+                },
+                "superseded_by": {
+                    "type": "integer"
+                },
+                "workflows": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/PipelineResultWorkflow"
+                    }
+                }
+            }
+        },
+        "PipelineResultStep": {
+            "type": "object",
+            "properties": {
+                "duration_ms": {
+                    "type": "integer"
+                },
+                "error": {
+                    "type": "string"
+                },
+                "exit_code": {
+                    "type": "integer"
+                },
+                "finished": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "log_url": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "pid": {
+                    "type": "integer"
+                },
+                "ppid": {
+                    "type": "integer"
+                },
+                "started": {
+                    "type": "integer"
+                },
+                "state": {
+                    "$ref": "#/definitions/StatusValue"
+                },
+                "workflow_id": {
+                    "type": "integer"
+                }
+            }
+        },
+        "PipelineResultWorkflow": {
+            "type": "object",
+            "properties": {
+                "error": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "pid": {
+                    "type": "integer"
+                },
+                "state": {
+                    "$ref": "#/definitions/StatusValue"
+                },
+                "steps": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/PipelineResultStep"
+                    }
                 }
             }
         },

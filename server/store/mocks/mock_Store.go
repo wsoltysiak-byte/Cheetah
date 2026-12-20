@@ -750,6 +750,84 @@ func (_c *MockStore_CreatePipeline_Call) RunAndReturn(run func(pipeline *model.P
 	return _c
 }
 
+// CreatePipelineWithIdempotencyKey provides a mock function for the type MockStore
+func (_mock *MockStore) CreatePipelineWithIdempotencyKey(context1 context.Context, idempotencyKey model.IdempotencyKey, pipeline *model.Pipeline, steps ...*model.Step) error {
+	var tmpRet mock.Arguments
+	if len(steps) > 0 {
+		tmpRet = _mock.Called(context1, idempotencyKey, pipeline, steps)
+	} else {
+		tmpRet = _mock.Called(context1, idempotencyKey, pipeline)
+	}
+	ret := tmpRet
+
+	if len(ret) == 0 {
+		panic("no return value specified for CreatePipelineWithIdempotencyKey")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, model.IdempotencyKey, *model.Pipeline, ...*model.Step) error); ok {
+		r0 = returnFunc(context1, idempotencyKey, pipeline, steps...)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockStore_CreatePipelineWithIdempotencyKey_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CreatePipelineWithIdempotencyKey'
+type MockStore_CreatePipelineWithIdempotencyKey_Call struct {
+	*mock.Call
+}
+
+// CreatePipelineWithIdempotencyKey is a helper method to define mock.On call
+//   - context1 context.Context
+//   - idempotencyKey model.IdempotencyKey
+//   - pipeline *model.Pipeline
+//   - steps ...*model.Step
+func (_e *MockStore_Expecter) CreatePipelineWithIdempotencyKey(context1 any, idempotencyKey any, pipeline any, steps ...any) *MockStore_CreatePipelineWithIdempotencyKey_Call {
+	return &MockStore_CreatePipelineWithIdempotencyKey_Call{Call: _e.mock.On("CreatePipelineWithIdempotencyKey",
+		append([]any{context1, idempotencyKey, pipeline}, steps...)...)}
+}
+
+func (_c *MockStore_CreatePipelineWithIdempotencyKey_Call) Run(run func(context1 context.Context, idempotencyKey model.IdempotencyKey, pipeline *model.Pipeline, steps ...*model.Step)) *MockStore_CreatePipelineWithIdempotencyKey_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 model.IdempotencyKey
+		if args[1] != nil {
+			arg1 = args[1].(model.IdempotencyKey)
+		}
+		var arg2 *model.Pipeline
+		if args[2] != nil {
+			arg2 = args[2].(*model.Pipeline)
+		}
+		var arg3 []*model.Step
+		var variadicArgs []*model.Step
+		if len(args) > 3 {
+			variadicArgs = args[3].([]*model.Step)
+		}
+		arg3 = variadicArgs
+		run(
+			arg0,
+			arg1,
+			arg2,
+			arg3...,
+		)
+	})
+	return _c
+}
+
+func (_c *MockStore_CreatePipelineWithIdempotencyKey_Call) Return(err error) *MockStore_CreatePipelineWithIdempotencyKey_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockStore_CreatePipelineWithIdempotencyKey_Call) RunAndReturn(run func(context1 context.Context, idempotencyKey model.IdempotencyKey, pipeline *model.Pipeline, steps ...*model.Step) error) *MockStore_CreatePipelineWithIdempotencyKey_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // CreateRedirection provides a mock function for the type MockStore
 func (_mock *MockStore) CreateRedirection(redirection *model.Redirection) error {
 	ret := _mock.Called(redirection)
@@ -2015,6 +2093,74 @@ func (_c *MockStore_GetPipelineCount_Call) Return(n int64, err error) *MockStore
 }
 
 func (_c *MockStore_GetPipelineCount_Call) RunAndReturn(run func() (int64, error)) *MockStore_GetPipelineCount_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// GetPipelineForIdempotencyKey provides a mock function for the type MockStore
+func (_mock *MockStore) GetPipelineForIdempotencyKey(context1 context.Context, idempotencyKey model.IdempotencyKey) (*model.Pipeline, error) {
+	ret := _mock.Called(context1, idempotencyKey)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetPipelineForIdempotencyKey")
+	}
+
+	var r0 *model.Pipeline
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, model.IdempotencyKey) (*model.Pipeline, error)); ok {
+		return returnFunc(context1, idempotencyKey)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, model.IdempotencyKey) *model.Pipeline); ok {
+		r0 = returnFunc(context1, idempotencyKey)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*model.Pipeline)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, model.IdempotencyKey) error); ok {
+		r1 = returnFunc(context1, idempotencyKey)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockStore_GetPipelineForIdempotencyKey_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetPipelineForIdempotencyKey'
+type MockStore_GetPipelineForIdempotencyKey_Call struct {
+	*mock.Call
+}
+
+// GetPipelineForIdempotencyKey is a helper method to define mock.On call
+//   - context1 context.Context
+//   - idempotencyKey model.IdempotencyKey
+func (_e *MockStore_Expecter) GetPipelineForIdempotencyKey(context1 any, idempotencyKey any) *MockStore_GetPipelineForIdempotencyKey_Call {
+	return &MockStore_GetPipelineForIdempotencyKey_Call{Call: _e.mock.On("GetPipelineForIdempotencyKey", context1, idempotencyKey)}
+}
+
+func (_c *MockStore_GetPipelineForIdempotencyKey_Call) Run(run func(context1 context.Context, idempotencyKey model.IdempotencyKey)) *MockStore_GetPipelineForIdempotencyKey_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 model.IdempotencyKey
+		if args[1] != nil {
+			arg1 = args[1].(model.IdempotencyKey)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockStore_GetPipelineForIdempotencyKey_Call) Return(pipeline *model.Pipeline, err error) *MockStore_GetPipelineForIdempotencyKey_Call {
+	_c.Call.Return(pipeline, err)
+	return _c
+}
+
+func (_c *MockStore_GetPipelineForIdempotencyKey_Call) RunAndReturn(run func(context1 context.Context, idempotencyKey model.IdempotencyKey) (*model.Pipeline, error)) *MockStore_GetPipelineForIdempotencyKey_Call {
 	_c.Call.Return(run)
 	return _c
 }

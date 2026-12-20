@@ -17,6 +17,9 @@ package types
 import (
 	"database/sql"
 	"errors"
+	"fmt"
+
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
 var (
@@ -29,3 +32,13 @@ var (
 	// ErrDatabaseLocked is returned when an operation failed because the database is locked (usually a transitory state).
 	ErrDatabaseLocked = errors.New("database is locked")
 )
+
+// PipelineReplay is returned instead of creating a pipeline when the
+// idempotency key of the trigger already started Pipeline.
+type PipelineReplay struct {
+	Pipeline *model.Pipeline
+}
+
+func (e *PipelineReplay) Error() string {
+	return fmt.Sprintf("idempotency key already started pipeline %d", e.Pipeline.Number)
+}

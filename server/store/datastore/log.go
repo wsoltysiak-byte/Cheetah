@@ -17,11 +17,13 @@ package datastore
 import (
 	"context"
 	"errors"
+	"slices"
 
 	"github.com/rs/zerolog/log"
 	"xorm.io/xorm"
 
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	service_log "github.com/wsoltysiak-byte/cheetah/v3/server/services/log"
 )
 
 // Maximum number of records to store in one PostgreSQL statement.
@@ -33,6 +35,25 @@ const pgBatchSize = 1000
 func (s storage) LogFind(ctx context.Context, step *model.Step) ([]*model.LogEntry, error) {
 	var logEntries []*model.LogEntry
 	return logEntries, s.engine.Context(ctx).Asc("line").Where("step_id = ?", step.ID).Find(&logEntries)
+}
+
+func (s storage) LogFindPage(ctx context.Context, step *model.Step, page service_log.Page) ([]*model.LogEntry, int64, error) {
+	query := s.engine.Context(ctx).Where("step_id = ?", step.ID)
+	if page.Tail {
+		query.Desc("line").Limit(page.Limit)
+	} else {
+		query.Asc("line").Limit(page.Limit, page.Offset)
+	}
+
+	var entries []*model.LogEntry
+	total, err := query.FindAndCount(&entries)
+	if err != nil {
+		return nil, 0, err
+	}
+	if page.Tail {
+		slices.Reverse(entries)
+	}
+	return entries, total, nil
 }
 
 func (s storage) LogAppend(ctx context.Context, _ *model.Step, logEntries []*model.LogEntry) error {

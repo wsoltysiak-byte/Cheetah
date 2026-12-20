@@ -25,6 +25,7 @@ import (
 	forge_types "github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/timing"
 	"github.com/wsoltysiak-byte/cheetah/v3/version"
 )
@@ -71,6 +72,10 @@ func Restart(ctx context.Context, store store.Store, lastPipeline *model.Pipelin
 
 	err = store.CreatePipeline(newPipeline)
 	if err != nil {
+		var replay *types.PipelineReplay
+		if errors.As(err, &replay) {
+			return nil, err
+		}
 		msg := fmt.Sprintf("failure to save pipeline for %s", repo.FullName)
 		log.Error().Err(err).Msg(msg)
 		return nil, errors.New(msg)

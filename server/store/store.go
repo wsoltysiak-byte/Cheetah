@@ -90,6 +90,11 @@ type Store interface {
 	GetPipelineCount() (int64, error)
 	// CreatePipeline creates a new pipeline and steps.
 	CreatePipeline(*model.Pipeline, ...*model.Step) error
+	// GetPipelineForIdempotencyKey finds the original run for a non-expired trigger key.
+	GetPipelineForIdempotencyKey(context.Context, model.IdempotencyKey) (*model.Pipeline, error)
+	// CreatePipelineWithIdempotencyKey records the key and creates the pipeline atomically,
+	// or returns a *types.PipelineReplay if the key was already used.
+	CreatePipelineWithIdempotencyKey(context.Context, model.IdempotencyKey, *model.Pipeline, ...*model.Step) error
 	// UpdatePipeline updates a pipeline.
 	UpdatePipeline(*model.Pipeline) error
 	// DeletePipeline deletes a pipeline.

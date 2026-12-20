@@ -23,6 +23,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	service_log "github.com/wsoltysiak-byte/cheetah/v3/server/services/log"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
 )
 
@@ -132,6 +133,42 @@ func TestLogFindOrdersByLine(t *testing.T) {
 
 	assert.Equal(t, []int{0, 1, 2, 3}, lines)
 	assert.Equal(t, []string{"first", "second", "third", "fourth"}, data)
+}
+
+func TestLogFindPage(t *testing.T) {
+	store, closer := newTestStore(t, new(model.LogEntry))
+	defer closer()
+
+	step := &model.Step{ID: 1}
+	require.NoError(t, store.LogAppend(t.Context(), step, []*model.LogEntry{
+		{StepID: step.ID, Line: 7, Data: []byte("third")},
+		{StepID: step.ID, Line: 2, Data: []byte("first")},
+		{StepID: step.ID, Line: 16, Data: []byte("fourth")},
+		{StepID: step.ID + 1, Line: 20, Data: []byte("different step")},
+		{StepID: step.ID, Line: 3, Data: []byte("second")},
+	}))
+
+	for _, tt := range []struct {
+		name string
+		page service_log.Page
+		want []string
+	}{
+		{name: "tail", page: service_log.Page{Tail: true, Limit: 2}, want: []string{"third", "fourth"}},
+		{name: "tail larger than total", page: service_log.Page{Tail: true, Limit: 5}, want: []string{"first", "second", "third", "fourth"}},
+		{name: "offset and limit", page: service_log.Page{Offset: 1, Limit: 2}, want: []string{"second", "third"}},
+		{name: "partial last page", page: service_log.Page{Offset: 3, Limit: 2}, want: []string{"fourth"}},
+		{name: "offset past end", page: service_log.Page{Offset: 5, Limit: 2}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			entries, total, err := store.LogFindPage(t.Context(), step, tt.page)
+			require.NoError(t, err)
+			assert.EqualValues(t, 4, total)
+			require.Len(t, entries, len(tt.want))
+			for i, want := range tt.want {
+				assert.Equal(t, want, string(entries[i].Data))
+			}
+		})
+	}
 }
 
 func TestLogAppendRejectsResentEntries(t *testing.T) {

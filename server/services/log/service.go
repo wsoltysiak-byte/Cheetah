@@ -26,3 +26,19 @@ type Service interface {
 	LogDelete(ctx context.Context, step *model.Step) error
 	StepFinished(ctx context.Context, step *model.Step) error
 }
+
+// Pager is an optional capability for stores that can read bounded pages.
+type Pager interface {
+	// LogFindPage returns the requested entries in line order and the total
+	// number of entries for the step, including entries outside the page.
+	LogFindPage(ctx context.Context, step *model.Step, page Page) (entries []*model.LogEntry, total int64, err error)
+}
+
+// Page selects up to Limit entries starting at a zero-based Offset.
+// Limit must be positive. Tail selects the last Limit entries instead of
+// using Offset.
+type Page struct {
+	Offset int
+	Limit  int
+	Tail   bool
+}
