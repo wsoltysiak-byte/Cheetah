@@ -1,0 +1,3 @@
+{
+  "default-address-pools": [{ "base": "10.203.0.0/16", "size": 24 }]
+}

@@ -1,0 +1,10 @@
+[Unit]
+Description=Prepare Cheetah tmpfs directories on NUMA node %i
+BindsTo=mnt-cheetah-numa%i.mount
+After=mnt-cheetah-numa%i.mount
+AssertPathIsMountPoint=/mnt/cheetah/numa%i
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/install -d -m 0700 /mnt/cheetah/numa%i/volumes /mnt/cheetah/numa%i/agent-tmp
+RemainAfterExit=yes

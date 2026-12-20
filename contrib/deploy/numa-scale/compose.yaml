@@ -1,0 +1,55 @@
+# Run on the host's ordinary Docker daemon, not on either workflow daemon.
+x-agent: &agent
+  image: ${CHEETAH_AGENT_IMAGE:?Set CHEETAH_AGENT_IMAGE to a pinned Cheetah agent image}
+  restart: unless-stopped
+  environment:
+    TMPDIR: /run/cheetah-tmpfs
+
+services:
+  cheetah-agent-numa0:
+    <<: *agent
+    env_file: /etc/cheetah/agent-numa0.env
+    cgroup_parent: cheetahnuma0.slice
+    cpuset: ${NUMA0_CPUS:?Set NUMA0_CPUS from the host topology}
+    volumes:
+      - type: bind
+        source: /run/docker-numa0.sock
+        target: /run/docker-numa0.sock
+        bind: { create_host_path: false }
+      - type: bind
+        source: /mnt/cheetah/numa0/agent-tmp
+        target: /run/cheetah-tmpfs
+        bind: { create_host_path: false }
+      - type: bind
+        source: /var/lib/cheetah-agent-numa0
+        target: /var/lib/cheetah-agent-numa0
+        bind: { create_host_path: false }
+      - type: bind
+        source: /etc/cheetah/agent-numa0.secret
+        target: /etc/cheetah/agent-numa0.secret
+        read_only: true
+        bind: { create_host_path: false }
+
+  cheetah-agent-numa1:
+    <<: *agent
+    env_file: /etc/cheetah/agent-numa1.env
+    cgroup_parent: cheetahnuma1.slice
+    cpuset: ${NUMA1_CPUS:?Set NUMA1_CPUS from the host topology}
+    volumes:
+      - type: bind
+        source: /run/docker-numa1.sock
+        target: /run/docker-numa1.sock
+        bind: { create_host_path: false }
+      - type: bind
+        source: /mnt/cheetah/numa1/agent-tmp
+        target: /run/cheetah-tmpfs
+        bind: { create_host_path: false }
+      - type: bind
+        source: /var/lib/cheetah-agent-numa1
+        target: /var/lib/cheetah-agent-numa1
+        bind: { create_host_path: false }
+      - type: bind
+        source: /etc/cheetah/agent-numa1.secret
+        target: /etc/cheetah/agent-numa1.secret
+        read_only: true
+        bind: { create_host_path: false }

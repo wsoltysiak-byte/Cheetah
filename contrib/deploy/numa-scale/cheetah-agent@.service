@@ -1,0 +1,20 @@
+[Unit]
+Description=Cheetah agent on NUMA node %i
+Requires=docker-cheetah@%i.service
+After=docker-cheetah@%i.service
+PartOf=docker-cheetah@%i.service
+
+[Service]
+Slice=cheetahnuma%i.slice
+StateDirectory=cheetah-agent-numa%i
+StateDirectoryMode=0700
+Environment=CHEETAH_BACKEND=docker
+Environment=CHEETAH_BACKEND_DOCKER_HOST=unix:///run/docker-numa%i.sock
+Environment=TMPDIR=/mnt/cheetah/numa%i/agent-tmp
+# Set per-agent slots and credentials here. Legacy aliases are documented in README.md.
+EnvironmentFile=/etc/cheetah/agent-numa%i.env
+ExecStart=/usr/bin/numactl --cpunodebind=%i --membind=%i /usr/local/bin/cheetah-agent
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

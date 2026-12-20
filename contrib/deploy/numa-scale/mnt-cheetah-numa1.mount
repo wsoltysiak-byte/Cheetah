@@ -1,0 +1,8 @@
+[Unit]
+Description=Cheetah tmpfs on NUMA node 1
+
+[Mount]
+What=tmpfs
+Where=/mnt/cheetah/numa1
+Type=tmpfs
+Options=mode=0755,nosuid,nodev,size=8G,mpol=bind:1

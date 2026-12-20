@@ -1,0 +1,9 @@
+# Scale Docker agents across NUMA nodes
+
+On a multi-socket Linux host, you can run one Cheetah agent and one dedicated Docker daemon per NUMA node. Use `lscpu -e=CPU,NODE,SOCKET,ONLINE` or `numactl --hardware` to find each node and its CPUs. Pin the agent and daemon to the same node, and place Docker's workflow containers in a slice restricted to that node's CPUs and memory. A node-bound tmpfs keeps workspace pages local. Separate daemons also reduce contention for shared daemon locks.
+
+The [NUMA deployment example](https://github.com/wsoltysiak-byte/Cheetah/tree/main/contrib/deploy/numa-scale) includes systemd units and a Docker Compose alternative for two agents. Each agent uses `CHEETAH_BACKEND_DOCKER_HOST` to reach its own Unix socket (`WOODPECKER_BACKEND_DOCKER_HOST` is also accepted). The example puts the dedicated daemons' local volumes on tmpfs and leaves `CHEETAH_BACKEND_DOCKER_WORKSPACE_TMPFS` off. Those volumes are disposable: do not use these daemons for services that need persistent volumes. The example disables Docker-managed forwarding and NAT; configure host networking before running workflows that need external connectivity.
+
+Set `CHEETAH_MAX_WORKFLOWS` (`WOODPECKER_MAX_WORKFLOWS` also works) per agent. For example, split 16 slots as eight per agent on two similar nodes. Adjust the split if the nodes have different resources, and budget tmpfs capacity for concurrent workspaces. Use [agent labels](./30-agent.md#agent_labels) if some workflows must target a specific node.
+
+Use the [Phase 6 results template](https://github.com/wsoltysiak-byte/Cheetah/blob/main/bench/results/phase6-scale-template.md#p62--single-vs-multi-daemon-numa-scaling) to record completions per minute at concurrency 1, 8, 32 and 64. Compare on the same host with the same workload and total resource budget. systemd, `numactl` and Docker are host components; the deployment adds no Go dependencies.
