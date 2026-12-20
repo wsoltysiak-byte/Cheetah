@@ -16,6 +16,7 @@ package kubernetes
 
 import (
 	"context"
+	"fmt"
 	"strings"
 
 	"github.com/rs/zerolog/log"
@@ -26,6 +27,24 @@ import (
 
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
+
+func newWorkspaceEmptyDir(memory bool, size string) (*kube_core_v1.EmptyDirVolumeSource, error) {
+	emptyDir := &kube_core_v1.EmptyDirVolumeSource{}
+	if memory {
+		emptyDir.Medium = kube_core_v1.StorageMediumMemory
+	}
+	if size != "" {
+		quantity, err := resource.ParseQuantity(size)
+		if err != nil {
+			return nil, fmt.Errorf("invalid backend-k8s-workspace-emptydir-size-limit %q: %w", size, err)
+		}
+		if quantity.Sign() < 0 {
+			return nil, fmt.Errorf("invalid backend-k8s-workspace-emptydir-size-limit %q: must not be negative", size)
+		}
+		emptyDir.SizeLimit = &quantity
+	}
+	return emptyDir, nil
+}
 
 func mkPersistentVolumeClaim(config *config, name, namespace string) (*kube_core_v1.PersistentVolumeClaim, error) {
 	_storageClass := &config.StorageClass

@@ -117,6 +117,14 @@ func TestSetupWorkflow(t *testing.T) {
 	assert.Equal(t, filepath.Join(state.baseDir, "workspace"), state.workspaceDir)
 	assert.Equal(t, filepath.Join(state.baseDir, "home"), state.homeDir)
 
+	// The git mirror populates the directory clone steps clone into
+	var host types.HostWorkspaceProvider = backend
+	workspace, err := host.HostWorkspace(taskUUID)
+	require.NoError(t, err)
+	assert.Equal(t, state.workspaceDir, workspace)
+	_, err = host.HostWorkspace("unknown-task")
+	assert.ErrorIs(t, err, ErrWorkflowStateNotFound)
+
 	// Cleanup
 	assert.NoError(t, os.RemoveAll(state.baseDir))
 }

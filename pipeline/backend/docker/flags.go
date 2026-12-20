@@ -18,6 +18,8 @@ import (
 	"github.com/urfave/cli/v3"
 )
 
+const cacheMountsFlag = "backend-docker-cache-mounts"
+
 var Flags = []cli.Flag{
 	&cli.StringFlag{
 		Sources: cli.EnvVars("CHEETAH_BACKEND_DOCKER_HOST", "WOODPECKER_BACKEND_DOCKER_HOST", "DOCKER_HOST"),
@@ -55,6 +57,21 @@ var Flags = []cli.Flag{
 		Sources: cli.EnvVars("CHEETAH_BACKEND_DOCKER_VOLUMES", "WOODPECKER_BACKEND_DOCKER_VOLUMES"),
 		Name:    "backend-docker-volumes",
 		Usage:   "backend docker volumes (comma separated)",
+	},
+	&cli.StringSliceFlag{
+		Sources: cli.EnvVars("CHEETAH_BACKEND_DOCKER_CACHE_MOUNTS", "WOODPECKER_BACKEND_DOCKER_CACHE_MOUNTS"),
+		Name:    cacheMountsFlag,
+		Usage:   "repository-scoped Linux build cache mounts (host-path:container-path[:ro|rw])",
+	},
+	&cli.BoolFlag{
+		Sources: cli.EnvVars("CHEETAH_BACKEND_DOCKER_WORKSPACE_TMPFS", "WOODPECKER_BACKEND_DOCKER_WORKSPACE_TMPFS"),
+		Name:    "backend-docker-workspace-tmpfs",
+		Usage:   "store the workflow workspace in tmpfs on Linux Docker hosts",
+	},
+	&cli.StringFlag{
+		Sources: cli.EnvVars("CHEETAH_BACKEND_DOCKER_WORKSPACE_TMPFS_SIZE", "WOODPECKER_BACKEND_DOCKER_WORKSPACE_TMPFS_SIZE"),
+		Name:    "backend-docker-workspace-tmpfs-size",
+		Usage:   "maximum tmpfs workspace size in bytes or with a k, m, or g suffix (e.g. 512m); empty uses the host default",
 	},
 	&cli.StringFlag{
 		Sources: cli.EnvVars("CHEETAH_BACKEND_DOCKER_APPARMOR_PROFILE", "WOODPECKER_BACKEND_DOCKER_APPARMOR_PROFILE"),

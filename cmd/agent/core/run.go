@@ -23,6 +23,7 @@ import (
 	"github.com/urfave/cli/v3"
 
 	"github.com/wsoltysiak-byte/cheetah/v3/cmd/shared"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/common/cache"
 	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/logger"
 	"github.com/wsoltysiak-byte/cheetah/v3/version"
@@ -47,7 +48,7 @@ func GenApp(backends []backend_types.Backend) *cli.Command {
 			Action: shared.Base64Decoder,
 		},
 	}
-	agentFlags := slices.Concat(flags, logger.GlobalLoggerFlags)
+	agentFlags := slices.Concat(flags, logger.GlobalLoggerFlags, cache.PolicyFlags())
 	for _, b := range backends {
 		agentFlags = slices.Concat(agentFlags, b.Flags())
 	}

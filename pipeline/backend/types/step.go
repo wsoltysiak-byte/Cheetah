@@ -46,6 +46,13 @@ type Step struct {
 	Ports          []Port            `json:"ports,omitempty"`
 	BackendOptions map[string]any    `json:"backend_options,omitempty"`
 	WorkflowLabels map[string]string `json:"workflow_labels,omitempty"`
+	Cache          *CacheContext     `json:"cache,omitempty"`
+}
+
+// CacheContext carries server-authoritative cache isolation metadata to the agent.
+type CacheContext struct {
+	RepoID  int64 `json:"repo_id"`
+	Trusted bool  `json:"trusted"`
 }
 
 // StepType identifies the type of step.

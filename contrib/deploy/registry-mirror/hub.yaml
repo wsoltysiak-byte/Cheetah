@@ -1,0 +1,17 @@
+version: '0.1'
+storage:
+  filesystem:
+    rootdirectory: /var/lib/registry
+  delete:
+    enabled: true
+http:
+  addr: :5000
+  debug:
+    # The metrics endpoint is accessible only inside the registry container.
+    addr: 127.0.0.1:5001
+    prometheus:
+      enabled: true
+proxy:
+  remoteurl: https://registry-1.docker.io
+  trustedrealms: [https://auth.docker.io]
+  ttl: 168h

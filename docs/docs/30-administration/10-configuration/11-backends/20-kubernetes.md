@@ -4,7 +4,7 @@ toc_max_heading_level: 2
 
 # Kubernetes
 
-The Kubernetes backend executes steps inside standalone Pods. A temporary PVC is created for the lifetime of the pipeline to transfer files between steps.
+The Kubernetes backend executes steps inside standalone Pods. By default, a temporary PVC is created for the lifetime of the pipeline to transfer files between steps.
 
 ## Metadata labels
 
@@ -543,6 +543,33 @@ The volume size of the pipeline volume.
 
 ---
 
+### BACKEND_K8S_WORKSPACE_EMPTYDIR
+
+- Name: `CHEETAH_BACKEND_K8S_WORKSPACE_EMPTYDIR`
+- Default: `false`
+
+Use a Pod-local `emptyDir` instead of the workflow PVC. **Each step starts with an empty workspace**, including build steps that would normally receive files from the clone step. Enable this only for workflows whose steps do not need to share workspace files.
+
+---
+
+### BACKEND_K8S_WORKSPACE_EMPTYDIR_MEMORY
+
+- Name: `CHEETAH_BACKEND_K8S_WORKSPACE_EMPTYDIR_MEMORY`
+- Default: `false`
+
+Back the `emptyDir` workspace with memory instead of node storage. Files written to the workspace count against container memory limits.
+
+---
+
+### BACKEND_K8S_WORKSPACE_EMPTYDIR_SIZE_LIMIT
+
+- Name: `CHEETAH_BACKEND_K8S_WORKSPACE_EMPTYDIR_SIZE_LIMIT`
+- Default: none
+
+Limit each `emptyDir` workspace to a Kubernetes quantity such as `2Gi`.
+
+---
+
 ### BACKEND_K8S_STORAGE_CLASS
 
 - Name: `CHEETAH_BACKEND_K8S_STORAGE_CLASS`
@@ -720,3 +747,19 @@ Determines if steps can reference existing Kubernetes secrets with the `secrets`
 - Default: `20`
 
 Seconds Cheetah waits for pods to stop gracefully before it kills them.
+
+---
+
+### BACKEND_K8S_CACHE_MOUNTS
+
+- Name: `CHEETAH_BACKEND_K8S_CACHE_MOUNTS`
+- Default: none (off)
+
+Comma-separated list of build cache mounts in the form `<host-path>:<container-path>[:ro|rw]`, e.g. `/var/cache/cheetah/{repo_id}/go:/cache/go`. Each repository gets its own cache directories. See [build cache mounts](../36-build-cache.md); the untrusted mode and size cap use [`CHEETAH_CACHE_UNTRUSTED_MODE`](./10-docker.md#cache_untrusted_mode) and [`CHEETAH_CACHE_MAX_SIZE`](./10-docker.md#cache_max_size).
+
+Step pods mount the cache directories as `hostPath` volumes of type `DirectoryOrCreate`, read-only where needed. The agent prepares, locks and evicts these directories, so it must see them under the same path as the nodes:
+
+- mount the cache base directory (the part of the host path before the first placeholder) into the agent pod at the same path, and
+- run the agent on the only node that runs step pods, or put the cache base directory on storage shared by the agent and all those nodes.
+
+Pods that use cache mounts are pinned to Linux nodes with the agent's architecture (or the `kubernetes.io/arch` from the node selector). The namespace's Pod Security admission must allow `hostPath` volumes (the `baseline` and `restricted` levels do not). When a workflow ends, the agent waits for its pods to be deleted before it marks the caches unused; if that does not happen within the stop timeout plus 10 seconds, the caches stay marked as in use and are not evicted.

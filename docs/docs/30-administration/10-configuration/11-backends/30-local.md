@@ -25,7 +25,8 @@ anyone can submit code or add new repositories. The agent should not run as a pr
 Also see [security boundaries](../../../20-usage/17-security-boundaries.md#agents-and-backends).
 
 The local backend will use a random directory in `$TMPDIR` to store the cloned
-code and execute commands.
+code and execute commands. To fill it from a persistent per-repository cache
+instead of cloning from scratch, enable the agent [Git mirror](../30-agent.md#git-mirror).
 
 In order to use this backend, you need to download (or build) the
 [agent](https://github.com/wsoltysiak-byte/Cheetah/releases/latest), configure it and run it on the host machine.

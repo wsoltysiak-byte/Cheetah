@@ -23,6 +23,7 @@ import (
 
 	"github.com/rs/zerolog/log"
 
+	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types" //nolint:depguard // needed to stamp server-authoritative cache metadata on backend steps
 	pipeline_errors "github.com/wsoltysiak-byte/cheetah/v3/pipeline/errors"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/builder"
 	pipeline_metadata "github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"
@@ -205,7 +206,7 @@ func createPipelineItems(ctx context.Context, forge forge.Forge, store store.Sto
 		return currentPipeline, pipelineItems, parseErr, nil
 	}
 
-	enrichPipelineItemSteps(pipelineItems, repo)
+	enrichPipelineItemSteps(pipelineItems, repo, currentPipeline)
 	savedPipeline, err := saveWorkflowsFromPipelineBuilder(store, currentPipeline, pipelineItems, replaceExisting)
 	if err != nil {
 		// callers use the returned pipeline before they check err, so never return nil
@@ -221,12 +222,18 @@ func createPipelineItems(ctx context.Context, forge forge.Forge, store store.Sto
 // TODO(6444): OrgID and WorkflowLabels on backend/types.Step are Kubernetes-specific
 // and should be moved to step.BackendOptions so that generic step types carry
 // no backend-specific fields.
-func enrichPipelineItemSteps(items []*builder.Item, repo *model.Repo) {
+func enrichPipelineItemSteps(items []*builder.Item, repo *model.Repo, pipeline *model.Pipeline) {
+	cacheContext := &backend_types.CacheContext{
+		RepoID:  repo.ID,
+		Trusted: repo.Trusted.Security && repo.Trusted.Volumes && repo.Trusted.Network && !pipeline.FromFork && pipeline.Event.Validate() == nil,
+	}
+
 	for _, item := range items {
-		for stageI := range item.Config.Stages {
-			for stepI := range item.Config.Stages[stageI].Steps {
-				item.Config.Stages[stageI].Steps[stepI].WorkflowLabels = item.Labels
-				item.Config.Stages[stageI].Steps[stepI].OrgID = repo.OrgID
+		for _, stage := range item.Config.Stages {
+			for _, step := range stage.Steps {
+				step.WorkflowLabels = item.Labels
+				step.OrgID = repo.OrgID
+				step.Cache = cacheContext
 			}
 		}
 	}

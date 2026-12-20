@@ -180,6 +180,11 @@ func run(ctx context.Context, c *cli.Command, backends []types.Backend) error {
 	}
 	log.Debug().Msgf("loaded %s backend engine", backendEngine.Name())
 
+	runnerOpts, err := gitMirrorRunnerOptions(c, backendEngine)
+	if err != nil {
+		return err
+	}
+
 	customLabels := make(map[string]string)
 	if err := stringSliceAddToMap(c.StringSlice("labels"), customLabels); err != nil {
 		return err
@@ -268,7 +273,7 @@ func run(ctx context.Context, c *cli.Command, backends []types.Backend) error {
 	// https://go.dev/blog/go1.22 fixed scope for goroutines in loops
 	for i := range maxWorkflows {
 		serviceWaitingGroup.Go(func() error {
-			runner := agent.NewRunner(client, filter, hostname, agentConfig.AgentID, counter, backendEngine)
+			runner := agent.NewRunner(client, filter, hostname, agentConfig.AgentID, counter, backendEngine, runnerOpts...)
 			log.Debug().Msgf("created new runner %d", i)
 
 			for {

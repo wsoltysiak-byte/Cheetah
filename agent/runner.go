@@ -47,8 +47,8 @@ type Runner struct {
 	backend  backend_types.Backend
 }
 
-func NewRunner(workEngine rpc.Peer, f rpc.Filter, h string, agentID int64, state *State, backend backend_types.Backend) Runner {
-	return Runner{
+func NewRunner(workEngine rpc.Peer, f rpc.Filter, h string, agentID int64, state *State, backend backend_types.Backend, opts ...RunnerOption) Runner {
+	r := Runner{
 		client:   workEngine,
 		filter:   f,
 		hostname: h,
@@ -56,6 +56,10 @@ func NewRunner(workEngine rpc.Peer, f rpc.Filter, h string, agentID int64, state
 		counter:  state,
 		backend:  backend,
 	}
+	for _, opt := range opts {
+		opt(&r)
+	}
+	return r
 }
 
 // formatAgentLabels renders the agent's labels as a JSON object so they can be

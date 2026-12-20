@@ -95,6 +95,24 @@ certificates installed on host and host timezone use `/etc/ssl/certs:/etc/ssl/ce
 
 ---
 
+### BACKEND_DOCKER_WORKSPACE_TMPFS
+
+- Name: `CHEETAH_BACKEND_DOCKER_WORKSPACE_TMPFS`
+- Default: `false`
+
+Store each workflow's workspace in tmpfs instead of on disk. This requires a Linux Docker host. The backend uses `registry.k8s.io/pause:3.10` to keep the workspace mounted between steps; pre-pull this image if the Docker host cannot access the registry.
+
+---
+
+### BACKEND_DOCKER_WORKSPACE_TMPFS_SIZE
+
+- Name: `CHEETAH_BACKEND_DOCKER_WORKSPACE_TMPFS_SIZE`
+- Default: none (the Docker host's tmpfs default)
+
+Cap the workspace at a positive integer in bytes or use a binary suffix (`k`, `m`, or `g`), for example `512m` or `2g`. If the workspace fills up, writes fail with `No space left on device`; the backend does not fall back to disk.
+
+---
+
 ### BACKEND_DOCKER_APPARMOR_PROFILE
 
 - Name: `CHEETAH_BACKEND_DOCKER_APPARMOR_PROFILE`
@@ -166,3 +184,30 @@ Example: `CHEETAH_BACKEND_DOCKER_LIMIT_CPU_SET=1,2`
 - Default: `20`
 
 Seconds Cheetah waits for a container to stop gracefully before it kills it.
+
+---
+
+### BACKEND_DOCKER_CACHE_MOUNTS
+
+- Name: `CHEETAH_BACKEND_DOCKER_CACHE_MOUNTS`
+- Default: none (off)
+
+Comma-separated list of build cache mounts in the form `<host-path>:<container-path>[:ro|rw]`, e.g. `/var/cache/cheetah/{repo_id}/go:/cache/go`. Each repository gets its own cache directories. Requires a Linux Docker daemon that sees the agent's filesystem under the same paths, e.g. an agent running on the Docker host or in a container that has the cache directory mounted at the same path. See [build cache mounts](../36-build-cache.md).
+
+---
+
+### CACHE_UNTRUSTED_MODE
+
+- Name: `CHEETAH_CACHE_UNTRUSTED_MODE`
+- Default: `readonly`
+
+What untrusted workflows (untrusted repositories and pull requests from forks) get from build cache mounts: `readonly` mounts the trusted cache read-only, `isolated` uses a separate cache, `off` mounts no caches. See [untrusted workflows](../36-build-cache.md#untrusted-workflows).
+
+---
+
+### CACHE_MAX_SIZE
+
+- Name: `CHEETAH_CACHE_MAX_SIZE`
+- Default: none (unlimited)
+
+Size cap of the build cache mounts, e.g. `50g`. When the caches grow larger, the least recently used caches that are not in use are removed. See [size cap and eviction](../36-build-cache.md#size-cap-and-eviction).
