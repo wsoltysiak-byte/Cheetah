@@ -19,6 +19,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
+	"sort"
 	"sync"
 	"testing"
 	"time"
@@ -27,6 +29,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/envx"
 )
 
 var (
@@ -1515,8 +1518,6 @@ func TestFifoLabelBasedScoring(t *testing.T) {
 		{ID: "3", Labels: map[string]string{"org-id": "123", "platform": "windows"}},
 	}
 
-	assert.NoError(t, q.PushAtOnce(ctx, tasks))
-
 	filter123 := func(task *model.Task) (bool, int) {
 		if task.Labels["org-id"] == "123" {
 			return true, 20
@@ -1540,6 +1541,10 @@ func TestFifoLabelBasedScoring(t *testing.T) {
 		task, _ := q.Poll(ctx, 2, filter456)
 		results <- task
 	}()
+	// Scores pick between agents that are waiting when the tasks arrive; a
+	// lone waiting agent gets the oldest task it accepts right away.
+	waitForWorkers(t, ctx, q.(*fifo), 2)
+	assert.NoError(t, q.PushAtOnce(ctx, tasks))
 
 	receivedTasks := make(map[string]int64)
 	for range 2 {
@@ -1636,4 +1641,217 @@ func findTaskByAgent(tasks map[string]int64, agentID int64) string {
 		}
 	}
 	return ""
+}
+
+// wakeLimit is a regression bound far below processTimeInterval, so a lost
+// wake-up (falling back to the tick) fails it while scheduler jitter and the
+// race detector do not. The design goal is p99 < 5ms.
+const wakeLimit = 40 * time.Millisecond
+
+func waitForWorkers(t *testing.T, ctx context.Context, q *fifo, n int) {
+	t.Helper()
+	require.Eventually(t, func() bool { return q.Info(ctx).Stats.Workers == n }, time.Second, time.Millisecond)
+}
+
+func pollAsync(ctx context.Context, q *fifo, agentID int64) <-chan *model.Task {
+	ch := make(chan *model.Task, 1)
+	go func() {
+		task, _ := q.Poll(ctx, agentID, filterFnTrue)
+		ch <- task
+	}()
+	return ch
+}
+
+func expectTask(t *testing.T, ch <-chan *model.Task, id string, limit time.Duration) {
+	t.Helper()
+	select {
+	case got := <-ch:
+		require.NotNil(t, got)
+		assert.Equal(t, id, got.ID)
+	case <-time.After(limit):
+		t.Fatalf("task %s not assigned within %s", id, limit)
+	}
+}
+
+func TestFifoWakeOnPush(t *testing.T) {
+	t.Run("push assigns to blocked poll without waiting for the tick", func(t *testing.T) {
+		ctx, _, q := setupTestQueue(t)
+		require.NotNil(t, q.wakeCh)
+
+		const samples = 100
+		latencies := make([]time.Duration, 0, samples)
+		for i := range samples {
+			ch := pollAsync(ctx, q, 1)
+			waitForWorkers(t, ctx, q, 1)
+			// let the wake of the new Poll settle so the push is the trigger
+			time.Sleep(time.Millisecond)
+
+			id := fmt.Sprintf("wake-%d", i)
+			start := time.Now()
+			require.NoError(t, q.PushAtOnce(ctx, []*model.Task{{ID: id}}))
+			expectTask(t, ch, id, time.Second)
+			latencies = append(latencies, time.Since(start))
+
+			require.NoError(t, q.Done(ctx, id, model.StatusSuccess))
+		}
+
+		sort.Slice(latencies, func(a, b int) bool { return latencies[a] < latencies[b] })
+		p99 := latencies[samples*99/100-1]
+		t.Logf("push->assignment p50=%s p99=%s max=%s", latencies[samples/2], p99, latencies[samples-1])
+		assert.Less(t, p99, wakeLimit)
+	})
+
+	t.Run("new poll gets already pending task", func(t *testing.T) {
+		ctx, _, q := setupTestQueue(t)
+		require.NoError(t, q.PushAtOnce(ctx, []*model.Task{{ID: "pending-1"}}))
+		time.Sleep(wakeLimit) // nobody polls yet, the task stays pending
+		start := time.Now()
+		expectTask(t, pollAsync(ctx, q, 1), "pending-1", time.Second)
+		assert.Less(t, time.Since(start), wakeLimit)
+	})
+
+	t.Run("one wake assigns every runnable task", func(t *testing.T) {
+		ctx, _, q := setupTestQueue(t)
+		a, b, c := pollAsync(ctx, q, 1), pollAsync(ctx, q, 2), pollAsync(ctx, q, 3)
+		waitForWorkers(t, ctx, q, 3)
+		time.Sleep(time.Millisecond)
+
+		require.NoError(t, q.PushAtOnce(ctx, []*model.Task{{ID: "m1"}, {ID: "m2"}, {ID: "m3"}}))
+		got := map[string]bool{}
+		for _, ch := range []<-chan *model.Task{a, b, c} {
+			select {
+			case task := <-ch:
+				require.NotNil(t, task)
+				got[task.ID] = true
+			case <-time.After(wakeLimit):
+				t.Fatal("not all tasks assigned by one wake")
+			}
+		}
+		assert.Len(t, got, 3)
+	})
+
+	t.Run("fifo order and creation fairness are kept", func(t *testing.T) {
+		ctx, _, q := setupTestQueue(t)
+		require.NoError(t, q.PushAtOnce(ctx, []*model.Task{{ID: "first"}, {ID: "second"}}))
+		expectTask(t, pollAsync(ctx, q, 1), "first", time.Second)
+		expectTask(t, pollAsync(ctx, q, 2), "second", time.Second)
+
+		// the earlier created deploy keeps the only slot reserved even though
+		// the later one is pushed (and woken) first
+		late := &model.Task{ID: "late", PipelineID: 2, Created: 200, ConcurrencyGroup: "wake:g", ConcurrencyLimit: 1}
+		early := &model.Task{ID: "early", PipelineID: 1, Created: 100, ConcurrencyGroup: "wake:g", ConcurrencyLimit: 1}
+		require.NoError(t, q.PushAtOnce(ctx, []*model.Task{late, early}))
+		expectTask(t, pollAsync(ctx, q, 3), "early", time.Second)
+	})
+
+	t.Run("concurrency slot freed by done is reused immediately", func(t *testing.T) {
+		ctx, _, q := setupTestQueue(t)
+		t1 := &model.Task{ID: "slot-1", PipelineID: 1, Created: 1, ConcurrencyGroup: "wake:slot", ConcurrencyLimit: 1}
+		t2 := &model.Task{ID: "slot-2", PipelineID: 2, Created: 2, ConcurrencyGroup: "wake:slot", ConcurrencyLimit: 1}
+		require.NoError(t, q.PushAtOnce(ctx, []*model.Task{t1, t2}))
+		expectTask(t, pollAsync(ctx, q, 1), "slot-1", time.Second)
+
+		next := pollAsync(ctx, q, 2)
+		waitForWorkers(t, ctx, q, 1)
+		time.Sleep(wakeLimit)
+		require.Empty(t, next, "slot must stay reserved")
+
+		start := time.Now()
+		require.NoError(t, q.Done(ctx, "slot-1", model.StatusSuccess))
+		expectTask(t, next, "slot-2", time.Second)
+		assert.Less(t, time.Since(start), wakeLimit)
+	})
+
+	t.Run("pause holds pushed task until resume wakes", func(t *testing.T) {
+		ctx, _, q := setupTestQueue(t)
+		q.Pause()
+		ch := pollAsync(ctx, q, 1)
+		waitForWorkers(t, ctx, q, 1)
+		require.NoError(t, q.PushAtOnce(ctx, []*model.Task{{ID: "paused-1"}}))
+
+		// longer than the fallback tick: a paused queue must not assign
+		select {
+		case <-ch:
+			t.Fatal("task assigned while paused")
+		case <-time.After(processTimeInterval + 50*time.Millisecond):
+		}
+
+		start := time.Now()
+		q.Resume()
+		expectTask(t, ch, "paused-1", time.Second)
+		assert.Less(t, time.Since(start), wakeLimit)
+	})
+
+	t.Run("done wakes dependants", func(t *testing.T) {
+		ctx, _, q := setupTestQueue(t)
+		dep := &model.Task{ID: "wdep-1"}
+		child := &model.Task{
+			ID:           "wdep-2",
+			Dependencies: []string{"wdep-1"},
+			DepStatus:    make(map[string]model.StatusValue),
+		}
+		require.NoError(t, q.PushAtOnce(ctx, []*model.Task{child, dep}))
+		expectTask(t, pollAsync(ctx, q, 1), "wdep-1", time.Second)
+
+		next := pollAsync(ctx, q, 2)
+		waitForWorkers(t, ctx, q, 1)
+		time.Sleep(wakeLimit)
+		require.Empty(t, next, "dependant must wait for its dependency")
+		assert.Equal(t, 1, q.Info(ctx).Stats.WaitingOnDeps)
+
+		start := time.Now()
+		require.NoError(t, q.Done(ctx, "wdep-1", model.StatusSuccess))
+		expectTask(t, next, "wdep-2", time.Second)
+		assert.Less(t, time.Since(start), wakeLimit)
+	})
+
+	t.Run("fallback tick still expires leases without any wake", func(t *testing.T) {
+		ctx, _, q := setupTestQueue(t)
+		q.Lock()
+		q.running["expire-1"] = &entry{item: &model.Task{ID: "expire-1"}, done: make(chan bool), deadline: time.Now()}
+		q.Unlock()
+		require.Eventually(t, func() bool { return q.Info(ctx).Stats.Pending == 1 }, 2*processTimeInterval+100*time.Millisecond, 5*time.Millisecond)
+	})
+}
+
+func TestFifoWakeOnPushFlag(t *testing.T) {
+	setLegacy := func(t *testing.T, value string) {
+		t.Helper()
+		t.Setenv(wakeOnPushEnv, "")
+		require.NoError(t, os.Unsetenv(wakeOnPushEnv))
+		t.Setenv(envx.Legacy(wakeOnPushEnv), value)
+	}
+
+	tests := []struct {
+		name  string
+		setup func(t *testing.T)
+		want  bool
+	}{
+		{"default", func(t *testing.T) { require.NoError(t, envx.Unset(wakeOnPushEnv)) }, true},
+		{"cheetah false", func(t *testing.T) { t.Setenv(wakeOnPushEnv, "false") }, false},
+		{"cheetah true", func(t *testing.T) { t.Setenv(wakeOnPushEnv, "true") }, true},
+		{"legacy false", func(t *testing.T) { setLegacy(t, "false") }, false},
+		{"cheetah wins over legacy", func(t *testing.T) {
+			setLegacy(t, "false")
+			t.Setenv(wakeOnPushEnv, "true")
+		}, true},
+		{"invalid keeps default", func(t *testing.T) { t.Setenv(wakeOnPushEnv, "maybe") }, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tt.setup(t)
+			assert.Equal(t, tt.want, wakeOnPushEnabled())
+		})
+	}
+
+	t.Run("disabled falls back to the tick", func(t *testing.T) {
+		t.Setenv(wakeOnPushEnv, "false")
+		ctx, _, q := setupTestQueue(t)
+		require.Nil(t, q.wakeCh)
+
+		ch := pollAsync(ctx, q, 1)
+		waitForWorkers(t, ctx, q, 1)
+		require.NoError(t, q.PushAtOnce(ctx, []*model.Task{{ID: "tick-1"}}))
+		expectTask(t, ch, "tick-1", time.Second)
+	})
 }

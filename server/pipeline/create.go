@@ -136,13 +136,16 @@ func Create(ctx context.Context, _store store.Store, repo *model.Repo, pipeline 
 		return nil, ErrFiltered
 	}
 
-	publishPipeline(ctx, _forge, pipeline, repo, repoUser)
-
 	if pipeline.Status == model.StatusBlocked {
+		// a blocked pipeline is never queued, so this is its only status
+		reportStatus := preparePipelineStatus(ctx, _forge, pipeline, repo, repoUser)
+		publishPipelineEvent(ctx, pipeline, repo)
+		reportStatus(true)
 		return pipeline, nil
 	}
 
-	if err := updatePipelinePending(ctx, _forge, _store, pipeline, repo, repoUser); err != nil {
+	publishPipelineEvent(ctx, pipeline, repo)
+	if err := updatePipelinePending(ctx, _store, pipeline, repo); err != nil {
 		return nil, err
 	}
 
@@ -169,7 +172,9 @@ func updatePipelineWithErr(ctx context.Context, _forge forge.Forge, _store store
 	return nil
 }
 
-func updatePipelinePending(ctx context.Context, _forge forge.Forge, _store store.Store, pipeline *model.Pipeline, repo *model.Repo, repoUser *model.User) error {
+// updatePipelinePending only notifies UI subscribers: start sends the forge
+// status once the pipeline is queued.
+func updatePipelinePending(ctx context.Context, _store store.Store, pipeline *model.Pipeline, repo *model.Repo) error {
 	_pipeline, err := UpdateToStatusPending(_store, *pipeline, "")
 	if err != nil {
 		return err
@@ -177,7 +182,7 @@ func updatePipelinePending(ctx context.Context, _forge forge.Forge, _store store
 	// update value in ref
 	*pipeline = *_pipeline
 
-	publishPipeline(ctx, _forge, pipeline, repo, repoUser)
+	publishPipelineEvent(ctx, pipeline, repo)
 
 	return nil
 }

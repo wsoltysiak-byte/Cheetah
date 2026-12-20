@@ -19,6 +19,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
@@ -73,6 +74,32 @@ func TestCreateRepo(t *testing.T) {
 	}
 	err2 = store.CreateRepo(&repo2)
 	assert.Error(t, err2)
+}
+
+func TestUpdateRepoLastConfigPath(t *testing.T) {
+	store, closer := newTestStore(t, new(model.Repo))
+	defer closer()
+
+	repo := model.Repo{
+		FullName: "owner/project",
+		Owner:    "owner",
+		Name:     "project",
+		Branch:   "main",
+		IsActive: true,
+	}
+	require.NoError(t, store.CreateRepo(&repo))
+
+	// A settings write based on an earlier read must not undo discovery.
+	require.NoError(t, store.UpdateRepoLastConfigPath(t.Context(), repo.ID, ".woodpecker.yml"))
+	repo.Config = "ci/build.yml"
+	require.NoError(t, store.UpdateRepo(&repo))
+
+	updated, err := store.GetRepo(repo.ID)
+	require.NoError(t, err)
+	assert.Equal(t, ".woodpecker.yml", updated.LastConfigPath)
+	assert.Equal(t, "ci/build.yml", updated.Config)
+	assert.Equal(t, "main", updated.Branch)
+	assert.True(t, updated.IsActive)
 }
 
 func TestGetRepo(t *testing.T) {

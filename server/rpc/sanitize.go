@@ -41,6 +41,12 @@ func (s *RPC) checkAgentPermissionByWorkflow(_ context.Context, agent *model.Age
 		return err
 	}
 
+	return s.checkAgentPermission(agent, workflow, p, repo)
+}
+
+// checkAgentPermission is checkAgentPermissionByWorkflow for a workflow the caller already loaded.
+func (s *RPC) checkAgentPermission(agent *model.Agent, workflow *model.Workflow, p *model.Pipeline, repo *model.Repo) error {
+	var err error
 	if repo == nil && p == nil {
 		p, err = s.store.GetPipeline(workflow.PipelineID)
 		if err != nil {

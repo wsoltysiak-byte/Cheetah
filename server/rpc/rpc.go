@@ -56,6 +56,7 @@ type RPC struct {
 	store         store.Store
 	pipelineTime  *prometheus.GaugeVec
 	pipelineCount *prometheus.CounterVec
+	updates       *updateCache
 }
 
 // Next blocks until it provides the next workflow to execute.
@@ -166,16 +167,35 @@ func (s *RPC) Update(c context.Context, strWorkflowID string, state rpc.StepStat
 		return err
 	}
 
+	if err := s.update(c, workflowID, state); err != nil {
+		s.updates.drop(workflowID)
+		return err
+	}
+	return nil
+}
+
+func (s *RPC) update(c context.Context, workflowID int64, state rpc.StepState) error {
+	// Workflow, agent, step and repo are read fresh on every update: the
+	// permission and state checks below depend on them. Only the pipeline,
+	// which an update does not change, comes from the per-workflow cache.
+	epoch := pipeline.UpdateCacheEpoch()
 	workflow, err := s.store.WorkflowLoad(workflowID)
 	if err != nil {
 		log.Error().Err(err).Msgf("rpc.update: cannot find workflow with id %d", workflowID)
 		return err
 	}
 
-	currentPipeline, err := s.store.GetPipeline(workflow.PipelineID)
-	if err != nil {
-		log.Error().Err(err).Msgf("cannot find pipeline with id %d", workflow.PipelineID)
-		return err
+	currentPipeline, cached := s.updates.get(workflowID, workflow.PipelineID)
+	if !cached {
+		currentPipeline, err = s.store.GetPipeline(workflow.PipelineID)
+		if err != nil {
+			log.Error().Err(err).Msgf("cannot find pipeline with id %d", workflow.PipelineID)
+			return err
+		}
+		if isActiveState(workflow.State) {
+			// a finished workflow gets no cache entry: nothing would evict it
+			defer s.updates.put(workflowID, currentPipeline, epoch)
+		}
 	}
 
 	agent, err := s.getAgentFromContext(c)
@@ -207,7 +227,7 @@ func (s *RPC) Update(c context.Context, strWorkflowID string, state rpc.StepStat
 	}
 
 	// check before agent can alter some state
-	if err := s.checkAgentPermissionByWorkflow(c, agent, strWorkflowID, currentPipeline, repo); err != nil {
+	if err := s.checkAgentPermission(agent, workflow, currentPipeline, repo); err != nil {
 		return err
 	}
 
@@ -257,6 +277,7 @@ func (s *RPC) Init(c context.Context, strWorkflowID string, state rpc.WorkflowSt
 	if err != nil {
 		return err
 	}
+	epoch := pipeline.UpdateCacheEpoch()
 
 	workflow, err := s.store.WorkflowLoad(workflowID)
 	if err != nil {
@@ -314,7 +335,8 @@ func (s *RPC) Init(c context.Context, strWorkflowID string, state rpc.WorkflowSt
 	if err != nil {
 		return err
 	}
-	s.updateForgeStatus(c, repo, currentPipeline, workflow)
+	s.updates.put(workflowID, currentPipeline, epoch)
+	s.updateForgeStatus(c, repo, currentPipeline, workflow, true)
 
 	return s.updateAgentLastWork(agent)
 }
@@ -325,6 +347,7 @@ func (s *RPC) Done(c context.Context, strWorkflowID string, state rpc.WorkflowSt
 	if err != nil {
 		return err
 	}
+	defer s.updates.drop(workflowID)
 
 	workflow, err := s.store.WorkflowLoad(workflowID)
 	if err != nil {
@@ -428,7 +451,7 @@ func (s *RPC) Done(c context.Context, strWorkflowID string, state rpc.WorkflowSt
 		}
 	}
 
-	s.updateForgeStatus(c, repo, currentPipeline, workflow)
+	s.updateForgeStatus(c, repo, currentPipeline, workflow, false)
 
 	// make sure writes to pubsub are non blocking (https://github.com/wsoltysiak-byte/Cheetah/blob/c919f32e0b6432a95e1a6d3d0ad662f591adf73f/server/logging/log.go#L9)
 	go func() {
@@ -621,7 +644,7 @@ func (s *RPC) completeChildrenIfParentCompleted(completedWorkflow *model.Workflo
 	}
 }
 
-func (s *RPC) updateForgeStatus(ctx context.Context, repo *model.Repo, pipeline *model.Pipeline, workflow *model.Workflow) {
+func (s *RPC) updateForgeStatus(ctx context.Context, repo *model.Repo, currentPipeline *model.Pipeline, workflow *model.Workflow, async bool) {
 	user, err := s.store.GetUser(repo.UserID)
 	if err != nil {
 		log.Error().Err(err).Msgf("cannot get user with id '%d'", repo.UserID)
@@ -638,10 +661,7 @@ func (s *RPC) updateForgeStatus(ctx context.Context, repo *model.Repo, pipeline 
 
 	// only do status updates for parent steps
 	if workflow != nil {
-		err = _forge.Status(ctx, user, repo, pipeline, workflow)
-		if err != nil {
-			log.Error().Err(err).Msgf("error setting commit status for %s/%d", repo.FullName, pipeline.Number)
-		}
+		pipeline.ReportWorkflowStatus(ctx, _forge, currentPipeline, repo, user, workflow, async)
 	}
 }
 

@@ -236,6 +236,123 @@ func TestUpdateAgentLastWork(t *testing.T) {
 	})
 }
 
+func storeCalls(m *store_mocks.MockStore, method string) int {
+	n := 0
+	for _, c := range m.Calls {
+		if c.Method == method {
+			n++
+		}
+	}
+	return n
+}
+
+func TestRPCUpdateCache(t *testing.T) {
+	setup := func(t *testing.T) (RPC, *store_mocks.MockStore, context.Context, *model.Workflow) {
+		t.Helper()
+		mockStore := store_mocks.NewMockStore(t)
+		workflow := defaultWorkflow(model.StatusPending)
+		step := defaultStep(model.StatusRunning)
+
+		mockStore.On("WorkflowLoad", int64(30)).Return(workflow, nil).Maybe()
+		mockStore.On("AgentFind", int64(1)).Return(defaultAgent(), nil).Maybe()
+		mockStore.On("GetPipeline", int64(20)).Return(defaultPipeline(model.StatusRunning), nil).Maybe()
+		mockStore.On("GetRepo", int64(10)).Return(defaultRepo(), nil).Maybe()
+		mockStore.On("GetUser", mock.Anything).Return(nil, errors.New("user not found")).Maybe()
+		mockStore.On("WorkflowUpdate", mock.Anything).Return(nil).Maybe()
+		mockStore.On("WorkflowGetTree", mock.Anything).Return([]*model.Workflow{workflow}, nil).Maybe()
+		mockStore.On("AgentUpdate", mock.Anything).Return(nil).Maybe()
+		mockStore.On("StepByUUID", "step-uuid-123").Return(step, nil).Maybe()
+		mockStore.On("StepByUUID", "unknown").Return(nil, errors.New("not found")).Maybe()
+		mockStore.On("StepUpdate", mock.Anything).Return(nil).Maybe()
+
+		return newTestRPC(t, mockStore, nil), mockStore, context.WithValue(t.Context(), agentIDKey, int64(1)), workflow
+	}
+	stepState := rpc.StepState{StepUUID: "step-uuid-123", Started: 100}
+
+	t.Run("updates after Init read the workflow, agent, step and repo once and never the pipeline", func(t *testing.T) {
+		rpcInst, mockStore, ctx, _ := setup(t)
+		require.NoError(t, rpcInst.Init(ctx, "30", rpc.WorkflowState{Started: 100}))
+		require.Equal(t, 1, storeCalls(mockStore, "GetPipeline"))
+		before := len(mockStore.Calls)
+
+		for range 3 {
+			require.NoError(t, rpcInst.Update(ctx, "30", stepState))
+		}
+
+		reads := map[string]int{}
+		for _, c := range mockStore.Calls[before:] {
+			reads[c.Method]++
+		}
+		assert.Equal(t, map[string]int{
+			"WorkflowLoad":    3,
+			"AgentFind":       3,
+			"StepByUUID":      3,
+			"GetRepo":         3,
+			"WorkflowGetTree": 3,
+			"StepUpdate":      3, // exactly one write per state change
+		}, reads)
+	})
+
+	t.Run("without Init the first update fills the cache", func(t *testing.T) {
+		rpcInst, mockStore, ctx, _ := setup(t)
+		for range 3 {
+			require.NoError(t, rpcInst.Update(ctx, "30", stepState))
+		}
+		assert.Equal(t, 1, storeCalls(mockStore, "GetPipeline"))
+	})
+
+	t.Run("a canceled pipeline is reloaded", func(t *testing.T) {
+		rpcInst, mockStore, ctx, _ := setup(t)
+		require.NoError(t, rpcInst.Init(ctx, "30", rpc.WorkflowState{Started: 100}))
+		require.NoError(t, rpcInst.Update(ctx, "30", stepState))
+		require.Equal(t, 1, storeCalls(mockStore, "GetPipeline"))
+
+		mockStore.On("UpdatePipeline", mock.Anything).Return(nil)
+		sched := scheduler_mocks.NewMockScheduler(t)
+		sched.On("CancelWorkflows", mock.Anything, mock.Anything).Return(nil).Maybe()
+		sched.On("PublishPipelineEvent", mock.Anything, mock.Anything, mock.Anything).Return(nil).Maybe()
+		origSched := server.Config.Services.Scheduler
+		server.Config.Services.Scheduler = sched
+		t.Cleanup(func() { server.Config.Services.Scheduler = origSched })
+		running := defaultPipeline(model.StatusRunning)
+		mockForge := forge_mocks.NewMockForge(t)
+		mockForge.EXPECT().Status(mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything).Return(nil).Maybe()
+		require.NoError(t, pipeline.Cancel(ctx, mockForge, mockStore, defaultRepo(), &model.User{}, running, &model.CancelInfo{}))
+
+		require.NoError(t, rpcInst.Update(ctx, "30", stepState))
+		assert.Equal(t, 2, storeCalls(mockStore, "GetPipeline"))
+		// the new snapshot is cached again
+		require.NoError(t, rpcInst.Update(ctx, "30", stepState))
+		assert.Equal(t, 2, storeCalls(mockStore, "GetPipeline"))
+	})
+
+	t.Run("an error drops the cache entry", func(t *testing.T) {
+		rpcInst, mockStore, ctx, _ := setup(t)
+		require.NoError(t, rpcInst.Init(ctx, "30", rpc.WorkflowState{Started: 100}))
+		require.Error(t, rpcInst.Update(ctx, "30", rpc.StepState{StepUUID: "unknown"}))
+		require.NoError(t, rpcInst.Update(ctx, "30", stepState))
+		assert.Equal(t, 2, storeCalls(mockStore, "GetPipeline"))
+	})
+
+	t.Run("cached pipeline does not bypass the workflow state check", func(t *testing.T) {
+		rpcInst, mockStore, ctx, workflow := setup(t)
+		require.NoError(t, rpcInst.Init(ctx, "30", rpc.WorkflowState{Started: 100}))
+		workflow.State = model.StatusSuccess
+		err := rpcInst.Update(ctx, "30", stepState)
+		assert.ErrorIs(t, err, ErrAgentIllegalWorkflowReRunStateChange)
+		assert.Zero(t, storeCalls(mockStore, "StepUpdate"))
+	})
+
+	t.Run("cached pipeline does not bypass the agent permission check", func(t *testing.T) {
+		rpcInst, mockStore, ctx, workflow := setup(t)
+		require.NoError(t, rpcInst.Init(ctx, "30", rpc.WorkflowState{Started: 100}))
+		workflow.AgentID = 99
+		err := rpcInst.Update(ctx, "30", stepState)
+		assert.ErrorIs(t, err, ErrAgentIllegalWorkflowAgentID)
+		assert.Zero(t, storeCalls(mockStore, "StepUpdate"))
+	})
+}
+
 // newTestRPC creates an RPC instance with common test infrastructure.
 func newTestRPC(t *testing.T, mockStore *store_mocks.MockStore, q queue.Queue) RPC {
 	t.Helper()
@@ -255,6 +372,7 @@ func newTestRPC(t *testing.T, mockStore *store_mocks.MockStore, q queue.Queue) R
 		logger:        logging.New(),
 		pipelineTime:  pipelineTime,
 		pipelineCount: pipelineCount,
+		updates:       newUpdateCache(),
 	}
 }
 
@@ -602,6 +720,7 @@ func TestRPCInit(t *testing.T) {
 	})
 
 	t.Run("sends the forge status once, as running", func(t *testing.T) {
+		t.Setenv("CHEETAH_ASYNC_FORGE_STATUS", "false")
 		mockStore := store_mocks.NewMockStore(t)
 		agent := defaultAgent()
 		repo := defaultRepo()

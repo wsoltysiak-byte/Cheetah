@@ -63,6 +63,7 @@ func NewCheetahServer(scheduler scheduler.Scheduler, logger logging.Log, store s
 		logger:        logger,
 		pipelineTime:  pipelineTime,
 		pipelineCount: pipelineCount,
+		updates:       newUpdateCache(),
 	}
 	return &CheetahServer{peer: peer}
 }

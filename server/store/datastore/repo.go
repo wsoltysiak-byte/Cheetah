@@ -15,6 +15,7 @@
 package datastore
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"strings"
@@ -95,7 +96,13 @@ func (s storage) CreateRepo(repo *model.Repo) error {
 
 func (s storage) UpdateRepo(repo *model.Repo) error {
 	return retryWrite(func() error {
-		return wrapUpdate(s.engine.ID(repo.ID).AllCols().Update(repo))
+		return wrapUpdate(s.engine.ID(repo.ID).AllCols().Omit("last_config_path").Update(repo))
+	})
+}
+
+func (s storage) UpdateRepoLastConfigPath(ctx context.Context, repoID int64, path string) error {
+	return retryWriteCtx(ctx, func() error {
+		return wrapUpdate(s.engine.Context(ctx).ID(repoID).Cols("last_config_path").Update(&model.Repo{LastConfigPath: path}))
 	})
 }
 

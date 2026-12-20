@@ -62,6 +62,7 @@ var migrationTasks = []*xormigrate.Migration{
 	&drop024MigrationArtifacts,
 	&removeSQLiteLegacyInlineUnique,
 	&addAgentTokenHash,
+	&addRepoLastConfigPath,
 }
 
 var allBeans = []any{

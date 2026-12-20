@@ -179,7 +179,7 @@ func newManager(db store.Store, f *fakeForge, timeout time.Duration) (services.M
 	}
 	return &manager{
 		forge: f, publicKey: publicKey,
-		config:      config.NewForge(timeout, 1, constant.DefaultConfigOrder, []string{".yaml", ".yml"}),
+		config:      config.NewForge(db, timeout, 1, constant.DefaultConfigOrder, []string{".yaml", ".yml"}),
 		environment: environment.Parse(nil),
 		registry:    registry.NewDB(db),
 		secret:      secret.NewDB(db),

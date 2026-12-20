@@ -54,8 +54,10 @@ type Store interface {
 	GetRepoCount() (int64, error)
 	// CreateRepo creates a new repository.
 	CreateRepo(*model.Repo) error
-	// UpdateRepo updates a user repository.
+	// UpdateRepo updates a user repository without changing the cached config path.
 	UpdateRepo(*model.Repo) error
+	// UpdateRepoLastConfigPath updates only the last discovered default config path.
+	UpdateRepoLastConfigPath(ctx context.Context, repoID int64, path string) error
 	// DeleteRepo deletes a user repository.
 	DeleteRepo(*model.Repo) error
 

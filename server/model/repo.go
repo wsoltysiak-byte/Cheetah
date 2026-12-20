@@ -89,6 +89,9 @@ type Repo struct {
 	// HasNoForgeRepo is true if repo only exist in the cheetah store and not at the forge anymore
 	HasNoForgeRepo bool `json:"has_no_forge_repo,omitempty" xorm:"-"`
 
+	// LastConfigPath is the most recently discovered default config path.
+	LastConfigPath string `json:"-" xorm:"varchar(500) 'last_config_path'"`
+
 	// internal usage
 
 	Perm *Perm `json:"-" xorm:"-"`
