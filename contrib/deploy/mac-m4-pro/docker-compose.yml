@@ -1,0 +1,54 @@
+# Optional services. The native server needs none of these for SQLite WAL.
+services:
+  buildkitd:
+    image: moby/buildkit:v0.21.1
+    restart: unless-stopped
+    privileged: true
+    mem_limit: 4g
+    depends_on:
+      - registry-mirror
+    # The unauthenticated API is for trusted clients on this host only.
+    ports:
+      - '127.0.0.1:1234:1234'
+    volumes:
+      - ./buildkitd.toml:/etc/buildkit/buildkitd.toml:ro
+      - buildkit-cache:/var/lib/buildkit
+
+  registry-mirror:
+    image: registry:3.1.4 # Distribution (Apache-2.0)
+    restart: unless-stopped
+    mem_limit: 512m
+    ports:
+      - '127.0.0.1:5000:5000'
+    volumes:
+      - ./registry-mirror.yml:/etc/distribution/config.yml:ro
+      - registry-cache:/var/lib/registry
+
+  postgres:
+    profiles: ["postgres"]
+    image: postgres:17-alpine
+    restart: unless-stopped
+    mem_limit: 2g
+    shm_size: 256m
+    command: [postgres, -c, shared_buffers=1GB, -c, work_mem=32MB, -c, synchronous_commit=on]
+    environment:
+      POSTGRES_DB: cheetah
+      POSTGRES_USER: cheetah
+      # Postgres refuses to initialize without a password. An unset password
+      # must not prevent Compose from loading the default (non-Postgres) profile.
+      POSTGRES_PASSWORD: '${CHEETAH_POSTGRES_PASSWORD:-}'
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 20s
+
+volumes:
+  buildkit-cache:
+  registry-cache:
+  postgres-data:

@@ -1,0 +1,17 @@
+root = "/var/lib/buildkit"
+
+[grpc]
+  # Compose publishes TCP on host loopback only. Do not expose it to the LAN.
+  address = ["unix:///run/buildkit/buildkitd.sock", "tcp://0.0.0.0:1234"]
+
+[worker.oci]
+  max-parallelism = 6
+  gc = true
+  reservedSpace = "2GB"
+  maxUsedSpace = 17179869184 # 16 GiB GC target, not a filesystem quota
+
+[registry."docker.io"]
+  mirrors = ["registry-mirror:5000"]
+
+[registry."registry-mirror:5000"]
+  http = true

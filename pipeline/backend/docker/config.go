@@ -16,6 +16,8 @@ package docker
 
 import (
 	"fmt"
+	"os"
+	"path"
 	"strconv"
 	"strings"
 
@@ -25,6 +27,49 @@ import (
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/common/cache"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/docker/pool"
 )
+
+const defaultDockerSocket = "/var/run/docker.sock"
+
+func resolveDockerHost(goos string, c *cli.Command, detect func() string) string {
+	if c != nil {
+		if host := c.String("backend-docker-host"); host != "" || c.IsSet("backend-docker-host") {
+			return host
+		}
+	}
+	if goos != "darwin" {
+		return ""
+	}
+	// Normally read via backend-docker-host's environment sources, but
+	// availability can also be checked without a CLI command.
+	if host, set := os.LookupEnv("DOCKER_HOST"); set {
+		return host
+	}
+	return detect()
+}
+
+func defaultDarwinDockerHost() string {
+	homeDir, _ := os.UserHomeDir()
+	return resolveDefaultDockerHost(homeDir, os.Stat)
+}
+
+func resolveDefaultDockerHost(homeDir string, stat func(string) (os.FileInfo, error)) string {
+	if homeDir != "" {
+		for _, rel := range [...]string{
+			".orbstack/run/docker.sock",
+			".colima/default/docker.sock",
+			".docker/run/docker.sock",
+		} {
+			socket := path.Join(homeDir, rel)
+			if _, err := stat(socket); err == nil {
+				return "unix://" + socket
+			}
+		}
+	}
+	if _, err := stat(defaultDockerSocket); err == nil {
+		return "unix://" + defaultDockerSocket
+	}
+	return ""
+}
 
 type config struct {
 	enableIPv6         bool

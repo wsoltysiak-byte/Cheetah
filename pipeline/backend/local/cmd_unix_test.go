@@ -18,7 +18,10 @@ package local
 
 import (
 	"context"
+	"io"
+	"os"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -26,11 +29,7 @@ import (
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
 
-// startCanceledStep stores a step state whose command was created but never
-// started. The local backend stores the step state before it calls cmd.Start(),
-// and Start() returns early without setting cmd.Process if the context is
-// already canceled. This is what happens when a workflow gets canceled (e.g. by
-// a new push) after the agent picked it up but before the step was started.
+// startCanceledStep attempts to start a step after its workflow was canceled.
 func startCanceledStep(t *testing.T, backend *local, taskUUID string) *types.Step {
 	t.Helper()
 
@@ -45,22 +44,15 @@ func startCanceledStep(t *testing.T, backend *local, taskUUID string) *types.Ste
 		Commands: []string{"echo never executed"},
 	}
 
-	require.Error(t, backend.StartStep(ctx, step, taskUUID), "step must not start on a canceled context")
-
-	state, err := backend.getStepState(taskUUID, step.UUID)
-	require.NoError(t, err)
-	require.NotNil(t, state.cmd, "step command must be stored")
-	require.Nil(t, state.cmd.Process, "step command must not have been started")
+	require.ErrorIs(t, backend.StartStep(ctx, step, taskUUID), context.Canceled)
+	_, err := backend.TailStep(ctx, step, taskUUID)
+	require.ErrorIs(t, err, ErrStepStateNotFound)
 
 	return step
 }
 
-// TestDestroyWorkflowOfNotStartedStep ensures the workflow cleanup does not
-// panic if a step command was created but never started. DestroyWorkflow calls
-// the cancel hook of every stored step command, and the hook set by newCmd
-// dereferences cmd.Process, which is nil for a command that never started.
-//
-// Regression test for: agent panic on canceled workflow using the local backend.
+// Canceling before startup must not leave a partially started command in the
+// workflow that can cause cleanup to panic.
 func TestDestroyWorkflowOfNotStartedStep(t *testing.T) {
 	backend, _ := New().(*local)
 	backend.tempDir = t.TempDir()
@@ -96,4 +88,44 @@ func TestDestroyStepOfNotStartedStep(t *testing.T) {
 	step := startCanceledStep(t, backend, taskUUID)
 
 	assert.NoError(t, backend.DestroyStep(ctx, step, taskUUID))
+}
+
+func TestStepBoundsInheritedLogPipe(t *testing.T) {
+	backend, _ := New().(*local)
+	backend.tempDir = t.TempDir()
+	ctx := t.Context()
+	const taskUUID = "inherited-log-pipe"
+	require.NoError(t, backend.SetupWorkflow(ctx, &types.Config{}, taskUUID))
+	t.Cleanup(func() {
+		_ = backend.DestroyWorkflow(ctx, &types.Config{}, taskUUID)
+	})
+	workflow, err := backend.getWorkflowState(taskUUID)
+	require.NoError(t, err)
+
+	step := &types.Step{UUID: "step"}
+	cmd := newCmd(ctx, "/bin/sh", "-c", "sleep 30 & echo final-log")
+	if cmd.WaitDelay > 100*time.Millisecond {
+		cmd.WaitDelay = 100 * time.Millisecond
+	}
+	require.NoError(t, workflow.startStep(step.UUID, cmd, false))
+	output, err := backend.TailStep(ctx, step, taskUUID)
+	require.NoError(t, err)
+
+	// A watchdog closes the reader on regression rather than waiting for sleep.
+	waitCtx, cancel := context.WithTimeout(ctx, 3*time.Second)
+	defer cancel()
+	stop := context.AfterFunc(waitCtx, func() { _ = output.Close() })
+	defer stop()
+
+	logs, err := io.ReadAll(output)
+	assert.ErrorIs(t, err, os.ErrDeadlineExceeded)
+	assert.Equal(t, "final-log\n", string(logs))
+
+	result, err := backend.WaitStep(waitCtx, step, taskUUID)
+	require.NoError(t, err)
+	require.NoError(t, result.Error)
+	assert.Equal(t, 0, result.ExitCode)
+	require.NoError(t, backend.DestroyStep(ctx, step, taskUUID))
+	_, err = output.Read(make([]byte, 1))
+	assert.ErrorIs(t, err, os.ErrClosed)
 }

@@ -62,27 +62,15 @@ func (e *local) execCommands(ctx context.Context, step *types.Step, state *workf
 	cmd.Env = env
 	cmd.Dir = state.workspaceDir
 
-	reader, err := cmd.StdoutPipe()
-	if err != nil {
-		return err
-	}
+	return state.startStep(step.UUID, cmd, e.os == "windows")
+}
 
-	if e.os == "windows" {
-		// we get non utf8 output from windows so just sanitize it
-		// TODO: remove hack
-		reader = io.NopCloser(transform.NewReader(reader, unicode.UTF8.NewDecoder().Transformer))
-	}
-
-	// Get output and redirect Stderr to Stdout
-	cmd.Stderr = cmd.Stdout
-
-	// Save state
-	state.stepState.Store(step.UUID, &stepState{
-		cmd:    cmd,
-		output: reader,
-	})
-
-	return cmd.Start()
+func windowsLogReader(reader io.ReadCloser) io.ReadCloser {
+	// Sanitize non-UTF-8 output while keeping Close connected to the pipe.
+	return struct {
+		io.Reader
+		io.Closer
+	}{transform.NewReader(reader, unicode.UTF8.NewDecoder().Transformer), reader}
 }
 
 func checkShellExistence(shell string) error {

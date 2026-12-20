@@ -1,6 +1,6 @@
 # Build cache mounts
 
-Build cache mounts keep dependency and compiler caches on the agent host between workflows. The second run of a workflow can then reuse downloaded modules, packages and compiled objects instead of fetching and building them again. Cache mounts are off by default and need a Linux agent.
+Build cache mounts keep dependency and compiler caches on the agent host between workflows. The second run of a workflow can then reuse downloaded modules, packages and compiled objects instead of fetching and building them again. Cache mounts are off by default and require a Linux or macOS agent. With Docker, the Linux daemon must be able to access the cache directories at the same paths as the agent.
 
 Configure them with [`CHEETAH_BACKEND_DOCKER_CACHE_MOUNTS`](./11-backends/10-docker.md#backend_docker_cache_mounts) or [`CHEETAH_BACKEND_K8S_CACHE_MOUNTS`](./11-backends/20-kubernetes.md#backend_k8s_cache_mounts). Each value is a comma-separated list of mounts:
 

@@ -18,24 +18,24 @@ package local
 
 import (
 	"context"
+	"os"
 	"os/exec"
 	"syscall"
+	"time"
 )
 
 func newCmd(ctx context.Context, binary string, args ...string) *exec.Cmd {
 	cmd := exec.CommandContext(ctx, binary, args...)
+	cmd.WaitDelay = 5 * time.Second
 
-	// this make sure kill signal to command does not propagate to agent while having no orphans by ...
-	// ... create new process group for the command.
+	// Keep the step in its own group so cancellation kills its descendants
+	// without signaling the agent.
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	cmd.Cancel = func() error {
-		// the command can have never been started (e.g. the workflow got canceled
-		// before), so there is no process group to kill.
-		if cmd.Process == nil {
-			return nil
+		if err := syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL); err != syscall.ESRCH {
+			return err
 		}
-		// ... send kill to whole process group.
-		return syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
+		return os.ErrProcessDone
 	}
 
 	return cmd

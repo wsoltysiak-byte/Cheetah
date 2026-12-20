@@ -74,21 +74,26 @@ func TestDockerWarmPoolConfiguration(t *testing.T) {
 
 func TestDockerWarmPoolLoad(t *testing.T) {
 	for _, tc := range []struct {
-		name string
-		os   string
-		args []string
-		want bool
+		name        string
+		daemonOS    string
+		args        []string
+		wantPool    bool
+		allowsImage bool
 	}{
-		{name: "disabled by default", os: "linux"},
-		{name: "enabled with no allowed images", os: "linux", args: []string{"--" + warmPoolFlag}, want: true},
-		{name: "non-Linux stays cold", os: "windows", args: []string{"--" + warmPoolFlag}},
+		{name: "disabled by default", daemonOS: "linux"},
+		{name: "enabled with no allowed images", daemonOS: "linux", args: []string{"--" + warmPoolFlag}, wantPool: true},
+		{name: "Linux daemon accepts allowlisted image", daemonOS: "linux", args: []string{"--" + warmPoolFlag, "--" + warmPoolImagesFlag + "=" + warmTestImage}, wantPool: true, allowsImage: true},
+		{name: "non-Linux daemon stays cold", daemonOS: "windows", args: []string{"--" + warmPoolFlag, "--" + warmPoolImagesFlag + "=" + warmTestImage}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			for _, env := range []string{"CHEETAH_BACKEND_DOCKER_WARM_POOL", "WOODPECKER_BACKEND_DOCKER_WARM_POOL"} {
-				t.Setenv(env, "")
-				require.NoError(t, os.Unsetenv(env))
+			for _, prefix := range []string{"CHEETAH_", "WOODPECKER_"} {
+				for _, name := range []string{"BACKEND_DOCKER_WARM_POOL", "BACKEND_DOCKER_WARM_POOL_IMAGES"} {
+					env := prefix + name
+					t.Setenv(env, "")
+					require.NoError(t, os.Unsetenv(env))
+				}
 			}
-			srv := httptest.NewServer(&fakeDaemon{osType: tc.os})
+			srv := httptest.NewServer(&fakeDaemon{osType: tc.daemonOS})
 			t.Cleanup(srv.Close)
 			e := &docker{}
 			cmd := &cli.Command{Flags: freshFlags(Flags), Action: func(ctx context.Context, cmd *cli.Command) error {
@@ -98,9 +103,11 @@ func TestDockerWarmPoolLoad(t *testing.T) {
 			host := "tcp://" + srv.Listener.Addr().String()
 			require.NoError(t, cmd.Run(t.Context(), append([]string{"agent", "--backend-docker-host", host}, tc.args...)))
 			t.Cleanup(func() { require.NoError(t, e.Close(context.Background())) })
-			assert.Equal(t, tc.want, e.warmPool != nil)
-			if tc.want {
-				assert.False(t, e.warmPool.Allows(warmTestImage))
+			if tc.wantPool {
+				require.NotNil(t, e.warmPool)
+				assert.Equal(t, tc.allowsImage, e.warmPool.Allows(warmTestImage))
+			} else {
+				assert.Nil(t, e.warmPool)
 			}
 		})
 	}
