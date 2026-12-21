@@ -1,0 +1,136 @@
+name: cheetah
+
+services:
+  cheetah-server:
+    build:
+      context: ../../..
+      dockerfile: contrib/deploy/docker/Dockerfile
+      target: server
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+        required: false # SQLite does not need the postgres profile.
+    ports:
+      - target: 8000
+        published: '${CHEETAH_HTTP_PORT:-8000}'
+        host_ip: '${CHEETAH_BIND_HOST:-127.0.0.1}'
+    environment:
+      CHEETAH_HOST: '${CHEETAH_HOST:-http://localhost:8000}'
+      CHEETAH_SERVER_ADDR: ':8000'
+      CHEETAH_GRPC_ADDR: ':9000'
+      CHEETAH_AGENT_SECRET:
+      CHEETAH_ADMIN:
+      CHEETAH_PROFILE:
+      CHEETAH_DATABASE_DRIVER: '${CHEETAH_DATABASE_DRIVER:-sqlite3}'
+      CHEETAH_DATABASE_DATASOURCE: '${CHEETAH_DATABASE_DATASOURCE:-file:/var/lib/cheetah/cheetah.sqlite?_journal_mode=WAL}'
+      CHEETAH_GITHUB:
+      CHEETAH_GITEA:
+      CHEETAH_FORGEJO:
+      CHEETAH_GITLAB:
+      CHEETAH_FORGE_URL:
+      CHEETAH_FORGE_CLIENT:
+      CHEETAH_FORGE_SECRET:
+    volumes:
+      - server-data:/var/lib/cheetah
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
+  cheetah-agent:
+    build:
+      context: ../../..
+      dockerfile: contrib/deploy/docker/Dockerfile
+      target: agent
+    restart: unless-stopped
+    depends_on:
+      cheetah-server:
+        condition: service_healthy
+    group_add:
+      - '${DOCKER_GID:-0}'
+    environment:
+      CHEETAH_SERVER: cheetah-server:9000
+      CHEETAH_AGENT_SECRET:
+      CHEETAH_PROFILE:
+      CHEETAH_BACKEND: docker
+      CHEETAH_HEALTHCHECK_ADDR: '127.0.0.1:3000'
+      CHEETAH_MAX_WORKFLOWS:
+      CHEETAH_AGENT_GIT_MIRROR:
+      CHEETAH_AGENT_GIT_MIRROR_DIR: /var/cache/cheetah-git
+      CHEETAH_AGENT_GIT_MIRROR_MAX_SIZE:
+      CHEETAH_BACKEND_DOCKER_WORKSPACE_TMPFS:
+      CHEETAH_BACKEND_DOCKER_WORKSPACE_TMPFS_SIZE:
+      CHEETAH_BACKEND_DOCKER_WARM_POOL:
+      CHEETAH_BACKEND_DOCKER_WARM_POOL_IMAGES:
+      CHEETAH_BACKEND_DOCKER_WARM_POOL_MAX_SIZE:
+      CHEETAH_BACKEND_DOCKER_WARM_POOL_PER_IMAGE:
+      CHEETAH_BACKEND_DOCKER_WARM_POOL_IDLE_TTL:
+      CHEETAH_BACKEND_DOCKER_CACHE_MOUNTS:
+      CHEETAH_CACHE_MAX_SIZE:
+    volumes:
+      - type: bind
+        source: '${DOCKER_SOCK:-/var/run/docker.sock}'
+        target: /var/run/docker.sock
+        bind:
+          create_host_path: false
+      - agent-state:/var/lib/cheetah
+      # Use a same-path host bind when configuring Docker step cache mounts.
+      - '${DOCKER_CACHE_DIR:-build-cache}:${DOCKER_CACHE_DIR:-/var/cache/cheetah}'
+      - git-mirror:/var/cache/cheetah-git
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
+  postgres:
+    profiles: [postgres]
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: cheetah
+      POSTGRES_USER: cheetah
+      POSTGRES_PASSWORD: '${CHEETAH_POSTGRES_PASSWORD:-}'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 20s
+
+  buildkit:
+    profiles: [buildkit]
+    image: moby/buildkit:v0.21.1
+    restart: unless-stopped
+    privileged: true
+    depends_on: [registry-mirror]
+    networks: [builder]
+    volumes:
+      - ./buildkitd.toml:/etc/buildkit/buildkitd.toml:ro
+      - buildkit-socket:/run/buildkit
+      - buildkit-cache:/var/lib/buildkit
+    healthcheck:
+      test: [CMD, buildctl, debug, workers]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  registry-mirror:
+    profiles: [buildkit]
+    image: registry:3.1.4
+    restart: unless-stopped
+    networks: [builder]
+    volumes:
+      - ./registry.yml:/etc/distribution/config.yml:ro
+      - registry-data:/var/lib/registry
+
+networks:
+  builder:
+
+volumes:
+  server-data:
+  agent-state:
+  build-cache:
+  git-mirror:
+  postgres-data:
+  buildkit-socket:
+  buildkit-cache:
+  registry-data:
