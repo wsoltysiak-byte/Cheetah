@@ -31,7 +31,15 @@ Select an ARM64 Docker context in OrbStack, Colima, or Docker Desktop. Try the d
 - **Postgres:** generate a separate password, set `CHEETAH_DATABASE_DRIVER=postgres` and the Postgres data source in `.env`, then run `docker compose --profile postgres up -d --build`. The bundle runs PostgreSQL 17 with a private listener and persistent data volume. It does not migrate an existing SQLite database.
 - **BuildKit:** run `docker compose --profile buildkit up -d` for a local BuildKit worker and a Docker Hub pull-through mirror. The builder exposes a Unix socket on a volume, not a TCP port. Give socket access only to trusted clients. Pipelines must explicitly use this builder; it does not change the Docker daemon's default builder or mirror.
 
-Combine `--profile postgres --profile buildkit` when running both.
+- **Monitoring:** generate two separate random secrets and set `CHEETAH_PROMETHEUS_AUTH_TOKEN` and `CHEETAH_GRAFANA_ADMIN_PASSWORD` in `.env`, then run `docker compose --profile monitoring up -d --build`. Neither secret is required for a default deployment. Without the token, Cheetah returns 404 at `/metrics`; with it, Prometheus scrapes that endpoint using bearer authentication.
+
+Profiles can be combined by passing multiple `--profile` flags.
+
+### Monitoring dashboard
+
+Sign in at `http://127.0.0.1:3000` as `admin` (or `CHEETAH_GRAFANA_ADMIN_USER`) using the configured password. Grafana OSS opens directly to the provisioned **Cheetah Pipeline Overview**. Its KPI strip shows running steps, queue backlog, one-hour success rate, p95 pipeline duration, connected workers and total pipelines. The charts cover outcomes, queue pressure and wait time, duration percentiles, repositories and users, throughput, and server CPU, memory and Go runtime health. It refreshes every 15 seconds; the latency panels populate as pipelines run, not from past builds.
+
+Prometheus is at `http://127.0.0.1:9090` and has no UI authentication. Both host ports bind to loopback by default; use `CHEETAH_PROMETHEUS_PORT` or `CHEETAH_GRAFANA_PORT` to avoid port conflicts, and keep Prometheus on a trusted interface. The `prometheus-data` and `grafana-data` volumes preserve metrics and Grafana settings respectively. The configured Grafana admin password only initializes a new Grafana database.
 
 ## Upgrades, backups and troubleshooting
 
