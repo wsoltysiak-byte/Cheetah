@@ -10,6 +10,9 @@ variables:
   - &golang_image 'docker.io/golang:1.27'
   - &node_image 'docker.io/node:26-alpine'
   - &xgo_image 'docker.io/techknowlogick/xgo:go-1.27.x'
+  - &go_cache
+    GOCACHE: /cache/go/build
+    GOMODCACHE: /cache/go/mod
 
 # cspell:words anchore licen netgo syft unlicen webui
 
@@ -17,15 +20,34 @@ steps:
   build-web:
     image: *node_image
     directory: web/
+    environment:
+      PNPM_HOME: /cache/pnpm/home
+      pnpm_config_store_dir: /cache/pnpm/store
+      npm_config_cache: /cache/pnpm/npm
     commands:
-      - npx get-pnpm
-      - export PNPM_HOME='/root/.local/share/pnpm'
-      - export PATH="$PNPM_HOME/bin:$PATH"
+      - |
+        # Keep each version separate and publish readiness only after setup finishes.
+        pnpm_pin="$$(node -p 'require("./package.json").packageManager.split("+")[0]')"
+        export PNPM_HOME="$$PNPM_HOME/$$pnpm_pin"
+        export PATH="$$PNPM_HOME/bin:$$PATH"
+        if [ ! -f "$$PNPM_HOME/.installed" ] || [ ! -x "$$PNPM_HOME/bin/pnpm" ]; then
+          command -v flock >/dev/null || apk add --no-cache -q flock
+          mkdir -p "$$PNPM_HOME"
+          (
+            flock 9
+            if [ ! -f "$$PNPM_HOME/.installed" ] || [ ! -x "$$PNPM_HOME/bin/pnpm" ]; then
+              rm -f "$$PNPM_HOME/.installed"
+              npx --yes get-pnpm@0.2.0 --no-modify-path
+              touch "$$PNPM_HOME/.installed"
+            fi
+          ) 9>>"$$PNPM_HOME/.install.lock"
+        fi
       - pnpm install --frozen-lockfile
       - pnpm build
 
   vendor:
     image: *golang_image
+    environment: *go_cache
     commands:
       # Keep the full module cache outside the workspace.
       - go mod download
@@ -58,6 +80,7 @@ steps:
       - apt install -y tree
       - make cross-compile-server
     environment:
+      <<: *go_cache
       # ARM64 forks may omit FreeBSD when xgo lacks its compiler; release assets are collected by glob.
       PLATFORMS: linux|arm64/v8;linux|amd64;linux|riscv64;windows-10|amd64;freebsd|amd64
       SQLITE_ENABLED: 'true'
@@ -69,6 +92,7 @@ steps:
       - vendor
       - build-web
     image: *golang_image
+    environment: *go_cache
     commands:
       - make build-tarball
 
@@ -76,6 +100,7 @@ steps:
     depends_on:
       - vendor
     image: *golang_image
+    environment: *go_cache
     commands:
       - apt update
       - apt install -y zip
@@ -85,6 +110,7 @@ steps:
     depends_on:
       - vendor
     image: *golang_image
+    environment: *go_cache
     commands:
       - apt update
       - apt install -y zip
@@ -96,6 +122,7 @@ steps:
       - build-agent
       - build-cli
     image: *golang_image
+    environment: *go_cache
     commands:
       - make bundle
 
@@ -117,6 +144,7 @@ steps:
       - build-cli
     image: *golang_image
     environment:
+      <<: *go_cache
       # renovate: datasource=github-releases depName=anchore/syft
       SYFT_VERSION: v1.57.2
     commands:
@@ -130,6 +158,7 @@ steps:
       - build-sbom-trivy
       - build-sbom-syft
     image: *golang_image
+    environment: *go_cache
     commands:
       - apt update; apt install -y jq
       - make sbom-calc sbom-clean
@@ -143,6 +172,7 @@ steps:
       - build-tarball
       - build-sbom
     image: *golang_image
+    environment: *go_cache
     commands:
       - make release-checksums
 
@@ -150,6 +180,7 @@ steps:
     depends_on:
       - checksums
     image: *golang_image
+    environment: *go_cache
     commands:
       - ls -la dist/*.*
       - cat dist/checksums.txt

@@ -1,5 +1,8 @@
 variables:
   - &golang_image 'docker.io/golang:1.27'
+  - &go_cache
+    GOCACHE: /cache/go/build
+    GOMODCACHE: /cache/go/mod
   - &when
     - path: &when_path # related config files
         - '.cheetah/test.yaml'
@@ -23,6 +26,7 @@ when:
 steps:
   vendor:
     image: *golang_image
+    environment: *go_cache
     commands:
       - go mod vendor
     when:
@@ -37,6 +41,7 @@ steps:
     commands:
       - go run github.com/wsoltysiak-byte/cheetah/v3/cmd/cli lint
     environment:
+      <<: *go_cache
       CHEETAH_DISABLE_UPDATE_CHECK: true
       CHEETAH_LINT_STRICT: true
       CHEETAH_PLUGINS_PRIVILEGED: 'docker.io/woodpeckerci/plugin-docker-buildx'
@@ -57,6 +62,9 @@ steps:
     depends_on:
       - vendor
     image: golangci/golangci-lint:v2.15.0
+    environment:
+      <<: *go_cache
+      GOLANGCI_LINT_CACHE: /cache/golangci-lint
     commands:
       - make lint
     when: *when
@@ -65,6 +73,7 @@ steps:
     depends_on:
       - vendor
     image: *golang_image
+    environment: *go_cache
     commands:
       - 'make generate-openapi'
       - 'DIFF=$(git diff | head)'
@@ -73,6 +82,7 @@ steps:
 
   lint-license-header:
     image: *golang_image
+    environment: *go_cache
     commands:
       - make install-addlicense # cspell:words addlicense
       - bash -c 'shopt -s globstar; addlicense -check -ignore "vendor/**" -ignore cmd/server/openapi/docs.go **/*.go'
@@ -88,6 +98,7 @@ steps:
     depends_on:
       - vendor
     image: *golang_image
+    environment: *go_cache
     commands:
       - make test-agent
       - make test-server
@@ -99,6 +110,7 @@ steps:
     depends_on:
       - vendor
     image: *golang_image
+    environment: *go_cache
     commands:
       - make test-lib
     when:
@@ -108,6 +120,7 @@ steps:
     depends_on:
       - vendor
     image: *golang_image
+    environment: *go_cache
     commands:
       - make test-e2e
     when:
@@ -120,6 +133,7 @@ steps:
     commands:
       - make fuzz
     environment:
+      <<: *go_cache
       FUZZ_TIME: 2s
     when:
       - path: *when_path
@@ -129,6 +143,7 @@ steps:
       - vendor
     image: *golang_image
     environment:
+      <<: *go_cache
       CHEETAH_DATABASE_DRIVER: sqlite3
     commands:
       - make test-server-datastore-coverage
@@ -140,6 +155,7 @@ steps:
       - vendor
     image: *golang_image
     environment:
+      <<: *go_cache
       CHEETAH_DATABASE_DRIVER: postgres
       CHEETAH_DATABASE_DATASOURCE: 'host=postgres user=postgres dbname=postgres sslmode=disable' # cspell:disable-line
     commands:
@@ -151,6 +167,7 @@ steps:
       - vendor
     image: *golang_image
     environment:
+      <<: *go_cache
       CHEETAH_DATABASE_DRIVER: mysql
       CHEETAH_DATABASE_DATASOURCE: root@tcp(mysql:3306)/test?parseTime=true
     commands:

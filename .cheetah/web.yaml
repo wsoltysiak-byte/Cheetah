@@ -6,6 +6,10 @@ when:
 
 variables:
   - &node_image 'docker.io/node:26-alpine'
+  - &pnpm_cache
+    PNPM_HOME: /cache/pnpm/home
+    pnpm_config_store_dir: /cache/pnpm/store
+    npm_config_cache: /cache/pnpm/npm
   - &when
     path:
       # related config files
@@ -19,10 +23,25 @@ steps:
   install-dependencies:
     image: *node_image
     directory: web/
+    environment: *pnpm_cache
     commands:
-      - npx get-pnpm
-      - export PNPM_HOME='/root/.local/share/pnpm'
-      - export PATH="$PNPM_HOME/bin:$PATH"
+      - &setup_pnpm |
+        # Keep each version separate and publish readiness only after setup finishes.
+        pnpm_pin="$$(node -p 'require("./package.json").packageManager.split("+")[0]')"
+        export PNPM_HOME="$$PNPM_HOME/$$pnpm_pin"
+        export PATH="$$PNPM_HOME/bin:$$PATH"
+        if [ ! -f "$$PNPM_HOME/.installed" ] || [ ! -x "$$PNPM_HOME/bin/pnpm" ]; then
+          command -v flock >/dev/null || apk add --no-cache -q flock
+          mkdir -p "$$PNPM_HOME"
+          (
+            flock 9
+            if [ ! -f "$$PNPM_HOME/.installed" ] || [ ! -x "$$PNPM_HOME/bin/pnpm" ]; then
+              rm -f "$$PNPM_HOME/.installed"
+              npx --yes get-pnpm@0.2.0 --no-modify-path
+              touch "$$PNPM_HOME/.installed"
+            fi
+          ) 9>>"$$PNPM_HOME/.install.lock"
+        fi
       - pnpm install --frozen-lockfile
     when: *when
 
@@ -31,10 +50,9 @@ steps:
       - install-dependencies
     image: *node_image
     directory: web/
+    environment: *pnpm_cache
     commands:
-      - npx get-pnpm
-      - export PNPM_HOME='/root/.local/share/pnpm'
-      - export PATH="$PNPM_HOME/bin:$PATH"
+      - *setup_pnpm
       - pnpm lint
     when: *when
 
@@ -43,10 +61,9 @@ steps:
       - install-dependencies
     image: *node_image
     directory: web/
+    environment: *pnpm_cache
     commands:
-      - npx get-pnpm
-      - export PNPM_HOME='/root/.local/share/pnpm'
-      - export PATH="$PNPM_HOME/bin:$PATH"
+      - *setup_pnpm
       - pnpm format:check
     when: *when
 
@@ -55,10 +72,9 @@ steps:
       - install-dependencies
     image: *node_image
     directory: web/
+    environment: *pnpm_cache
     commands:
-      - npx get-pnpm
-      - export PNPM_HOME='/root/.local/share/pnpm'
-      - export PATH="$PNPM_HOME/bin:$PATH"
+      - *setup_pnpm
       - pnpm typecheck
     when: *when
 
@@ -68,9 +84,8 @@ steps:
       - format-check # wait for it else test artifacts are falsely detected as wrong
     image: *node_image
     directory: web/
+    environment: *pnpm_cache
     commands:
-      - npx get-pnpm
-      - export PNPM_HOME='/root/.local/share/pnpm'
-      - export PATH="$PNPM_HOME/bin:$PATH"
+      - *setup_pnpm
       - pnpm test
     when: *when
