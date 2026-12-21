@@ -20,6 +20,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"os/exec"
 	"strings"
 	"testing"
 	"time"
@@ -27,10 +28,19 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+// The tests exercise real pipeline commands, not cold-build performance.
+// Reuse Go's build cache so each fixture doesn't recompile the standard library.
+func fixtureGoBuildCache(t *testing.T) string {
+	t.Helper()
+	out, err := exec.CommandContext(t.Context(), "go", "env", "GOCACHE").Output()
+	require.NoError(t, err)
+	return strings.TrimSpace(string(out))
+}
+
 func TestLocalServerRunsFixtures(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Minute)
 	defer cancel()
-	srv, err := Start(ctx, Options{Dir: t.TempDir(), Concurrency: 2})
+	srv, err := start(ctx, Options{Dir: t.TempDir(), Concurrency: 2}, false, fixtureGoBuildCache(t))
 	require.NoError(t, err)
 	t.Cleanup(func() { require.NoError(t, srv.Close()) })
 

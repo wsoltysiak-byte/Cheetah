@@ -42,16 +42,18 @@ import (
 
 // fixtureBackend reuses Cheetah's local workflow, process, and log lifecycle.
 // It runs commands under host sh rather than Docker images, replaces plugin-git
-// with an offline clone of the fixed fixture, and gives B and C separate caches.
+// with an offline clone of the fixed fixture, and gives B and C separate caches
+// unless the tests provide a shared build cache.
 type fixtureBackend struct {
 	types.Backend
-	fixturePath string
-	commit      string
-	cacheB      string
-	cacheC      string
+	fixturePath  string
+	commit       string
+	cacheB       string
+	cacheC       string
+	goBuildCache string
 }
 
-func newBackend(ctx context.Context, dir, fixturePath, commit string) (*fixtureBackend, *types.BackendInfo, error) {
+func newBackend(ctx context.Context, dir, fixturePath, commit, goBuildCache string) (*fixtureBackend, *types.BackendInfo, error) {
 	for _, command := range []string{"sh", "go"} {
 		if _, err := exec.LookPath(command); err != nil {
 			return nil, nil, fmt.Errorf("local benchmark requires %s: %w", command, err)
@@ -60,9 +62,14 @@ func newBackend(ctx context.Context, dir, fixturePath, commit string) (*fixtureB
 	backend := &fixtureBackend{
 		Backend: local_backend.New(), fixturePath: fixturePath, commit: commit,
 		cacheB: filepath.Join(dir, "cache-b"), cacheC: filepath.Join(dir, "cache-c"),
+		goBuildCache: goBuildCache,
+	}
+	caches := []string{"mod"}
+	if goBuildCache == "" {
+		caches = append(caches, "build")
 	}
 	for _, base := range []string{backend.cacheB, backend.cacheC} {
-		for _, cache := range []string{"build", "mod"} {
+		for _, cache := range caches {
 			if err := os.MkdirAll(filepath.Join(base, cache), 0o700); err != nil {
 				return nil, nil, fmt.Errorf("create benchmark Go cache: %w", err)
 			}
@@ -110,8 +117,12 @@ func (b *fixtureBackend) StartStep(ctx context.Context, step *types.Step, taskID
 	case types.StepTypeCommands:
 		localStep.Environment = nil
 		if goCache != "" {
+			buildCache := b.goBuildCache
+			if buildCache == "" {
+				buildCache = filepath.Join(goCache, "build")
+			}
 			localStep.Environment = map[string]string{
-				"GOCACHE": filepath.Join(goCache, "build"), "GOMODCACHE": filepath.Join(goCache, "mod"),
+				"GOCACHE": buildCache, "GOMODCACHE": filepath.Join(goCache, "mod"),
 				"GOENV": "off", "GOFLAGS": "", "GOWORK": "off", "GOTOOLCHAIN": "local",
 				"GOPROXY": "off", "GOSUMDB": "off", "BENCH_FAIL": step.Environment["BENCH_FAIL"],
 			}
@@ -122,8 +133,8 @@ func (b *fixtureBackend) StartStep(ctx context.Context, step *types.Step, taskID
 	return b.Backend.StartStep(ctx, &localStep, taskID)
 }
 
-func startAgent(ctx context.Context, db store.Store, dir, fixturePath, commit string, capacity int) (_ func() error, err error) {
-	backend, info, err := newBackend(ctx, dir, fixturePath, commit)
+func startAgent(ctx context.Context, db store.Store, dir, fixturePath, commit, goBuildCache string, capacity int) (_ func() error, err error) {
+	backend, info, err := newBackend(ctx, dir, fixturePath, commit, goBuildCache)
 	if err != nil {
 		return nil, err
 	}
