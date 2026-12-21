@@ -283,13 +283,21 @@ cross-compile-agent: ## Cross compile the agent
 .PHONY: cross-compile-cli
 cross-compile-cli: ## Cross compile the cli
 cross-compile-server cross-compile-agent cross-compile-cli: cross-compile-%:
+	# The ARM64 xgo image lacks the FreeBSD compiler. Only fork CI may omit this artifact.
 	$(foreach platform,$(subst ;, ,$(PLATFORMS)),\
-		COMPONENT=$* \
-		TARGETOS_XGO=$(firstword $(subst |, ,$(platform))) \
-		TARGETOS=$(firstword $(subst -, ,$(firstword $(subst |, ,$(platform))))) \
-		TARGETARCH_XGO=$(subst arm64/v8,arm64,$(subst arm/v7,arm-7,$(word 2,$(subst |, ,$(platform))))) \
-		TARGETARCH_BUILDX=$(subst arm64/v8,arm64,$(subst arm/v7,arm,$(word 2,$(subst |, ,$(platform))))) \
-		make release-xgo || exit 1; \
+		if [ "$*" = server ] && [ '$(platform)' = 'freebsd|amd64' ] && \
+			[ "$${XGO_IN_XGO:-0}" = 1 ] && [ "$$(uname -m)" = aarch64 ] && \
+			[ -n "$$CI_REPO" ] && [ "$$CI_REPO" != woodpecker-ci/woodpecker ] && \
+			! command -v x86_64-pc-freebsd14-gcc >/dev/null 2>&1; then \
+			echo 'Skipping freebsd/amd64: x86_64-pc-freebsd14-gcc is unavailable in the ARM64 xgo image'; \
+		else \
+			COMPONENT=$* \
+			TARGETOS_XGO=$(firstword $(subst |, ,$(platform))) \
+			TARGETOS=$(firstword $(subst -, ,$(firstword $(subst |, ,$(platform))))) \
+			TARGETARCH_XGO=$(subst arm64/v8,arm64,$(subst arm/v7,arm-7,$(word 2,$(subst |, ,$(platform))))) \
+			TARGETARCH_BUILDX=$(subst arm64/v8,arm64,$(subst arm/v7,arm,$(word 2,$(subst |, ,$(platform))))) \
+			make release-xgo || exit 1; \
+		fi; \
 	)
 	tree ${DIST_DIR}
 
