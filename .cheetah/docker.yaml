@@ -153,6 +153,9 @@ steps:
       - cross-compile-server-preview
     image: *buildx_plugin
     settings:
+      cache_from:
+        - 'type=local\,src=/cache/buildkit/server-alpine'
+      cache_to: type=local,dest=/cache/buildkit/server-alpine,mode=max
       repo: ghcr.io/wsoltysiak-byte/cheetah-server
       dockerfile: docker/Dockerfile.server.alpine.multiarch.rootless
       platforms: *platforms_preview
@@ -170,6 +173,9 @@ steps:
       - cross-compile-server-preview
     image: *buildx_plugin
     settings:
+      cache_from:
+        - 'type=local\,src=/cache/buildkit/server'
+      cache_to: type=local,dest=/cache/buildkit/server,mode=max
       dry_run: true
       repo: ghcr.io/wsoltysiak-byte/cheetah-server
       dockerfile: docker/Dockerfile.server.multiarch.rootless
@@ -185,6 +191,9 @@ steps:
       - cross-compile-server
     image: *buildx_plugin
     settings:
+      cache_from:
+        - 'type=local\,src=/cache/buildkit/server'
+      cache_to: type=local,dest=/cache/buildkit/server,mode=max
       repo: *publish_repos_server
       dockerfile: docker/Dockerfile.server.multiarch.rootless
       platforms: *platforms_server
@@ -201,6 +210,9 @@ steps:
       - cross-compile-server
     image: *buildx_plugin
     settings:
+      cache_from:
+        - 'type=local\,src=/cache/buildkit/server-alpine'
+      cache_to: type=local,dest=/cache/buildkit/server-alpine,mode=max
       repo: *publish_repos_server
       dockerfile: docker/Dockerfile.server.alpine.multiarch.rootless
       platforms: *platforms_alpine
@@ -213,6 +225,9 @@ steps:
       - cross-compile-server
     image: *buildx_plugin
     settings:
+      cache_from:
+        - 'type=local\,src=/cache/buildkit/server'
+      cache_to: type=local,dest=/cache/buildkit/server,mode=max
       repo: *publish_repos_server
       dockerfile: docker/Dockerfile.server.multiarch.rootless
       platforms: *platforms_server
@@ -227,6 +242,9 @@ steps:
       - cross-compile-server
     image: *buildx_plugin
     settings:
+      cache_from:
+        - 'type=local\,src=/cache/buildkit/server-alpine'
+      cache_to: type=local,dest=/cache/buildkit/server-alpine,mode=max
       repo: *publish_repos_server
       dockerfile: docker/Dockerfile.server.alpine.multiarch.rootless
       platforms: *platforms_alpine
@@ -243,6 +261,9 @@ steps:
       - vendor
     image: *buildx_plugin
     settings:
+      cache_from:
+        - 'type=local\,src=/cache/buildkit/agent-alpine'
+      cache_to: type=local,dest=/cache/buildkit/agent-alpine,mode=max
       repo: ghcr.io/wsoltysiak-byte/cheetah-agent
       dockerfile: docker/Dockerfile.agent.alpine.multiarch
       platforms: *platforms_preview
@@ -256,6 +277,9 @@ steps:
       - vendor
     image: *buildx_plugin
     settings:
+      cache_from:
+        - 'type=local\,src=/cache/buildkit/agent'
+      cache_to: type=local,dest=/cache/buildkit/agent,mode=max
       dry_run: true
       repo: ghcr.io/wsoltysiak-byte/cheetah-agent
       dockerfile: docker/Dockerfile.agent.multiarch
@@ -272,6 +296,9 @@ steps:
       - cross-compile-server
     image: *buildx_plugin
     settings:
+      cache_from:
+        - 'type=local\,src=/cache/buildkit/agent'
+      cache_to: type=local,dest=/cache/buildkit/agent,mode=max
       repo: *publish_repos_agent
       dockerfile: docker/Dockerfile.agent.multiarch
       platforms: *platforms_release
@@ -289,6 +316,9 @@ steps:
       - cross-compile-server
     image: *buildx_plugin
     settings:
+      cache_from:
+        - 'type=local\,src=/cache/buildkit/agent-alpine'
+      cache_to: type=local,dest=/cache/buildkit/agent-alpine,mode=max
       repo: *publish_repos_agent
       dockerfile: docker/Dockerfile.agent.alpine.multiarch
       platforms: *platforms_alpine
@@ -305,6 +335,9 @@ steps:
       - cross-compile-server
     image: *buildx_plugin
     settings:
+      cache_from:
+        - 'type=local\,src=/cache/buildkit/agent'
+      cache_to: type=local,dest=/cache/buildkit/agent,mode=max
       repo: *publish_repos_agent
       dockerfile: docker/Dockerfile.agent.multiarch
       platforms: *platforms_release
@@ -322,6 +355,9 @@ steps:
       - cross-compile-server
     image: *buildx_plugin
     settings:
+      cache_from:
+        - 'type=local\,src=/cache/buildkit/agent-alpine'
+      cache_to: type=local,dest=/cache/buildkit/agent-alpine,mode=max
       repo: *publish_repos_agent
       dockerfile: docker/Dockerfile.agent.alpine.multiarch
       platforms: *platforms_alpine
@@ -339,6 +375,9 @@ steps:
       - vendor
     image: *buildx_plugin
     settings:
+      cache_from:
+        - 'type=local\,src=/cache/buildkit/cli-alpine'
+      cache_to: type=local,dest=/cache/buildkit/cli-alpine,mode=max
       repo: ghcr.io/wsoltysiak-byte/cheetah-cli
       dockerfile: docker/Dockerfile.cli.alpine.multiarch.rootless
       platforms: *platforms_preview
@@ -352,6 +391,9 @@ steps:
       - vendor
     image: *buildx_plugin
     settings:
+      cache_from:
+        - 'type=local\,src=/cache/buildkit/cli'
+      cache_to: type=local,dest=/cache/buildkit/cli,mode=max
       dry_run: true
       repo: ghcr.io/wsoltysiak-byte/cheetah-cli
       dockerfile: docker/Dockerfile.cli.multiarch.rootless
@@ -368,6 +410,9 @@ steps:
       - publish-next-agent
     image: *buildx_plugin
     settings:
+      cache_from:
+        - 'type=local\,src=/cache/buildkit/cli'
+      cache_to: type=local,dest=/cache/buildkit/cli,mode=max
       repo: *publish_repos_cli
       dockerfile: docker/Dockerfile.cli.multiarch.rootless
       platforms: *platforms_release
@@ -385,6 +430,9 @@ steps:
       - publish-next-agent
     image: *buildx_plugin
     settings:
+      cache_from:
+        - 'type=local\,src=/cache/buildkit/cli-alpine'
+      cache_to: type=local,dest=/cache/buildkit/cli-alpine,mode=max
       repo: *publish_repos_cli
       dockerfile: docker/Dockerfile.cli.alpine.multiarch.rootless
       platforms: *platforms_alpine
@@ -401,6 +449,9 @@ steps:
       - release-agent
     image: *buildx_plugin
     settings:
+      cache_from:
+        - 'type=local\,src=/cache/buildkit/cli'
+      cache_to: type=local,dest=/cache/buildkit/cli,mode=max
       repo: *publish_repos_cli
       dockerfile: docker/Dockerfile.cli.multiarch.rootless
       platforms: *platforms_release
@@ -418,6 +469,9 @@ steps:
       - release-agent
     image: *buildx_plugin
     settings:
+      cache_from:
+        - 'type=local\,src=/cache/buildkit/cli-alpine'
+      cache_to: type=local,dest=/cache/buildkit/cli-alpine,mode=max
       repo: *publish_repos_cli
       dockerfile: docker/Dockerfile.cli.alpine.multiarch.rootless
       platforms: *platforms_alpine
