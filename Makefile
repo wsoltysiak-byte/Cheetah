@@ -299,7 +299,11 @@ cross-compile-server cross-compile-agent cross-compile-cli: cross-compile-%:
 			make release-xgo || exit 1; \
 		fi; \
 	)
-	tree ${DIST_DIR}
+	@if command -v tree >/dev/null 2>&1; then \
+		tree "${DIST_DIR}"; \
+	else \
+		ls -R "${DIST_DIR}"; \
+	fi
 
 release-xgo: check-xgo ## Create binaries of COMPONENT (server, agent or cli) for release using xgo
 	@echo "Building for:"

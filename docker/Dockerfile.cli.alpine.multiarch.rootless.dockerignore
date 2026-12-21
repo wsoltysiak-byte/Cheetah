@@ -1,0 +1,9 @@
+# Keep .git for local version detection and vendor for fallback builds.
+.pnpm-store
+web/node_modules
+contrib/mcp/node_modules
+web/dist/*
+!web/dist/.gitkeep
+dist/*
+!dist/prebuilt
+dist/prebuilt/*/cheetah-agent

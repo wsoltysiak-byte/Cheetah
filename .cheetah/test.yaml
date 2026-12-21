@@ -159,6 +159,9 @@ steps:
       CHEETAH_DATABASE_DRIVER: postgres
       CHEETAH_DATABASE_DATASOURCE: 'host=postgres user=postgres dbname=postgres sslmode=disable' # cspell:disable-line
     commands:
+      - >-
+        timeout 120s bash -c 'until { : > /dev/tcp/postgres/5432; } 2>/dev/null; do sleep 1; done'
+        || { echo 'Timed out waiting for PostgreSQL at postgres:5432' >&2; exit 1; }
       - make test-server-datastore
     when: *when
 
@@ -171,6 +174,9 @@ steps:
       CHEETAH_DATABASE_DRIVER: mysql
       CHEETAH_DATABASE_DATASOURCE: root@tcp(mysql:3306)/test?parseTime=true
     commands:
+      - >-
+        timeout 120s bash -c 'until { : > /dev/tcp/mysql/3306; } 2>/dev/null; do sleep 1; done'
+        || { echo 'Timed out waiting for MySQL at mysql:3306' >&2; exit 1; }
       - make test-server-datastore
     when: *when
 
