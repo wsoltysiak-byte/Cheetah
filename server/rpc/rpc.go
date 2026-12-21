@@ -347,6 +347,7 @@ func (s *RPC) Init(c context.Context, strWorkflowID string, state rpc.WorkflowSt
 			log.Error().Err(err).Msgf("init: cannot update pipeline %d and workflow %d state", currentPipeline.ID, workflow.ID)
 			return err
 		}
+		metric.RecordPipelineQueueWait(startedPipeline.Created, startedPipeline.Started)
 		currentPipeline, workflow = &startedPipeline, &startedWorkflow
 	} else {
 		if currentPipeline.Status == model.StatusPending {

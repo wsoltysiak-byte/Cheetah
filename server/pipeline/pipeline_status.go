@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/errors"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/metric"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/timing"
@@ -38,7 +39,11 @@ func PipelineStatus(workflows []*model.Workflow) model.StatusValue {
 func UpdateToStatusRunning(store store.Store, pipeline model.Pipeline, started int64) (*model.Pipeline, error) {
 	pipeline.Status = model.StatusRunning
 	pipeline.Started = started
-	return &pipeline, store.UpdatePipeline(&pipeline)
+	err := store.UpdatePipeline(&pipeline)
+	if err == nil {
+		metric.RecordPipelineQueueWait(pipeline.Created, pipeline.Started)
+	}
+	return &pipeline, err
 }
 
 func UpdateToStatusPending(store store.Store, pipeline model.Pipeline, reviewer string) (*model.Pipeline, error) {
@@ -81,6 +86,7 @@ func UpdateToStatusKilled(store store.Store, pipeline model.Pipeline, cancelInfo
 func persistFinishedPipeline(store store.Store, pipeline *model.Pipeline) (*model.Pipeline, error) {
 	err := store.UpdatePipeline(pipeline)
 	if err == nil {
+		metric.RecordPipelineCompletion(pipeline.Status, pipeline.Started, pipeline.Finished)
 		timing.Record(pipeline.ID, "run_finish", "status", string(pipeline.Status))
 	}
 	return pipeline, err

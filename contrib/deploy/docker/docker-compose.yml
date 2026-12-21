@@ -22,6 +22,7 @@ services:
       CHEETAH_AGENT_SECRET: '${CHEETAH_AGENT_SECRET:?Set CHEETAH_AGENT_SECRET in .env (see .env.example)}'
       CHEETAH_ADMIN:
       CHEETAH_PROFILE:
+      CHEETAH_PROMETHEUS_AUTH_TOKEN:
       CHEETAH_DATABASE_DRIVER: '${CHEETAH_DATABASE_DRIVER:-sqlite3}'
       CHEETAH_DATABASE_DATASOURCE: '${CHEETAH_DATABASE_DATASOURCE:-file:/var/lib/cheetah/cheetah.sqlite?_journal_mode=WAL}'
       CHEETAH_GITHUB:
@@ -123,6 +124,67 @@ services:
       - ./registry.yml:/etc/distribution/config.yml:ro
       - registry-data:/var/lib/registry
 
+  prometheus:
+    profiles: [monitoring]
+    image: prom/prometheus:v3.13.7
+    restart: unless-stopped
+    env_file: [./monitoring/prometheus.env]
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        umask 077
+        printf '%s' "$$CHEETAH_PROMETHEUS_AUTH_TOKEN" > /tmp/cheetah-metrics.token
+        unset CHEETAH_PROMETHEUS_AUTH_TOKEN
+        exec /bin/prometheus --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.path=/prometheus
+    ports:
+      - target: 9090
+        published: '${CHEETAH_PROMETHEUS_PORT:-9090}'
+        host_ip: '${CHEETAH_BIND_HOST:-127.0.0.1}'
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    tmpfs:
+      - /tmp:nosuid,nodev,noexec,mode=1777
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:9090/-/ready']
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
+  grafana:
+    profiles: [monitoring]
+    image: grafana/grafana-oss:12.4.3
+    restart: unless-stopped
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    env_file: [./monitoring/grafana.env]
+    environment:
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/provisioning/dashboards/cheetah-pipelines.json
+      GF_USERS_DEFAULT_THEME: dark
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+    ports:
+      - target: 3000
+        published: '${CHEETAH_GRAFANA_PORT:-3000}'
+        host_ip: '${CHEETAH_BIND_HOST:-127.0.0.1}'
+    volumes:
+      - ./monitoring/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./monitoring/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    healthcheck:
+      test: [CMD, curl, --fail, --silent, --show-error, --output, /dev/null, 'http://127.0.0.1:3000/api/health']
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
 networks:
   builder:
 
@@ -135,3 +197,5 @@ volumes:
   buildkit-socket:
   buildkit-cache:
   registry-data:
+  prometheus-data:
+  grafana-data:

@@ -49,6 +49,18 @@ For a 32 GB M4 Pro, `CHEETAH_PROFILE=mac-m4-pro-32gb` on both services enables w
 - **PostgreSQL 17:** for a new deployment, generate a separate password with `openssl rand -hex 32` and uncomment the three Postgres settings in `.env`. Compose expands `${CHEETAH_POSTGRES_PASSWORD}` in the unquoted DSN, which uses the service name `postgres`, not `localhost`. Run `docker compose --profile postgres up -d --build`. Compose requires the password when the Postgres service is enabled, not when using SQLite alone. Postgres is not published and its data lives on `postgres-data`. Switching drivers does not migrate existing SQLite data. Keep `--profile postgres` on commands that start this stack, or set `COMPOSE_PROFILES=postgres` in `.env`. Changing the initialization password in `.env` does not rotate the password on an existing volume.
 - **BuildKit:** run `docker compose --profile buildkit up -d` to add a privileged BuildKit worker and a private pull-through mirror for public Docker Hub images. Check it with `docker compose --profile buildkit exec -T buildkit buildctl debug workers`. Neither service publishes a port. Only put the `buildkit-socket` volume at `/run/buildkit` in trusted client containers; the socket API is unauthenticated. The profile does not change the Docker daemon's mirror settings, Cheetah's image builds, or the way workflows build images unless their clients explicitly use this builder. Builder and registry caches are persistent but replaceable. Use both `--profile postgres --profile buildkit` to enable both services.
 
+## Monitoring
+
+Set `CHEETAH_PROMETHEUS_AUTH_TOKEN` and `CHEETAH_GRAFANA_ADMIN_PASSWORD` in `.env` to two distinct, randomly generated secrets (for example, run `openssl rand -hex 32` twice). The monitoring profile requires both; the default stack requires neither. Cheetah's `/metrics` returns 404 unless the token is set, and otherwise requires that bearer token.
+
+```sh
+docker compose --profile monitoring up -d --build
+```
+
+Open Grafana at `http://127.0.0.1:3000` and sign in as `admin` (or `CHEETAH_GRAFANA_ADMIN_USER`) with your configured password. Grafana provisions the Prometheus datasource and opens the **Cheetah Pipeline Overview**. The first row shows running steps, queue backlog, one-hour success rate, p95 pipeline duration, connected workers and total pipelines. The charts break down outcomes, queue pressure and wait time, duration percentiles, repositories and users, throughput, and server CPU, memory and Go runtime health. Prometheus scrapes every 15 seconds; the dashboard needs at least two scrapes for rate calculations and new runs for latency percentiles. No historical runs are backfilled.
+
+Prometheus is at `http://127.0.0.1:9090`. Both ports use `CHEETAH_BIND_HOST` (loopback by default); `CHEETAH_GRAFANA_PORT` and `CHEETAH_PROMETHEUS_PORT` override the published ports. Keep Prometheus on a trusted interface (its UI has no login). Use a TLS reverse proxy if exposing Grafana. `prometheus-data` retains scraped metrics and `grafana-data` retains users and preferences. The admin settings in `.env` initialize an empty Grafana volume; change an existing admin password in Grafana. The monitoring profile can be combined with the Postgres and BuildKit profiles.
+
 ## Upgrades and backups
 
 Back up before updating the checkout to a newer release. Keep the Compose project name and `.env` so Compose reuses the same volumes. Run `docker compose build --pull` and `docker compose up -d` with the profiles you use, then check `docker compose ps` and the server logs. If an upgrade migrates the database, rolling back binaries alone may not work; restore the corresponding pre-upgrade backup. Never use `docker compose down -v` unless you intend to delete the data.
