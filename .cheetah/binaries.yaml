@@ -38,7 +38,7 @@ steps:
         (cd "$$module_cache" &&
           find . -path ./cache -prune -o -type f \
             \( -name go.mod -o -iname 'licen[sc]e*' -o -iname 'unlicen[sc]e*' \
-               -o -iname 'copying*' -o -iname 'readme*' -o -iname 'notice*' \) \
+              -o -iname 'copying*' -o -iname 'readme*' -o -iname 'notice*' \) \
             -exec sh -ec '
               target="$$1"
               shift

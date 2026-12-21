@@ -30,13 +30,13 @@ CHEETAH_DATABASE_CONNECTION_TIMEOUT=5m
 
 For a containerized Cheetah server, attach it to the same private Compose network and replace `127.0.0.1` in the URI with `postgres`. If you add that server to this Compose project, wait for the `postgres` service to be healthy before startup. Loopback binding restricts the published host port, not access from other containers on the private network. Use `sslmode=disable` only on loopback or a trusted same-host network; for remote access, require TLS with certificate verification and restrict the network. Prefer a secret file containing the entire URI over storing the password in a service environment.
 
-| Flag | Environment variable | Legacy alias |
-|---|---|---|
-| `--db-driver` | `CHEETAH_DATABASE_DRIVER` | `WOODPECKER_DATABASE_DRIVER` |
-| `--db-datasource` | `CHEETAH_DATABASE_DATASOURCE` (or set `CHEETAH_DATABASE_DATASOURCE_FILE` to the path of a file containing the datasource) | `WOODPECKER_DATABASE_DATASOURCE` |
-| `--db-max-open-connections` | `CHEETAH_DATABASE_MAX_CONNECTIONS` | `WOODPECKER_DATABASE_MAX_CONNECTIONS` |
-| `--db-max-idle-connections` | `CHEETAH_DATABASE_IDLE_CONNECTIONS` | `WOODPECKER_DATABASE_IDLE_CONNECTIONS` |
-| `--db-max-connection-timeout` | `CHEETAH_DATABASE_CONNECTION_TIMEOUT` | `WOODPECKER_DATABASE_CONNECTION_TIMEOUT` |
+| Flag                          | Environment variable                                                                                                      | Legacy alias                             |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| `--db-driver`                 | `CHEETAH_DATABASE_DRIVER`                                                                                                 | `WOODPECKER_DATABASE_DRIVER`             |
+| `--db-datasource`             | `CHEETAH_DATABASE_DATASOURCE` (or set `CHEETAH_DATABASE_DATASOURCE_FILE` to the path of a file containing the datasource) | `WOODPECKER_DATABASE_DATASOURCE`         |
+| `--db-max-open-connections`   | `CHEETAH_DATABASE_MAX_CONNECTIONS`                                                                                        | `WOODPECKER_DATABASE_MAX_CONNECTIONS`    |
+| `--db-max-idle-connections`   | `CHEETAH_DATABASE_IDLE_CONNECTIONS`                                                                                       | `WOODPECKER_DATABASE_IDLE_CONNECTIONS`   |
+| `--db-max-connection-timeout` | `CHEETAH_DATABASE_CONNECTION_TIMEOUT`                                                                                     | `WOODPECKER_DATABASE_CONNECTION_TIMEOUT` |
 
 When set and readable, the datasource file takes precedence over the datasource environment variables. The connection timeout flag sets the connection **lifetime**, not a query or dial timeout. The sample limit of 64 is for one server against `max_connections = 100`; budget all server pools together and reserve slots for maintenance and administration. Adjust memory for the RAM available to PostgreSQL, not the whole host: `work_mem` can be consumed multiple times per query. Monitor checkpoint frequency, WAL space and vacuum progress on `pipelines`, `steps` and `log_entries`. Keep `synchronous_commit = on` for production by default. Setting it to `off` can improve write throughput but can lose recently acknowledged pipeline, step and log updates after a crash; record that setting in any performance comparison.
 
@@ -51,6 +51,7 @@ When set and readable, the datasource file takes precedence over the datasource 
    ```
 
    Set `SQLITE_DB` to the existing datasource path and require `ok` before proceeding. Keep the original database and backup untouched during the import.
+
 2. Start the same Cheetah release once against the fresh PostgreSQL database, with ingress and agents still blocked. Wait for successful startup/schema creation, then stop it. Keep the PostgreSQL migration history, indexes and constraints. Clear any startup-generated application rows **only in this fresh target** (especially `server_configs`, whose source rows must be transferred to preserve server keys/settings). In `psql` connected to the fresh target as its owner:
 
    ```sql
@@ -59,6 +60,7 @@ When set and readable, the datasource file takes precedence over the datasource 
    WHERE schemaname = 'public' AND tablename NOT IN ('migration', 'migrations')
    \gexec
    ```
+
 3. Copy data, not SQLite DDL, with [pgloader](https://pgloader.readthedocs.io/en/latest/ref/sqlite.html). Save the following as a mode-`0600` `migrate.load` with the absolute backup path and the real datasource. Run `pgloader --on-error-stop migrate.load`. Use a pgloader build that supports the target's authentication; do not weaken PostgreSQL authentication to make an old client work.
 
    ```text
@@ -70,5 +72,6 @@ When set and readable, the datasource file takes precedence over the datasource 
    ```
 
    Require zero rejected rows. Rehearse type mapping (especially SQLite booleans, JSON and binary log/config data) and add explicit casts if the source needs them. Verify that each imported serial/identity sequence will issue an ID above the imported maximum. If the copy or validation fails, reinitialize the disposable target before retrying; do not append to a partial import. Protect and remove the loader file and any rejected-row artifacts after use.
+
 4. Compare exact per-table row counts on both databases (excluding migration and SQLite internals). Spot-check pipeline history, step status, log contents and access to existing secrets without printing them. Restart Cheetah on PostgreSQL and run a test pipeline through an agent; verify that it completes, stores new records and can retrieve its logs. Reopen traffic only after checks pass. Set up and test PostgreSQL backups separately.
 5. **Rollback:** block traffic and stop Cheetah again. Set `CHEETAH_DATABASE_DRIVER=sqlite3` and restore the original SQLite datasource (including clearing/replacing the Postgres datasource file and any flag overrides). Restart against the untouched SQLite database, or restore the backup if needed. PostgreSQL writes after cutover are not in SQLite: preserve the PostgreSQL database and reconcile those writes before reopening traffic if they matter.

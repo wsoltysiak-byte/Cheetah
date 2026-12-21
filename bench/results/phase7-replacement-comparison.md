@@ -4,11 +4,11 @@
 
 ## Run record and parity checklist
 
-| Track | Placement |
-|---|---|
-| `linux-epyc` | AMD EPYC 7742, 2 × 64 cores, 512 GB RAM; native Linux, local NVMe, Docker; KVM for any separate Microsandbox control. |
-| `mac-native` | Mac Studio (Apple Silicon, arm64); native macOS Cheetah server and agent, with the Linux container runtime/VM accounted for. Native Microsandbox uses Hypervisor.framework. |
-| `linux-on-mac` | Same Mac Studio; server, runner/agent and Docker backend inside a Linux guest for **all** arms. Budget the guest equally. |
+| Track          | Placement                                                                                                                                                                   |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `linux-epyc`   | AMD EPYC 7742, 2 × 64 cores, 512 GB RAM; native Linux, local NVMe, Docker; KVM for any separate Microsandbox control.                                                       |
+| `mac-native`   | Mac Studio (Apple Silicon, arm64); native macOS Cheetah server and agent, with the Linux container runtime/VM accounted for. Native Microsandbox uses Hypervisor.framework. |
+| `linux-on-mac` | Same Mac Studio; server, runner/agent and Docker backend inside a Linux guest for **all** arms. Budget the guest equally.                                                   |
 
 Compare only within a track. If a candidate cannot match `mac-native` placement, leave that comparison pending and use `linux-on-mac` with a fresh Cheetah baseline; do not use Linux-on-Mac results as native macOS results. These are the [Phase 4 tracks](phase4-ab-template.md#run-record), with the [Phase 5 isolation distinction](phase5-microsandbox-spike.md#platform-and-feature-matrix) and [Phase 6 single-box setup](phase6-scale-template.md#common-harness-setup).
 
@@ -19,12 +19,12 @@ Compare only within a track. If a candidate cannot match `mac-native` placement,
 
 ## Workloads
 
-| Pipeline | Canonical definition | Equivalent work in each arm |
-|---|---|---|
-| A | [a.yaml](../pipelines/a.yaml) | No source checkout (`skip_clone: true`); one `true` step in `alpine:3.23`. Workflow-definition lookup still counts. |
-| B | [b.yaml](../pipelines/b.yaml) | Clone the [Phase 0 fixture](../fixtures/repo.go), a small dependency-free Go module. One `compile-test` step in `golang:1.25-alpine`: `GOMAXPROCS=2 go test -p 1 -count=1 ./...`. |
-| C | [c.yaml](../pipelines/c.yaml) | Same clone and Go image. Named steps `dependency-restore` (`go mod download`), `build` (`GOMAXPROCS=2 go build -p 1 ./...`), and `test` (B's test command and the exact failure conditional in `c.yaml`). The fixture has no external modules. For the separate agent workload, set `BENCH_FAIL=1`; the tests must pass before `test` prints `BENCH_FAILURE: deliberate pipeline C failure` and exits 1. |
-| D | [alone](../pipelines/d_alone.yaml), [BuildKit](../pipelines/d_buildkit.yaml), [Dagger](../pipelines/d_dagger.yaml) | Build, test and publish the same [Dockerfile and Go app](../pipelines/d/) to the local registry. Compare the stock `d_alone` Docker arm first. If production selected BuildKit or Dagger, also compare that same pinned builder, command, cache policy and registry across schedulers; use the deployed arm for the decision. Keep the build context unchanged, use a unique tag per run, and validate that it resolves and the published image returns the expected output. Do not compare two different builders as a scheduler win. |
+| Pipeline | Canonical definition                                                                                               | Equivalent work in each arm                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| -------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A        | [a.yaml](../pipelines/a.yaml)                                                                                      | No source checkout (`skip_clone: true`); one `true` step in `alpine:3.23`. Workflow-definition lookup still counts.                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| B        | [b.yaml](../pipelines/b.yaml)                                                                                      | Clone the [Phase 0 fixture](../fixtures/repo.go), a small dependency-free Go module. One `compile-test` step in `golang:1.25-alpine`: `GOMAXPROCS=2 go test -p 1 -count=1 ./...`.                                                                                                                                                                                                                                                                                                                                                      |
+| C        | [c.yaml](../pipelines/c.yaml)                                                                                      | Same clone and Go image. Named steps `dependency-restore` (`go mod download`), `build` (`GOMAXPROCS=2 go build -p 1 ./...`), and `test` (B's test command and the exact failure conditional in `c.yaml`). The fixture has no external modules. For the separate agent workload, set `BENCH_FAIL=1`; the tests must pass before `test` prints `BENCH_FAILURE: deliberate pipeline C failure` and exits 1.                                                                                                                               |
+| D        | [alone](../pipelines/d_alone.yaml), [BuildKit](../pipelines/d_buildkit.yaml), [Dagger](../pipelines/d_dagger.yaml) | Build, test and publish the same [Dockerfile and Go app](../pipelines/d/) to the local registry. Compare the stock `d_alone` Docker arm first. If production selected BuildKit or Dagger, also compare that same pinned builder, command, cache policy and registry across schedulers; use the deployed arm for the decision. Keep the build context unchanged, use a unique tag per run, and validate that it resolves and the published image returns the expected output. Do not compare two different builders as a scheduler win. |
 
 For D in every arm (including the Cheetah lane configs), namespace the output image by arm/session/lane and tag it by run number or delivery UUID. Keep cache references separate from output references and preserve the chosen Phase 4 cache-sharing policy across lanes.
 
@@ -120,71 +120,71 @@ Each latency cell is p50/p95/p99 in milliseconds; throughput cells additionally 
 
 ### AMD EPYC 7742 — 2 × 64 cores, 512 GB RAM (`linux-epyc`)
 
-| Workload / metric | Cheetah (Phases 1–6) | Forgejo Actions | KiCI independent mode |
-|---|---|---|---|
-| A serial, cold | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
-| A serial, warm | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
-| B serial, cold | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
-| B serial, warm | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
-| C serial, cold | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
-| C serial, warm | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
-| D serial, cold | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
-| D serial, warm | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
-| A–D throughput, 1 concurrent (one result per pipeline) | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
-| A–D throughput, 8 concurrent (one result per pipeline) | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
+| Workload / metric                                       | Cheetah (Phases 1–6)         | Forgejo Actions              | KiCI independent mode        |
+| ------------------------------------------------------- | ---------------------------- | ---------------------------- | ---------------------------- |
+| A serial, cold                                          | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
+| A serial, warm                                          | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
+| B serial, cold                                          | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
+| B serial, warm                                          | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
+| C serial, cold                                          | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
+| C serial, warm                                          | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
+| D serial, cold                                          | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
+| D serial, warm                                          | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
+| A–D throughput, 1 concurrent (one result per pipeline)  | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
+| A–D throughput, 8 concurrent (one result per pipeline)  | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
 | A–D throughput, 32 concurrent (one result per pipeline) | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
 | A–D throughput, 64 concurrent (one result per pipeline) | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
-| Agent C, submit → readable result | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
-| Agent C, terminal observed → readable result | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
+| Agent C, submit → readable result                       | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
+| Agent C, terminal observed → readable result            | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
 
 ### Mac Studio — Apple Silicon (`mac-native` or `linux-on-mac`; record which)
 
-| Workload / metric | Cheetah (Phases 1–6) | Forgejo Actions | KiCI independent mode |
-|---|---|---|---|
-| A serial, cold | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
-| A serial, warm | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
-| B serial, cold | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
-| B serial, warm | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
-| C serial, cold | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
-| C serial, warm | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
-| D serial, cold | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
-| D serial, warm | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
-| A–D throughput, 1 concurrent (one result per pipeline) | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
-| A–D throughput, 8 concurrent (one result per pipeline) | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
+| Workload / metric                                       | Cheetah (Phases 1–6)         | Forgejo Actions              | KiCI independent mode        |
+| ------------------------------------------------------- | ---------------------------- | ---------------------------- | ---------------------------- |
+| A serial, cold                                          | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
+| A serial, warm                                          | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
+| B serial, cold                                          | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
+| B serial, warm                                          | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
+| C serial, cold                                          | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
+| C serial, warm                                          | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
+| D serial, cold                                          | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
+| D serial, warm                                          | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
+| A–D throughput, 1 concurrent (one result per pipeline)  | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
+| A–D throughput, 8 concurrent (one result per pipeline)  | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
 | A–D throughput, 32 concurrent (one result per pipeline) | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
 | A–D throughput, 64 concurrent (one result per pipeline) | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
-| Agent C, submit → readable result | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
-| Agent C, terminal observed → readable result | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
+| Agent C, submit → readable result                       | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
+| Agent C, terminal observed → readable result            | PENDING (run on target host) | PENDING (run on target host) | PENDING (run on target host) |
 
 ## Licence, architecture and operational trade-offs
 
-| Dimension | Cheetah (Phases 1–6) | Forgejo Actions | KiCI independent mode |
-|---|---|---|---|
-| Licence/boundary | Apache-2.0 baseline; no new root Go dependencies. | GPL-3.0-or-later; **separate comparison service only**. Use its network API. Never import, vendor, embed, or link Forgejo Actions into Cheetah binaries. | [Per-component licences](https://github.com/kici-dev/kici-public/blob/main/LICENSES.md): Apache-2.0 SDK/developer CLI; AGPL-3.0-only orchestrator, engine, agent and admin CLI. Separate local processes, review obligations for the pinned packages. Strictly independent; no hosted MCP adoption. |
-| Architecture/operations | Local forge integration, Cheetah server/queue + agents; keep existing DB, policy and operational playbooks. | Forge-integrated scheduler + external Actions runner; account for Git forge coupling, Actions permissions and runner upgrades. | Local webhook ingress, orchestrator/PostgreSQL + agents; operate credentials, compiled workflow registrations, pools and log storage without the hosted control plane. |
-| Agent API / MCP ergonomics | REST run/step/log IDs and P0.3 baseline; measure polling, response sizes and log decoding. A separate MCP adapter is not required by this test. | Dispatch/run/job/log REST; correlate by ID and check step metadata, log readiness and scopes. No MCP assumed. | Structured results and scoped logs API/local `kici-admin`; assess run discovery, paging, provenance tags and token scope. Hosted MCP is out of scope, including for results retrieval. |
-| Cache / warm pool / Microsandbox | Match Phase 4 builder choices, Phase 5 Docker/Microsandbox isolation and Phase 6 cache/pool decisions where deployed. | Verify image/cache parity and cold reset; do not equate Actions cache or a persistent runner with snapshot restore or Microsandbox isolation. | Verify source/module/image/builder cache state, agent reuse and isolation; container pools or Firecracker are not proof of Phase 5 Microsandbox or Phase 6 warm-pool parity. |
-| Migration cost | Estimate the smallest local fix, including rollout, maintenance and rollback. | Comparison cost only here. Estimate workflow translations, forge/repo coupling, secrets, runner/permissions, logs and rollback for a decision on the architecture, not permission to adopt it. | Estimate SDK workflow rewrites, webhook/registration changes, secret and policy migration, agent integration, operator access and rollback without hosted services. |
+| Dimension                        | Cheetah (Phases 1–6)                                                                                                                            | Forgejo Actions                                                                                                                                                                                | KiCI independent mode                                                                                                                                                                                                                                                                               |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Licence/boundary                 | Apache-2.0 baseline; no new root Go dependencies.                                                                                               | GPL-3.0-or-later; **separate comparison service only**. Use its network API. Never import, vendor, embed, or link Forgejo Actions into Cheetah binaries.                                       | [Per-component licences](https://github.com/kici-dev/kici-public/blob/main/LICENSES.md): Apache-2.0 SDK/developer CLI; AGPL-3.0-only orchestrator, engine, agent and admin CLI. Separate local processes, review obligations for the pinned packages. Strictly independent; no hosted MCP adoption. |
+| Architecture/operations          | Local forge integration, Cheetah server/queue + agents; keep existing DB, policy and operational playbooks.                                     | Forge-integrated scheduler + external Actions runner; account for Git forge coupling, Actions permissions and runner upgrades.                                                                 | Local webhook ingress, orchestrator/PostgreSQL + agents; operate credentials, compiled workflow registrations, pools and log storage without the hosted control plane.                                                                                                                              |
+| Agent API / MCP ergonomics       | REST run/step/log IDs and P0.3 baseline; measure polling, response sizes and log decoding. A separate MCP adapter is not required by this test. | Dispatch/run/job/log REST; correlate by ID and check step metadata, log readiness and scopes. No MCP assumed.                                                                                  | Structured results and scoped logs API/local `kici-admin`; assess run discovery, paging, provenance tags and token scope. Hosted MCP is out of scope, including for results retrieval.                                                                                                              |
+| Cache / warm pool / Microsandbox | Match Phase 4 builder choices, Phase 5 Docker/Microsandbox isolation and Phase 6 cache/pool decisions where deployed.                           | Verify image/cache parity and cold reset; do not equate Actions cache or a persistent runner with snapshot restore or Microsandbox isolation.                                                  | Verify source/module/image/builder cache state, agent reuse and isolation; container pools or Firecracker are not proof of Phase 5 Microsandbox or Phase 6 warm-pool parity.                                                                                                                        |
+| Migration cost                   | Estimate the smallest local fix, including rollout, maintenance and rollback.                                                                   | Comparison cost only here. Estimate workflow translations, forge/repo coupling, secrets, runner/permissions, logs and rollback for a decision on the architecture, not permission to adopt it. | Estimate SDK workflow rewrites, webhook/registration changes, secret and policy migration, agent integration, operator access and rollback without hosted services.                                                                                                                                 |
 
 ## Go / no-go
 
 Predeclare the production-required tracks and cells, and use these limits before collecting comparison data. The limits below are **decision thresholds, not measurements**.
 
-| Trigger metric | Threshold X (breach required in both sessions on the same production track/cell) |
-|---|---|
-| Serial A/B/C/D client p95 | Warm above 1/5/10/120 s, respectively; cold above 5/30/60/300 s, respectively. |
+| Trigger metric                        | Threshold X (breach required in both sessions on the same production track/cell)                                                                   |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Serial A/B/C/D client p95             | Warm above 1/5/10/120 s, respectively; cold above 5/30/60/300 s, respectively.                                                                     |
 | Warm throughput, A/B/C/D at 1/8/32/64 | For any required level `c`, below `60 × c / T` completions/min, with batch budget `T` = 5/15/30/240 s respectively, or per-pipeline p95 above `T`. |
-| Warm agent C p95 | Submit → readable result above 12 s, or terminal observed → readable result above 1 s. |
+| Warm agent C p95                      | Submit → readable result above 12 s, or terminal observed → readable result above 1 s.                                                             |
 
 **No-go unless all gates pass.** Confirm a reproducible breach in the deployed Cheetah configuration (with applicable Phase 1–6 improvements), and use traces to rule out a saturated load generator, fixture forge/registry, or a configuration error. The candidate must meet the breached threshold and improve the offending metric by at least 25% (latency down or throughput up) in **both** matched sessions. Across all other required A–D, concurrency and agent cells, require correct outcomes, no more than 10% p95 or p99 latency regression or throughput loss, and no loss of required security, isolation, durability or result visibility. For latency also check p99 in the improved cell against that 10% ceiling. No decision on mismatched or missing cells; a supplemental profile is evidence only if the intended deployment uses it and Cheetah still breaches there.
 
 Finally document the cheapest Cheetah remediation and candidate migration in person-days and operational cost over the same 12-month horizon (workflow, secrets/policy, cache, agent integration, dual-run, on-call and rollback). Stay on Cheetah if a local fix can close the breach for less effort than migration, or if the estimates overlap and a migration advantage is not established. A passing comparison authorizes only a separate decision review and a rollback-ready pilot for an eligible candidate, not automatic replacement. Forgejo Actions remains a separate comparison service only; KiCI hosted MCP remains excluded regardless of scores.
 
-| Decision field | Record |
-|---|---|
-| Status | No-go by default; no measured post-Phase-6 trigger recorded. |
-| Owner, review date, production tracks and required cells | PENDING (run on target host) |
-| Breached cells, trace evidence, host manifest and raw artifact paths | PENDING (run on target host) |
-| Candidate parity, reliability and gate outcomes | PENDING (run on target host) |
-| Cheetah remediation versus migration effort, operational costs and rejected alternatives | Record before any pilot decision. |
-| Licence/operational sign-off, pilot scope and rollback | Record before approval. Keep Cheetah configuration and runners available; roll back on a parity, security, reliability or performance-gate breach. |
+| Decision field                                                                           | Record                                                                                                                                             |
+| ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status                                                                                   | No-go by default; no measured post-Phase-6 trigger recorded.                                                                                       |
+| Owner, review date, production tracks and required cells                                 | PENDING (run on target host)                                                                                                                       |
+| Breached cells, trace evidence, host manifest and raw artifact paths                     | PENDING (run on target host)                                                                                                                       |
+| Candidate parity, reliability and gate outcomes                                          | PENDING (run on target host)                                                                                                                       |
+| Cheetah remediation versus migration effort, operational costs and rejected alternatives | Record before any pilot decision.                                                                                                                  |
+| Licence/operational sign-off, pilot scope and rollback                                   | Record before approval. Keep Cheetah configuration and runners available; roll back on a parity, security, reliability or performance-gate breach. |

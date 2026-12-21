@@ -282,7 +282,10 @@ describe('cheetah-mcp over stdio', () => {
       assert.equal(out.polls, 3);
       const waits = mock.state.requests.map((r) => Number(r.query.wait));
       assert.equal(waits[0], 120);
-      assert.ok(waits.every((w) => w > 0 && w <= 120), waits.join(','));
+      assert.ok(
+        waits.every((w) => w > 0 && w <= 120),
+        waits.join(','),
+      );
     });
   });
 

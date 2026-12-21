@@ -4,12 +4,12 @@ A long-lived Dagger engine for trusted workflows on a Linux agent host. The engi
 
 This example uses the [Apache-2.0 Dagger engine, CLI and Go SDK](https://github.com/dagger/dagger/blob/v0.20.3/LICENSE), pinned together at `v0.20.3` by the image tag and the module's `engineVersion`. It does **not** use Dagger Cloud. Do not configure a Cloud token, endpoint, saved login, or Cloud runner. The engine and CI step set `DO_NOT_TRACK=1`; the local wrapper sets it and unsets inherited Cloud variables without printing their values. The CI step and wrapper also set `DAGGER_NO_UPDATE_CHECK=1` to skip the CLI's release check.
 
-| File | Purpose |
-| --- | --- |
-| `compose.yaml` | Privileged engine with shared Unix sockets and a named cache volume |
-| `engine.json` | Engine garbage collection policy |
-| `run-dagger.sh` | CLI wrapper for self-hosted use |
-| `example/` | Standard-library Go app, Dagger module and Cheetah workflow |
+| File            | Purpose                                                             |
+| --------------- | ------------------------------------------------------------------- |
+| `compose.yaml`  | Privileged engine with shared Unix sockets and a named cache volume |
+| `engine.json`   | Engine garbage collection policy                                    |
+| `run-dagger.sh` | CLI wrapper for self-hosted use                                     |
+| `example/`      | Standard-library Go app, Dagger module and Cheetah workflow         |
 
 ## Scope and trust
 
@@ -51,12 +51,12 @@ Dagger generates the Go module bindings and completes `.dagger/go.mod` when it l
 
 `_EXPERIMENTAL_DAGGER_RUNNER_HOST` is a Dagger setting, not a Cheetah option. It is experimental and may change. The [v0.20.3 custom runner reference](https://github.com/dagger/dagger/blob/v0.20.3/docs/current_docs/reference/configuration/custom-runner.mdx#connection-interface) documents these endpoints:
 
-| Scheme | Example | Requirements |
-| --- | --- | --- |
-| `unix://` | `unix:///run/dagger/buildkitd.sock` | Access to a local or mounted socket; the default for this workflow |
-| `tcp://` | `tcp://127.0.0.1:1234` | A TCP listener on the engine; none is published by this example |
-| `container://` | `container://dagger-engine` | Access to the local container runtime and a running engine container |
-| `kube-pod://` | `kube-pod://dagger-engine?namespace=ci&container=dagger` | `kubectl` access with permission to exec in the named pod |
+| Scheme         | Example                                                  | Requirements                                                         |
+| -------------- | -------------------------------------------------------- | -------------------------------------------------------------------- |
+| `unix://`      | `unix:///run/dagger/buildkitd.sock`                      | Access to a local or mounted socket; the default for this workflow   |
+| `tcp://`       | `tcp://127.0.0.1:1234`                                   | A TCP listener on the engine; none is published by this example      |
+| `container://` | `container://dagger-engine`                              | Access to the local container runtime and a running engine container |
+| `kube-pod://`  | `kube-pod://dagger-engine?namespace=ci&container=dagger` | `kubectl` access with permission to exec in the named pod            |
 
 Dagger does not encrypt the `tcp://` connection or authenticate its clients. Queries, responses and credentials sent to the engine can travel in plaintext. Never expose this endpoint outside loopback or a firewall-restricted, trusted private network. If traffic must cross an untrusted network, v0.20.3 also accepts `tls://` endpoints; configure the engine's TCP listener with a server certificate and a client CA for mutual TLS. A workflow container's loopback is not the Docker host.
 
@@ -69,9 +69,9 @@ The policies in `engine.json` reclaim old local sources and cache mounts first, 
 ```json
 {
   "registries": {
-    "local-registry:5000": {"http": true},
-    "docker.io": {"mirrors": ["hub:5000"]},
-    "hub:5000": {"http": true}
+    "local-registry:5000": { "http": true },
+    "docker.io": { "mirrors": ["hub:5000"] },
+    "hub:5000": { "http": true }
   }
 }
 ```

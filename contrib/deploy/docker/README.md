@@ -84,10 +84,10 @@ For Postgres, take a logical backup with `docker compose --profile postgres exec
 
 ## Troubleshooting
 
-| Symptom | Check |
-| --- | --- |
-| Agent waits for the server | Run `docker compose logs cheetah-server` and check the forge configuration, database driver and data source. For Postgres, confirm the profile is active and the database is healthy. |
+| Symptom                                   | Check                                                                                                                                                                                                                                                                                                         |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Agent waits for the server                | Run `docker compose logs cheetah-server` and check the forge configuration, database driver and data source. For Postgres, confirm the profile is active and the database is healthy.                                                                                                                         |
 | Agent cannot connect to its Docker socket | Check the source exists on the daemon host and is a socket. To inspect the mount from the agent image, run `docker compose run --rm --no-deps --entrypoint /bin/stat cheetah-agent -c '%g %a %F' /var/run/docker.sock`. Match `DOCKER_GID` to the reported group and ensure that group can access the socket. |
-| Login or webhooks fail | The callback URL, scheme, hostname, and port must match `CHEETAH_HOST`; the forge must be able to reach that URL. |
-| Workflows run out of memory | Lower `CHEETAH_MAX_WORKFLOWS` or `CHEETAH_BACKEND_DOCKER_WORKSPACE_TMPFS_SIZE`, or turn workspace tmpfs off. |
-| Workflow cache writes fail | Check the shared directory location, ownership and the workflow container user's permissions. Keep warm pooling disabled if cache mounts are configured. |
+| Login or webhooks fail                    | The callback URL, scheme, hostname, and port must match `CHEETAH_HOST`; the forge must be able to reach that URL.                                                                                                                                                                                             |
+| Workflows run out of memory               | Lower `CHEETAH_MAX_WORKFLOWS` or `CHEETAH_BACKEND_DOCKER_WORKSPACE_TMPFS_SIZE`, or turn workspace tmpfs off.                                                                                                                                                                                                  |
+| Workflow cache writes fail                | Check the shared directory location, ownership and the workflow container user's permissions. Keep warm pooling disabled if cache mounts are configured.                                                                                                                                                      |

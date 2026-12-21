@@ -4,12 +4,12 @@ A long-lived BuildKit builder for trusted image builds on a Linux agent host. Bu
 
 This example uses [BuildKit](https://github.com/moby/buildkit) (`moby/buildkit:v0.21.1`, Apache-2.0) for both daemon and client, and [Distribution](https://github.com/distribution/distribution) (`registry:3.1.4`, Apache-2.0) for storage. Check the licences and release notes before changing the pins.
 
-| File | Purpose |
-| --- | --- |
-| `compose.yaml` | Builder with a shared Unix socket; registry on `127.0.0.1:5001` |
-| `buildkitd.toml` | BuildKit disk cache and garbage collection policies; registry endpoints |
-| `registry.yaml` | Writable registry with persistent filesystem storage and deletion enabled |
-| `examples/` | Pipeline D workflow and a small Go image to build |
+| File             | Purpose                                                                   |
+| ---------------- | ------------------------------------------------------------------------- |
+| `compose.yaml`   | Builder with a shared Unix socket; registry on `127.0.0.1:5001`           |
+| `buildkitd.toml` | BuildKit disk cache and garbage collection policies; registry endpoints   |
+| `registry.yaml`  | Writable registry with persistent filesystem storage and deletion enabled |
+| `examples/`      | Pipeline D workflow and a small Go image to build                         |
 
 ## Scope and trust
 
