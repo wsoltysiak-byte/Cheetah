@@ -114,9 +114,11 @@ steps:
       - build-web
     image: *xgo_image
     pull: true
-    commands:
-      - apt update
-      - apt install -y tree
+    commands: &cross_compile_server_commands
+      - |
+        if [ -d /cache/go ] && [ -w /cache/go ]; then
+          mkdir -p /cache/go/xgo && ln -sfn /cache/go/xgo /gocache
+        fi
       - make cross-compile-server
     environment: &server_env
       <<: *go_cache
@@ -135,10 +137,7 @@ steps:
       - build-web
     image: *xgo_image
     pull: true
-    commands:
-      - apt update
-      - apt install -y tree
-      - make cross-compile-server
+    commands: *cross_compile_server_commands
     environment:
       <<: *server_env
       PLATFORMS: linux|arm/v7;linux|arm64/v8;linux|amd64;linux|ppc64le;linux|riscv64;freebsd|amd64
