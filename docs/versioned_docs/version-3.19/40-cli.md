@@ -4,8 +4,8 @@
 
 cheetah-cli stores named contexts in a `contexts.json` file under the user's configuration directory. `XDG_CONFIG_HOME` overrides the base directory. The default paths are:
 
-| Platform                     | Path                                                     |
-| ---------------------------- | -------------------------------------------------------- |
+| Platform                     | Path                                                  |
+| ---------------------------- | ----------------------------------------------------- |
 | Linux and other Unix systems | `~/.config/cheetah/contexts.json`                     |
 | macOS                        | `~/Library/Application Support/cheetah/contexts.json` |
 | Windows                      | `C:\Users\<user>\AppData\Local\cheetah\contexts.json` |
@@ -35,11 +35,11 @@ If no usable current context can be loaded, cheetah-cli falls back to the legacy
 
 Command-line flags take precedence over their matching environment variables, and either source takes precedence over stored context or legacy values:
 
-| Flag          | Environment variable   |
-| ------------- | ---------------------- |
-| `--server`    | `CHEETAH_SERVER`    |
-| `--token`     | `CHEETAH_TOKEN`     |
-| `--log-level` | `CHEETAH_LOG_LEVEL` |
+| Flag          | Environment variable |
+| ------------- | -------------------- |
+| `--server`    | `CHEETAH_SERVER`     |
+| `--token`     | `CHEETAH_TOKEN`      |
+| `--log-level` | `CHEETAH_LOG_LEVEL`  |
 
 The `--config` flag and `CHEETAH_CONFIG` only choose the legacy configuration file; they do not replace or select a context.
 

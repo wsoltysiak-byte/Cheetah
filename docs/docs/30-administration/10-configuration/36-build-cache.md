@@ -20,12 +20,12 @@ Both paths must be absolute. Mounts are read-write unless they end with `:ro`. E
 
 The host path can contain these placeholders:
 
-| Placeholder   | Value                                                                    |
-| ------------- | ------------------------------------------------------------------------ |
-| `{repo_id}`   | Cheetah repository ID                                                    |
-| `{trust}`     | `trusted` or `untrusted`                                                 |
-| `{arch}`      | CPU architecture of the agent, e.g. `amd64`                              |
-| `{toolchain}` | step variable `CI_CACHE_TOOLCHAIN`, e.g. `go1.24`, otherwise `default`   |
+| Placeholder   | Value                                                                        |
+| ------------- | ---------------------------------------------------------------------------- |
+| `{repo_id}`   | Cheetah repository ID                                                        |
+| `{trust}`     | `trusted` or `untrusted`                                                     |
+| `{arch}`      | CPU architecture of the agent, e.g. `amd64`                                  |
+| `{toolchain}` | step variable `CI_CACHE_TOOLCHAIN`, e.g. `go1.24`, otherwise `default`       |
 | `{lockfile}`  | step variable `CI_CACHE_LOCKFILE`, e.g. a lockfile hash, otherwise `default` |
 
 `CI_CACHE_TOOLCHAIN` and `CI_CACHE_LOCKFILE` may only contain letters, digits, `.`, `_` and `-`, must start with a letter or digit and must not contain `..`. A step with an invalid value fails to start.
@@ -74,12 +74,12 @@ steps:
       - go test ./...
 ```
 
-| Tool          | Variable                            |
-| ------------- | ----------------------------------- |
-| Go            | `GOCACHE`, `GOMODCACHE`             |
-| npm           | `npm_config_cache`                  |
-| Cargo         | `CARGO_HOME`                        |
-| pip           | `PIP_CACHE_DIR`                     |
-| ccache        | `CCACHE_DIR`                        |
+| Tool   | Variable                |
+| ------ | ----------------------- |
+| Go     | `GOCACHE`, `GOMODCACHE` |
+| npm    | `npm_config_cache`      |
+| Cargo  | `CARGO_HOME`            |
+| pip    | `PIP_CACHE_DIR`         |
+| ccache | `CCACHE_DIR`            |
 
 Tools write their caches while they run, and parallel workflows of a repository share the same cache. Use tools that tolerate concurrent use of their cache directory, which applies to all of the tools listed above.

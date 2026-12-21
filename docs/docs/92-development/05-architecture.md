@@ -16,16 +16,16 @@
 
 ### main package hierarchy
 
-| package            | meaning                                                        | imports                               |
-| ------------------ | -------------------------------------------------------------- | ------------------------------------- |
-| `cmd/**`           | parse command-line args & environment to stat server/cli/agent | all other                             |
-| `agent/**`         | code only agent (remote worker) will need                      | `pipeline`, `rpc`, `shared`           |
-| `cli/**`           | code only cli tool does need                                   | `pipeline`, `shared`, `cheetah-go` |
-| `server/**`        | code only server will need                                     | `pipeline`, `rpc`, `shared`           |
-| `pipeline/**`      | core ci/cd engine from parsing to execution                    | `shared`                              |
-| `rpc/**`           | RPC interface for agent-server communication                   | `pipeline`                            |
-| `shared/**`        | code shared for all three main tools (go help utils)           | only std and external libs            |
-| `cheetah-go/**` | go client for server rest api                                  | std                                   |
+| package         | meaning                                                        | imports                            |
+| --------------- | -------------------------------------------------------------- | ---------------------------------- |
+| `cmd/**`        | parse command-line args & environment to stat server/cli/agent | all other                          |
+| `agent/**`      | code only agent (remote worker) will need                      | `pipeline`, `rpc`, `shared`        |
+| `cli/**`        | code only cli tool does need                                   | `pipeline`, `shared`, `cheetah-go` |
+| `server/**`     | code only server will need                                     | `pipeline`, `rpc`, `shared`        |
+| `pipeline/**`   | core ci/cd engine from parsing to execution                    | `shared`                           |
+| `rpc/**`        | RPC interface for agent-server communication                   | `pipeline`                         |
+| `shared/**`     | code shared for all three main tools (go help utils)           | only std and external libs         |
+| `cheetah-go/**` | go client for server rest api                                  | std                                |
 
 ### Server
 
@@ -64,18 +64,18 @@ TODO: Review cmd/agent/core to determine if any logic should be moved into the a
 
 | package                  | meaning                                                                 | imports                                                                          |
 | ------------------------ | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `cli/admin/**`           | admin commands for server management (users, secrets, registries, etc.) | `../common`, `../internal`, `cheetah-go`                                      |
+| `cli/admin/**`           | admin commands for server management (users, secrets, registries, etc.) | `../common`, `../internal`, `cheetah-go`                                         |
 | `cli/common/**`          | shared utilities and helpers used across all CLI subcommands            | `../internal/config`, `../update`, `shared`                                      |
 | `cli/context/**`         | manage multiple server contexts (connections to different servers)      | `../common`, `../internal/config`, `../output`                                   |
 | `cli/exec/**`            | execute pipelines locally without server orchestration                  | `pipeline`, `../common`, `../lint`, `shared`                                     |
 | `cli/info/**`            | display information about the current user                              | `../common`, `../internal`                                                       |
-| `cli/internal/**`        | internal utilities for HTTP client, auth, and server communication      | `../internal/config`, `cheetah-go`, `shared`                                  |
+| `cli/internal/**`        | internal utilities for HTTP client, auth, and server communication      | `../internal/config`, `cheetah-go`, `shared`                                     |
 | `cli/internal/config/**` | configuration file management (load, store, credentials)                | std and external libs                                                            |
 | `cli/lint/**`            | validate pipeline configuration files                                   | `pipeline/frontend/yaml`, `pipeline/frontend/yaml/linter`, `../common`, `shared` |
-| `cli/org/**`             | manage organization-level resources (secrets, registries)               | `../common`, `../internal`, `cheetah-go`                                      |
+| `cli/org/**`             | manage organization-level resources (secrets, registries)               | `../common`, `../internal`, `cheetah-go`                                         |
 | `cli/output/**`          | formatting utilities for CLI output (tables, etc.)                      | std and external libs                                                            |
-| `cli/pipeline/**`        | manage pipeline operations (start, stop, approve, logs, etc.)           | `../common`, `../internal`, `../output`, `cheetah-go`, `shared`               |
-| `cli/repo/**`            | manage repository-level resources (repos, crons, secrets, registries)   | `../common`, `../internal`, `../output`, `cheetah-go`                         |
+| `cli/pipeline/**`        | manage pipeline operations (start, stop, approve, logs, etc.)           | `../common`, `../internal`, `../output`, `cheetah-go`, `shared`                  |
+| `cli/repo/**`            | manage repository-level resources (repos, crons, secrets, registries)   | `../common`, `../internal`, `../output`, `cheetah-go`                            |
 | `cli/setup/**`           | interactive first-time setup wizard for CLI configuration               | `../internal/config`                                                             |
 | `cli/update/**`          | self-updater for the CLI binary                                         | std and external libs                                                            |
 | `cmd/cli/**`             | CLI entry point and command structure                                   | `cli/**`                                                                         |

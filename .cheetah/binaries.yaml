@@ -11,7 +11,7 @@ variables:
   - &node_image 'docker.io/node:26-alpine'
   - &xgo_image 'docker.io/techknowlogick/xgo:go-1.27.x'
 
-# cspell:words anchore netgo syft webui
+# cspell:words anchore licen netgo syft unlicen webui
 
 steps:
   build-web:
@@ -27,9 +27,25 @@ steps:
   vendor:
     image: *golang_image
     commands:
-      - export GOPATH="$${PWD}/dist/.sbom-go"
+      # Keep the full module cache outside the workspace.
       - go mod download
       - go mod vendor
+      # Share only the module manifests and license candidates Trivy reads.
+      - |
+        sbom_modules="$${PWD}/dist/.sbom-go/pkg/mod"
+        module_cache="$$(go env GOMODCACHE)" &&
+        mkdir -p "$$sbom_modules" &&
+        (cd "$$module_cache" &&
+          find . -path ./cache -prune -o -type f \
+            \( -name go.mod -o -iname 'licen[sc]e*' -o -iname 'unlicen[sc]e*' \
+               -o -iname 'copying*' -o -iname 'readme*' -o -iname 'notice*' \) \
+            -exec sh -ec '
+              target="$$1"
+              shift
+              for file do
+                install -D -T -m 0644 "$$file" "$$target/$$file"
+              done
+            ' sh "$$sbom_modules" {} +)
 
   cross-compile-server:
     depends_on:

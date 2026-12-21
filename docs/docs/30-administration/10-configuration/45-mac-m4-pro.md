@@ -6,20 +6,20 @@ Run the server and agent natively on Apple Silicon. Use the [Mac M4 Pro deployme
 
 Set `CHEETAH_PROFILE=mac-m4-pro-32gb` on the server and agent, or pass `--profile mac-m4-pro-32gb`. `WOODPECKER_PROFILE` is accepted when `CHEETAH_PROFILE` is unset. The profile fills only flags that are present on that command and that you have not explicitly set by CLI or environment, including explicit `false`, zero and empty values where valid.
 
-| Component | Flag | Environment variable | Profile default |
-| --- | --- | --- | --- |
-| Server | `--db-max-open-connections` | `CHEETAH_DATABASE_MAX_CONNECTIONS` | `4` |
-| Agent | `--max-workflows` | `CHEETAH_MAX_WORKFLOWS` | `4` |
-| Agent | `--log-entry-stream-buffer-size` | `CHEETAH_LOG_ENTRY_STREAM_BUFFER_SIZE` | `64` |
-| Agent | `--backend-docker-workspace-tmpfs` | `CHEETAH_BACKEND_DOCKER_WORKSPACE_TMPFS` | `true` |
-| Agent | `--backend-docker-workspace-tmpfs-size` | `CHEETAH_BACKEND_DOCKER_WORKSPACE_TMPFS_SIZE` | `2g` |
-| Agent | `--backend-docker-warm-pool-max-size` | `CHEETAH_BACKEND_DOCKER_WARM_POOL_MAX_SIZE` | `4` |
-| Agent | `--backend-docker-warm-pool-per-image` | `CHEETAH_BACKEND_DOCKER_WARM_POOL_PER_IMAGE` | `1` |
-| Agent | `--backend-docker-warm-pool-idle-ttl` | `CHEETAH_BACKEND_DOCKER_WARM_POOL_IDLE_TTL` | `5m` |
-| Agent | `--cache-max-size` | `CHEETAH_CACHE_MAX_SIZE` | `16GiB` |
-| Agent | `--git-mirror-max-size` | `CHEETAH_AGENT_GIT_MIRROR_MAX_SIZE` | `8GiB` |
-| Agent | `--backend-microsandbox-cpus` | `CHEETAH_BACKEND_MICROSANDBOX_CPUS` | `2` |
-| Agent | `--backend-microsandbox-memory-mb` | `CHEETAH_BACKEND_MICROSANDBOX_MEMORY_MB` | `2048` |
+| Component | Flag                                    | Environment variable                          | Profile default |
+| --------- | --------------------------------------- | --------------------------------------------- | --------------- |
+| Server    | `--db-max-open-connections`             | `CHEETAH_DATABASE_MAX_CONNECTIONS`            | `4`             |
+| Agent     | `--max-workflows`                       | `CHEETAH_MAX_WORKFLOWS`                       | `4`             |
+| Agent     | `--log-entry-stream-buffer-size`        | `CHEETAH_LOG_ENTRY_STREAM_BUFFER_SIZE`        | `64`            |
+| Agent     | `--backend-docker-workspace-tmpfs`      | `CHEETAH_BACKEND_DOCKER_WORKSPACE_TMPFS`      | `true`          |
+| Agent     | `--backend-docker-workspace-tmpfs-size` | `CHEETAH_BACKEND_DOCKER_WORKSPACE_TMPFS_SIZE` | `2g`            |
+| Agent     | `--backend-docker-warm-pool-max-size`   | `CHEETAH_BACKEND_DOCKER_WARM_POOL_MAX_SIZE`   | `4`             |
+| Agent     | `--backend-docker-warm-pool-per-image`  | `CHEETAH_BACKEND_DOCKER_WARM_POOL_PER_IMAGE`  | `1`             |
+| Agent     | `--backend-docker-warm-pool-idle-ttl`   | `CHEETAH_BACKEND_DOCKER_WARM_POOL_IDLE_TTL`   | `5m`            |
+| Agent     | `--cache-max-size`                      | `CHEETAH_CACHE_MAX_SIZE`                      | `16GiB`         |
+| Agent     | `--git-mirror-max-size`                 | `CHEETAH_AGENT_GIT_MIRROR_MAX_SIZE`           | `8GiB`          |
+| Agent     | `--backend-microsandbox-cpus`           | `CHEETAH_BACKEND_MICROSANDBOX_CPUS`           | `2`             |
+| Agent     | `--backend-microsandbox-memory-mb`      | `CHEETAH_BACKEND_MICROSANDBOX_MEMORY_MB`      | `2048`          |
 
 The profile does not select a backend or database, change listener addresses, set `GOMEMLIMIT`, configure cache mounts, or turn on the Docker warm pool, local Git mirror, local toolchain cache preservation, or trust routing. The bundle makes some of those choices explicitly; warm pooling and Git mirroring are still opt-in. The warm pool requires an exact image allowlist and cannot be used on an agent with Docker build cache mounts configured. The Git mirror only accelerates local-backend clones.
 
@@ -31,12 +31,12 @@ The profile does not select a backend or database, change listener addresses, se
 
 ## Budget unified memory
 
-| Component | Planning allowance |
-| --- | --- |
-| macOS and other apps | ~6–8 GB |
-| Coding agents and IDE | ~4–6 GB |
-| Linux Docker VM, including optional BuildKit and Postgres | 14–16 GB cap |
-| Native server, agent and SQLite | Target under 3 GB |
-| Headroom and filesystem page cache | Aim to leave ~2–4 GB |
+| Component                                                 | Planning allowance   |
+| --------------------------------------------------------- | -------------------- |
+| macOS and other apps                                      | ~6–8 GB              |
+| Coding agents and IDE                                     | ~4–6 GB              |
+| Linux Docker VM, including optional BuildKit and Postgres | 14–16 GB cap         |
+| Native server, agent and SQLite                           | Target under 3 GB    |
+| Headroom and filesystem page cache                        | Aim to leave ~2–4 GB |
 
 These are sizing targets, not measured usage. Do not plan to consume every upper bound at once. Start with the lower VM cap and fewer concurrent jobs if the Mac also runs other development workloads or Microsandbox guests. The launcher sets a soft `GOMEMLIMIT` of `2GiB` for the server and `1GiB` for the agent. Neither is a hard process memory limit. Monitor memory pressure and swap, and count each Docker tmpfs workspace against the VM's budget.

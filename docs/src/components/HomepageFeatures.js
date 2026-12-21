@@ -22,9 +22,8 @@ const FeatureList = [
     Svg: require('../../static/img/feat-docker.svg').default,
     description: (
       <>
-        Cheetah uses docker containers to execute pipeline steps. If you need more than a normal docker image, you
-        can create plugins to extend the pipeline features.{' '}
-        <a href="/docs/usage/plugins/overview">How do plugins work?</a>
+        Cheetah uses docker containers to execute pipeline steps. If you need more than a normal docker image, you can
+        create plugins to extend the pipeline features. <a href="/docs/usage/plugins/overview">How do plugins work?</a>
       </>
     ),
   },
