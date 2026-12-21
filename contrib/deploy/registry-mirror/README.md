@@ -4,13 +4,13 @@ A local pull-through cache for container images, so agent hosts do not download 
 
 This example runs [Distribution](https://github.com/distribution/distribution) (the `registry` image, Apache-2.0), pinned to `3.1.4`. Check the license and release notes again before changing the pin.
 
-| File | Purpose |
-| --- | --- |
+| File           | Purpose                                                                                       |
+| -------------- | --------------------------------------------------------------------------------------------- |
 | `compose.yaml` | Docker Hub cache on `127.0.0.1:5000`; optional GHCR cache on `127.0.0.1:5002` (commented out) |
-| `hub.yaml` | Docker Hub proxy: filesystem storage, `proxy.remoteurl`, 7 day TTL |
-| `ghcr.yaml` | GHCR proxy with its own config and storage |
-| `daemon.json` | Docker daemon snippet |
-| `hosts.toml` | containerd `docker.io` host config |
+| `hub.yaml`     | Docker Hub proxy: filesystem storage, `proxy.remoteurl`, 7 day TTL                            |
+| `ghcr.yaml`    | GHCR proxy with its own config and storage                                                    |
+| `daemon.json`  | Docker daemon snippet                                                                         |
+| `hosts.toml`   | containerd `docker.io` host config                                                            |
 
 ## Scope and trust
 

@@ -4,11 +4,11 @@
 
 ## Run record
 
-| Track | Topology | Host, runtime and versions | SHA, CPU / GB / concurrency, mirror | JSON / Markdown / pipeline logs |
-|---|---|---|---|---|
-| `linux-epyc` | Cheetah and Docker backend on native Linux/EPYC | PENDING | PENDING | PENDING |
-| `mac-native` | Native macOS Cheetah server and agent; record the Linux container runtime/VM used by Pipeline D | PENDING | PENDING | PENDING |
-| `linux-on-mac` | Cheetah server, agent and Docker backend inside a Linux guest on Mac hardware | PENDING | PENDING | PENDING |
+| Track          | Topology                                                                                        | Host, runtime and versions | SHA, CPU / GB / concurrency, mirror | JSON / Markdown / pipeline logs |
+| -------------- | ----------------------------------------------------------------------------------------------- | -------------------------- | ----------------------------------- | ------------------------------- |
+| `linux-epyc`   | Cheetah and Docker backend on native Linux/EPYC                                                 | PENDING                    | PENDING                             | PENDING                         |
+| `mac-native`   | Native macOS Cheetah server and agent; record the Linux container runtime/VM used by Pipeline D | PENDING                    | PENDING                             | PENDING                         |
+| `linux-on-mac` | Cheetah server, agent and Docker backend inside a Linux guest on Mac hardware                   | PENDING                    | PENDING                             | PENDING                         |
 
 Do not merge tracks, including the two Mac tracks. On `mac-native`, verify socket mounts, registry routing and resource limits across the runtime boundary; never substitute a guest-hosted Cheetah agent and call it native. Compare only within each track. Record the date, operator, OS/architecture, Cheetah and builder versions, image digests, storage/filesystem, and VM configuration for that track.
 
@@ -46,31 +46,31 @@ Repeat complete comparisons in fresh sessions to check reproducibility. The harn
 
 ## Cold builds
 
-| Track | Arm | n | p50 ms | p95 ms | p99 ms | p50 / p95 / p99 speedup |
-|---|---|---:|---:|---:|---:|---|
-| `linux-epyc` | Cheetah alone | PENDING | PENDING | PENDING | PENDING | PENDING |
-| `linux-epyc` | Cheetah + BuildKit | PENDING | PENDING | PENDING | PENDING | PENDING |
-| `linux-epyc` | Cheetah + Dagger | PENDING | PENDING | PENDING | PENDING | PENDING |
-| `mac-native` | Cheetah alone | PENDING | PENDING | PENDING | PENDING | PENDING |
-| `mac-native` | Cheetah + BuildKit | PENDING | PENDING | PENDING | PENDING | PENDING |
-| `mac-native` | Cheetah + Dagger | PENDING | PENDING | PENDING | PENDING | PENDING |
-| `linux-on-mac` | Cheetah alone | PENDING | PENDING | PENDING | PENDING | PENDING |
-| `linux-on-mac` | Cheetah + BuildKit | PENDING | PENDING | PENDING | PENDING | PENDING |
-| `linux-on-mac` | Cheetah + Dagger | PENDING | PENDING | PENDING | PENDING | PENDING |
+| Track          | Arm                |       n |  p50 ms |  p95 ms |  p99 ms | p50 / p95 / p99 speedup |
+| -------------- | ------------------ | ------: | ------: | ------: | ------: | ----------------------- |
+| `linux-epyc`   | Cheetah alone      | PENDING | PENDING | PENDING | PENDING | PENDING                 |
+| `linux-epyc`   | Cheetah + BuildKit | PENDING | PENDING | PENDING | PENDING | PENDING                 |
+| `linux-epyc`   | Cheetah + Dagger   | PENDING | PENDING | PENDING | PENDING | PENDING                 |
+| `mac-native`   | Cheetah alone      | PENDING | PENDING | PENDING | PENDING | PENDING                 |
+| `mac-native`   | Cheetah + BuildKit | PENDING | PENDING | PENDING | PENDING | PENDING                 |
+| `mac-native`   | Cheetah + Dagger   | PENDING | PENDING | PENDING | PENDING | PENDING                 |
+| `linux-on-mac` | Cheetah alone      | PENDING | PENDING | PENDING | PENDING | PENDING                 |
+| `linux-on-mac` | Cheetah + BuildKit | PENDING | PENDING | PENDING | PENDING | PENDING                 |
+| `linux-on-mac` | Cheetah + Dagger   | PENDING | PENDING | PENDING | PENDING | PENDING                 |
 
 ## Warm builds
 
-| Track | Arm | n | p50 ms | p95 ms | p99 ms | p50 / p95 / p99 speedup |
-|---|---|---:|---:|---:|---:|---|
-| `linux-epyc` | Cheetah alone | PENDING | PENDING | PENDING | PENDING | PENDING |
-| `linux-epyc` | Cheetah + BuildKit | PENDING | PENDING | PENDING | PENDING | PENDING |
-| `linux-epyc` | Cheetah + Dagger | PENDING | PENDING | PENDING | PENDING | PENDING |
-| `mac-native` | Cheetah alone | PENDING | PENDING | PENDING | PENDING | PENDING |
-| `mac-native` | Cheetah + BuildKit | PENDING | PENDING | PENDING | PENDING | PENDING |
-| `mac-native` | Cheetah + Dagger | PENDING | PENDING | PENDING | PENDING | PENDING |
-| `linux-on-mac` | Cheetah alone | PENDING | PENDING | PENDING | PENDING | PENDING |
-| `linux-on-mac` | Cheetah + BuildKit | PENDING | PENDING | PENDING | PENDING | PENDING |
-| `linux-on-mac` | Cheetah + Dagger | PENDING | PENDING | PENDING | PENDING | PENDING |
+| Track          | Arm                |       n |  p50 ms |  p95 ms |  p99 ms | p50 / p95 / p99 speedup |
+| -------------- | ------------------ | ------: | ------: | ------: | ------: | ----------------------- |
+| `linux-epyc`   | Cheetah alone      | PENDING | PENDING | PENDING | PENDING | PENDING                 |
+| `linux-epyc`   | Cheetah + BuildKit | PENDING | PENDING | PENDING | PENDING | PENDING                 |
+| `linux-epyc`   | Cheetah + Dagger   | PENDING | PENDING | PENDING | PENDING | PENDING                 |
+| `mac-native`   | Cheetah alone      | PENDING | PENDING | PENDING | PENDING | PENDING                 |
+| `mac-native`   | Cheetah + BuildKit | PENDING | PENDING | PENDING | PENDING | PENDING                 |
+| `mac-native`   | Cheetah + Dagger   | PENDING | PENDING | PENDING | PENDING | PENDING                 |
+| `linux-on-mac` | Cheetah alone      | PENDING | PENDING | PENDING | PENDING | PENDING                 |
+| `linux-on-mac` | Cheetah + BuildKit | PENDING | PENDING | PENDING | PENDING | PENDING                 |
+| `linux-on-mac` | Cheetah + Dagger   | PENDING | PENDING | PENDING | PENDING | PENDING                 |
 
 ## Decision rubric
 
@@ -80,10 +80,10 @@ Set minimum warm p95 improvement and maximum tolerable cold p95 and p99 regressi
 - **Adopt P4.1 BuildKit** for Dockerfile-centric workloads when the persistent builder and registry cache clear the latency gates, remain supportable, and Dagger offers no material additional benefit for that workload.
 - **Adopt P4.2 Dagger** when the local engine clears the same gates and either outperforms BuildKit enough to justify the added engine or its reusable local/CI workflows provide a documented benefit worth that cost. Confirm that no cloud dependency is introduced.
 
-| Decision field | Record |
-|---|---|
-| Owner / date / deployment track | PENDING |
-| Warm p95 gain floor / cold p95 and p99 regression ceilings | PENDING |
-| Selected arm and supporting artifact links | PENDING |
-| Rejected alternatives and trade-offs | PENDING |
+| Decision field                                               | Record  |
+| ------------------------------------------------------------ | ------- |
+| Owner / date / deployment track                              | PENDING |
+| Warm p95 gain floor / cold p95 and p99 regression ceilings   | PENDING |
+| Selected arm and supporting artifact links                   | PENDING |
+| Rejected alternatives and trade-offs                         | PENDING |
 | Pilot scope, monitoring, rollback conditions and review date | PENDING |

@@ -10,10 +10,10 @@
 
 ## Integration route
 
-| Route | Decision |
-|---|---|
-| Official [Go SDK](https://github.com/superradcompany/microsandbox/blob/v0.8.7/sdk/go/README.md) | Typed lifecycle and streaming, but the local SDK requires CGO, a C toolchain and native FFI, and still needs the external runtime. This complicates Cheetah's static cross-compiled agent. |
-| [JSON-RPC server](https://github.com/superradcompany/microsandbox/blob/v0.2.4/microsandbox-server/lib/route.rs) | Legacy/secondary server mode (`/api/v1/rpc` in v0.2.4), not the pinned local CLI contract. Adds daemon startup, authentication, upgrades and cleanup of sessions that outlive a client. |
+| Route                                                                                                                   | Decision                                                                                                                                                                                                                         |
+| ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Official [Go SDK](https://github.com/superradcompany/microsandbox/blob/v0.8.7/sdk/go/README.md)                         | Typed lifecycle and streaming, but the local SDK requires CGO, a C toolchain and native FFI, and still needs the external runtime. This complicates Cheetah's static cross-compiled agent.                                       |
+| [JSON-RPC server](https://github.com/superradcompany/microsandbox/blob/v0.2.4/microsandbox-server/lib/route.rs)         | Legacy/secondary server mode (`/api/v1/rpc` in v0.2.4), not the pinned local CLI contract. Adds daemon startup, authentication, upgrades and cleanup of sessions that outlive a client.                                          |
 | [`msb` CLI](https://github.com/superradcompany/microsandbox/blob/v0.8.7/docs/cli/sandbox-commands.mdx) via Go `os/exec` | **Choose.** No new Go modules or CGO. Use direct argv, not a host shell, and `exec.CommandContext` for client process lifetime and cancellation. Treat the versioned CLI, exit codes and stream behavior as an adapter contract. |
 
 Define an internal, transport-neutral `Runtime` with `Create(ctx, spec)`, `Exec(ctx, vm, spec)` (returns a step handle with streams, wait/exit and cancellation), `Stop(ctx, vm)` and `Remove(ctx, vm)`. An SDK or JSON-RPC adapter can replace the CLI without changing backend policy. Map [`types.Backend`](../../pipeline/backend/types/backend.go) as follows:
@@ -31,13 +31,13 @@ Define an internal, transport-neutral `Runtime` with `Create(ctx, spec)`, `Exec(
 
 ## Platform and feature matrix
 
-| Feature | Pinned runtime support / rollout check |
-|---|---|
-| Linux x86_64 (EPYC) / arm64 | Native KVM; agent user needs read/write access to `/dev/kvm`. v0.8.7 Linux binaries require glibc ≥ 2.28. |
-| macOS arm64 (Mac Studio) | Native Hypervisor.framework on Apple Silicon. Run the Cheetah agent natively; a Linux guest on Mac is a different track. |
-| OCI images | Standard OCI registries; shared cached read-only image layers and a private copy-on-write layer per VM. `--pull if-missing` (default), `always`, or `never`. Verify native-arch resolution, cache reuse and digest enforcement. |
-| Volumes and sizing | `-v host:guest`, `--cpus`, `--memory` at create; confirm mount read/write behavior and resource limits on both tracks. |
-| Networking | The pinned CLI uses `--no-net` and `--net-rule`, not `--net-allow`. Express a host/port allowlist with `--net-default-egress deny --net-rule 'allow@forge.example:tcp:443,allow@dns'`; strict HTTPS hostname rules require inspectable authority (see the [networking docs](https://github.com/superradcompany/microsandbox/blob/v0.8.7/docs/networking/overview.mdx)). Upstream's default public profile blocks private, host, loopback, link-local and metadata destinations. Verify the same denials under each permitted Cheetah policy; never publish ports for untrusted jobs. |
+| Feature                     | Pinned runtime support / rollout check                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Linux x86_64 (EPYC) / arm64 | Native KVM; agent user needs read/write access to `/dev/kvm`. v0.8.7 Linux binaries require glibc ≥ 2.28.                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| macOS arm64 (Mac Studio)    | Native Hypervisor.framework on Apple Silicon. Run the Cheetah agent natively; a Linux guest on Mac is a different track.                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| OCI images                  | Standard OCI registries; shared cached read-only image layers and a private copy-on-write layer per VM. `--pull if-missing` (default), `always`, or `never`. Verify native-arch resolution, cache reuse and digest enforcement.                                                                                                                                                                                                                                                                                                                                                      |
+| Volumes and sizing          | `-v host:guest`, `--cpus`, `--memory` at create; confirm mount read/write behavior and resource limits on both tracks.                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Networking                  | The pinned CLI uses `--no-net` and `--net-rule`, not `--net-allow`. Express a host/port allowlist with `--net-default-egress deny --net-rule 'allow@forge.example:tcp:443,allow@dns'`; strict HTTPS hostname rules require inspectable authority (see the [networking docs](https://github.com/superradcompany/microsandbox/blob/v0.8.7/docs/networking/overview.mdx)). Upstream's default public profile blocks private, host, loopback, link-local and metadata destinations. Verify the same denials under each permitted Cheetah policy; never publish ports for untrusted jobs. |
 
 ## Reproduction
 
@@ -174,17 +174,17 @@ Use the `sequential` rows in the `-100.csv`/`.json` reports. The clock runs from
 
 Each cell is p50 / p95 / p99 in ms. Compare only within a track; do not fill hardware cells with upstream claims or measurements from a substitute host.
 
-| Metric / arm | Linux EPYC (KVM) | Mac Studio (Apple Silicon) |
-|---|---|---|
+| Metric / arm                      | Linux EPYC (KVM)                               | Mac Studio (Apple Silicon)                     |
+| --------------------------------- | ---------------------------------------------- | ---------------------------------------------- |
 | Cold VM boot (uncached OCI image) | PENDING (run on target KVM/Apple Silicon host) | PENDING (run on target KVM/Apple Silicon host) |
-| Warm VM boot (cached OCI image) | PENDING (run on target KVM/Apple Silicon host) | PENDING (run on target KVM/Apple Silicon host) |
-| Full snapshot resume | PENDING (run on target KVM/Apple Silicon host) | PENDING (run on target KVM/Apple Silicon host) |
-| Exec latency (running VM) | PENDING (run on target KVM/Apple Silicon host) | PENDING (run on target KVM/Apple Silicon host) |
-| Teardown (stop + remove) | PENDING (run on target KVM/Apple Silicon host) | PENDING (run on target KVM/Apple Silicon host) |
-| Pipeline A — Docker | PENDING (run on target KVM/Apple Silicon host) | PENDING (run on target KVM/Apple Silicon host) |
-| Pipeline A — Microsandbox | PENDING (run on target KVM/Apple Silicon host) | PENDING (run on target KVM/Apple Silicon host) |
-| Pipeline B — Docker | PENDING (run on target KVM/Apple Silicon host) | PENDING (run on target KVM/Apple Silicon host) |
-| Pipeline B — Microsandbox | PENDING (run on target KVM/Apple Silicon host) | PENDING (run on target KVM/Apple Silicon host) |
+| Warm VM boot (cached OCI image)   | PENDING (run on target KVM/Apple Silicon host) | PENDING (run on target KVM/Apple Silicon host) |
+| Full snapshot resume              | PENDING (run on target KVM/Apple Silicon host) | PENDING (run on target KVM/Apple Silicon host) |
+| Exec latency (running VM)         | PENDING (run on target KVM/Apple Silicon host) | PENDING (run on target KVM/Apple Silicon host) |
+| Teardown (stop + remove)          | PENDING (run on target KVM/Apple Silicon host) | PENDING (run on target KVM/Apple Silicon host) |
+| Pipeline A — Docker               | PENDING (run on target KVM/Apple Silicon host) | PENDING (run on target KVM/Apple Silicon host) |
+| Pipeline A — Microsandbox         | PENDING (run on target KVM/Apple Silicon host) | PENDING (run on target KVM/Apple Silicon host) |
+| Pipeline B — Docker               | PENDING (run on target KVM/Apple Silicon host) | PENDING (run on target KVM/Apple Silicon host) |
+| Pipeline B — Microsandbox         | PENDING (run on target KVM/Apple Silicon host) | PENDING (run on target KVM/Apple Silicon host) |
 
 ## Go / no-go
 

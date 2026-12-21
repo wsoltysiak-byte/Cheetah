@@ -4,13 +4,13 @@ Run the Cheetah server and agent natively on Apple Silicon. The server uses SQLi
 
 ## Memory budget
 
-| Component | Planning allowance |
-| --- | --- |
-| macOS and other apps | ~6–8 GB |
-| Coding agents and IDE | ~4–6 GB |
-| Linux VM (Docker, BuildKit, workspace tmpfs and optional Postgres) | Cap at 14–16 GB |
-| Native Cheetah server, agent and SQLite | Target under 3 GB |
-| Headroom and filesystem page cache | Aim to leave ~2–4 GB |
+| Component                                                          | Planning allowance   |
+| ------------------------------------------------------------------ | -------------------- |
+| macOS and other apps                                               | ~6–8 GB              |
+| Coding agents and IDE                                              | ~4–6 GB              |
+| Linux VM (Docker, BuildKit, workspace tmpfs and optional Postgres) | Cap at 14–16 GB      |
+| Native Cheetah server, agent and SQLite                            | Target under 3 GB    |
+| Headroom and filesystem page cache                                 | Aim to leave ~2–4 GB |
 
 These are planning targets, not measurements or additive reservations. Start near the low end: a 16 GB VM limit is a ceiling, not a target to fill. Lower the VM cap or reduce `CHEETAH_MAX_WORKFLOWS` if Activity Monitor shows memory pressure or swap growth. Four Docker workspaces can use up to 8 GiB of VM memory before counting the builds or BuildKit. `GOMEMLIMIT` is a soft Go runtime limit, not a process RSS cap; SQLite's native allocations and Microsandbox guests need headroom too. Start with one Microsandbox workflow at a time when Docker is also running.
 
@@ -18,11 +18,11 @@ These are planning targets, not measurements or additive reservations. Start nea
 
 Run one Docker runtime at a time, and select its Docker CLI context before running Compose. If you run more than one, explicitly set `CHEETAH_BACKEND_DOCKER_HOST` to keep the agent and Compose on the same daemon; Cheetah does not use the CLI context for discovery.
 
-| Runtime | Setup on Apple Silicon | Auto-detected socket |
-| --- | --- | --- |
-| [OrbStack](https://orbstack.dev/) | Recommended for low VM overhead and fast VirtioFS file sharing. Start OrbStack, share the cache path, and cap VM memory in Settings. | `~/.orbstack/run/docker.sock` |
-| [Colima](https://github.com/abiosoft/colima) | Start the `default` profile with Virtualization.framework and VirtioFS: `colima start --cpu 8 --memory 16 --vm-type vz --mount-type virtiofs`. Share the cache path if it is outside the shared home directory. | `~/.colima/default/docker.sock` |
-| [Docker Desktop](https://docs.docker.com/desktop/setup/install/mac-install/) | Select Apple Virtualization framework and VirtioFS in Settings. Set the VM memory limit to 14–16 GB and share the cache path in Resources. | `~/.docker/run/docker.sock` |
+| Runtime                                                                      | Setup on Apple Silicon                                                                                                                                                                                          | Auto-detected socket            |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| [OrbStack](https://orbstack.dev/)                                            | Recommended for low VM overhead and fast VirtioFS file sharing. Start OrbStack, share the cache path, and cap VM memory in Settings.                                                                            | `~/.orbstack/run/docker.sock`   |
+| [Colima](https://github.com/abiosoft/colima)                                 | Start the `default` profile with Virtualization.framework and VirtioFS: `colima start --cpu 8 --memory 16 --vm-type vz --mount-type virtiofs`. Share the cache path if it is outside the shared home directory. | `~/.colima/default/docker.sock` |
+| [Docker Desktop](https://docs.docker.com/desktop/setup/install/mac-install/) | Select Apple Virtualization framework and VirtioFS in Settings. Set the VM memory limit to 14–16 GB and share the cache path in Resources.                                                                      | `~/.docker/run/docker.sock`     |
 
 The agent probes these paths in the order shown, then `/var/run/docker.sock`. Leave `DOCKER_HOST` and `CHEETAH_BACKEND_DOCKER_HOST` unset to use discovery. A stale socket from another runtime can win the probe; stop that runtime or set the host explicitly. Check `docker info --format '{{.OSType}}'` returns `linux` on the selected daemon.
 
@@ -211,11 +211,11 @@ Use native `msb` v0.8.7 on the Mac, not a Linux guest. This measures a fresh VM 
 
 ### Results
 
-| Mac M4 Pro workload | Metric | Result |
-| --- | --- | --- |
-| `cheetah-bench -local`, pipelines A/B/C | End-to-end p50/p95/p99 and completions/min | PENDING (run on Mac M4 Pro) |
-| OrbStack Docker, fresh containers | Two-step pipeline p50/p95/p99 | PENDING (run on Mac M4 Pro) |
-| OrbStack Docker, verified warm-pool reuse | Two-step pipeline p50/p95/p99 | PENDING (run on Mac M4 Pro) |
-| Docker-integrated builder, warm | Build and load p50/p95/p99 | PENDING (run on Mac M4 Pro) |
-| Standalone BuildKit with mirror, warm | Build and load p50/p95/p99 | PENDING (run on Mac M4 Pro) |
-| Microsandbox, cached-image boot | Create-to-ping p50/p95/p99 | PENDING (run on Mac M4 Pro) |
+| Mac M4 Pro workload                       | Metric                                     | Result                      |
+| ----------------------------------------- | ------------------------------------------ | --------------------------- |
+| `cheetah-bench -local`, pipelines A/B/C   | End-to-end p50/p95/p99 and completions/min | PENDING (run on Mac M4 Pro) |
+| OrbStack Docker, fresh containers         | Two-step pipeline p50/p95/p99              | PENDING (run on Mac M4 Pro) |
+| OrbStack Docker, verified warm-pool reuse | Two-step pipeline p50/p95/p99              | PENDING (run on Mac M4 Pro) |
+| Docker-integrated builder, warm           | Build and load p50/p95/p99                 | PENDING (run on Mac M4 Pro) |
+| Standalone BuildKit with mirror, warm     | Build and load p50/p95/p99                 | PENDING (run on Mac M4 Pro) |
+| Microsandbox, cached-image boot           | Create-to-ping p50/p95/p99                 | PENDING (run on Mac M4 Pro) |

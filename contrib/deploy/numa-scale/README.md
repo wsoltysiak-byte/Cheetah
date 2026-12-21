@@ -77,13 +77,13 @@ Keep the same CPU and image settings on the next invocation. After a workflow da
 
 ### Flag and environment reference
 
-| CLI flag | Preferred environment variable | Compatibility environment variables |
-| --- | --- | --- |
-| `--backend-docker-host` | `CHEETAH_BACKEND_DOCKER_HOST` | `WOODPECKER_BACKEND_DOCKER_HOST`, `DOCKER_HOST` |
-| `--max-workflows` | `CHEETAH_MAX_WORKFLOWS` | `WOODPECKER_MAX_WORKFLOWS`, `CHEETAH_MAX_PROCS`, `WOODPECKER_MAX_PROCS` |
-| `--labels` (legacy `--filter`) | `CHEETAH_AGENT_LABELS` | `WOODPECKER_AGENT_LABELS`, `CHEETAH_FILTER_LABELS`, `WOODPECKER_FILTER_LABELS` |
-| `--backend-docker-workspace-tmpfs` | `CHEETAH_BACKEND_DOCKER_WORKSPACE_TMPFS` | `WOODPECKER_BACKEND_DOCKER_WORKSPACE_TMPFS` |
-| `--backend-docker-workspace-tmpfs-size` | `CHEETAH_BACKEND_DOCKER_WORKSPACE_TMPFS_SIZE` | `WOODPECKER_BACKEND_DOCKER_WORKSPACE_TMPFS_SIZE` |
+| CLI flag                                | Preferred environment variable                | Compatibility environment variables                                            |
+| --------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------ |
+| `--backend-docker-host`                 | `CHEETAH_BACKEND_DOCKER_HOST`                 | `WOODPECKER_BACKEND_DOCKER_HOST`, `DOCKER_HOST`                                |
+| `--max-workflows`                       | `CHEETAH_MAX_WORKFLOWS`                       | `WOODPECKER_MAX_WORKFLOWS`, `CHEETAH_MAX_PROCS`, `WOODPECKER_MAX_PROCS`        |
+| `--labels` (legacy `--filter`)          | `CHEETAH_AGENT_LABELS`                        | `WOODPECKER_AGENT_LABELS`, `CHEETAH_FILTER_LABELS`, `WOODPECKER_FILTER_LABELS` |
+| `--backend-docker-workspace-tmpfs`      | `CHEETAH_BACKEND_DOCKER_WORKSPACE_TMPFS`      | `WOODPECKER_BACKEND_DOCKER_WORKSPACE_TMPFS`                                    |
+| `--backend-docker-workspace-tmpfs-size` | `CHEETAH_BACKEND_DOCKER_WORKSPACE_TMPFS_SIZE` | `WOODPECKER_BACKEND_DOCKER_WORKSPACE_TMPFS_SIZE`                               |
 
 There is no `CHEETAH_BACKEND_DOCKER_WORKSPACE_TMPFS_PATH`. Leave the per-workflow tmpfs flag off in this layout: it would create a separate tmpfs mount for each workflow instead of putting workspace pages under the shared node-bound cap. Tune the cap in the `.mount` files, not in the per-workflow size flag.
 

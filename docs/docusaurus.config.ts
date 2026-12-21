@@ -26,10 +26,12 @@ versions.forEach((v, index) => {
   docsVersions[v] = version;
 });
 
+const isUpstream = process.env.CI_REPO === 'woodpecker-ci/woodpecker';
+
 const config = {
   title: 'Cheetah CI',
   tagline: 'Cheetah is a simple, yet powerful CI/CD engine with great extensibility.',
-  url: 'https://github.com/wsoltysiak-byte/Cheetah',
+  url: isUpstream ? 'https://woodpecker-ci.org' : 'https://cheetah-ci.github.io',
   baseUrl: '/',
   onBrokenLinks: 'throw',
   onBrokenAnchors: 'throw',

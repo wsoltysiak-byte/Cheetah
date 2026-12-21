@@ -24,16 +24,16 @@ Deploy this service only for repositories that build with Bazel. It stores actio
 
 Set these variables in the environment or the Compose project's `.env` file:
 
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `CHEETAH_BAZEL_CACHE_DATA_DIR` | `/mnt/nvme/cheetah/bazel-remote` | Existing directory on the Docker host's NVMe filesystem. |
-| `CHEETAH_BAZEL_CACHE_MAX_SIZE_GIB` | `64` | Cache eviction target in GiB, not a filesystem quota. |
-| `CHEETAH_BAZEL_CACHE_STORAGE_MODE` | `zstd` | On-disk CAS compression; set to `uncompressed` to trade disk space for lower compression cost. |
-| `CHEETAH_BAZEL_CACHE_IDLE_TIMEOUT` | `0s` | Disabled by default. A duration such as `30m` stops the cache after that period without requests. Start it again with `docker compose up -d`. |
-| `CHEETAH_BAZEL_CACHE_METRICS` | `false` | Set to `true` for Prometheus metrics at `/metrics` on the HTTP listener. Restrict that endpoint to operators on shared deployments. |
-| `CHEETAH_BAZEL_CACHE_BIND_IP` | `127.0.0.1` | Host address for both published ports. |
-| `CHEETAH_BAZEL_CACHE_HTTP_PORT` | `8080` | Host HTTP port. |
-| `CHEETAH_BAZEL_CACHE_GRPC_PORT` | `9092` | Host gRPC port. |
+| Variable                           | Default                          | Purpose                                                                                                                                       |
+| ---------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CHEETAH_BAZEL_CACHE_DATA_DIR`     | `/mnt/nvme/cheetah/bazel-remote` | Existing directory on the Docker host's NVMe filesystem.                                                                                      |
+| `CHEETAH_BAZEL_CACHE_MAX_SIZE_GIB` | `64`                             | Cache eviction target in GiB, not a filesystem quota.                                                                                         |
+| `CHEETAH_BAZEL_CACHE_STORAGE_MODE` | `zstd`                           | On-disk CAS compression; set to `uncompressed` to trade disk space for lower compression cost.                                                |
+| `CHEETAH_BAZEL_CACHE_IDLE_TIMEOUT` | `0s`                             | Disabled by default. A duration such as `30m` stops the cache after that period without requests. Start it again with `docker compose up -d`. |
+| `CHEETAH_BAZEL_CACHE_METRICS`      | `false`                          | Set to `true` for Prometheus metrics at `/metrics` on the HTTP listener. Restrict that endpoint to operators on shared deployments.           |
+| `CHEETAH_BAZEL_CACHE_BIND_IP`      | `127.0.0.1`                      | Host address for both published ports.                                                                                                        |
+| `CHEETAH_BAZEL_CACHE_HTTP_PORT`    | `8080`                           | Host HTTP port.                                                                                                                               |
+| `CHEETAH_BAZEL_CACHE_GRPC_PORT`    | `9092`                           | Host gRPC port.                                                                                                                               |
 
 Start with enough NVMe space for each cache's working set and leave free space above the sum of the configured limits for in-flight uploads and other filesystem users. Monitor `/status`, NVMe free space, and Bazel cache hits; size up if useful entries are evicted before reuse. A cold or evicted cache means builds redo work; the cache is not an artifact store.
 

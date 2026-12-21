@@ -4,11 +4,11 @@
 
 ## Pipelines
 
-| Pipeline | File | What it measures |
-|---|---|---|
-| A | `pipelines/a.yaml` | `skip_clone: true`, one step `true`: orchestration floor |
-| B | `pipelines/b.yaml` | clone of the fixture repo, then one compile/test step |
-| C | `pipelines/c.yaml` | clone, `dependency-restore`, `build`, `test`. Runs once cold, once first-warm, then repeated-unchanged. With pipeline variable `BENCH_FAIL=1` the `test` step fails with a `BENCH_FAILURE:` line (used by the agent loop). |
+| Pipeline | File               | What it measures                                                                                                                                                                                                           |
+| -------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A        | `pipelines/a.yaml` | `skip_clone: true`, one step `true`: orchestration floor                                                                                                                                                                   |
+| B        | `pipelines/b.yaml` | clone of the fixture repo, then one compile/test step                                                                                                                                                                      |
+| C        | `pipelines/c.yaml` | clone, `dependency-restore`, `build`, `test`. Runs once cold, once first-warm, then repeated-unchanged. With pipeline variable `BENCH_FAIL=1` the `test` step fails with a `BENCH_FAILURE:` line (used by the agent loop). |
 
 `fixtures/` creates the fixture repository: a small Go module with no dependencies and a reproducible commit.
 
@@ -44,6 +44,7 @@ reproduction commands, and the rules for comparing `linux-epyc`,
 ## Local mode (default)
 
 With `CHEETAH_BENCH_SERVER` unset, the harness starts in one process:
+
 - the Cheetah HTTP API, a SQLite datastore and the FIFO queue;
 - a fake forge with configurable `File`, `Dir` and `Status` latency;
 - an agent on the local backend.
@@ -68,6 +69,7 @@ The harness cannot reset caches on a remote server. Clear images and caches befo
 ## Output
 
 Each run writes `<name>.json` and `<name>.csv`. The default name is `bench-<commit>`.
+
 - **Latency:** per scenario, client latency p50/p95/p99 and completions per minute. Sequential runs use concurrency 1. Throughput mode runs `-rounds` batches of A and B at each `-concurrency` level (default 1, 8, 32, 64).
 - **Stage gaps:** from the timing trace, e.g. `queue_to_start_agent_next_return` and `pipeline_inserted_to_first_step_start`, plus per-step durations (`step:<name>`).
 - **Agent loop:** a failing pipeline C diagnosed through the public API: trigger, wait, find the failing step, fetch `GET /api/repos/:repo_id/logs/:pipeline_number/:step_id`, extract the error. It records API calls, response bytes, log fetches, the time from run finish to readable result, and whether log data is base64 in JSON.

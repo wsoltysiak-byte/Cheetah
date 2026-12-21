@@ -21,12 +21,7 @@
     "forge_file_delay_ms": 0,
     "forge_dir_delay_ms": 0,
     "forge_status_delay_ms": 0,
-    "throughput_concurrency": [
-      1,
-      8,
-      32,
-      64
-    ],
+    "throughput_concurrency": [1, 8, 32, 64],
     "throughput_rounds": 3
   },
   "scenarios": [
@@ -7603,34 +7598,10 @@
       "max_ms": 1809.822,
       "mean_ms": 1139.543
     },
-    "api_calls": [
-      10,
-      7,
-      7,
-      6,
-      7
-    ],
-    "log_fetches": [
-      5,
-      3,
-      2,
-      2,
-      2
-    ],
-    "final_log_body_bytes": [
-      831,
-      831,
-      831,
-      831,
-      831
-    ],
-    "response_body_bytes": [
-      13355,
-      10491,
-      12989,
-      10487,
-      12980
-    ],
+    "api_calls": [10, 7, 7, 6, 7],
+    "log_fetches": [5, 3, 2, 2, 2],
+    "final_log_body_bytes": [831, 831, 831, 831, 831],
+    "response_body_bytes": [13355, 10491, 12989, 10487, 12980],
     "base64_json_logs": true
   },
   "notes": [

@@ -39,6 +39,7 @@ when:
 
 steps:
   - name: install-dependencies
+    depends_on: []
     image: *node_image
     directory: docs/
     commands:
@@ -52,6 +53,7 @@ steps:
       - event: manual
 
   - name: format-check
+    depends_on: [install-dependencies]
     image: *node_image
     directory: docs/
     commands:
@@ -64,6 +66,10 @@ steps:
         event: pull_request
 
   - name: build-cli
+    depends_on:
+      - install-dependencies
+      - name: format-check
+        optional: true
     image: *golang_image
     commands:
       - make generate-docs
@@ -73,6 +79,7 @@ steps:
       - event: manual
 
   - name: build
+    depends_on: [build-cli]
     image: *node_image
     directory: docs/
     environment:
@@ -93,6 +100,7 @@ steps:
         repo: woodpecker-ci/woodpecker
 
   - name: build-anonymous
+    depends_on: [build-cli]
     image: *node_image
     directory: docs/
     commands: *build_commands
@@ -106,6 +114,9 @@ steps:
           exclude: woodpecker-ci/woodpecker
 
   - name: deploy-preview
+    depends_on:
+      - name: build
+        optional: true
     image: docker.io/woodpeckerci/plugin-surge-preview:1.5.0
     settings:
       path: 'docs/build/'
@@ -120,6 +131,9 @@ steps:
         path: *when_path
 
   - name: deploy-prepare
+    depends_on:
+      - name: build
+        optional: true
     image: *alpine_image
     environment:
       BOT_PRIVATE_KEY:
@@ -143,6 +157,7 @@ steps:
 
   # update latest and next version
   - name: version-next
+    depends_on: [deploy-prepare]
     image: *alpine_image
     commands:
       - apk add jq
@@ -155,6 +170,7 @@ steps:
         branch: ${CI_REPO_DEFAULT_BRANCH}
 
   - name: version-release
+    depends_on: [deploy-prepare]
     image: *alpine_image
     commands:
       - apk add jq
@@ -166,6 +182,12 @@ steps:
         repo: woodpecker-ci/woodpecker
 
   - name: copy-files
+    depends_on:
+      - deploy-prepare
+      - name: version-next
+        optional: true
+      - name: version-release
+        optional: true
     image: *alpine_image
     commands:
       - apk add rsync
@@ -180,6 +202,7 @@ steps:
         repo: woodpecker-ci/woodpecker
 
   - name: deploy
+    depends_on: [copy-files]
     image: *alpine_image
     environment:
       BOT_PRIVATE_KEY:
