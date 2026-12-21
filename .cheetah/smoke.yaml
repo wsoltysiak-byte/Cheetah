@@ -1,0 +1,12 @@
+# Lightweight smoke test for the Mac Mini agent: runs on manual triggers and pushes.
+skip_clone: true
+
+when:
+  - event: [manual, push]
+
+steps:
+  - name: smoke
+    image: alpine:3.23
+    commands:
+      - uname -a
+      - echo "Cheetah Mac Mini smoke test OK"
