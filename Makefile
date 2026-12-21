@@ -236,14 +236,33 @@ test-e2e: ## Test by running yaml config and compare expected result
 test: test-agent test-server test-server-datastore test-cli test-lib test-e2e ## Run all tests
 
 FUZZ_TIME ?= 30s
+FUZZ_JOBS ?= 1
+FUZZ_PARALLEL ?=
 
-fuzz: ## Run all fuzz targets for FUZZ_TIME (default 30s) each
-	@for pkg in $$(grep -rl --include='fuzz_test.go' 'func Fuzz' . | xargs -n1 dirname | sort -u); do \
-		for target in $$(grep -h -o 'func Fuzz[A-Za-z0-9_]*' $$pkg/fuzz_test.go | cut -d' ' -f2); do \
-			echo "fuzzing $$pkg $$target"; \
-			go test -tags 'test $(TAGS)' -run 'XXX_NONE' -fuzz "^$$target"'$$' -fuzztime $(FUZZ_TIME) "./$$pkg" || exit 1; \
-		done; \
-	done
+.PHONY: fuzz
+fuzz: ## Run all fuzz targets for FUZZ_TIME each, up to FUZZ_JOBS at once
+	@set -e; \
+	if ! [ '$(FUZZ_JOBS)' -gt 0 ]; then echo 'FUZZ_JOBS must be a positive integer' >&2; exit 1; fi; \
+	targets=$$(find . -path ./vendor -prune -o -name fuzz_test.go -type f -exec awk \
+		'/^[[:space:]]*func[[:space:]]+Fuzz[^[:space:](]*[[:space:]]*\(/ { \
+			pkg = FILENAME; sub(/\/fuzz_test\.go$$/, "", pkg); \
+			match($$0, /Fuzz[^[:space:](]*/); print pkg, substr($$0, RSTART, RLENGTH) \
+		}' {} +); \
+	[ -n "$$targets" ] || exit 0; \
+	logs=$$(mktemp -d); \
+	trap 'rm -rf "$$logs"' EXIT; \
+	status=0; \
+	printf '%s\n' "$$targets" | xargs -n 2 -P '$(FUZZ_JOBS)' sh -c ' \
+		pkg=$$2; target=$$3; \
+		log=$$(mktemp "$$1/$$target.XXXXXX") || exit 1; \
+		printf "fuzzing %s %s\n" "$$pkg" "$$target"; \
+		{ \
+			printf "=== %s %s ===\n" "$$pkg" "$$target"; \
+			go test -tags "test $(TAGS)" -run XXX_NONE -fuzz "^$$target$$" -fuzztime "$(FUZZ_TIME)" $(if $(strip $(FUZZ_PARALLEL)),-parallel "$(FUZZ_PARALLEL)") "$$pkg"; \
+		} > "$$log" 2>&1 || exit 1 \
+	' fuzz "$$logs" || status=$$?; \
+	find "$$logs" -type f -exec cat {} +; \
+	exit "$$status"
 
 ##@ Build
 

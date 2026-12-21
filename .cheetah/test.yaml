@@ -75,9 +75,17 @@ steps:
     image: *golang_image
     environment: *go_cache
     commands:
-      - 'make generate-openapi'
-      - 'DIFF=$(git diff | head)'
-      - '[ -n "$DIFF" ] && { echo "openapi not up to date, exec make generate-openapi and commit"; exit 1; } || true'
+      # Generate in a private checkout so concurrent Go steps can read the shared source.
+      - |
+        openapi_dir=$(mktemp -d)
+        trap 'rm -rf "$openapi_dir"' EXIT
+        git checkout-index --all --prefix="$openapi_dir/"
+        ln -s "$PWD/vendor" "$openapi_dir/vendor"
+        make -C "$openapi_dir" generate-openapi
+        if ! diff -q cmd/server/openapi/docs.go "$openapi_dir/cmd/server/openapi/docs.go"; then
+          echo "openapi not up to date, exec make generate-openapi and commit"
+          exit 1
+        fi
     when: *when
 
   lint-license-header:
@@ -135,6 +143,8 @@ steps:
     environment:
       <<: *go_cache
       FUZZ_TIME: 2s
+      FUZZ_JOBS: 4
+      FUZZ_PARALLEL: 3
     when:
       - path: *when_path
 
@@ -206,6 +216,8 @@ services:
   postgres:
     image: docker.io/postgres:19
     ports: ['5432']
+    commands:
+      - exec docker-entrypoint.sh postgres -c fsync=off -c synchronous_commit=off -c full_page_writes=off
     environment:
       POSTGRES_USER: postgres
       POSTGRES_HOST_AUTH_METHOD: trust
@@ -214,6 +226,11 @@ services:
   mysql:
     image: docker.io/mysql:26.10.0
     ports: ['3306']
+    commands:
+      # cspell:words mysqld innodb doublewrite
+      - >-
+        exec docker-entrypoint.sh mysqld --innodb-flush-log-at-trx-commit=0 --innodb-doublewrite=0
+        --skip-log-bin --performance-schema=OFF
     environment:
       MYSQL_DATABASE: test
       MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
