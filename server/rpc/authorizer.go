@@ -51,12 +51,11 @@ import (
 	"strconv"
 
 	"github.com/rs/zerolog/log"
+	"github.com/wsoltysiak-byte/cheetah/v3/rpc/proto"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
-
-	"github.com/wsoltysiak-byte/cheetah/v3/rpc/proto"
 )
 
 // StreamContextWrapper wraps gRPC ServerStream to allow context modification.

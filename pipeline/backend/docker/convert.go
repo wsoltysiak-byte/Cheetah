@@ -24,7 +24,6 @@ import (
 	"strings"
 
 	"github.com/moby/moby/api/types/container"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/common"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )

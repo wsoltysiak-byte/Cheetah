@@ -15,10 +15,9 @@
 package migration
 
 import (
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"src.techknowlogick.com/xormigrate"
 	"xorm.io/xorm"
-
-	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
 var addCronField = xormigrate.Migration{

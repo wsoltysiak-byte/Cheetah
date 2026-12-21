@@ -27,7 +27,6 @@ import (
 
 	"github.com/hashicorp/go-plugin"
 	"github.com/rs/zerolog/log"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"

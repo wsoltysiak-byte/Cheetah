@@ -22,9 +22,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"xorm.io/xorm/contexts"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"xorm.io/xorm/contexts"
 )
 
 var (

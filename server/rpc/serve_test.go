@@ -24,17 +24,16 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
+	"github.com/wsoltysiak-byte/cheetah/v3/rpc/proto"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/scheduler/mocks"
+	store_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/store/mocks"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 	"google.golang.org/grpc/test/bufconn"
-
-	"github.com/wsoltysiak-byte/cheetah/v3/rpc/proto"
-	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
-	"github.com/wsoltysiak-byte/cheetah/v3/server/scheduler/mocks"
-	store_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/store/mocks"
 )
 
 func TestServeReleasesPollingAgentsOnShutdown(t *testing.T) {

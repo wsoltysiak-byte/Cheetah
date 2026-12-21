@@ -23,7 +23,6 @@ import (
 
 	"github.com/rs/zerolog/log"
 	"github.com/urfave/cli/v3"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/cheetah-go/cheetah"
 	"github.com/wsoltysiak-byte/cheetah/v3/cli/internal"
 	shared_utils "github.com/wsoltysiak-byte/cheetah/v3/shared/utils"

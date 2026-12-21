@@ -21,7 +21,6 @@ import (
 
 	"github.com/rs/zerolog/log"
 	"github.com/urfave/cli/v3"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/agent"
 	"github.com/wsoltysiak-byte/cheetah/v3/agent/gitmirror"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"

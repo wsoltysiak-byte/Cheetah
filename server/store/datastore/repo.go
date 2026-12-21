@@ -20,11 +20,10 @@ import (
 	"fmt"
 	"strings"
 
-	"xorm.io/builder"
-	"xorm.io/xorm"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
+	"xorm.io/builder"
+	"xorm.io/xorm"
 )
 
 func (s storage) GetRepo(id int64) (*model.Repo, error) {

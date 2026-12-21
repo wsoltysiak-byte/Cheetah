@@ -45,10 +45,14 @@ func TestSplitWorkflowFlagEnvironment(t *testing.T) {
 		for _, flag := range flags {
 			switch flag.Names()[0] {
 			case "split-workflow-nodes":
-				copy := *flag.(*cli.BoolFlag)
+				boolFlag, ok := flag.(*cli.BoolFlag)
+				require.True(t, ok)
+				copy := *boolFlag
 				app.Flags = append(app.Flags, &copy)
 			case "split-workflow-shared-workspace":
-				copy := *flag.(*cli.StringFlag)
+				stringFlag, ok := flag.(*cli.StringFlag)
+				require.True(t, ok)
+				copy := *stringFlag
 				app.Flags = append(app.Flags, &copy)
 			}
 		}
@@ -117,7 +121,9 @@ func TestServerHardwareProfile(t *testing.T) {
 				case "profile":
 					profileFlags = append(profileFlags, flag)
 				case "db-max-open-connections", "db-max-idle-connections":
-					copy := *flag.(*cli.IntFlag)
+					intFlag, ok := flag.(*cli.IntFlag)
+					require.True(t, ok)
+					copy := *intFlag
 					profileFlags = append(profileFlags, &copy)
 				}
 			}

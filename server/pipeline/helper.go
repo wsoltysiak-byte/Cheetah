@@ -21,17 +21,16 @@ import (
 	"time"
 
 	"github.com/rs/zerolog/log"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/envx"
 )
 
 const (
-	// asyncForgeStatusEnv selects whether status updates on the path to the
+	// This setting selects whether status updates on the path to the
 	// queue are sent in the background (default true).
 	asyncForgeStatusEnv = "CHEETAH_ASYNC_FORGE_STATUS"
-	// asyncForgeStatusTimeout bounds one background status call. The call no
+	// The timeout bounds one background status call. The call no
 	// longer runs under the request context, so it needs its own deadline.
 	asyncForgeStatusTimeout = 30 * time.Second
 )
@@ -178,11 +177,9 @@ func dispatchWorkflowStatus(ctx context.Context, forge forge.Forge, pipeline *mo
 		return
 	}
 
-	asyncStatuses.Add(1)
-	go func() {
-		defer asyncStatuses.Done()
+	asyncStatuses.Go(func() {
 		statusCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), asyncForgeStatusTimeout)
 		defer cancel()
 		statuses.deliver(workflow.ID, order, generation, func() { send(statusCtx) })
-	}()
+	})
 }

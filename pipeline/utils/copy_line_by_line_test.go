@@ -24,7 +24,6 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/utils"
 )
 

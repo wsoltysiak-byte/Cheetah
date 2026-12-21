@@ -21,7 +21,6 @@ import (
 	"strings"
 
 	"github.com/rs/zerolog/log"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/common"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"

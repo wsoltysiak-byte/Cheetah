@@ -26,7 +26,7 @@ import (
 	"sync"
 	"time"
 
-	agentloop "github.com/wsoltysiak-byte/cheetah/v3/bench/agent_loop"
+	"github.com/wsoltysiak-byte/cheetah/v3/bench/agentloop"
 	"github.com/wsoltysiak-byte/cheetah/v3/bench/local"
 	"github.com/wsoltysiak-byte/cheetah/v3/bench/rest"
 	"github.com/wsoltysiak-byte/cheetah/v3/bench/stats"
@@ -146,13 +146,16 @@ func execute(ctx context.Context, cfg config) (_ *Report, err error) {
 		}
 	}
 	if cfg.pipelines["c"] {
-		for i, kind := range []string{"cold", "first-warm", "repeated-unchanged"} {
-			n := 1
-			if i == 2 {
-				n = cfg.coldRuns - 2
-			}
-			if n > 0 {
-				if err := report.add(r.sequential(ctx, "c", kind, n)); err != nil {
+		for _, phase := range [...]struct {
+			kind string
+			runs int
+		}{
+			{"cold", 1},
+			{"first-warm", 1},
+			{"repeated-unchanged", cfg.coldRuns - minCRuns},
+		} {
+			if phase.runs > 0 {
+				if err := report.add(r.sequential(ctx, "c", phase.kind, phase.runs)); err != nil {
 					return nil, err
 				}
 			}
@@ -243,7 +246,7 @@ func (r *runner) throughput(ctx context.Context, pipeline string, concurrency in
 	s := &Scenario{Pipeline: pipeline, Kind: "throughput", Concurrency: concurrency, Trigger: "rest"}
 	start := time.Now()
 	for range r.cfg.rounds {
-		ctx, cancel := context.WithCancel(ctx)
+		ctx, cancel := context.WithCancelCause(ctx)
 		runs := make([]Run, concurrency)
 		errs := make([]error, concurrency)
 		var wg sync.WaitGroup
@@ -251,12 +254,12 @@ func (r *runner) throughput(ctx context.Context, pipeline string, concurrency in
 			wg.Go(func() {
 				runs[i], errs[i] = r.once(ctx, pipeline, "rest")
 				if errs[i] != nil {
-					cancel()
+					cancel(nil)
 				}
 			})
 		}
 		wg.Wait()
-		cancel()
+		cancel(nil)
 		if err := errors.Join(errs...); err != nil {
 			return nil, fmt.Errorf("pipeline %s throughput %d: %w", pipeline, concurrency, err)
 		}

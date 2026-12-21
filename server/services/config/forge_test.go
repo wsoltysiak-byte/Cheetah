@@ -25,7 +25,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/mocks"
 	forge_types "github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
@@ -424,7 +423,7 @@ func TestFetchTimeout(t *testing.T) {
 func cacheForge(t *testing.T, files ...string) *mocks.MockForge {
 	t.Helper()
 	f := mocks.NewMockForge(t)
-	dirs := map[string][]*forge_types.FileMeta{}
+	dirs := make(map[string][]*forge_types.FileMeta)
 	for _, name := range files {
 		f.On("File", mock.Anything, mock.Anything, mock.Anything, mock.Anything, name).Return([]byte("steps: []"), nil).Maybe()
 		if dir := filepath.Dir(name); dir != "." {

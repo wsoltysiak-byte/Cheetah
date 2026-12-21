@@ -469,8 +469,8 @@ func TestInvalidMirrorIsRecreated(t *testing.T) {
 
 func TestEvictLeastRecentlyUsed(t *testing.T) {
 	upstreams := t.TempDir()
-	repos := map[string]*fixture{}
-	commits := map[string]string{}
+	repos := make(map[string]*fixture)
+	commits := make(map[string]string)
 	for _, name := range []string{"a", "b", "c"} {
 		repos[name] = newFixture(t, upstreams, name)
 		commits[name] = repos[name].commit("data.txt", strings.Repeat(name, 4096))
@@ -542,8 +542,8 @@ func TestCanceledCheckoutKeepsMirror(t *testing.T) {
 	_, err := m.Checkout(t.Context(), request(f, commit), nil)
 	require.NoError(t, err)
 
-	ctx, cancel := context.WithCancel(t.Context())
-	cancel()
+	ctx, cancel := context.WithCancelCause(t.Context())
+	cancel(nil)
 	req := request(f, commit)
 	_, err = m.Checkout(ctx, req, nil)
 	require.Error(t, err)

@@ -16,7 +16,6 @@ package badges
 
 import (
 	"github.com/rs/zerolog/log"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 

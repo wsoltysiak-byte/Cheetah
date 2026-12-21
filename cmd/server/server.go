@@ -35,8 +35,6 @@ import (
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
 	"github.com/urfave/cli/v3"
-	"golang.org/x/sync/errgroup"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server"
 	cron_scheduler "github.com/wsoltysiak-byte/cheetah/v3/server/cron"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/metric"
@@ -46,6 +44,7 @@ import (
 	"github.com/wsoltysiak-byte/cheetah/v3/server/web"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/logger"
 	"github.com/wsoltysiak-byte/cheetah/v3/version"
+	"golang.org/x/sync/errgroup"
 )
 
 const (

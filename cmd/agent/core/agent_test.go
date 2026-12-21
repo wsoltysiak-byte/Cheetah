@@ -28,7 +28,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/urfave/cli/v3"
-
 	agent_rpc "github.com/wsoltysiak-byte/cheetah/v3/agent/rpc"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/docker"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/kubernetes"
@@ -109,7 +108,8 @@ func TestGrpcDialConfigUsesRegisteredKeepaliveFlags(t *testing.T) {
 }
 
 // isolatedAgentApp keeps CLI parsing state local instead of mutating package-level flags.
-func isolatedAgentApp(backends ...types.Backend) *cli.Command {
+func isolatedAgentApp(t *testing.T, backends ...types.Backend) *cli.Command {
+	t.Helper()
 	app := GenApp(backends)
 	for i, flag := range app.Flags {
 		src := reflect.ValueOf(flag).Elem()
@@ -119,13 +119,15 @@ func isolatedAgentApp(backends ...types.Backend) *cli.Command {
 				dst.Elem().Field(j).Set(src.Field(j))
 			}
 		}
-		app.Flags[i] = dst.Interface().(cli.Flag)
+		clonedFlag, ok := reflect.TypeAssert[cli.Flag](dst)
+		require.True(t, ok, "cloned flag must preserve the original flag type")
+		app.Flags[i] = clonedFlag
 	}
 	return app
 }
 
 func TestCacheFlagsWithDockerAndKubernetes(t *testing.T) {
-	app := isolatedAgentApp(docker.New(), kubernetes.New())
+	app := isolatedAgentApp(t, docker.New(), kubernetes.New())
 	const dockerMount = "/var/cache/cheetah/docker/{repo_id}:/build-cache"
 	const k8sMount = "/var/cache/cheetah/k8s/{repo_id}:/build-cache"
 	app.Action = func(_ context.Context, c *cli.Command) error {
@@ -238,7 +240,7 @@ func TestAgentHardwareProfile(t *testing.T) {
 				maps.Copy(want, mac)
 			}
 			maps.Copy(want, tt.overrides)
-			app := isolatedAgentApp(docker.New(), microsandbox.New())
+			app := isolatedAgentApp(t, docker.New(), microsandbox.New())
 			app.Action = func(_ context.Context, c *cli.Command) error {
 				for name, value := range want {
 					assert.Equal(t, value, c.Value(name), "--%s", name)

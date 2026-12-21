@@ -16,7 +16,6 @@ package docker
 
 import (
 	"github.com/go-viper/mapstructure/v2"
-
 	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
 

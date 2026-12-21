@@ -19,10 +19,9 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"go.yaml.in/yaml/v4"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"
 	yaml_base_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/types/base"
+	"go.yaml.in/yaml/v4"
 )
 
 func TestParse(t *testing.T) {

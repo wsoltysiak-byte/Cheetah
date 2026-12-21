@@ -124,7 +124,7 @@ func planWorkflowTasks(repo *model.Repo, activePipeline *model.Pipeline, items [
 }
 
 func routeToSandbox(repo *model.Repo, activePipeline *model.Pipeline, sandboxRepos []string) bool {
-	if activePipeline.FromFork || !(repo.Trusted.Security && repo.Trusted.Volumes && repo.Trusted.Network) {
+	if activePipeline.FromFork || !repo.Trusted.Security || !repo.Trusted.Volumes || !repo.Trusted.Network {
 		return true
 	}
 

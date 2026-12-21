@@ -22,8 +22,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
-
-	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types" //nolint:depguard // needed to construct builder.Item.Config in tests; will be resolved when backend-specific fields move to BackendOptions (see enrichPipelineItemSteps TODO)
+	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	pipeline_errors "github.com/wsoltysiak-byte/cheetah/v3/pipeline/errors"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/builder"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"

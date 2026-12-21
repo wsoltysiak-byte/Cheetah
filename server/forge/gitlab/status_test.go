@@ -18,9 +18,8 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
-	gitlab "gitlab.com/gitlab-org/api/client-go/v3"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	gitlab "gitlab.com/gitlab-org/api/client-go/v3"
 )
 
 func TestGetStatus(t *testing.T) {

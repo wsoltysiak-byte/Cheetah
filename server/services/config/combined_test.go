@@ -31,8 +31,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
-	"github.com/yaronf/httpsign"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/mocks"
 	forge_types "github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
@@ -40,6 +38,7 @@ import (
 	"github.com/wsoltysiak-byte/cheetah/v3/server/services/config"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/services/utils"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/constant"
+	"github.com/yaronf/httpsign"
 )
 
 func TestFetchFromConfigService(t *testing.T) {

@@ -26,12 +26,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
-	"github.com/yaronf/httpsign"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/services/secret"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/services/utils"
 	store_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/store/mocks"
+	"github.com/yaronf/httpsign"
 )
 
 func TestCombinedSecretListPipeline(t *testing.T) {

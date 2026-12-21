@@ -19,7 +19,6 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 

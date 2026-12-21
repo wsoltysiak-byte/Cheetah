@@ -21,12 +21,11 @@ import (
 	"strings"
 	"time"
 
-	"golang.org/x/sync/errgroup"
-
 	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	pipeline_errors "github.com/wsoltysiak-byte/cheetah/v3/pipeline/errors"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/state"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/timing"
+	"golang.org/x/sync/errgroup"
 )
 
 // Run starts the workflow, executes all stages sequentially, and tears down the
@@ -58,9 +57,7 @@ func (r *Runtime) Run(runnerCtx context.Context) error {
 
 	r.started = time.Now().Unix()
 
-	setupErr := r.engine.SetupWorkflow(r.ctx, r.spec, r.taskUUID) //nolint:contextcheck
-	timing.Record(timing.PipelineID(r.ctx), "setup_workflow_return", "workflow_id", r.taskUUID, "outcome", timing.Outcome(setupErr))
-	if setupErr != nil {
+	if setupErr := r.setupWorkflow(); setupErr != nil {
 		r.traceWorkflowSetupError(setupErr)
 		return setupErr
 	}
@@ -86,6 +83,12 @@ func (r *Runtime) Run(runnerCtx context.Context) error {
 	}
 
 	return nil
+}
+
+func (r *Runtime) setupWorkflow() error {
+	err := r.engine.SetupWorkflow(r.ctx, r.spec, r.taskUUID)
+	timing.Record(timing.PipelineID(r.ctx), "setup_workflow_return", "workflow_id", r.taskUUID, "outcome", timing.Outcome(err))
+	return err
 }
 
 // The validateConfig checks if a dev made a mistake,

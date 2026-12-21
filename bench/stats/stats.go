@@ -33,6 +33,12 @@ type Summary struct {
 
 // Summarize uses nearest-rank percentiles, so reported values are observed samples.
 func Summarize(samples []time.Duration) Summary {
+	const (
+		p50          = 50
+		p95          = 95
+		p99          = 99
+		percentScale = 100
+	)
 	if len(samples) == 0 {
 		return Summary{}
 	}
@@ -43,15 +49,15 @@ func Summarize(samples []time.Duration) Summary {
 		total += sample
 	}
 	rank := func(percentile float64) float64 {
-		i := int(math.Ceil(percentile/100*float64(len(sorted)))) - 1
+		i := int(math.Ceil(percentile/percentScale*float64(len(sorted)))) - 1
 		return ms(sorted[max(i, 0)])
 	}
 	return Summary{
-		Count: len(sorted), MinMS: ms(sorted[0]), P50MS: rank(50), P95MS: rank(95), P99MS: rank(99),
+		Count: len(sorted), MinMS: ms(sorted[0]), P50MS: rank(p50), P95MS: rank(p95), P99MS: rank(p99),
 		MaxMS: ms(sorted[len(sorted)-1]), MeanMS: ms(total / time.Duration(len(sorted))),
 	}
 }
 
 func ms(d time.Duration) float64 {
-	return math.Round(float64(d)/float64(time.Microsecond)) / 1000
+	return math.Round(float64(d)/float64(time.Microsecond)) / float64(time.Millisecond/time.Microsecond)
 }

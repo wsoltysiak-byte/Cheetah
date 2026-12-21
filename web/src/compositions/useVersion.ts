@@ -27,7 +27,7 @@ async function fetchVersion(): Promise<VersionInfo | undefined> {
     }
     const json = (await resp.json()) as { tag_name?: string };
     const latest = json.tag_name?.replace(/^v/, '');
-    if (!latest) {
+    if (latest === undefined || latest === '') {
       return undefined;
     }
     return { latest, rc: latest, next: latest };

@@ -23,7 +23,6 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/router/middleware/session"
@@ -35,7 +34,7 @@ import (
 type scopedAgentTokenRequest struct {
 	Name      string                   `json:"name"`
 	RepoIDs   []int64                  `json:"repos"`
-	Scopes    []model.ScopedAgentScope `json:"scopes"     enums:"read,trigger,cancel"`
+	Scopes    []model.ScopedAgentScope `enums:"read,trigger,cancel" json:"scopes"`
 	ExpiresAt int64                    `json:"expires_at"`
 } //	@name	ScopedAgentTokenRequest
 
@@ -67,7 +66,8 @@ func RequireScopedAgentTokens(c *gin.Context) {
 //	@Param			Authorization	header	string					true	"Insert your personal access token"	default(Bearer <personal access token>)
 //	@Param			token			body	scopedAgentTokenRequest	true	"the repos, scopes and expiry (Unix seconds) of the token"
 func CreateScopedAgentToken(c *gin.Context) {
-	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 16<<10)
+	const maxRequestBytes = 16 << 10
+	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxRequestBytes)
 	var req scopedAgentTokenRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.String(http.StatusBadRequest, "invalid token request")

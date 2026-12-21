@@ -21,7 +21,6 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
@@ -164,14 +163,12 @@ func TestPipelineMetricsConcurrentRecording(t *testing.T) {
 
 	var wg sync.WaitGroup
 	for range workers {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			for range perWorker {
 				RecordPipelineCompletion(model.StatusSuccess, 10, 20)
 				RecordPipelineQueueWait(5, 10)
 			}
-		}()
+		})
 	}
 	wg.Wait()
 

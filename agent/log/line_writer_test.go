@@ -19,7 +19,6 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/agent/log"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/shared"
 	"github.com/wsoltysiak-byte/cheetah/v3/rpc"

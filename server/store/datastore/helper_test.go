@@ -26,11 +26,10 @@ import (
 	"github.com/lib/pq"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"xorm.io/xorm"
-	"xorm.io/xorm/schemas"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
+	"xorm.io/xorm"
+	"xorm.io/xorm/schemas"
 )
 
 func TestWrapGet(t *testing.T) {

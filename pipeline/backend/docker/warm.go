@@ -25,16 +25,19 @@ import (
 
 	"github.com/moby/moby/api/types/container"
 	"github.com/rs/zerolog/log"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/docker/pool"
 	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
+
+const warmPoolCloseTimeout = 30 * time.Second
 
 type warmWorkflow struct {
 	network, networkID, volume string
 	mu                         sync.RWMutex // waits for in-flight starts before workflow teardown
 	closing                    bool
-	steps                      sync.Map // step UUID -> *warmStep; retained until workflow teardown
+
+	stepsMu sync.RWMutex
+	steps   map[string]*warmStep // retained until workflow teardown
 }
 
 type warmStep struct {
@@ -74,21 +77,22 @@ func (s *warmStep) destroy() error {
 }
 
 func (e *docker) warmWorkflow(taskUUID string) *warmWorkflow {
-	if e.warmPool != nil {
-		if workflow, ok := e.warmWorkflows.Load(taskUUID); ok {
-			return workflow.(*warmWorkflow)
-		}
+	if e.warmPool == nil {
+		return nil
 	}
-	return nil
+	e.warmWorkflowsMu.RLock()
+	defer e.warmWorkflowsMu.RUnlock()
+	return e.warmWorkflows[taskUUID]
 }
 
 func (e *docker) warmStep(taskUUID, stepUUID string) *warmStep {
-	if workflow := e.warmWorkflow(taskUUID); workflow != nil {
-		if step, ok := workflow.steps.Load(stepUUID); ok {
-			return step.(*warmStep)
-		}
+	workflow := e.warmWorkflow(taskUUID)
+	if workflow == nil {
+		return nil
 	}
-	return nil
+	workflow.stepsMu.RLock()
+	defer workflow.stepsMu.RUnlock()
+	return workflow.steps[stepUUID]
 }
 
 func (e *docker) eligibleForWarmPool(step *backend_types.Step, conf *container.Config) bool {
@@ -149,7 +153,7 @@ func (e *docker) startWarmStep(ctx context.Context, step *backend_types.Step, ta
 	workflow.mu.RLock()
 	defer workflow.mu.RUnlock()
 	if workflow.closing {
-		return false, errors.New("Docker workflow is being destroyed")
+		return false, errors.New("cannot start step while Docker workflow is being destroyed")
 	}
 
 	spec := pool.Spec{Key: pool.Key{RepoID: step.Cache.RepoID, Image: conf.Image}}
@@ -202,7 +206,12 @@ func (e *docker) startWarmStep(ctx context.Context, step *backend_types.Step, ta
 		}
 		return false, ctx.Err()
 	}
-	workflow.steps.Store(step.UUID, &warmStep{lease: lease, exec: exec, ctx: ctx})
+	workflow.stepsMu.Lock()
+	if workflow.steps == nil {
+		workflow.steps = make(map[string]*warmStep)
+	}
+	workflow.steps[step.UUID] = &warmStep{lease: lease, exec: exec, ctx: ctx}
+	workflow.stepsMu.Unlock()
 	return true, nil
 }
 
@@ -211,15 +220,17 @@ func (e *docker) Close(ctx context.Context) error {
 	if e.warmPool == nil {
 		return nil
 	}
-	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+	ctx, cancel := context.WithTimeout(ctx, warmPoolCloseTimeout)
 	defer cancel()
 	err := e.warmPool.Close(ctx)
-	e.warmWorkflows.Range(func(_, workflow any) bool {
-		workflow.(*warmWorkflow).steps.Range(func(_, run any) bool {
-			run.(*warmStep).exec.close()
-			return true
-		})
-		return true
-	})
+	e.warmWorkflowsMu.RLock()
+	defer e.warmWorkflowsMu.RUnlock()
+	for _, workflow := range e.warmWorkflows {
+		workflow.stepsMu.RLock()
+		for _, run := range workflow.steps {
+			run.exec.close()
+		}
+		workflow.stepsMu.RUnlock()
+	}
 	return err
 }

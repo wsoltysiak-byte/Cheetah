@@ -24,10 +24,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/urfave/cli/v3"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/agent/gitmirror"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/local"
-	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types/mocks"
 )
 
@@ -139,7 +137,7 @@ func TestGitMirrorRunnerOptions(t *testing.T) {
 		assert.Empty(t, opts, "container backends keep the clone plugin")
 		assert.NoDirExists(t, dir)
 
-		var backend types.Backend = local.New()
+		backend := local.New()
 		opts, err = gitMirrorRunnerOptions(c, backend)
 		assert.NoError(t, err)
 		assert.Len(t, opts, 1)

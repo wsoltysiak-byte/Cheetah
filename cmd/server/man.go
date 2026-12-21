@@ -20,7 +20,6 @@ import (
 	"fmt"
 
 	docs "github.com/urfave/cli-docs/v3"
-
 	_ "github.com/wsoltysiak-byte/cheetah/v3/cmd/server/openapi"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/dot_env"
 )

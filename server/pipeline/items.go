@@ -22,9 +22,7 @@ import (
 	"runtime/debug"
 
 	"github.com/rs/zerolog/log"
-	"go.uber.org/multierr"
-
-	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types" //nolint:depguard // needed to stamp server-authoritative cache metadata on backend steps
+	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	pipeline_errors "github.com/wsoltysiak-byte/cheetah/v3/pipeline/errors"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/builder"
 	pipeline_metadata "github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"
@@ -35,6 +33,7 @@ import (
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/pipeline/metadata"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
+	"go.uber.org/multierr"
 )
 
 func parsePipeline(ctx context.Context, forge forge.Forge, store store.Store, currentPipeline *model.Pipeline, user *model.User, repo *model.Repo, forgeYamls []*forge_types.FileMeta) (items []*builder.Item, err error) {

@@ -28,7 +28,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/urfave/cli/v3"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/common/cache"
 	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
@@ -73,7 +72,7 @@ func TestConfigFromCliCacheMounts(t *testing.T) {
 			}
 			var conf config
 			cmd := &cli.Command{
-				Flags: append(freshFlags(Flags), cache.PolicyFlags()...),
+				Flags: append(freshFlags(t, Flags), cache.PolicyFlags()...),
 				Action: func(_ context.Context, c *cli.Command) error {
 					var err error
 					conf, err = configFromCli(c)

@@ -20,10 +20,9 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
-	"golang.org/x/oauth2"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/bitbucket/internal"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"golang.org/x/oauth2"
 )
 
 func TestConvertStatus(t *testing.T) {

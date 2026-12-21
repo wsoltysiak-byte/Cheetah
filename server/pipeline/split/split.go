@@ -22,7 +22,7 @@ import (
 	"strings"
 	"unicode"
 
-	backend "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
+	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/builder"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/constraint"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
@@ -45,7 +45,7 @@ func (c Config) Validate() error {
 }
 
 type graph struct {
-	steps       []*backend.Step // in compiled order, excluding clone steps
+	steps       []*backend_types.Step // in compiled order, excluding clone steps
 	cloneStages int
 	cloneUnit   bool // multiple DAG roots need a separate clone unit
 }
@@ -56,10 +56,10 @@ func plan(item *builder.Item) (graph, error) {
 	for i, stage := range item.Config.Stages {
 		for _, step := range stage.Steps {
 			// These features need the original workflow's lifetime, network or failure state.
-			if step.Detached || step.Type == backend.StepTypeService || step.OnFailure || !step.OnSuccess || step.Failure == model.FailureCancel {
+			if step.Detached || step.Type == backend_types.StepTypeService || step.OnFailure || !step.OnSuccess || step.Failure == model.FailureCancel {
 				return graph{}, nil
 			}
-			if step.Type == backend.StepTypeClone {
+			if step.Type == backend_types.StepTypeClone {
 				g.cloneStages = i + 1
 				continue
 			}
@@ -189,7 +189,7 @@ func (c Config) Expand(items []*builder.Item, rows []*model.Workflow, eligible f
 		children := workflow.Children
 		first := true
 		byStep := make(map[string]*builder.Workflow, len(g.steps))
-		newUnit := func(name string, stages []*backend.Stage, stepCount int) *builder.Item {
+		newUnit := func(name string, stages []*backend_types.Stage, stepCount int) *builder.Item {
 			unit, row := *item, *workflow
 			id := *item.Workflow
 			conf := *item.Config
@@ -231,9 +231,9 @@ func (c Config) Expand(items []*builder.Item, rows []*model.Workflow, eligible f
 		}
 		start := len(outItems)
 		for _, step := range g.steps {
-			stages := make([]*backend.Stage, 0, len(clones)+1)
+			stages := make([]*backend_types.Stage, 0, len(clones)+1)
 			stages = append(stages, clones...)
-			stages = append(stages, &backend.Stage{Steps: []*backend.Step{step}})
+			stages = append(stages, &backend_types.Stage{Steps: []*backend_types.Step{step}})
 			byStep[step.Name] = newUnit(step.Name, stages, cloneSteps+1).Workflow
 			clones, cloneSteps = nil, 0
 		}
@@ -281,10 +281,10 @@ func (c Config) Expand(items []*builder.Item, rows []*model.Workflow, eligible f
 	return outItems, outRows, nil
 }
 
-func workspaceStages(stages []*backend.Stage, original, unit *backend.Config) []*backend.Stage {
-	out := make([]*backend.Stage, len(stages))
+func workspaceStages(stages []*backend_types.Stage, original, unit *backend_types.Config) []*backend_types.Stage {
+	out := make([]*backend_types.Stage, len(stages))
 	for i, stage := range stages {
-		steps := make([]*backend.Step, len(stage.Steps))
+		steps := make([]*backend_types.Step, len(stage.Steps))
 		for j, step := range stage.Steps {
 			copyStep := *step
 			copyStep.Volumes = slices.Clone(step.Volumes)
@@ -301,7 +301,7 @@ func workspaceStages(stages []*backend.Stage, original, unit *backend.Config) []
 			}
 			steps[j] = &copyStep
 		}
-		out[i] = &backend.Stage{Steps: steps}
+		out[i] = &backend_types.Stage{Steps: steps}
 	}
 	return out
 }

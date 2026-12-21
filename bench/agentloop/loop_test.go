@@ -18,20 +18,22 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"sync"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/bench/rest"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
 func TestRunFindsFailureThroughPublicAPI(t *testing.T) {
-	polls, logReads := 0, 0
-	logs := []byte{}
+	var mu sync.Mutex
+	var polls, logReads, logBytes int
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		defer mu.Unlock()
 		assert.Equal(t, "Bearer secret", r.Header.Get("Authorization"))
 		pipeline := &model.Pipeline{ID: 41, Number: 3, Status: model.StatusRunning}
 		switch r.Method + " " + r.URL.Path {
@@ -53,9 +55,9 @@ func TestRunFindsFailureThroughPublicAPI(t *testing.T) {
 			if logReads++; logReads == 2 {
 				entries = append(entries, model.LogEntry{Data: []byte("BENCH_FAILURE: deliberate pipeline C failure\n")})
 			}
-			var err error
-			logs, err = json.Marshal(entries)
+			logs, err := json.Marshal(entries)
 			assert.NoError(t, err)
+			logBytes = len(logs)
 			_, _ = w.Write(logs)
 			return
 		default:
@@ -78,10 +80,12 @@ func TestRunFindsFailureThroughPublicAPI(t *testing.T) {
 	assert.Equal(t, "BENCH_FAILURE: deliberate pipeline C failure", got.Error)
 	assert.True(t, got.Base64JSON)
 	assert.Equal(t, 2, got.LogFetches)
-	assert.Equal(t, len(logs), got.LogBytes)
+	mu.Lock()
+	defer mu.Unlock()
+	assert.Equal(t, logBytes, got.LogBytes)
 	assert.Equal(t, 5, got.Calls)
 	assert.Equal(t, 2.0, got.FinishToReadMS)
-	assert.Greater(t, got.Bytes, int64(len(logs)))
+	assert.Greater(t, got.Bytes, int64(logBytes))
 }
 
 func TestExtractRequiresMarker(t *testing.T) {

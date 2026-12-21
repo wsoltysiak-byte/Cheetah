@@ -18,10 +18,9 @@ import (
 	"fmt"
 	"sort"
 
-	go_yaml "go.yaml.in/yaml/v4"
-
 	pipeline_errors "github.com/wsoltysiak-byte/cheetah/v3/pipeline/errors"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml"
+	go_yaml "go.yaml.in/yaml/v4"
 )
 
 const (

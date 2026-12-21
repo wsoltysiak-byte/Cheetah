@@ -26,11 +26,10 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"xorm.io/xorm"
-	"xorm.io/xorm/contexts"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
+	"xorm.io/xorm"
+	"xorm.io/xorm/contexts"
 )
 
 func TestPipelines(t *testing.T) {
@@ -480,10 +479,14 @@ func seedPipelineBatch(t *testing.T, s *storage, number int64, status model.Stat
 		workflowState = model.StatusBlocked
 	}
 	workflows := []*model.Workflow{
-		{PipelineID: pipeline.ID, PID: 1, Name: "build", State: workflowState, AgentID: 15,
-			Children: []*model.Step{{PipelineID: pipeline.ID, PID: 3, PPID: 1, Name: "compile", UUID: "compile", State: workflowState}}},
-		{PipelineID: pipeline.ID, PID: 2, Name: "test", State: workflowState, DependsOn: []string{"build"},
-			Children: []*model.Step{{PipelineID: pipeline.ID, PID: 4, PPID: 2, Name: "check", UUID: "check", State: workflowState}}},
+		{
+			PipelineID: pipeline.ID, PID: 1, Name: "build", State: workflowState, AgentID: 15,
+			Children: []*model.Step{{PipelineID: pipeline.ID, PID: 3, PPID: 1, Name: "compile", UUID: "compile", State: workflowState}},
+		},
+		{
+			PipelineID: pipeline.ID, PID: 2, Name: "test", State: workflowState, DependsOn: []string{"build"},
+			Children: []*model.Step{{PipelineID: pipeline.ID, PID: 4, PPID: 2, Name: "check", UUID: "check", State: workflowState}},
+		},
 	}
 	return pipeline, configs, workflows
 }

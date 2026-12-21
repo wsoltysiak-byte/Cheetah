@@ -19,6 +19,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/binary"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -31,7 +32,6 @@ import (
 	"testing"
 	"time"
 
-	dockerspec "github.com/moby/docker-image-spec/specs-go/v1"
 	"github.com/moby/moby/api/pkg/stdcopy"
 	"github.com/moby/moby/api/types/container"
 	"github.com/moby/moby/api/types/image"
@@ -39,7 +39,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/urfave/cli/v3"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/docker/pool"
 	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
@@ -61,7 +60,7 @@ func TestDockerWarmPoolConfiguration(t *testing.T) {
 			t.Setenv(prefix+"BACKEND_DOCKER_WARM_POOL_PER_IMAGE", "3")
 			t.Setenv(prefix+"BACKEND_DOCKER_WARM_POOL_IDLE_TTL", "1m")
 			t.Setenv(prefix+"BACKEND_DOCKER_WARM_POOL_IMAGES", warmTestImage+",busybox:stable")
-			cmd := &cli.Command{Flags: freshFlags(Flags), Action: func(_ context.Context, cmd *cli.Command) error {
+			cmd := &cli.Command{Flags: freshFlags(t, Flags), Action: func(_ context.Context, cmd *cli.Command) error {
 				conf, err := configFromCli(cmd)
 				require.NoError(t, err)
 				assert.Equal(t, &pool.Config{MaxSize: 6, PerImage: 3, IdleTTL: time.Minute, Images: []string{warmTestImage, "busybox:stable"}}, conf.warmPool)
@@ -96,13 +95,13 @@ func TestDockerWarmPoolLoad(t *testing.T) {
 			srv := httptest.NewServer(&fakeDaemon{osType: tc.daemonOS})
 			t.Cleanup(srv.Close)
 			e := &docker{}
-			cmd := &cli.Command{Flags: freshFlags(Flags), Action: func(ctx context.Context, cmd *cli.Command) error {
+			cmd := &cli.Command{Flags: freshFlags(t, Flags), Action: func(ctx context.Context, cmd *cli.Command) error {
 				_, err := e.Load(context.WithValue(ctx, backend_types.CliCommand, cmd))
 				return err
 			}}
 			host := "tcp://" + srv.Listener.Addr().String()
 			require.NoError(t, cmd.Run(t.Context(), append([]string{"agent", "--backend-docker-host", host}, tc.args...)))
-			t.Cleanup(func() { require.NoError(t, e.Close(context.Background())) })
+			t.Cleanup(func() { require.NoError(t, e.Close(context.WithoutCancel(t.Context()))) })
 			if tc.wantPool {
 				require.NotNil(t, e.warmPool)
 				assert.Equal(t, tc.allowsImage, e.warmPool.Allows(warmTestImage))
@@ -134,7 +133,10 @@ type warmFakeAPI struct {
 
 func (f *warmFakeAPI) ImageInspect(context.Context, string, ...client.ImageInspectOption) (client.ImageInspectResult, error) {
 	f.inspectImage++
-	result := image.InspectResponse{ID: "sha256:image-id", Os: "linux", Config: &dockerspec.DockerOCIImageConfig{}}
+	var result image.InspectResponse
+	if err := json.Unmarshal([]byte(`{"Id":"sha256:image-id","Os":"linux","Config":{}}`), &result); err != nil {
+		return client.ImageInspectResult{}, err
+	}
 	result.Config.Volumes = f.imageVolumes
 	return client.ImageInspectResult{InspectResponse: result}, nil
 }
@@ -220,7 +222,7 @@ func (f *warmFakeAPI) ExecAttach(_ context.Context, id string, _ client.ExecAtta
 	var logs []byte
 	logs = appendWarmFrame(logs, stdcopy.Stdout, "stdout\n")
 	logs = appendWarmFrame(logs, stdcopy.Stderr, "stderr\n")
-	return client.ExecAttachResult{HijackedResponse: client.HijackedResponse{Conn: conn, Reader: bufio.NewReader(bytes.NewReader(logs))}}, nil
+	return client.ExecAttachResult{Conn: conn, Reader: bufio.NewReader(bytes.NewReader(logs))}, nil
 }
 
 func appendWarmFrame(dst []byte, stream stdcopy.StdType, data string) []byte {
@@ -239,11 +241,11 @@ func fakeWarmBackend(t *testing.T, enabled bool) (*docker, *warmFakeAPI) {
 	e := &docker{client: f}
 	e.info.OSType = "linux"
 	if enabled {
-		e.warmPool = pool.New(dockerWarmRuntime{client: f}, pool.Config{
+		e.warmPool = pool.New(context.WithoutCancel(t.Context()), dockerWarmRuntime{client: f}, pool.Config{
 			MaxSize: 8, PerImage: 8, IdleTTL: time.Minute, Images: []string{warmTestImage},
 		})
 	}
-	t.Cleanup(func() { require.NoError(t, e.Close(context.Background())) })
+	t.Cleanup(func() { require.NoError(t, e.Close(context.WithoutCancel(t.Context()))) })
 	return e, f
 }
 
@@ -272,12 +274,12 @@ func readWarmLogs(t *testing.T, ctx context.Context, e *docker, task string, ste
 	assert.Equal(t, "stdout\nstderr\n", string(out))
 }
 
-func finishWarmStep(t *testing.T, e *docker, task string, step *backend_types.Step, exit int) {
+func finishWarmStep(t *testing.T, e *docker, task string, step *backend_types.Step) {
 	t.Helper()
 	readWarmLogs(t, t.Context(), e, task, step)
 	state, err := e.WaitStep(t.Context(), step, task)
 	require.NoError(t, err)
-	assert.Equal(t, &backend_types.State{Exited: true, ExitCode: exit}, state)
+	assert.Equal(t, &backend_types.State{Exited: true}, state)
 	require.NoError(t, e.DestroyStep(t.Context(), step, task))
 }
 
@@ -299,7 +301,7 @@ func TestDockerWarmStepReuseScrubsSecrets(t *testing.T) {
 		}
 	}
 	require.NoError(t, e.StartStep(t.Context(), first, "a"))
-	finishWarmStep(t, e, "a", first, 0)
+	finishWarmStep(t, e, "a", first)
 	require.NoError(t, e.DestroyStep(t.Context(), first, "a"))
 	assert.Equal(t, []string{"volume-create", "container-start", "connect container-1 id-a-net first", "stop container-1", "disconnect container-1 id-a-net"}, f.calls)
 
@@ -317,7 +319,7 @@ func TestDockerWarmStepReuseScrubsSecrets(t *testing.T) {
 		}
 	}
 	require.NoError(t, e.StartStep(t.Context(), second, "b"))
-	finishWarmStep(t, e, "b", second, 0)
+	finishWarmStep(t, e, "b", second)
 	assert.Equal(t, []string{"container-1", "container-1"}, f.execFor)
 	assert.Contains(t, f.calls, "connect container-1 id-b-net second")
 	assert.Contains(t, f.calls, "disconnect container-1 id-b-net")
@@ -327,7 +329,7 @@ func TestDockerWarmStepReuseScrubsSecrets(t *testing.T) {
 	third.Environment = map[string]string{"CI_REPO_ID": "42"}
 	setupWarmTestWorkflow(t, e, "c", third)
 	require.NoError(t, e.StartStep(t.Context(), third, "c"))
-	finishWarmStep(t, e, "c", third, 0)
+	finishWarmStep(t, e, "c", third)
 	assert.Equal(t, []string{"container-1", "container-1", "container-2"}, f.execFor)
 	require.NoError(t, e.Close(t.Context()))
 	require.NoError(t, e.Close(t.Context()))
@@ -346,7 +348,7 @@ func TestDockerWarmStepWorkspaceScope(t *testing.T) {
 	for _, step := range []*backend_types.Step{first, second, other} {
 		task := strings.TrimSuffix(step.Networks[0].Name, "-net")
 		require.NoError(t, e.StartStep(t.Context(), step, task))
-		finishWarmStep(t, e, task, step, 0)
+		finishWarmStep(t, e, task, step)
 	}
 	assert.Equal(t, []string{"container-1", "container-1", "container-2"}, f.execFor)
 	require.NoError(t, e.DestroyWorkflow(t.Context(), a, "a"))
@@ -411,8 +413,8 @@ func TestDockerWarmStepDiscardsTaintedContainers(t *testing.T) {
 			e, f := fakeWarmBackend(t, true)
 			first := newWarmStep("a", "first", 42)
 			conf := setupWarmTestWorkflow(t, e, "a", first)
-			ctx, cancel := context.WithCancel(t.Context())
-			defer cancel()
+			ctx, cancel := context.WithCancelCause(t.Context())
+			defer cancel(nil)
 			if reason == "ambiguous attach" {
 				f.attachErr = errors.New(reason)
 				require.Error(t, e.StartStep(ctx, first, "a"))
@@ -426,7 +428,7 @@ func TestDockerWarmStepDiscardsTaintedContainers(t *testing.T) {
 				case "wait error":
 					f.waitErr = errors.New(reason)
 				case "cancel":
-					cancel()
+					cancel(nil)
 				case "deadline":
 					var stop context.CancelFunc
 					ctx, stop = context.WithDeadline(ctx, time.Now().Add(-time.Second))
@@ -456,7 +458,7 @@ func TestDockerWarmStepDiscardsTaintedContainers(t *testing.T) {
 			second := newWarmStep("b", "second", 42)
 			setupWarmTestWorkflow(t, e, "b", second)
 			require.NoError(t, e.StartStep(t.Context(), second, "b"))
-			finishWarmStep(t, e, "b", second, 0)
+			finishWarmStep(t, e, "b", second)
 			assert.Equal(t, []string{"container-1", "container-2"}, f.execFor)
 		})
 	}

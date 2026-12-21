@@ -22,23 +22,15 @@ import (
 
 const shutdownTimeout = time.Second * 5
 
-var (
-	shutdownCtx     context.Context
-	shutdownCancel  context.CancelFunc
-	shutdownCtxLock sync.Mutex
-)
+var shutdownContext = sync.OnceValues(func() (context.Context, context.CancelFunc) {
+	return context.WithTimeout(context.Background(), shutdownTimeout)
+})
 
 // GetShutdownCtx returns a context that is valid for shutdownTimeout after the
 // first call. It is used as a fallback cleanup context when the runner context
 // is already canceled.
 func GetShutdownCtx() context.Context {
-	shutdownCtxLock.Lock()
-	defer shutdownCtxLock.Unlock()
-	if shutdownCtx == nil {
-		var cancel context.CancelFunc
-		shutdownCtx, cancel = context.WithTimeout(context.Background(), shutdownTimeout)
-		// The timeout context is process-scoped. Retain cancel so it is not discarded.
-		shutdownCancel = cancel
-	}
-	return shutdownCtx
+	// The shared shutdown context expires on its own so one cleanup cannot cancel another.
+	ctx, _ := shutdownContext()
+	return ctx
 }

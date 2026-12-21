@@ -29,12 +29,16 @@ import (
 	"github.com/moby/moby/api/types/container"
 	"github.com/moby/moby/api/types/network"
 	"github.com/moby/moby/client"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/docker/pool"
 	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
 
-const execInspectTimeout = 30 * time.Second
+const (
+	execInspectTimeout      = 30 * time.Second
+	execInspectInitialDelay = 10 * time.Millisecond
+	execInspectMaxDelay     = 250 * time.Millisecond
+	execInspectRetryFactor  = 2
+)
 
 var errWarmExecClosed = errors.New("warm exec closed before completion")
 
@@ -158,7 +162,7 @@ type warmExec struct {
 	resp   client.HijackedResponse
 
 	ctx    context.Context
-	cancel context.CancelFunc
+	cancel context.CancelCauseFunc
 
 	pr *io.PipeReader
 	pw *io.PipeWriter
@@ -170,8 +174,7 @@ type warmExec struct {
 }
 
 // startWarmExec creates an exec in the container and attaches to its output.
-// mayHaveRun reports whether the command may have been started, in which case
-// the caller must not replay it.
+// If mayHaveRun is true, the command may have started and must not be replayed.
 func startWarmExec(ctx context.Context, c client.APIClient, containerID string, conf *container.Config) (run *warmExec, mayHaveRun bool, err error) {
 	created, err := c.ExecCreate(ctx, containerID, client.ExecCreateOptions{
 		User:         conf.User,
@@ -192,15 +195,20 @@ func startWarmExec(ctx context.Context, c client.APIClient, containerID string, 
 		return nil, true, fmt.Errorf("attach warm exec: %w", err)
 	}
 
+	// The attach call is over; the log stream lives until the exec is closed.
+	execCtx, cancel := context.WithCancelCause(context.WithoutCancel(ctx))
+	pr, pw := io.Pipe()
 	w := &warmExec{
 		c:        c,
 		execID:   created.ID,
 		resp:     attached.HijackedResponse,
+		ctx:      execCtx,
+		cancel:   cancel,
+		pr:       pr,
+		pw:       pw,
 		copyDone: make(chan struct{}),
 	}
-	w.ctx, w.cancel = context.WithCancel(ctx)
-	w.pr, w.pw = io.Pipe()
-	context.AfterFunc(w.ctx, w.abort)
+	context.AfterFunc(execCtx, w.abort)
 	go w.copy()
 	return w, true, nil
 }
@@ -231,10 +239,15 @@ func (w *warmExec) tail() io.ReadCloser { return w.pr }
 
 func (w *warmExec) close() {
 	w.closeOnce.Do(func() {
-		w.cancel()
+		w.cancel(nil)
 		w.abort()
 		w.resp.Close()
 	})
+}
+
+// afterClosed runs f once the exec is canceled.
+func (w *warmExec) afterClosed(f func()) (stop func() bool) {
+	return context.AfterFunc(w.ctx, f)
 }
 
 func (w *warmExec) wait(ctx context.Context) (int, error) {
@@ -257,9 +270,9 @@ func (w *warmExec) wait(ctx context.Context) (int, error) {
 
 	ctx, cancel := context.WithTimeout(ctx, execInspectTimeout)
 	defer cancel()
-	stop := context.AfterFunc(w.ctx, cancel)
+	stop := w.afterClosed(cancel)
 	defer stop()
-	delay := 10 * time.Millisecond
+	delay := execInspectInitialDelay
 	for {
 		res, err := w.c.ExecInspect(ctx, w.execID, client.ExecInspectOptions{})
 		if err != nil {
@@ -273,6 +286,6 @@ func (w *warmExec) wait(ctx context.Context) (int, error) {
 		case <-ctx.Done():
 			return 0, fmt.Errorf("warm exec still running after output ended: %w", ctx.Err())
 		}
-		delay = min(delay*2, 250*time.Millisecond)
+		delay = min(delay*execInspectRetryFactor, execInspectMaxDelay)
 	}
 }

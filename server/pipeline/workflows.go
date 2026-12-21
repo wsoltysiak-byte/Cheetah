@@ -20,7 +20,6 @@ import (
 	"fmt"
 
 	"github.com/rs/zerolog/log"
-
 	pipeline_errors "github.com/wsoltysiak-byte/cheetah/v3/pipeline/errors"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/builder"
 	pipeline_metadata "github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"

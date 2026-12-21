@@ -21,7 +21,6 @@ import (
 	"os"
 
 	"github.com/rs/zerolog/log"
-
 	_ "github.com/wsoltysiak-byte/cheetah/v3/cmd/server/openapi"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/dot_env"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/utils"

@@ -29,11 +29,6 @@ import (
 
 	"github.com/rs/zerolog/log"
 	"github.com/urfave/cli/v3"
-	"golang.org/x/sync/errgroup"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/metadata"
-	"google.golang.org/grpc/status"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/agent"
 	agent_rpc "github.com/wsoltysiak-byte/cheetah/v3/agent/rpc"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline"
@@ -43,6 +38,10 @@ import (
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/logger"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/utils"
 	"github.com/wsoltysiak-byte/cheetah/v3/version"
+	"golang.org/x/sync/errgroup"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/metadata"
+	"google.golang.org/grpc/status"
 )
 
 const (

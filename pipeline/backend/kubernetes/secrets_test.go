@@ -20,9 +20,8 @@ import (
 
 	"github.com/kinbiko/jsonassert"
 	"github.com/stretchr/testify/assert"
-	kube_core_v1 "k8s.io/api/core/v1"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
+	kube_core_v1 "k8s.io/api/core/v1"
 )
 
 func TestNativeSecretsEnabled(t *testing.T) {

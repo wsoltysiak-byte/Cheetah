@@ -18,7 +18,6 @@ import (
 	"net/rpc"
 
 	"github.com/hashicorp/go-plugin"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/services/log"
 )
 

@@ -20,6 +20,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -33,7 +34,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/urfave/cli/v3"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/envx"
 )
@@ -51,7 +51,9 @@ func TestIsAvailable(t *testing.T) {
 	t.Run("available without container env and no cli context", func(t *testing.T) {
 		backend := New()
 
-		envx.Unset("CHEETAH_IN_CONTAINER")
+		t.Setenv("CHEETAH_IN_CONTAINER", "")
+		t.Setenv("WOODPECKER_IN_CONTAINER", "")
+		require.NoError(t, envx.Unset("CHEETAH_IN_CONTAINER"))
 		available := backend.IsAvailable(t.Context())
 		assert.True(t, available)
 	})
@@ -176,9 +178,7 @@ func TestToolchainCacheEnvironment(t *testing.T) {
 		t.Setenv("RUSTUP_HOME", "")
 		overrides := map[string]string{"GOCACHE": "/step/cache", "CARGO_HOME": "", "PIP_CACHE_DIR": "/step/pip"}
 		want["RUSTUP_HOME"] = ""
-		for key, value := range overrides {
-			want[key] = value
-		}
+		maps.Copy(want, overrides)
 		env := stepEnv(&local{os: "darwin", isolatedHome: true, preserveToolchainCaches: true}, overrides)
 		assertCaches(t, env, want)
 	})

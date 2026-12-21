@@ -51,8 +51,9 @@ type options struct {
 
 func main() {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer cancel()
-	if err := run(ctx, os.Args[1:], os.Stdout); err != nil {
+	err := run(ctx, os.Args[1:], os.Stdout)
+	cancel()
+	if err != nil {
 		fmt.Fprintln(os.Stderr, "cheetah-bench-ab:", err)
 		os.Exit(1)
 	}
@@ -76,6 +77,10 @@ func run(ctx context.Context, args []string, stdout io.Writer) error {
 }
 
 func parse(args []string) (options, error) {
+	const (
+		defaultWarmRuns = 20
+		defaultPoll     = 250 * time.Millisecond
+	)
 	var opts options
 	var cfg ab.Config
 	fs := flag.NewFlagSet("cheetah-bench-ab", flag.ContinueOnError)
@@ -87,14 +92,14 @@ func parse(args []string) (options, error) {
 	fs.IntVar(&cfg.Budget.Concurrency, "concurrency", 1, "maximum concurrent warm runs")
 	fs.StringVar(&cfg.RegistryMirror, "registry-mirror", "none", `registry mirror provisioned externally, or "none"`)
 	fs.IntVar(&cfg.ColdRuns, "cold-runs", 1, "cold runs per arm, each after a cache reset")
-	fs.IntVar(&cfg.WarmRuns, "warm-runs", 20, "warm runs per arm")
+	fs.IntVar(&cfg.WarmRuns, "warm-runs", defaultWarmRuns, "warm runs per arm")
 	arms := fs.String("arms", defaultArms, "comma-separated arms to run")
 	repoAlone := fs.Int64("repo-alone", 0, "repo ID for cheetah-alone")
 	repoBuildKit := fs.Int64("repo-buildkit", 0, "repo ID for cheetah-buildkit")
 	repoDagger := fs.Int64("repo-dagger", 0, "repo ID for cheetah-dagger")
 	fs.StringVar(&opts.server, "server", envx.Get("CHEETAH_BENCH_SERVER"), "server URL (env CHEETAH_BENCH_SERVER)")
 	fs.StringVar(&opts.token, "token", "", "personal access token (prefer env CHEETAH_BENCH_TOKEN)")
-	fs.DurationVar(&opts.poll, "poll", 250*time.Millisecond, "pipeline status poll interval")
+	fs.DurationVar(&opts.poll, "poll", defaultPoll, "pipeline status poll interval")
 	fs.DurationVar(&opts.timeout, "timeout", time.Hour, "overall run timeout")
 	fs.StringVar(&opts.out, "out", "bench/results", "output directory")
 	fs.StringVar(&opts.name, "name", "", "result file base name (default: phase4-ab-<track>-<commit[:12]>)")
@@ -127,7 +132,7 @@ func parse(args []string) (options, error) {
 				return opts, fmt.Errorf("-merge cannot be combined with -%s", name)
 			}
 		}
-		for _, p := range strings.Split(*merge, ",") {
+		for p := range strings.SplitSeq(*merge, ",") {
 			if p = strings.TrimSpace(p); p != "" {
 				opts.merge = append(opts.merge, p)
 			}
@@ -152,7 +157,7 @@ func parse(args []string) (options, error) {
 	if cfg.Budget.CPUCores < 1 || cfg.Budget.MemoryGB < 1 {
 		return opts, errors.New("-cpu and -memory-gb are required and must be positive")
 	}
-	for _, s := range strings.Split(*arms, ",") {
+	for s := range strings.SplitSeq(*arms, ",") {
 		arm, err := ab.ParseArm(strings.TrimSpace(s))
 		if err != nil {
 			return opts, err
@@ -223,12 +228,13 @@ func execute(ctx context.Context, opts options, stdout io.Writer) error {
 
 // resetCommand runs the executable directly, never through a shell.
 func resetCommand(path string) func(context.Context, ab.Request) error {
+	const maxErrorOutputBytes = 2048
 	return func(ctx context.Context, req ab.Request) error {
 		var out bytes.Buffer
 		cmd := exec.CommandContext(ctx, path, string(req.Arm))
 		cmd.Stdout, cmd.Stderr = &out, &out
 		if err := cmd.Run(); err != nil {
-			if msg := strings.TrimSpace(tail(out.String(), 2048)); msg != "" {
+			if msg := strings.TrimSpace(tail(out.String(), maxErrorOutputBytes)); msg != "" {
 				return fmt.Errorf("%s %s: %w: %s", path, req.Arm, err, msg)
 			}
 			return fmt.Errorf("%s %s: %w", path, req.Arm, err)

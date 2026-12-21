@@ -11,11 +11,10 @@ import (
 	"io"
 	"sync"
 
+	"github.com/wsoltysiak-byte/cheetah/v3/server/badges/fonts"
 	"golang.org/x/image/font"
 	"golang.org/x/image/font/opentype"
 	"golang.org/x/image/font/sfnt"
-
-	"github.com/wsoltysiak-byte/cheetah/v3/server/badges/fonts"
 )
 
 type badge struct {

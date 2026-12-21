@@ -24,6 +24,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/rs/zerolog/log"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/envx"
 )
 
@@ -128,7 +129,9 @@ func RecordAt(monoNS, pipelineID int64, stage string, details ...string) {
 	}
 	if logEnabled {
 		// Encode a complete line in one write, independently of the normal log level.
-		_ = json.NewEncoder(os.Stderr).Encode(event)
+		if err := json.NewEncoder(os.Stderr).Encode(event); err != nil {
+			log.Error().Err(err).Msg("could not write pipeline timing event")
+		}
 	}
 	for _, listener := range listeners {
 		listener.receive(event)
@@ -143,8 +146,10 @@ func Outcome(err error) string {
 	return "ok"
 }
 
-type pipelineIDKey struct{}
-type webhookReceivedKey struct{}
+type (
+	pipelineIDKey      struct{}
+	webhookReceivedKey struct{}
+)
 
 // WithPipelineID attaches the server's database pipeline ID to an execution context.
 func WithPipelineID(ctx context.Context, pipelineID int64) context.Context {

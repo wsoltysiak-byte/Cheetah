@@ -16,7 +16,6 @@ package main
 
 import (
 	"bytes"
-	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -29,7 +28,6 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/bench/ab"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
@@ -68,7 +66,7 @@ func TestDryRunPrintsPlanWithoutWriting(t *testing.T) {
 	clearEnv(t)
 	dir := t.TempDir()
 	var out bytes.Buffer
-	err := run(context.Background(), baseArgs("-dry-run", "-out", dir, "-cold-runs", "2", "-warm-runs", "5", "-concurrency", "2", "-arms", "cheetah-dagger,cheetah-alone", "-repo-alone", "7"), &out)
+	err := run(t.Context(), baseArgs("-dry-run", "-out", dir, "-cold-runs", "2", "-warm-runs", "5", "-concurrency", "2", "-arms", "cheetah-dagger,cheetah-alone", "-repo-alone", "7"), &out)
 	require.NoError(t, err)
 
 	var plan ab.Plan
@@ -134,7 +132,7 @@ func TestParseErrors(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			err := run(context.Background(), tt.args, &bytes.Buffer{})
+			err := run(t.Context(), tt.args, &bytes.Buffer{})
 			assert.ErrorContains(t, err, tt.want)
 		})
 	}
@@ -146,21 +144,21 @@ func TestExecuteRequiresExternalSetup(t *testing.T) {
 	args := func(extra ...string) []string {
 		return baseArgs(append([]string{"-out", dir, "-repo-alone", "1", "-repo-buildkit", "2", "-repo-dagger", "3"}, extra...)...)
 	}
-	err := run(context.Background(), baseArgs("-out", dir, "-repo-alone", "1"), &bytes.Buffer{})
+	err := run(t.Context(), baseArgs("-out", dir, "-repo-alone", "1"), &bytes.Buffer{})
 	assert.ErrorContains(t, err, "needs a repo ID")
 
-	err = run(context.Background(), args(), &bytes.Buffer{})
+	err = run(t.Context(), args(), &bytes.Buffer{})
 	assert.ErrorContains(t, err, "-server")
 
 	t.Setenv("CHEETAH_BENCH_SERVER", "http://127.0.0.1:1")
-	err = run(context.Background(), args(), &bytes.Buffer{})
+	err = run(t.Context(), args(), &bytes.Buffer{})
 	assert.ErrorContains(t, err, "CHEETAH_BENCH_TOKEN")
 
 	t.Setenv("CHEETAH_BENCH_TOKEN", testSecret)
-	err = run(context.Background(), args(), &bytes.Buffer{})
+	err = run(t.Context(), args(), &bytes.Buffer{})
 	assert.ErrorContains(t, err, "-reset")
 
-	err = run(context.Background(), args("-reset", filepath.Join(dir, "missing")), &bytes.Buffer{})
+	err = run(t.Context(), args("-reset", filepath.Join(dir, "missing")), &bytes.Buffer{})
 	assert.Error(t, err)
 	assert.NotContains(t, err.Error(), testSecret)
 
@@ -177,7 +175,11 @@ type fakeServer struct {
 }
 
 func newFakeServer(t *testing.T) (*httptest.Server, *fakeServer) {
-	fake := &fakeServer{auth: map[string]bool{}, branches: map[string]bool{}, repos: map[string]int64{}}
+	fake := &fakeServer{
+		auth:     make(map[string]bool),
+		branches: make(map[string]bool),
+		repos:    make(map[string]int64),
+	}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		fake.mu.Lock()
 		defer fake.mu.Unlock()
@@ -221,7 +223,7 @@ func TestExecuteAgainstServerResetsColdRunsAndWritesReport(t *testing.T) {
 	jsonPath := filepath.Join(dir, "measurement.json")
 	mdPath := filepath.Join(dir, "comparison.md")
 	var out bytes.Buffer
-	err = run(context.Background(), baseArgs(
+	err = run(t.Context(), baseArgs(
 		"--server", srv.URL, "--token", testSecret, "--out-json", jsonPath, "--out-md", mdPath,
 		"-reset", exe, "-branch", "release", "-poll", "1ms",
 		"-cold-runs", "2", "-warm-runs", "3", "-concurrency", "2",
@@ -250,9 +252,11 @@ func TestExecuteAgainstServerResetsColdRunsAndWritesReport(t *testing.T) {
 	logged, err := os.ReadFile(resetLog)
 	require.NoError(t, err)
 	assert.Equal(t, "cheetah-alone\ncheetah-alone\ncheetah-dagger\ncheetah-dagger\n", string(logged), "one reset per cold run, arm as sole argument")
+	fake.mu.Lock()
 	assert.Equal(t, map[string]bool{"Bearer " + testSecret: true}, fake.auth)
 	assert.Equal(t, map[string]bool{"release": true}, fake.branches)
 	assert.Equal(t, map[string]int64{"11": 5, "13": 5}, fake.repos)
+	fake.mu.Unlock()
 
 	entries, err := os.ReadDir(dir)
 	require.NoError(t, err)
@@ -261,7 +265,7 @@ func TestExecuteAgainstServerResetsColdRunsAndWritesReport(t *testing.T) {
 	// A single-report merge is valid and writes under -name.
 	mergedDir := t.TempDir()
 	out.Reset()
-	require.NoError(t, run(context.Background(), []string{"-merge", jsonPath, "-out", mergedDir, "-name", "merged"}, &out))
+	require.NoError(t, run(t.Context(), []string{"-merge", jsonPath, "-out", mergedDir, "-name", "merged"}, &out))
 	assert.Equal(t, "wrote "+filepath.Join(mergedDir, "merged.json")+" and "+filepath.Join(mergedDir, "merged.md")+"\n", out.String())
 }
 
@@ -272,7 +276,7 @@ func TestResetFailureAbortsWithoutFiles(t *testing.T) {
 	t.Setenv("CHEETAH_BENCH_TOKEN", testSecret)
 	dir := t.TempDir()
 	// A directory is not executable.
-	err := run(context.Background(), baseArgs("-out", dir, "-reset", dir, "-arms", "cheetah-alone", "-repo-alone", "1", "-poll", "1ms"), &bytes.Buffer{})
+	err := run(t.Context(), baseArgs("-out", dir, "-reset", dir, "-arms", "cheetah-alone", "-repo-alone", "1", "-poll", "1ms"), &bytes.Buffer{})
 	require.Error(t, err)
 	assert.ErrorContains(t, err, "cheetah-alone")
 	entries, readErr := os.ReadDir(dir)
@@ -284,8 +288,8 @@ func TestMergeRejectsBadInput(t *testing.T) {
 	dir := t.TempDir()
 	bad := filepath.Join(dir, "bad.json")
 	require.NoError(t, os.WriteFile(bad, []byte("{"), 0o644))
-	err := run(context.Background(), []string{"-merge", bad, "-out", dir}, &bytes.Buffer{})
+	err := run(t.Context(), []string{"-merge", bad, "-out", dir}, &bytes.Buffer{})
 	assert.ErrorContains(t, err, "decode")
-	err = run(context.Background(), []string{"-merge", filepath.Join(dir, "none.json"), "-out", dir}, &bytes.Buffer{})
+	err = run(t.Context(), []string{"-merge", filepath.Join(dir, "none.json"), "-out", dir}, &bytes.Buffer{})
 	assert.Error(t, err)
 }

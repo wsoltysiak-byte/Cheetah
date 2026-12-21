@@ -16,7 +16,6 @@ package encryption
 
 import (
 	"github.com/tink-crypto/tink-go/v2/tink"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/services/encryption/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
 )

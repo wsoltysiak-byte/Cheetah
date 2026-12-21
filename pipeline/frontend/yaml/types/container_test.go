@@ -18,10 +18,9 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
-	"go.yaml.in/yaml/v4"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/constraint"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/types/base"
+	"go.yaml.in/yaml/v4"
 )
 
 var containerYaml = []byte(`

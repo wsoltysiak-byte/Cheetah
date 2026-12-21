@@ -25,14 +25,13 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/urfave/cli/v3"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/common/cache"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	kube_core_v1 "k8s.io/api/core/v1"
 	kube_meta_v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	kube_runtime "k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/client-go/kubernetes/fake"
 	kube_testing "k8s.io/client-go/testing"
-
-	buildcache "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/common/cache"
-	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
 
 func runCacheConfig(t *testing.T, env map[string]string) (*config, error) {
@@ -49,7 +48,7 @@ func runCacheConfig(t *testing.T, env map[string]string) (*config, error) {
 
 	var conf *config
 	cmd := &cli.Command{
-		Flags: append(freshFlags(Flags), buildcache.PolicyFlags()...),
+		Flags: append(freshFlags(t, Flags), cache.PolicyFlags()...),
 		Action: func(ctx context.Context, c *cli.Command) error {
 			var err error
 			conf, err = configFromCliContext(context.WithValue(ctx, types.CliCommand, c))
@@ -86,7 +85,7 @@ func TestConfigFromCliCacheMounts(t *testing.T) {
 
 func cacheEngine(t *testing.T, client *fake.Clientset, mode string) *kube {
 	t.Helper()
-	manager, err := buildcache.New([]string{t.TempDir() + "/{repo_id}/{trust}:/cache"}, mode, "")
+	manager, err := cache.New([]string{t.TempDir() + "/{repo_id}/{trust}:/cache"}, mode, "")
 	require.NoError(t, err)
 	engine := makeEngine(client)
 	engine.config.Cache = manager

@@ -15,7 +15,6 @@
 package timing
 
 import (
-	"context"
 	"errors"
 	"sync"
 	"testing"
@@ -90,7 +89,7 @@ func TestContextPropagation(t *testing.T) {
 	defer stop()
 
 	received := Mark()
-	ctx := WithWebhookReceived(WithPipelineID(context.Background(), 9), received)
+	ctx := WithWebhookReceived(WithPipelineID(t.Context(), 9), received)
 	assert.Equal(t, int64(9), PipelineID(ctx))
 	WebhookReceived(ctx, 9)
 

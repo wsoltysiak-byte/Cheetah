@@ -27,7 +27,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/dummy"
 	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types/mocks"
@@ -158,8 +157,8 @@ func TestRunContextCanceled(t *testing.T) {
 
 func TestRunCancellationWaitsForDetachedLogs(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		ctx, cancel := context.WithCancel(t.Context())
-		defer cancel()
+		ctx, cancel := context.WithCancelCause(t.Context())
+		defer cancel(nil)
 		releaseForeground := make(chan struct{})
 		releaseDetached := make(chan struct{})
 		r := New(&backend_types.Config{Stages: []*backend_types.Stage{
@@ -178,7 +177,7 @@ func TestRunCancellationWaitsForDetachedLogs(t *testing.T) {
 		done := make(chan error, 1)
 		go func() { done <- r.Run(t.Context()) }()
 		synctest.Wait() // Both steps are streaming logs.
-		cancel()
+		cancel(nil)
 		synctest.Wait() // Run has taken the cancellation branch and is joining the stage.
 		close(releaseForeground)
 		synctest.Wait()

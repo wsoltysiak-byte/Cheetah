@@ -20,10 +20,9 @@ import (
 	"reflect"
 
 	"github.com/rs/zerolog/log"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"src.techknowlogick.com/xormigrate"
 	"xorm.io/xorm"
-
-	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
 // APPEND NEW MIGRATIONS

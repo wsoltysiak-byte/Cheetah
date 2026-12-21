@@ -22,7 +22,6 @@ import (
 	"strings"
 
 	"github.com/oklog/ulid/v2"
-
 	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/compiler/settings"

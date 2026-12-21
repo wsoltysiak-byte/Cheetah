@@ -25,6 +25,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/urfave/cli/v3"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	kube_core_v1 "k8s.io/api/core/v1"
 	kube_errors "k8s.io/apimachinery/pkg/api/errors"
 	kube_meta_v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -32,8 +33,6 @@ import (
 	"k8s.io/apimachinery/pkg/watch"
 	"k8s.io/client-go/kubernetes/fake"
 	kube_testing "k8s.io/client-go/testing"
-
-	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
 
 func TestGettingConfig(t *testing.T) {

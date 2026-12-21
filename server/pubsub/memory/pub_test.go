@@ -22,7 +22,6 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/pubsub"
 )
 
@@ -63,18 +62,19 @@ func TestPubsub(t *testing.T) {
 
 func TestHasSubscribers(t *testing.T) {
 	broker := New()
-	checker := broker.(pubsub.SubscriberChecker)
+	checker, ok := broker.(pubsub.SubscriberChecker)
+	require.True(t, ok)
 	assert.False(t, checker.HasSubscribers())
 
-	ctx, cancel := context.WithCancel(t.Context())
-	defer cancel()
+	ctx, cancel := context.WithCancelCause(t.Context())
+	defer cancel(nil)
 	closed := make(chan error, 1)
 	go func() {
 		closed <- broker.Subscribe(ctx, pubsub.Topics{"test": {}}, func(pubsub.Message) {})
 	}()
 
 	require.Eventually(t, checker.HasSubscribers, time.Second, time.Millisecond)
-	cancel()
+	cancel(nil)
 	require.NoError(t, <-closed)
 	assert.False(t, checker.HasSubscribers())
 }
@@ -82,7 +82,8 @@ func TestHasSubscribers(t *testing.T) {
 func TestPubsubConcurrentCancel(t *testing.T) {
 	testTopic := map[string]struct{}{"test": {}}
 	broker := New()
-	checker := broker.(pubsub.SubscriberChecker)
+	checker, ok := broker.(pubsub.SubscriberChecker)
+	require.True(t, ok)
 
 	for range 100 {
 		ctx, cancel := context.WithCancelCause(t.Context())

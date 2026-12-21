@@ -27,7 +27,6 @@ import (
 	"unicode/utf8"
 
 	"github.com/gin-gonic/gin"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/router/middleware/session"
@@ -41,8 +40,8 @@ const defaultStepLogPageSize = 5000
 //	@Summary	Get logs for a pipeline step
 //	@Router		/repos/{repo_id}/logs/{pipeline_number}/{step_id} [get]
 //	@Produce	json,plain
-//	@Success	200	{array}		LogEntry	"JSON entries by default, or plain text when format=text"
-//	@Failure	400	{string}	string		"Invalid log query"
+//	@Success	200	{array}		LogEntry				"JSON entries by default, or plain text when format=text"
+//	@Failure	400	{string}	string					"Invalid log query"
 //	@Header		200	{integer}	X-Log-Total-Lines		"Total number of entries for the step"
 //	@Header		200	{integer}	X-Log-Returned-Lines	"Number of entries in this response"
 //	@Header		200	{boolean}	X-Log-Truncated			"Whether this response omits any entries"
@@ -52,9 +51,9 @@ const defaultStepLogPageSize = 5000
 //	@Param		pipeline_number	path	int		true	"the number of the pipeline"
 //	@Param		step_id			path	int		true	"the step id"
 //	@Param		tail			query	int		false	"Last N entries in line order; capped by the server and cannot be combined with offset or limit"	minimum(1)
-//	@Param		offset			query	int		false	"Zero-based entry offset; without limit the server maximum is the page size"	minimum(0)
-//	@Param		limit			query	int		false	"Maximum entries to return; capped by the server"	minimum(1)
-//	@Param		format			query	string	false	"Output format"	Enums(json,text)	default(json)
+//	@Param		offset			query	int		false	"Zero-based entry offset; without limit the server maximum is the page size"						minimum(0)
+//	@Param		limit			query	int		false	"Maximum entries to return; capped by the server"													minimum(1)
+//	@Param		format			query	string	false	"Output format"																						Enums(json,text)	default(json)
 func GetStepLogs(c *gin.Context) {
 	query, err := url.ParseQuery(c.Request.URL.RawQuery)
 	if err != nil {

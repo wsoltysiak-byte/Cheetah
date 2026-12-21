@@ -122,33 +122,35 @@ type Pool struct {
 	idleTTL  time.Duration
 	images   map[string]struct{}
 
-	mu      sync.Mutex
-	entries map[*entry]struct{}
-	closed  bool
-	wake    chan struct{}
-	stop    chan struct{}
-	done    chan struct{}
+	mu         sync.Mutex
+	entries    map[*entry]struct{}
+	closed     bool
+	wake       chan struct{}
+	stopReaper context.CancelCauseFunc
+	done       chan struct{}
 }
 
-// New starts a pool with a validated configuration.
-func New(runtime Runtime, conf Config) *Pool {
+// New starts a pool with a validated configuration. The context controls the
+// reaper; callers must Close the pool to drain it.
+func New(ctx context.Context, runtime Runtime, conf Config) *Pool {
+	reaperCtx, stopReaper := context.WithCancelCause(ctx)
 	p := &Pool{
-		runtime:  runtime,
-		maxSize:  conf.MaxSize,
-		perImage: conf.PerImage,
-		idleTTL:  conf.IdleTTL,
-		images:   make(map[string]struct{}, len(conf.Images)),
-		entries:  make(map[*entry]struct{}),
-		wake:     make(chan struct{}, 1),
-		stop:     make(chan struct{}),
-		done:     make(chan struct{}),
+		runtime:    runtime,
+		maxSize:    conf.MaxSize,
+		perImage:   conf.PerImage,
+		idleTTL:    conf.IdleTTL,
+		images:     make(map[string]struct{}, len(conf.Images)),
+		entries:    make(map[*entry]struct{}),
+		wake:       make(chan struct{}, 1),
+		stopReaper: stopReaper,
+		done:       make(chan struct{}),
 	}
 	for _, image := range conf.Images {
 		if image = strings.TrimSpace(image); image != "" {
 			p.images[image] = struct{}{}
 		}
 	}
-	go p.reap()
+	go p.reap(reaperCtx)
 	return p
 }
 
@@ -406,7 +408,7 @@ func (p *Pool) signalReaper() {
 	}
 }
 
-func (p *Pool) reap() {
+func (p *Pool) reap(ctx context.Context) {
 	defer close(p.done)
 	timer := time.NewTimer(p.idleTTL)
 	timer.Stop()
@@ -415,7 +417,7 @@ func (p *Pool) reap() {
 		expired, next := p.takeExpired()
 		if len(expired) != 0 {
 			for _, e := range expired {
-				_ = p.removeForCleanup(context.Background(), e)
+				_ = p.removeForCleanup(ctx, e)
 			}
 			continue
 		}
@@ -425,7 +427,7 @@ func (p *Pool) reap() {
 			alarm = timer.C
 		}
 		select {
-		case <-p.stop:
+		case <-ctx.Done():
 			return
 		case <-p.wake:
 			timer.Stop()
@@ -449,7 +451,7 @@ func (p *Pool) Close(ctx context.Context) error {
 	p.mu.Lock()
 	if !p.closed {
 		p.closed = true
-		close(p.stop)
+		p.stopReaper(nil)
 	}
 	p.mu.Unlock()
 

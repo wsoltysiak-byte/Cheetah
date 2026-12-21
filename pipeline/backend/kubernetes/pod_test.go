@@ -21,10 +21,9 @@ import (
 
 	"github.com/kinbiko/jsonassert"
 	"github.com/stretchr/testify/assert"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	kube_core_v1 "k8s.io/api/core/v1"
 	kube_meta_v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-
-	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
 
 const taskUUID = "11301"

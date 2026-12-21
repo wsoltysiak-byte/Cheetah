@@ -30,7 +30,6 @@ import (
 
 	"github.com/stretchr/testify/require"
 	"github.com/urfave/cli/v3"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
@@ -149,8 +148,10 @@ func TestWorkflows(t *testing.T) {
 	_, err := b.Load(ctx)
 	require.NoError(t, err)
 
-	clone := &types.Step{UUID: "clone", Type: types.StepTypeClone, Image: "docker.io/woodpeckerci/plugin-git:2.12.1",
-		WorkspaceBase: "/ci", WorkingDir: "/ci/source", Volumes: []string{"work:/ci"}}
+	clone := &types.Step{
+		UUID: "clone", Type: types.StepTypeClone, Image: "docker.io/woodpeckerci/plugin-git:2.12.1",
+		WorkspaceBase: "/ci", WorkingDir: "/ci/source", Volumes: []string{"work:/ci"},
+	}
 	build := &types.Step{UUID: "build", Commands: []string{"make build"}, WorkspaceBase: "/ci", WorkingDir: "/ci/source", Volumes: []string{"work:/ci"}}
 	lint := &types.Step{UUID: "lint", Entrypoint: []string{"lint", "--strict"}, WorkspaceBase: "/ci", WorkingDir: "/ci/source", Volumes: []string{"work:/ci"}}
 	conf := &types.Config{Volume: "work", Stages: []*types.Stage{{Steps: []*types.Step{clone}}, {Steps: []*types.Step{build, lint}}}}
@@ -235,16 +236,17 @@ func TestCanceledStepAndWorkflowCleanup(t *testing.T) {
 			require.NoError(t, b.StartStep(t.Context(), step, "task"))
 			require.NoError(t, b.StartStep(t.Context(), other, "task"))
 			var ctx context.Context
-			var cancel context.CancelFunc
 			want := context.Canceled
 			if timedOut {
+				var cancel context.CancelFunc
 				ctx, cancel = context.WithTimeout(t.Context(), 15*time.Millisecond)
+				defer cancel()
 				want = context.DeadlineExceeded
 			} else {
-				ctx, cancel = context.WithCancel(t.Context())
-				cancel()
+				var cancel context.CancelCauseFunc
+				ctx, cancel = context.WithCancelCause(t.Context())
+				cancel(nil)
 			}
-			defer cancel()
 			state, err := b.WaitStep(ctx, step, "task")
 			require.NoError(t, err)
 			require.ErrorIs(t, state.Error, want)
@@ -291,7 +293,7 @@ func TestStepSecretsDoNotBecomeWorkflowEnvironment(t *testing.T) {
 	b := NewWithRuntime(defaultConfig(), rt)
 	conf := &types.Config{Secrets: []*types.Secret{{Name: "token", Value: secret}}}
 	require.NoError(t, b.SetupWorkflow(ctx, conf, "task"))
-	t.Cleanup(func() { require.NoError(t, b.DestroyWorkflow(context.Background(), conf, "task")) })
+	t.Cleanup(func() { require.NoError(t, b.DestroyWorkflow(context.WithoutCancel(t.Context()), conf, "task")) })
 	first := &types.Step{UUID: "first", Entrypoint: []string{"first"}, Environment: map[string]string{"TOKEN": secret, "VISIBLE": "plain"}, SecretMapping: map[string]string{"TOKEN": secret}}
 	second := &types.Step{UUID: "second", Entrypoint: []string{"second"}, Environment: map[string]string{"VISIBLE": "next"}}
 	require.NoError(t, b.StartStep(ctx, first, "task"))
@@ -424,9 +426,11 @@ func TestCLIArguments(t *testing.T) {
 func TestCLIExecStreamsAndScrubsArguments(t *testing.T) {
 	rt := shellRuntime(t)
 	secret := "a'quoted\nvalue=$(exit 99)"
-	spec := ExecSpec{Name: "test", GuestWorkspace: "/mounted", WorkDir: filepath.Join(t.TempDir(), "new"),
+	spec := ExecSpec{
+		Name: "test", GuestWorkspace: "/mounted", WorkDir: filepath.Join(t.TempDir(), "new"),
 		Env: []string{"VISIBLE=stderr"}, SecretEnv: []string{"TOKEN=" + secret},
-		Command: []string{"/bin/sh", "-c", `printf '%s\n' "$TOKEN"; printf '%s\n' "$VISIBLE" >&2; exit 7`}}
+		Command: []string{"/bin/sh", "-c", `printf '%s\n' "$TOKEN"; printf '%s\n' "$VISIBLE" >&2; exit 7`},
+	}
 	h, err := rt.ExecStep(t.Context(), spec)
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = h.Kill(); _ = h.Output().Close() })
@@ -441,15 +445,15 @@ func TestCLIExecStreamsAndScrubsArguments(t *testing.T) {
 
 func TestCLIExecStartContextCancellation(t *testing.T) {
 	rt := shellRuntime(t)
-	ctx, cancel := context.WithCancel(t.Context())
-	defer cancel()
+	ctx, cancel := context.WithCancelCause(t.Context())
+	defer cancel(nil)
 	h, err := rt.ExecStep(ctx, ExecSpec{Name: "test", WorkDir: "/work", Command: []string{"/bin/sh", "-c", `echo ready; exec sleep 30`}})
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = h.Kill(); _ = h.Output().Close() })
 	line, err := bufio.NewReader(h.Output()).ReadString('\n')
 	require.NoError(t, err)
 	require.Equal(t, "ready\n", line, "logs must arrive before the exec exits")
-	cancel()
+	cancel(nil)
 	_, err = h.Wait(t.Context())
 	require.ErrorIs(t, err, context.Canceled)
 	require.NoError(t, h.Kill())

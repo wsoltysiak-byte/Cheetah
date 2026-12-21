@@ -18,10 +18,9 @@ import (
 	"fmt"
 	"strings"
 
-	"xorm.io/xorm"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
+	"xorm.io/xorm"
 )
 
 func (s storage) OrgCreate(org *model.Org) error {

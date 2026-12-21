@@ -27,7 +27,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/urfave/cli/v3"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
 
@@ -40,7 +39,7 @@ func newManager(t *testing.T, mode, maxSize string, mounts ...string) *Manager {
 }
 
 func cacheStep(repoID int64, trusted bool) *types.Step {
-	return &types.Step{Cache: &types.CacheContext{RepoID: repoID, Trusted: trusted}, Environment: map[string]string{}}
+	return &types.Step{Cache: &types.CacheContext{RepoID: repoID, Trusted: trusted}, Environment: make(map[string]string)}
 }
 
 func acquireOne(t *testing.T, m *Manager, task string, step *types.Step) Mount {
@@ -224,20 +223,15 @@ func TestUntrustedRunsCannotWriteTrustedCache(t *testing.T) {
 		require.NoError(t, err)
 		assert.Empty(t, mounts)
 		assert.False(t, m.HasLease("untrusted"))
-		assert.Len(t, must(m.Acquire("trusted", cacheStep(1, true), "amd64")), 1)
+		mounts, err = m.Acquire("trusted", cacheStep(1, true), "amd64")
+		require.NoError(t, err)
+		assert.Len(t, mounts, 1)
 	})
 
 	t.Run("operator read-only mounts stay read-only for trusted runs", func(t *testing.T) {
 		m := newManager(t, isolated, "", base+"/ro:/root/.cache:ro")
 		assert.True(t, acquireOne(t, m, "trusted", cacheStep(1, true)).ReadOnly)
 	})
-}
-
-func must(mounts []Mount, err error) []Mount {
-	if err != nil {
-		panic(err)
-	}
-	return mounts
 }
 
 func TestTrustComesOnlyFromServerMetadata(t *testing.T) {

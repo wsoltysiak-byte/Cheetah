@@ -16,9 +16,8 @@ package gitlab
 
 import (
 	"github.com/rs/zerolog/log"
-	gitlab "gitlab.com/gitlab-org/api/client-go/v3"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	gitlab "gitlab.com/gitlab-org/api/client-go/v3"
 )
 
 // getStatus is a helper that converts a Cheetah status to a Gitlab status.

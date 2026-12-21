@@ -20,7 +20,6 @@ import (
 	"strings"
 
 	"github.com/rs/zerolog/log"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/addon"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/bitbucket"

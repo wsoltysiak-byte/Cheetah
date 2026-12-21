@@ -22,7 +22,6 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/mock"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/logging"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/state"

@@ -20,7 +20,6 @@ import (
 	"fmt"
 
 	"github.com/rs/zerolog/log"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server"
 	forge_types "github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
@@ -72,8 +71,7 @@ func Restart(ctx context.Context, store store.Store, lastPipeline *model.Pipelin
 
 	err = store.CreatePipeline(newPipeline)
 	if err != nil {
-		var replay *types.PipelineReplay
-		if errors.As(err, &replay) {
+		if _, ok := errors.AsType[*types.PipelineReplay](err); ok {
 			return nil, err
 		}
 		msg := fmt.Sprintf("failure to save pipeline for %s", repo.FullName)

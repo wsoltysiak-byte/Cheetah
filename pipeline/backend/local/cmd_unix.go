@@ -24,9 +24,11 @@ import (
 	"time"
 )
 
+const processWaitDelay = 5 * time.Second
+
 func newCmd(ctx context.Context, binary string, args ...string) *exec.Cmd {
 	cmd := exec.CommandContext(ctx, binary, args...)
-	cmd.WaitDelay = 5 * time.Second
+	cmd.WaitDelay = processWaitDelay
 
 	// Keep the step in its own group so cancellation kills its descendants
 	// without signaling the agent.

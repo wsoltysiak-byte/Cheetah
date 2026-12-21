@@ -11,9 +11,7 @@
         <span class="flex md:hidden">{{ $t('repos') }}</span>
         <span class="hidden md:flex">{{ $t('repositories.title') }}</span>
       </router-link>
-      <a href="https://github.com/wsoltysiak-byte/Cheetah" target="_blank" class="navbar-clickable navbar-link hidden md:flex">{{
-        $t('docs')
-      }}</a>
+      <a :href="projectUrl" target="_blank" class="navbar-clickable navbar-link hidden md:flex">{{ $t('docs') }}</a>
       <a v-if="enableSwagger" :href="apiUrl" target="_blank" class="navbar-clickable navbar-link hidden md:flex">{{
         $t('api')
       }}</a>
@@ -64,6 +62,7 @@ const userConfig = useUserConfig();
 const route = useRoute();
 const authentication = useAuthentication();
 const { user } = authentication;
+const projectUrl = 'https://github.com/wsoltysiak-byte/Cheetah';
 const apiUrl = `${config.rootPath ?? ''}/swagger/index.html`;
 
 const { enableSwagger } = config;

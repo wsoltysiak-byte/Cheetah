@@ -25,7 +25,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/urfave/cli/v3"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/cheetah-go/cheetah"
 )
 
@@ -81,8 +80,8 @@ func TestWaitForPipelineErrorAndCancel(t *testing.T) {
 	_, err := waitForPipeline(t.Context(), &fakeResultClient{err: boom}, 1, 7, time.Minute, time.Second)
 	assert.ErrorIs(t, err, boom)
 
-	ctx, cancel := context.WithCancel(t.Context())
-	cancel()
+	ctx, cancel := context.WithCancelCause(t.Context())
+	cancel(nil)
 	_, err = waitForPipeline(ctx, &fakeResultClient{statuses: []string{"running"}}, 1, 7, time.Minute, time.Second)
 	assert.ErrorIs(t, err, context.Canceled)
 }

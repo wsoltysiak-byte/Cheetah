@@ -23,15 +23,14 @@ import (
 
 	"github.com/cenkalti/backoff/v7"
 	"github.com/rs/zerolog/log"
+	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
+	"github.com/wsoltysiak-byte/cheetah/v3/rpc"
+	"github.com/wsoltysiak-byte/cheetah/v3/rpc/proto"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/connectivity"
 	"google.golang.org/grpc/status"
 	grpc_proto "google.golang.org/protobuf/proto"
-
-	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
-	"github.com/wsoltysiak-byte/cheetah/v3/rpc"
-	"github.com/wsoltysiak-byte/cheetah/v3/rpc/proto"
 )
 
 var (

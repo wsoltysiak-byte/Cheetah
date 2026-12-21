@@ -22,9 +22,8 @@ import (
 
 	"github.com/neticdk/go-bitbucket/bitbucket"
 	"github.com/rs/zerolog/log"
-	"golang.org/x/oauth2"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"golang.org/x/oauth2"
 )
 
 func convertStatus(status model.StatusValue) bitbucket.BuildStatusState {

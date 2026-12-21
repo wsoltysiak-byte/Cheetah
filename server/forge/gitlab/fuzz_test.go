@@ -18,9 +18,8 @@ import (
 	"net/http"
 	"testing"
 
-	gitlab "gitlab.com/gitlab-org/api/client-go/v3"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/gitlab/fixtures"
+	gitlab "gitlab.com/gitlab-org/api/client-go/v3"
 )
 
 // FuzzParseWebhook feeds untrusted webhook payloads of arbitrary event types

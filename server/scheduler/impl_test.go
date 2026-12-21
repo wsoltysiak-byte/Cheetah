@@ -22,8 +22,7 @@ import (
 
 	"github.com/oklog/ulid/v2"
 	"github.com/stretchr/testify/require"
-
-	pipelineerrors "github.com/wsoltysiak-byte/cheetah/v3/pipeline/errors"
+	pipeline_errors "github.com/wsoltysiak-byte/cheetah/v3/pipeline/errors"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/pubsub"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/pubsub/memory"
@@ -42,7 +41,8 @@ func (p *recordingEventPublisher) Publish(ctx context.Context, topics pubsub.Top
 func TestPublishPipelineEvent(t *testing.T) {
 	broker := memory.New()
 	publisher := &recordingEventPublisher{PubSub: broker}
-	checker := broker.(pubsub.SubscriberChecker)
+	checker, ok := broker.(pubsub.SubscriberChecker)
+	require.True(t, ok, "the memory broker must report subscribers")
 	ctx := t.Context()
 	sched := NewScheduler(ctx, nil, nil, struct {
 		*recordingEventPublisher
@@ -51,13 +51,13 @@ func TestPublishPipelineEvent(t *testing.T) {
 	repo := &model.Repo{ID: 42, Visibility: model.VisibilityPrivate}
 	pipeline := &model.Pipeline{ID: 123, Status: model.StatusRunning}
 	// JSON rejects channels. The event is only marshaled when it may be delivered.
-	invalid := &model.Pipeline{Errors: []*pipelineerrors.PipelineError{{Data: make(chan struct{})}}}
+	invalid := &model.Pipeline{Errors: []*pipeline_errors.PipelineError{{Data: make(chan struct{})}}}
 	require.NoError(t, sched.PublishPipelineEvent(ctx, repo, invalid))
 	require.NoError(t, sched.PublishPipelineEvent(ctx, repo, pipeline))
 	require.Zero(t, publisher.publishes)
 
-	subCtx, cancel := context.WithCancel(ctx)
-	t.Cleanup(cancel)
+	subCtx, cancel := context.WithCancelCause(ctx)
+	defer cancel(nil)
 	messages := make(chan pubsub.Message, 1)
 	closed := make(chan error, 1)
 	go func() {
@@ -86,7 +86,7 @@ func TestPublishPipelineEvent(t *testing.T) {
 		t.Fatal("subscriber did not receive the pipeline event")
 	}
 
-	cancel()
+	cancel(nil)
 	require.NoError(t, <-closed)
 	require.NoError(t, sched.PublishPipelineEvent(ctx, repo, pipeline))
 	require.Equal(t, 1, publisher.publishes)

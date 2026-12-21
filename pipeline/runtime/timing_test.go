@@ -22,7 +22,6 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/dummy"
 	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/timing"
@@ -55,7 +54,7 @@ func TestLifecycleTimingEvents(t *testing.T) {
 	require.NoError(t, r.Run(t.Context()))
 
 	var stages []string
-	byStep := map[string]timing.Event{}
+	byStep := make(map[string]timing.Event)
 	for _, e := range events {
 		stages = append(stages, e.Stage)
 		if e.Stage == "step_exit" {

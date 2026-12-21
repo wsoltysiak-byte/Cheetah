@@ -25,7 +25,6 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/rs/zerolog/log"
 	"github.com/urfave/cli/v3"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server"
 	server_rpc "github.com/wsoltysiak-byte/cheetah/v3/server/rpc"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store"

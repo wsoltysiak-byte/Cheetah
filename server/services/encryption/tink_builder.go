@@ -19,7 +19,6 @@ import (
 	"fmt"
 
 	"github.com/urfave/cli/v3"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/services/encryption/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
 )

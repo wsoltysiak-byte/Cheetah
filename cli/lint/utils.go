@@ -20,7 +20,6 @@ import (
 	"os"
 
 	"github.com/muesli/termenv"
-
 	pipeline_errors "github.com/wsoltysiak-byte/cheetah/v3/pipeline/errors"
 )
 

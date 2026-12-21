@@ -18,12 +18,11 @@ import (
 	"errors"
 	"maps"
 
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
 	"xorm.io/builder"
 	"xorm.io/xorm"
 	"xorm.io/xorm/schemas"
-
-	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
-	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
 )
 
 func (s storage) agentSnapshotFindByHash(sess *xorm.Session, hash string) (*model.AgentSnapshot, error) {

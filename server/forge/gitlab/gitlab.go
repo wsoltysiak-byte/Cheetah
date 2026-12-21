@@ -27,9 +27,6 @@ import (
 	"strings"
 
 	"github.com/rs/zerolog/log"
-	gitlab "gitlab.com/gitlab-org/api/client-go/v3"
-	"golang.org/x/oauth2"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"
 	"github.com/wsoltysiak-byte/cheetah/v3/server"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge"
@@ -38,6 +35,8 @@ import (
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/utils"
+	gitlab "gitlab.com/gitlab-org/api/client-go/v3"
+	"golang.org/x/oauth2"
 )
 
 const (

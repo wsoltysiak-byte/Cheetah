@@ -129,7 +129,8 @@ func speedup(base, arm stats.Summary) *Speedup {
 	if base.Count == 0 || arm.Count == 0 || arm.P50MS <= 0 || arm.P95MS <= 0 || arm.P99MS <= 0 {
 		return nil
 	}
-	ratio := func(b, a float64) float64 { return math.Round(b/a*1000) / 1000 }
+	const roundScale = 1000
+	ratio := func(b, a float64) float64 { return math.Round(b/a*roundScale) / roundScale }
 	return &Speedup{P50: ratio(base.P50MS, arm.P50MS), P95: ratio(base.P95MS, arm.P95MS), P99: ratio(base.P99MS, arm.P99MS)}
 }
 

@@ -24,6 +24,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"sync"
 	"time"
 
@@ -40,13 +41,12 @@ import (
 	"github.com/moby/term"
 	"github.com/rs/zerolog/log"
 	"github.com/urfave/cli/v3"
-	"golang.org/x/sync/errgroup"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/docker/pool"
 	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/httputil"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/timing"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/utils"
+	"golang.org/x/sync/errgroup"
 )
 
 const (
@@ -60,8 +60,9 @@ type docker struct {
 	info   system.Info
 	config config
 
-	warmPool      *pool.Pool
-	warmWorkflows sync.Map // task UUID -> *warmWorkflow
+	warmPool        *pool.Pool
+	warmWorkflowsMu sync.RWMutex
+	warmWorkflows   map[string]*warmWorkflow
 
 	// stepStates tracks steps that were started and whose WaitStep has not
 	// returned yet. DestroyStep stores the exit state of such a step before it
@@ -179,7 +180,8 @@ func (e *docker) Load(ctx context.Context) (*backend_types.BackendInfo, error) {
 		if err != nil {
 			return nil, err
 		}
-		e.warmPool = pool.New(dockerWarmRuntime{client: e.client, host: *host}, *e.config.warmPool)
+		// The pool outlives backend loading and is stopped by Close.
+		e.warmPool = pool.New(context.WithoutCancel(ctx), dockerWarmRuntime{client: e.client, host: *host}, *e.config.warmPool)
 	}
 	return &backend_types.BackendInfo{
 		Platform: e.info.OSType + "/" + normalizeArchType(e.info.Architecture),
@@ -206,7 +208,12 @@ func (e *docker) SetupWorkflow(ctx context.Context, conf *backend_types.Config, 
 		EnableIPv6: &e.config.enableIPv6,
 	})
 	if err == nil && conf.SharedWorkspace == "" && e.warmPool != nil && result.ID != "" {
-		e.warmWorkflows.Store(taskUUID, &warmWorkflow{network: conf.Network, networkID: result.ID, volume: conf.Volume})
+		e.warmWorkflowsMu.Lock()
+		if e.warmWorkflows == nil {
+			e.warmWorkflows = make(map[string]*warmWorkflow)
+		}
+		e.warmWorkflows[taskUUID] = &warmWorkflow{network: conf.Network, networkID: result.ID, volume: conf.Volume}
+		e.warmWorkflowsMu.Unlock()
 	}
 	return err
 }
@@ -370,8 +377,7 @@ func (e *docker) StartStep(ctx context.Context, step *backend_types.Step, taskUU
 	}
 
 	// Add default volumes without appending into the step's volume backing array.
-	binds := hostConfig.Binds
-	hostConfig.Binds = utils.DeduplicateStrings(append(binds[:len(binds):len(binds)], e.config.volumes...))
+	hostConfig.Binds = utils.DeduplicateStrings(append(slices.Clip(hostConfig.Binds), e.config.volumes...))
 
 	if e.config.cache != nil {
 		mounts, err := e.config.cache.Acquire(taskUUID, step, normalizeArchType(e.info.Architecture))
@@ -401,7 +407,6 @@ func (e *docker) StartStep(ctx context.Context, step *backend_types.Step, taskUU
 		// failure is caused because the image does not exist.
 		timing.Record(pipelineID, "image_cache", append(imageDetails, "cache", "miss")...)
 		timing.Record(pipelineID, "image_pull_start", imageDetails...)
-		pulled = true
 		responseBody, pErr := e.client.ImagePull(ctx, config.Image, pullOpts)
 		if pErr != nil {
 			timing.Record(pipelineID, "image_pull_return", append(imageDetails, "outcome", "error")...)
@@ -630,7 +635,11 @@ func (e *docker) DestroyWorkflow(ctx context.Context, conf *backend_types.Config
 		workflow.mu.Lock()
 		workflow.closing = true
 		workflow.mu.Unlock()
-		defer e.warmWorkflows.Delete(taskUUID)
+		defer func() {
+			e.warmWorkflowsMu.Lock()
+			delete(e.warmWorkflows, taskUUID)
+			e.warmWorkflowsMu.Unlock()
+		}()
 	}
 	hasCacheLease := e.config.cache.HasLease(taskUUID)
 	errWG := errgroup.Group{}

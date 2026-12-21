@@ -52,7 +52,7 @@ const (
 	metadataFile = "cheetah-mirror.json"
 	tmpPrefix    = ".tmp-"
 	trashPrefix  = ".trash-"
-	// extraRefPrefix holds refs fetched besides branches and tags, e.g.
+	// Extra refs are fetched in addition to branches and tags, e.g.
 	// pull request heads, so the commits they point to are not pruned.
 	extraRefPrefix = "refs/cheetah/"
 	sha1HexLen     = 40
@@ -60,7 +60,7 @@ const (
 
 	envUsername = "CHEETAH_GIT_MIRROR_USERNAME"
 	envPassword = "CHEETAH_GIT_MIRROR_PASSWORD"
-	// credentialHelper answers git's credential "get" from the environment of
+	// The helper answers git's credential "get" from the environment of
 	// the git process; "store" and "erase" are ignored, so nothing persists.
 	credentialHelper = `!f() { test "$1" = get || exit 0; printf 'username=%s\npassword=%s\n' "$` + envUsername + `" "$` + envPassword + `"; }; f`
 )

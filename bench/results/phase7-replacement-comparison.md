@@ -64,7 +64,7 @@ curl -fsS -H "Authorization: Bearer $CHEETAH_BENCH_TOKEN" "$C/pipelines/$NUMBER"
 curl -fsS -H "Authorization: Bearer $CHEETAH_BENCH_TOKEN" "$C/logs/$NUMBER/$STEP_ID"
 ```
 
-Read `.status`; `success` is expected normally and `failure` for agent C. In the terminal pipeline select the failing `test` child in `.workflows[].children[]` by name and state; take its `.id` and `.exit_code`, and decode each `.data` base64 log entry to find the marker, as in [P0.3](../agent_loop/loop.go). The D terminal path is the same; use each run's published tag to check the registry outside the latency window.
+Read `.status`; `success` is expected normally and `failure` for agent C. In the terminal pipeline select the failing `test` child in `.workflows[].children[]` by name and state; take its `.id` and `.exit_code`, and decode each `.data` base64 log entry to find the marker, as in [P0.3](../agentloop/loop.go). The D terminal path is the same; use each run's published tag to check the registry outside the latency window.
 
 ### Forgejo Actions (separate comparison service only)
 

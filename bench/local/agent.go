@@ -27,17 +27,16 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/rs/zerolog/log"
 	"github.com/urfave/cli/v3"
-	"google.golang.org/grpc/metadata"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/agent"
 	agent_rpc "github.com/wsoltysiak-byte/cheetah/v3/agent/rpc"
-	local_backend "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/local"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/local"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/rpc"
 	"github.com/wsoltysiak-byte/cheetah/v3/server"
 	server_rpc "github.com/wsoltysiak-byte/cheetah/v3/server/rpc"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
 	"github.com/wsoltysiak-byte/cheetah/v3/version"
+	"google.golang.org/grpc/metadata"
 )
 
 // fixtureBackend reuses Cheetah's local workflow, process, and log lifecycle.
@@ -60,7 +59,7 @@ func newBackend(ctx context.Context, dir, fixturePath, commit, goBuildCache stri
 		}
 	}
 	backend := &fixtureBackend{
-		Backend: local_backend.New(), fixturePath: fixturePath, commit: commit,
+		Backend: local.New(), fixturePath: fixturePath, commit: commit,
 		cacheB: filepath.Join(dir, "cache-b"), cacheC: filepath.Join(dir, "cache-c"),
 		goBuildCache: goBuildCache,
 	}
@@ -134,6 +133,11 @@ func (b *fixtureBackend) StartStep(ctx context.Context, step *types.Step, taskID
 }
 
 func startAgent(ctx context.Context, db store.Store, dir, fixturePath, commit, goBuildCache string, capacity int) (_ func() error, err error) {
+	const (
+		minKeepalive     = 30 * time.Second
+		keepaliveTimeout = 15 * time.Second
+		authRefreshEvery = 30 * time.Minute
+	)
 	backend, info, err := newBackend(ctx, dir, fixturePath, commit, goBuildCache)
 	if err != nil {
 		return nil, err
@@ -146,26 +150,26 @@ func startAgent(ctx context.Context, db store.Store, dir, fixturePath, commit, g
 
 	// Keep the server available while canceled workflows finish their final
 	// cleanup RPCs, even if the benchmark's caller canceled its context.
-	grpcCtx, stopGRPC := context.WithCancel(context.WithoutCancel(ctx))
+	grpcCtx, stopGRPC := context.WithCancelCause(context.WithoutCancel(ctx))
 	grpcDone := make(chan error, 1)
 	cfg := server_rpc.ServeConfig{
 		Listener: listener, Store: db, Scheduler: server.Config.Services.Scheduler,
 		Logger: server.Config.Services.Logs, JWTSecret: server.Config.Server.JWTSecret,
-		AgentToken: server.Config.Server.AgentToken, KeepaliveMinTime: 30 * time.Second,
+		AgentToken: server.Config.Server.AgentToken, KeepaliveMinTime: minKeepalive,
 		Registerer: prometheus.NewRegistry(),
 	}
 	go func() { grpcDone <- server_rpc.Serve(grpcCtx, cfg) }()
 
-	agentCtx, cancelAgent := context.WithCancel(ctx)
+	agentCtx, cancelAgent := context.WithCancelCause(ctx)
 	var conn *agent_rpc.AgentConn
 	var workers sync.WaitGroup
 	stop := func() error {
-		cancelAgent()
+		cancelAgent(nil)
 		workers.Wait()
 		if conn != nil {
 			conn.Close()
 		}
-		stopGRPC()
+		stopGRPC(nil)
 		return <-grpcDone
 	}
 	defer func() {
@@ -176,7 +180,7 @@ func startAgent(ctx context.Context, db store.Store, dir, fixturePath, commit, g
 
 	conn, err = agent_rpc.Dial(agentCtx, agent_rpc.DialConfig{
 		ServerAddr: listener.Addr().String(), AgentToken: cfg.AgentToken, AgentID: -1,
-		KeepaliveTime: time.Minute, KeepaliveTimeout: 15 * time.Second, AuthRefreshEvery: 30 * time.Minute,
+		KeepaliveTime: time.Minute, KeepaliveTimeout: keepaliveTimeout, AuthRefreshEvery: authRefreshEvery,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("connect benchmark agent: %w", err)

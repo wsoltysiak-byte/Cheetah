@@ -19,10 +19,9 @@ import (
 	"crypto/tls"
 	"net/http"
 
+	"github.com/wsoltysiak-byte/cheetah/v3/shared/httputil"
 	gitlab "gitlab.com/gitlab-org/api/client-go/v3"
 	"golang.org/x/oauth2"
-
-	"github.com/wsoltysiak-byte/cheetah/v3/shared/httputil"
 )
 
 const (

@@ -27,7 +27,6 @@ import (
 	"time"
 
 	"github.com/urfave/cli/v3"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/cheetah-go/cheetah"
 	"github.com/wsoltysiak-byte/cheetah/v3/cli/internal"
 )
@@ -36,6 +35,12 @@ import (
 const (
 	exitPipelineUnsuccessful = 1
 	exitWaitTimeout          = 124 // same as timeout(1)
+)
+
+const (
+	defaultWaitTimeout  = 30 * time.Minute
+	defaultWaitInterval = 5 * time.Second
+	resultColumnPadding = 2
 )
 
 func buildPipelineResultCmd() *cli.Command {
@@ -77,12 +82,12 @@ func buildPipelineWaitCmd() *cli.Command {
 			&cli.DurationFlag{
 				Name:  "timeout",
 				Usage: "give up after this long; 0 waits forever",
-				Value: 30 * time.Minute,
+				Value: defaultWaitTimeout,
 			},
 			&cli.DurationFlag{
 				Name:  "interval",
 				Usage: "time between status checks, at least 1s",
-				Value: 5 * time.Second,
+				Value: defaultWaitInterval,
 			},
 		},
 	}
@@ -234,7 +239,7 @@ func writePipelineResult(w io.Writer, result *cheetah.PipelineResult, format str
 		return enc.Encode(result)
 	}
 
-	summary := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
+	summary := tabwriter.NewWriter(w, 0, 0, resultColumnPadding, ' ', 0)
 	fmt.Fprintf(summary, "Pipeline:\t%s#%d\n", result.RepoFullName, result.PipelineNumber)
 	fmt.Fprintf(summary, "Status:\t%s\n", result.Status)
 	if result.FailureClassification != "" {
@@ -260,7 +265,7 @@ func writePipelineResult(w io.Writer, result *cheetah.PipelineResult, format str
 	}
 
 	fmt.Fprintln(w)
-	steps := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
+	steps := tabwriter.NewWriter(w, 0, 0, resultColumnPadding, ' ', 0)
 	fmt.Fprintln(steps, "WORKFLOW\tPID\tNAME\tSTATE\tEXIT CODE\tDURATION MS")
 	names := make(map[int64]string, len(result.Workflows))
 	for _, wf := range result.Workflows {

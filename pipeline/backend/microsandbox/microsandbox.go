@@ -35,7 +35,6 @@ import (
 	"github.com/distribution/reference"
 	"github.com/rs/zerolog/log"
 	"github.com/urfave/cli/v3"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/common"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
@@ -46,9 +45,11 @@ const (
 )
 
 type sandboxBackend struct {
-	cfg       Config
-	rt        Runtime  // nil uses the configured local CLI
-	workflows sync.Map // taskUUID -> *workflowState
+	cfg Config
+	rt  Runtime // nil uses the configured local CLI
+
+	workflowsMu sync.RWMutex
+	workflows   map[string]*workflowState
 }
 
 type workflowState struct {
@@ -67,7 +68,7 @@ func New() types.Backend {
 }
 
 func NewWithRuntime(cfg Config, rt Runtime) types.Backend {
-	return &sandboxBackend{cfg: cfg, rt: rt}
+	return &sandboxBackend{cfg: cfg, rt: rt, workflows: make(map[string]*workflowState)}
 }
 
 func (*sandboxBackend) Name() string      { return "microsandbox" }
@@ -151,12 +152,16 @@ func (b *sandboxBackend) SetupWorkflow(ctx context.Context, conf *types.Config, 
 	state := &workflowState{name: sandboxName(taskUUID), guest: guest, volume: conf.Volume, steps: make(map[string]ExecHandle)}
 	state.mu.Lock()
 	defer state.mu.Unlock()
-	if _, loaded := b.workflows.LoadOrStore(taskUUID, state); loaded {
+	b.workflowsMu.Lock()
+	if _, exists := b.workflows[taskUUID]; exists {
+		b.workflowsMu.Unlock()
 		return fmt.Errorf("microsandbox workflow %q already exists", taskUUID)
 	}
+	b.workflows[taskUUID] = state
+	b.workflowsMu.Unlock()
 	state.host, err = os.MkdirTemp(parent, "cheetah-microsandbox-*")
 	if err != nil {
-		b.workflows.Delete(taskUUID)
+		b.removeWorkflow(taskUUID, state)
 		return fmt.Errorf("create microsandbox workspace: %w", err)
 	}
 
@@ -258,13 +263,26 @@ func stepCommand(step *types.Step) ([]string, error) {
 	return nil, errors.New("microsandbox step needs commands or a guest entrypoint (only plugin-git clones have a built-in entrypoint)")
 }
 
+func (b *sandboxBackend) workflow(taskUUID string) *workflowState {
+	b.workflowsMu.RLock()
+	defer b.workflowsMu.RUnlock()
+	return b.workflows[taskUUID]
+}
+
+func (b *sandboxBackend) removeWorkflow(taskUUID string, state *workflowState) {
+	b.workflowsMu.Lock()
+	defer b.workflowsMu.Unlock()
+	if b.workflows[taskUUID] == state {
+		delete(b.workflows, taskUUID)
+	}
+}
+
 func (b *sandboxBackend) StartStep(ctx context.Context, step *types.Step, taskUUID string) error {
 	log.Trace().Str("taskUUID", taskUUID).Msgf("start microsandbox step %s", step.Name)
-	value, ok := b.workflows.Load(taskUUID)
-	if !ok {
+	state := b.workflow(taskUUID)
+	if state == nil {
 		return fmt.Errorf("microsandbox workflow %q not found", taskUUID)
 	}
-	state := value.(*workflowState)
 	state.mu.Lock()
 	defer state.mu.Unlock()
 	if !state.ready {
@@ -321,8 +339,7 @@ func validEnvName(name string) bool {
 }
 
 func (b *sandboxBackend) getStep(taskUUID, uuid string) ExecHandle {
-	if value, ok := b.workflows.Load(taskUUID); ok {
-		state := value.(*workflowState)
+	if state := b.workflow(taskUUID); state != nil {
 		state.mu.Lock()
 		defer state.mu.Unlock()
 		return state.steps[uuid]
@@ -361,11 +378,10 @@ func destroyHandle(h ExecHandle) error {
 }
 
 func (b *sandboxBackend) DestroyStep(_ context.Context, step *types.Step, taskUUID string) error {
-	value, ok := b.workflows.Load(taskUUID)
-	if !ok {
+	state := b.workflow(taskUUID)
+	if state == nil {
 		return nil
 	}
-	state := value.(*workflowState)
 	state.mu.Lock()
 	defer state.mu.Unlock()
 	h := state.steps[step.UUID]
@@ -380,12 +396,11 @@ func (b *sandboxBackend) DestroyStep(_ context.Context, step *types.Step, taskUU
 }
 
 func (b *sandboxBackend) DestroyWorkflow(ctx context.Context, _ *types.Config, taskUUID string) error {
-	value, ok := b.workflows.Load(taskUUID)
-	if !ok {
+	state := b.workflow(taskUUID)
+	if state == nil {
 		return nil
 	}
 	log.Trace().Str("taskUUID", taskUUID).Msg("delete microsandbox workflow environment")
-	state := value.(*workflowState)
 	state.mu.Lock()
 	defer state.mu.Unlock()
 	return b.destroyWorkflow(ctx, taskUUID, state)
@@ -421,6 +436,6 @@ func (b *sandboxBackend) destroyWorkflow(ctx context.Context, taskUUID string, s
 		return errors.Join(result, err)
 	}
 	state.host = ""
-	b.workflows.CompareAndDelete(taskUUID, state)
+	b.removeWorkflow(taskUUID, state)
 	return result
 }

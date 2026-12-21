@@ -118,30 +118,39 @@ func (f *fakeForge) Hook(_ context.Context, req *http.Request, _ string) (*model
 func (*fakeForge) Login(context.Context, *types.OAuthRequest) (*model.User, string, error) {
 	return nil, "", types.ErrNotImplemented
 }
+
 func (*fakeForge) Teams(context.Context, *model.User, *model.ListOptions) ([]*model.Team, error) {
 	return nil, types.ErrNotImplemented
 }
+
 func (*fakeForge) Repo(context.Context, *model.User, model.ForgeRemoteID, string, string) (*model.Repo, error) {
 	return nil, types.ErrNotImplemented
 }
+
 func (*fakeForge) Repos(context.Context, *model.User, *model.ListOptions) ([]*model.Repo, error) {
 	return nil, types.ErrNotImplemented
 }
+
 func (*fakeForge) Activate(context.Context, *model.User, *model.Repo, string) error {
 	return types.ErrNotImplemented
 }
+
 func (*fakeForge) Deactivate(context.Context, *model.User, *model.Repo, string) error {
 	return types.ErrNotImplemented
 }
+
 func (*fakeForge) Branches(context.Context, *model.User, *model.Repo, *model.ListOptions) ([]string, error) {
 	return []string{branch}, nil
 }
+
 func (*fakeForge) PullRequests(context.Context, *model.User, *model.Repo, *model.ListOptions) ([]*model.PullRequest, error) {
 	return nil, types.ErrNotImplemented
 }
+
 func (*fakeForge) OrgMembership(context.Context, *model.User, string) (*model.OrgPerm, error) {
 	return nil, types.ErrNotImplemented
 }
+
 func (*fakeForge) Org(context.Context, *model.User, string) (*model.Org, error) {
 	return nil, types.ErrNotImplemented
 }
@@ -201,5 +210,7 @@ func (m *manager) ForgeByID(id int64) (forge.Forge, error) {
 	}
 	return m.forge, nil
 }
+
 func (m *manager) ForgeFromUser(u *model.User) (forge.Forge, error) { return m.ForgeByID(u.ForgeID) }
+
 func (m *manager) ForgeFromRepo(r *model.Repo) (forge.Forge, error) { return m.ForgeByID(r.ForgeID) }

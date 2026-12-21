@@ -31,6 +31,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -42,7 +43,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/urfave/cli/v3"
-
 	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/httputil"
 )
@@ -169,7 +169,7 @@ func load(t *testing.T, args ...string) (*backend_types.BackendInfo, error) {
 
 	var info *backend_types.BackendInfo
 	cmd := &cli.Command{
-		Flags: freshFlags(Flags),
+		Flags: freshFlags(t, Flags),
 		Action: func(ctx context.Context, c *cli.Command) error {
 			var err error
 			info, err = New().Load(context.WithValue(ctx, backend_types.CliCommand, c))
@@ -203,10 +203,8 @@ func TestResolveDefaultDockerHost(t *testing.T) {
 	for i, socket := range sockets {
 		t.Run(socket, func(t *testing.T) {
 			stat := func(name string) (os.FileInfo, error) {
-				for _, available := range sockets[i:] {
-					if name == available {
-						return nil, nil
-					}
+				if slices.Contains(sockets[i:], name) {
+					return nil, nil
 				}
 				return nil, os.ErrNotExist
 			}
@@ -264,7 +262,7 @@ func TestResolveDockerHost(t *testing.T) {
 			if tc.env != nil && len(tc.args) == 0 {
 				assert.Equal(t, tc.want, resolveDockerHost(tc.goos, nil, detect))
 			}
-			cmd := &cli.Command{Flags: freshFlags(Flags), Action: func(_ context.Context, c *cli.Command) error {
+			cmd := &cli.Command{Flags: freshFlags(t, Flags), Action: func(_ context.Context, c *cli.Command) error {
 				assert.Equal(t, tc.want, resolveDockerHost(tc.goos, c, detect))
 				return nil
 			}}

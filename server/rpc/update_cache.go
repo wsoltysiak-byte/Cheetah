@@ -38,10 +38,10 @@ type updateCacheEntry struct {
 }
 
 func newUpdateCache() *updateCache {
-	return &updateCache{entries: map[int64]updateCacheEntry{}}
+	return &updateCache{entries: make(map[int64]updateCacheEntry)}
 }
 
-// put stores a snapshot. epoch must have been read before the pipeline was loaded.
+// put stores a snapshot. The epoch must have been read before the pipeline was loaded.
 func (c *updateCache) put(workflowID int64, p *model.Pipeline, epoch uint64) {
 	if c == nil || epoch != pipeline.UpdateCacheEpoch() {
 		return

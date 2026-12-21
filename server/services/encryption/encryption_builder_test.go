@@ -26,7 +26,6 @@ import (
 	"github.com/tink-crypto/tink-go/v2/keyset"
 	"github.com/tink-crypto/tink-go/v2/subtle/random"
 	"github.com/urfave/cli/v3"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/services/encryption/types"
 	store_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/store/mocks"
 	store_types "github.com/wsoltysiak-byte/cheetah/v3/server/store/types"

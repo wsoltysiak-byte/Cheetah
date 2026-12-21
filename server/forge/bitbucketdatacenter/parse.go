@@ -19,7 +19,6 @@ import (
 	"net/http"
 
 	"github.com/neticdk/go-bitbucket/bitbucket"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )

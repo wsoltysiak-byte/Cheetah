@@ -27,8 +27,6 @@ import (
 
 	"codeberg.org/mvdkleijn/forgejo-sdk/forgejo/v4"
 	"github.com/rs/zerolog/log"
-	"golang.org/x/oauth2"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"
 	"github.com/wsoltysiak-byte/cheetah/v3/server"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge"
@@ -38,6 +36,7 @@ import (
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/httputil"
 	shared_utils "github.com/wsoltysiak-byte/cheetah/v3/shared/utils"
+	"golang.org/x/oauth2"
 )
 
 const (

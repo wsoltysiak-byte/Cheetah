@@ -23,12 +23,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/urfave/cli/v3"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	kube_core_v1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/resource"
 	kube_meta_v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes/fake"
-
-	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
 
 func quantity(s string) *resource.Quantity {
@@ -71,9 +70,9 @@ func TestNewWorkspaceEmptyDirInvalidSize(t *testing.T) {
 	assert.EqualError(t, err, `invalid backend-k8s-workspace-emptydir-size-limit "-1Gi": must not be negative`)
 }
 
-// freshFlags copies the exported fields of flags. urfave/cli keeps parsed state
-// in flag values, so reusing the package Flags would leak values between runs.
-func freshFlags(flags []cli.Flag) []cli.Flag {
+// Copy only exported flag fields so parsed state cannot leak between test runs.
+func freshFlags(t *testing.T, flags []cli.Flag) []cli.Flag {
+	t.Helper()
 	fresh := make([]cli.Flag, len(flags))
 	for i, flag := range flags {
 		src := reflect.ValueOf(flag).Elem()
@@ -83,7 +82,9 @@ func freshFlags(flags []cli.Flag) []cli.Flag {
 				dst.Elem().Field(j).Set(src.Field(j))
 			}
 		}
-		fresh[i] = dst.Interface().(cli.Flag)
+		cloned, ok := reflect.TypeAssert[cli.Flag](dst)
+		require.True(t, ok, "cloned flag of type %T must implement cli.Flag", flag)
+		fresh[i] = cloned
 	}
 	return fresh
 }
@@ -103,7 +104,7 @@ func runK8sConfig(t *testing.T, env map[string]string) (*config, error) {
 
 	var conf *config
 	cmd := &cli.Command{
-		Flags: freshFlags(Flags),
+		Flags: freshFlags(t, Flags),
 		Action: func(ctx context.Context, c *cli.Command) error {
 			var err error
 			conf, err = configFromCliContext(context.WithValue(ctx, types.CliCommand, c))
@@ -164,12 +165,12 @@ func TestPodWorkspaceVolumeSource(t *testing.T) {
 		UUID:          "01he8bebctabr3kgk0qj36d2me-0",
 		WorkingDir:    "/cheetah/src",
 		WorkspaceBase: "/cheetah",
-		Environment:   map[string]string{},
+		Environment:   make(map[string]string),
 		Volumes:       []string{"wp_01he8_default:/cheetah", "cache:/cache"},
 	}
 	cache := kube_core_v1.Volume{
-		Name:         "cache",
-		VolumeSource: kube_core_v1.VolumeSource{PersistentVolumeClaim: &kube_core_v1.PersistentVolumeClaimVolumeSource{ClaimName: "cache"}},
+		Name:                  "cache",
+		PersistentVolumeClaim: &kube_core_v1.PersistentVolumeClaimVolumeSource{ClaimName: "cache"},
 	}
 
 	tests := []struct {

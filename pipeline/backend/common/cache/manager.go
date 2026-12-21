@@ -38,9 +38,10 @@ const (
 
 	// Leases are refreshed whenever a step of the workflow starts. A lease that
 	// was not refreshed for this long belongs to an agent that died mid-build.
-	leaseTTL            = 7 * 24 * time.Hour
-	enforceMinInterval  = time.Minute
-	cacheDirPermissions = 0o777
+	leaseTTL             = 7 * 24 * time.Hour
+	enforceMinInterval   = time.Minute
+	cacheDirPermissions  = 0o777
+	cacheRootPermissions = 0o711
 )
 
 // Manager resolves cache mounts and tracks which cache entries running workflows use.
@@ -192,7 +193,7 @@ func (m *Manager) enforce() error {
 				// Left over by an eviction that was interrupted.
 				errs = append(errs, removeTree(filepath.Join(root, d.Name())))
 			case d.IsDir() && !strings.HasPrefix(d.Name(), "."):
-				e := entry{entryRef: entryRef{root: root, name: d.Name()}}
+				e := entry{root: root, name: d.Name()}
 				e.size = treeSize(filepath.Join(root, d.Name()))
 				e.lastUsed = lastUsed(filepath.Join(root, d.Name()))
 				entries = append(entries, e)
@@ -285,7 +286,7 @@ func lockRoots(roots []string) (func(), error) {
 		}
 	}
 	for _, root := range roots {
-		if err := os.MkdirAll(root, 0o711); err != nil {
+		if err := os.MkdirAll(root, cacheRootPermissions); err != nil {
 			unlock()
 			return nil, fmt.Errorf("create cache root: %w", err)
 		}
@@ -307,7 +308,7 @@ func lockRoots(roots []string) (func(), error) {
 // user may have planted in place of a directory.
 func mkdirInside(root, relative string) error {
 	dir := root
-	for _, part := range strings.Split(relative, string(filepath.Separator)) {
+	for part := range strings.SplitSeq(relative, string(filepath.Separator)) {
 		dir = filepath.Join(dir, part)
 		if err := os.Mkdir(dir, 0o755); err != nil && !errors.Is(err, fs.ErrExist) {
 			return err

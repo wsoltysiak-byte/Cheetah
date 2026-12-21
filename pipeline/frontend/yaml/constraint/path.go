@@ -19,10 +19,9 @@ import (
 	"strings"
 
 	"github.com/bmatcuk/doublestar/v4"
-	"go.yaml.in/yaml/v4"
-
 	yaml_base_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/types/base"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/optional"
+	"go.yaml.in/yaml/v4"
 )
 
 // Path defines a runtime constrain for exclude & include paths.

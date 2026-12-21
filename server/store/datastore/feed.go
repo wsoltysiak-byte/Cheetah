@@ -17,9 +17,8 @@ package datastore
 import (
 	"fmt"
 
-	"xorm.io/builder"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"xorm.io/builder"
 )
 
 func (s storage) getFeedSelect() string {

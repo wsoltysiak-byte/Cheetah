@@ -19,7 +19,6 @@ import (
 	"encoding/json"
 
 	"github.com/hashicorp/go-plugin"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/services/log"
 )
