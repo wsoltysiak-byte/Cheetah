@@ -271,9 +271,18 @@ steps:
       logins: *publish_logins
     when: *when-preview
 
-  build-agent-dryrun:
+  prebuild-agent:
     depends_on:
       - vendor
+    image: *golang_image
+    environment: *go_cache
+    commands:
+      - CGO_ENABLED=0 TARGETOS=linux TARGETARCH=amd64 make build-agent DIST_DIR=dist/prebuilt/linux_amd64
+    when: *when-dryrun
+
+  build-agent-dryrun:
+    depends_on:
+      - prebuild-agent
     image: *buildx_plugin
     settings:
       cache_from:
@@ -385,9 +394,18 @@ steps:
       logins: *publish_logins
     when: *when-preview
 
-  build-cli-dryrun:
+  prebuild-cli:
     depends_on:
       - vendor
+    image: *golang_image
+    environment: *go_cache
+    commands:
+      - CGO_ENABLED=0 TARGETOS=linux TARGETARCH=amd64 make build-cli DIST_DIR=dist/prebuilt/linux_amd64
+    when: *when-dryrun
+
+  build-cli-dryrun:
+    depends_on:
+      - prebuild-cli
     image: *buildx_plugin
     settings:
       cache_from:

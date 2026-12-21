@@ -14,7 +14,12 @@ COPY . .
 ARG TARGETOS TARGETARCH CI_COMMIT_SHA CI_COMMIT_TAG CI_COMMIT_BRANCH
 RUN --mount=type=cache,target=/root/.cache/go-build \
     --mount=type=cache,target=/go/pkg \
-    CGO_ENABLED=0 make build-agent
+    prebuilt="dist/prebuilt/${TARGETOS}_${TARGETARCH}/cheetah-agent"; \
+    if [ -f "$prebuilt" ]; then \
+      mv "$prebuilt" dist/cheetah-agent; \
+    else \
+      CGO_ENABLED=0 make build-agent; \
+    fi
 
 FROM scratch AS stage
 
