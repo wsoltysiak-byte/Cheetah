@@ -11,10 +11,28 @@ steps:
   - name: spellcheck
     image: docker.io/node:26-alpine
     depends_on: []
+    environment:
+      PNPM_VERSION: '12.30.1'
+      PNPM_HOME: /cache/pnpm/home
+      pnpm_config_store_dir: /cache/pnpm/store
+      npm_config_cache: /cache/pnpm/npm
     commands:
-      - npx get-pnpm
-      - export PNPM_HOME='/root/.local/share/pnpm'
-      - export PATH="$PNPM_HOME/bin:$PATH"
+      - |
+        # Keep each version separate and publish readiness only after setup finishes.
+        export PNPM_HOME="$$PNPM_HOME/pnpm@$$PNPM_VERSION"
+        export PATH="$$PNPM_HOME/bin:$$PATH"
+        if [ ! -f "$$PNPM_HOME/.installed" ] || [ ! -x "$$PNPM_HOME/bin/pnpm" ]; then
+          command -v flock >/dev/null || apk add --no-cache -q flock
+          mkdir -p "$$PNPM_HOME"
+          (
+            flock 9
+            if [ ! -f "$$PNPM_HOME/.installed" ] || [ ! -x "$$PNPM_HOME/bin/pnpm" ]; then
+              rm -f "$$PNPM_HOME/.installed"
+              npx --yes get-pnpm@0.2.0 --no-modify-path
+              touch "$$PNPM_HOME/.installed"
+            fi
+          ) 9>>"$$PNPM_HOME/.install.lock"
+        fi
       - pnpx cspell lint --no-progress --gitignore '{**,.*}/{*,.*}'
       - apk add --no-cache -U tree # busybox tree don't understand "-I"
       # cspell:disable-next-line
