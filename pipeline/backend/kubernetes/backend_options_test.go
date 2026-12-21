@@ -18,10 +18,9 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	kube_core_v1 "k8s.io/api/core/v1"
 	kube_meta_v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-
-	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
 
 func TestParseBackendOptions(t *testing.T) {

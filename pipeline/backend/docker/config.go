@@ -23,7 +23,6 @@ import (
 
 	"github.com/rs/zerolog/log"
 	"github.com/urfave/cli/v3"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/common/cache"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/docker/pool"
 )

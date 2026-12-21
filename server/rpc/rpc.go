@@ -26,8 +26,6 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/rs/zerolog/log"
-	grpc_metadata "google.golang.org/grpc/metadata"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/rpc"
 	"github.com/wsoltysiak-byte/cheetah/v3/server"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge"
@@ -40,6 +38,7 @@ import (
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/timing"
+	grpc_metadata "google.golang.org/grpc/metadata"
 )
 
 type ctxKey struct{}

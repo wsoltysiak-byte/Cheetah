@@ -23,15 +23,14 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/rs/zerolog/log"
-	"google.golang.org/grpc"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/keepalive"
-	"google.golang.org/grpc/status"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/rpc/proto"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/logging"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/scheduler"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/keepalive"
+	"google.golang.org/grpc/status"
 )
 
 // ServeConfig bundles everything Serve needs. Callers build this from a

@@ -22,7 +22,6 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/errors"
 	"github.com/wsoltysiak-byte/cheetah/v3/server"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
@@ -45,7 +44,7 @@ type pipelineResult struct {
 	Ref                          string                   `json:"ref"`
 	Event                        model.WebhookEvent       `json:"event"`
 	Status                       model.StatusValue        `json:"status"`
-	FailureClassification        string                   `json:"failure_classification,omitempty" enums:"config_error,clone_failed,step_failed,canceled,timeout,infra_error"`
+	FailureClassification        string                   `enums:"config_error,clone_failed,step_failed,canceled,timeout,infra_error" json:"failure_classification,omitempty"`
 	Created                      int64                    `json:"created"`
 	Started                      int64                    `json:"started"`
 	Finished                     int64                    `json:"finished"`
@@ -94,8 +93,8 @@ type pipelineResultStep struct {
 //	@Param			repo_id			path	int		true	"the repository id"
 //	@Param			pipeline_number	path	int		true	"the number of the pipeline"
 //	@Param			wait			query	int		false	"seconds to wait for a result, clamped to 120"	minimum(0)
-//	@Failure		400	"invalid pipeline number or wait"
-//	@Failure		404	"pipeline not found"
+//	@Failure		400				"invalid pipeline number or wait"
+//	@Failure		404				"pipeline not found"
 func GetPipelineResult(c *gin.Context) {
 	number, err := strconv.ParseInt(c.Param("pipeline_number"), 10, 64)
 	if err != nil {
@@ -142,12 +141,12 @@ func parsePipelineResultWait(value string) (time.Duration, bool) {
 	}
 	seconds := 0
 	for i := range len(value) {
-		digit := value[i] - '0'
-		if digit > 9 {
+		digit := value[i]
+		if digit < '0' || digit > '9' {
 			return 0, false
 		}
 		// Saturate while validating the whole value, even if it exceeds an int.
-		seconds = min(seconds*10+int(digit), pipelineResultMaxWaitSeconds)
+		seconds = min(seconds*10+int(digit-'0'), pipelineResultMaxWaitSeconds)
 	}
 	return time.Duration(seconds) * time.Second, true
 }
@@ -266,7 +265,7 @@ func resultDurationMS(started, finished int64) int64 {
 	if started <= 0 || finished <= started {
 		return 0
 	}
-	return (finished - started) * 1000 // persisted timestamps are Unix seconds
+	return (finished - started) * int64(time.Second/time.Millisecond) // persisted timestamps are Unix seconds
 }
 
 func resultStepFailed(step *model.Step) bool {

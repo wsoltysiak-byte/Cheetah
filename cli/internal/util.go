@@ -27,11 +27,10 @@ import (
 	"github.com/gitsight/go-vcsurl"
 	"github.com/rs/zerolog/log"
 	"github.com/urfave/cli/v3"
-	"golang.org/x/net/proxy"
-	"golang.org/x/oauth2"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/cheetah-go/cheetah"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/httputil"
+	"golang.org/x/net/proxy"
+	"golang.org/x/oauth2"
 )
 
 // NewClient returns a new client from the CLI context.

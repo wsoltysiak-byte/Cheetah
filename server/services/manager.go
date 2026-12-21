@@ -24,7 +24,6 @@ import (
 	"github.com/jellydator/ttlcache/v3"
 	"github.com/rs/zerolog/log"
 	"github.com/urfave/cli/v3"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/services/config"

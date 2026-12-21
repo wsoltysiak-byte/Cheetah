@@ -18,10 +18,9 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"xorm.io/builder"
 	"xorm.io/xorm"
-
-	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
 func (s storage) PermFind(user *model.User, repo *model.Repo) (*model.Perm, error) {

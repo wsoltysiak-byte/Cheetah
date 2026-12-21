@@ -26,7 +26,6 @@ import (
 	"time"
 
 	gitea "gitea.dev/sdk"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/utils"
 )

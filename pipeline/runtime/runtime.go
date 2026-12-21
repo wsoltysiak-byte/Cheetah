@@ -21,7 +21,6 @@ import (
 	"github.com/oklog/ulid/v2"
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
-
 	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/logging"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/tracing"

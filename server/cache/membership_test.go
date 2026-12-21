@@ -22,7 +22,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
-
 	forge_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/forge/mocks"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )

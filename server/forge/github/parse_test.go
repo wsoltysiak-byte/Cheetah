@@ -23,7 +23,6 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/github/fixtures"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"

@@ -24,8 +24,6 @@ import (
 
 	"github.com/rs/zerolog/log"
 	"github.com/stretchr/testify/require"
-	"google.golang.org/grpc/metadata"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/agent"
 	agent_rpc "github.com/wsoltysiak-byte/cheetah/v3/agent/rpc"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/dummy"
@@ -33,6 +31,7 @@ import (
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
 	"github.com/wsoltysiak-byte/cheetah/v3/version"
+	"google.golang.org/grpc/metadata"
 )
 
 const (

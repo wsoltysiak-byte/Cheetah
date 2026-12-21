@@ -29,7 +29,6 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/bench/pipelines"
 	"github.com/wsoltysiak-byte/cheetah/v3/bench/rest"
 )
@@ -424,7 +423,7 @@ func TestRESTExecutor(t *testing.T) {
 		resets = append(resets, req)
 		return nil
 	}}
-	req := Request{ArmPlan: ArmPlan{Arm: ArmBuildKit, RepoID: 2}, Branch: "main", Commit: sha, Phase: PhaseWarm, Iteration: 1}
+	req := Request{Arm: ArmBuildKit, RepoID: 2, Branch: "main", Commit: sha, Phase: PhaseWarm, Iteration: 1}
 	require.NoError(t, exec.Prepare(t.Context(), req))
 	assert.Equal(t, []Request{req}, resets)
 
@@ -434,9 +433,11 @@ func TestRESTExecutor(t *testing.T) {
 	assert.Equal(t, "success", sample.Status)
 	assert.Equal(t, sha, sample.Commit)
 	assert.Positive(t, sample.Duration)
+	mu.Lock()
 	assert.Equal(t, 2, polls)
 	assert.Equal(t, "main", trigger.Branch)
 	assert.Equal(t, map[string]string{"CHEETAH_BENCH_AB_ARM": "cheetah-buildkit", "CHEETAH_BENCH_AB_PHASE": "warm"}, trigger.Variables)
+	mu.Unlock()
 
 	assert.ErrorContains(t, RESTExecutor{Client: client}.Prepare(t.Context(), req), "no cache reset configured")
 

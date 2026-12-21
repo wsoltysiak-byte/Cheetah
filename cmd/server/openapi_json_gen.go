@@ -29,7 +29,6 @@ import (
 
 	"github.com/getkin/kin-openapi/openapi2"
 	"github.com/getkin/kin-openapi/openapi2conv"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/cmd/server/openapi"
 )
 
@@ -66,7 +65,7 @@ func main() {
 }
 
 func removeHost(jsonIn string) (string, error) {
-	m := make(map[string]interface{})
+	m := make(map[string]any)
 	if err := json.Unmarshal([]byte(jsonIn), &m); err != nil {
 		return "", err
 	}

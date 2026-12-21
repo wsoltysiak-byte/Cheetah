@@ -27,6 +27,8 @@ import (
 	"time"
 )
 
+const sandboxReadyTimeout = 30 * time.Second
+
 type Runtime interface {
 	IsAvailable(ctx context.Context) bool
 	CreateSandbox(ctx context.Context, spec SandboxSpec) error
@@ -156,7 +158,7 @@ func (r CLIRuntime) CreateSandbox(ctx context.Context, spec SandboxSpec) error {
 	if err := r.run(ctx, nil, r.BuildCreateArgs(spec)...); err != nil {
 		return err
 	}
-	readyCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
+	readyCtx, cancel := context.WithTimeout(ctx, sandboxReadyTimeout)
 	defer cancel()
 	return r.run(readyCtx, nil, "ping", spec.Name)
 }
@@ -184,8 +186,7 @@ func (r CLIRuntime) run(ctx context.Context, idempotent []string, args ...string
 		return ctx.Err()
 	}
 	diagnostic := strings.TrimSpace(string(out))
-	var exit *exec.ExitError
-	if errors.As(err, &exit) {
+	if _, isExit := errors.AsType[*exec.ExitError](err); isExit {
 		lower := strings.ToLower(diagnostic)
 		for _, message := range idempotent {
 			if strings.Contains(lower, message) {
@@ -197,7 +198,7 @@ func (r CLIRuntime) run(ctx context.Context, idempotent []string, args ...string
 }
 
 func (r CLIRuntime) ExecStep(ctx context.Context, spec ExecSpec) (ExecHandle, error) {
-	ctx, cancel := context.WithCancel(ctx)
+	ctx, cancel := context.WithCancelCause(ctx)
 	args := r.BuildExecArgs(spec)
 	cmd := r.command(ctx, args...)
 	// os/exec copies argv through Start. Do not retain step environment in
@@ -214,7 +215,7 @@ func (r CLIRuntime) ExecStep(ctx context.Context, spec ExecSpec) (ExecHandle, er
 	// independently of the log reader and without truncating unread output.
 	reader, writer, err := os.Pipe()
 	if err != nil {
-		cancel()
+		cancel(nil)
 		clear(input.data)
 		return nil, err
 	}
@@ -222,7 +223,7 @@ func (r CLIRuntime) ExecStep(ctx context.Context, spec ExecSpec) (ExecHandle, er
 	err = cmd.Start()
 	_ = writer.Close()
 	if err != nil {
-		cancel()
+		cancel(nil)
 		clear(input.data)
 		_ = reader.Close()
 		return nil, fmt.Errorf("start msb exec: %w", err)
@@ -231,7 +232,7 @@ func (r CLIRuntime) ExecStep(ctx context.Context, spec ExecSpec) (ExecHandle, er
 	h := &cliExec{output: reader, cancel: cancel, done: make(chan struct{})}
 	go func() {
 		defer close(h.done)
-		defer cancel()
+		defer cancel(nil)
 		err := cmd.Wait()
 		clear(input.data)
 		h.code = cmd.ProcessState.ExitCode()
@@ -250,7 +251,7 @@ func (r CLIRuntime) ExecStep(ctx context.Context, spec ExecSpec) (ExecHandle, er
 
 type cliExec struct {
 	output *os.File
-	cancel context.CancelFunc
+	cancel context.CancelCauseFunc
 	done   chan struct{}
 	code   int
 	err    error
@@ -271,7 +272,7 @@ func (h *cliExec) Wait(ctx context.Context) (int, error) {
 func (h *cliExec) Kill() error {
 	// Disconnecting the pinned CLI's attached exec releases its relay session
 	// and agentd kills that session's process group, not other exec sessions.
-	h.cancel()
+	h.cancel(nil)
 	<-h.done
 	return nil
 }
@@ -297,16 +298,17 @@ func (s *secretInput) WriteTo(dst io.Writer) (int64, error) {
 }
 
 func secretScript(env []string) []byte {
+	const escapedQuote = `'\''`
 	var size int
 	for _, entry := range env {
-		size += len("export ''\n") + len(entry) + 3*strings.Count(entry, "'")
+		size += len("export ''\n") + len(entry) + (len(escapedQuote)-1)*strings.Count(entry, "'")
 	}
 	data := make([]byte, 0, size+len("exec \"$@\"\n"))
 	for _, entry := range env {
 		data = append(data, "export '"...)
 		for _, b := range []byte(entry) {
 			if b == '\'' {
-				data = append(data, `'\''`...)
+				data = append(data, escapedQuote...)
 			} else {
 				data = append(data, b)
 			}

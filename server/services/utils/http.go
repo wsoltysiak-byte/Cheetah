@@ -32,10 +32,9 @@ import (
 
 	"github.com/cenkalti/backoff/v7"
 	"github.com/rs/zerolog/log"
-	"github.com/yaronf/httpsign"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/services/utils/hostmatcher"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/httputil"
+	"github.com/yaronf/httpsign"
 )
 
 type Client struct {

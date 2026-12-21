@@ -21,5 +21,9 @@ const props = defineProps<{
 
 const url = toRef(props, 'url');
 const topic = toRef(props, 'topic');
-const docsUrl = computed(() => (url.value.startsWith('http') ? url.value : `https://github.com/wsoltysiak-byte/Cheetah/blob/main/docs/docs/${url.value}`));
+const docsUrl = computed(() =>
+  url.value.startsWith('http')
+    ? url.value
+    : `https://github.com/wsoltysiak-byte/Cheetah/blob/main/docs/docs/${url.value}`,
+);
 </script>

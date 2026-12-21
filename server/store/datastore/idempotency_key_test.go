@@ -20,7 +20,6 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
 )
@@ -91,6 +90,9 @@ func TestCreatePipelineWithIdempotencyKey(t *testing.T) {
 	})
 
 	t.Run("key of a deleted pipeline starts a new pipeline", func(t *testing.T) {
+		// DeletePipeline takes no context; a context from the enclosing test would make
+		// contextcheck demand one for it, so this subtest uses its own.
+		ctx := t.Context()
 		deletedKey := model.IdempotencyKey{RepoID: repo.ID, UserID: key.UserID, Action: key.Action, Key: "deleted"}
 		deleted := &model.Pipeline{RepoID: repo.ID}
 		require.NoError(t, store.CreatePipelineWithIdempotencyKey(ctx, deletedKey, deleted))

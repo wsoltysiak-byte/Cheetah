@@ -27,7 +27,6 @@ import (
 
 	"github.com/rs/zerolog/log"
 	"github.com/urfave/cli/v3"
-
 	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
 

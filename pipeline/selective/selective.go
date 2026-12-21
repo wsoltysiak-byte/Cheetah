@@ -71,7 +71,7 @@ var fullSuitePatterns = []string{
 	"Makefile", "makefile", "GNUmakefile", "Jenkinsfile",
 }
 
-// Select returns a deterministic plan, falling back to ./... when selection is
+// Select returns a deterministic plan. It selects all packages when selection is
 // disabled or the input cannot be safely narrowed.
 func Select(ctx context.Context, opts Options) Result {
 	result := Result{

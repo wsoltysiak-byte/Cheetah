@@ -16,7 +16,6 @@ package middleware
 
 import (
 	"github.com/gin-gonic/gin"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/version"
 )
 

@@ -26,7 +26,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/dummy"
 	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	pipeline_errors "github.com/wsoltysiak-byte/cheetah/v3/pipeline/errors"

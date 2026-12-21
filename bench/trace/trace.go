@@ -67,8 +67,12 @@ func (c *Collector) Find(pipelineID int64, stage string) (timing.Event, bool) {
 
 // Parse reads timing JSON lines from mixed server or agent output.
 func (c *Collector) Parse(r io.Reader) error {
+	const (
+		initialLineBuffer = 64 << 10
+		maxLineSize       = 1 << 20
+	)
 	scanner := bufio.NewScanner(r)
-	scanner.Buffer(make([]byte, 0, 64*1024), 1024*1024)
+	scanner.Buffer(make([]byte, 0, initialLineBuffer), maxLineSize)
 	for line := 1; scanner.Scan(); line++ {
 		raw := bytes.TrimSpace(scanner.Bytes())
 		if len(raw) == 0 || raw[0] != '{' || !bytes.Contains(raw, []byte(`"mono_ns"`)) {

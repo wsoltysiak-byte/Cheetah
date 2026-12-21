@@ -19,7 +19,6 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )

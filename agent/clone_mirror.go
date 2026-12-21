@@ -22,7 +22,6 @@ import (
 	"sync"
 
 	"github.com/rs/zerolog/log"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/agent/gitmirror"
 	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )

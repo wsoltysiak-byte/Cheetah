@@ -23,7 +23,6 @@ import (
 
 	"github.com/docker/cli/cli/config/configfile"
 	"github.com/docker/cli/cli/config/types"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	store_types "github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
 )

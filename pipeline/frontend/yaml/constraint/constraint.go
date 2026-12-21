@@ -21,11 +21,10 @@ import (
 	"slices"
 
 	"github.com/expr-lang/expr"
-	"go.yaml.in/yaml/v4"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"
 	yaml_base_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/types/base"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/optional"
+	"go.yaml.in/yaml/v4"
 )
 
 const (

@@ -22,7 +22,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/builder"
 	"github.com/wsoltysiak-byte/cheetah/v3/rpc"
@@ -126,7 +125,8 @@ func TestQueuePipelineTrustRoutingSchedulerMatching(t *testing.T) {
 					matched, _ = filter(tt.accept)
 					require.True(t, matched, "agent must accept tasks for its backend")
 					return tt.accept, nil
-				}).Once()
+				},
+			).Once()
 
 			s := scheduler.NewScheduler(ctx, nil, q, nil)
 			filter := rpc.Filter{Labels: map[string]string{"backend": tt.backend, "repo": "*", "org-id": "0"}}

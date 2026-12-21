@@ -18,8 +18,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
-
-	backend "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
+	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/builder"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
@@ -28,17 +27,17 @@ func TestExpandRejectsInvalidGraph(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
 		name, wantErr string
-		steps         []*backend.Step
+		steps         []*backend_types.Step
 	}{
-		{"cycle", "step dependency cycle", []*backend.Step{
+		{"cycle", "step dependency cycle", []*backend_types.Step{
 			{Name: "a", OnSuccess: true, DependsOn: []string{"b"}},
 			{Name: "b", OnSuccess: true, DependsOn: []string{"a"}},
 			{Name: "independent", OnSuccess: true},
 		}},
-		{"missing", `step "a" depends on missing step "b"`, []*backend.Step{
+		{"missing", `step "a" depends on missing step "b"`, []*backend_types.Step{
 			{Name: "a", OnSuccess: true, DependsOn: []string{"b"}},
 		}},
-		{"duplicate", `duplicate step "a"`, []*backend.Step{
+		{"duplicate", `duplicate step "a"`, []*backend_types.Step{
 			{Name: "a", OnSuccess: true},
 			{Name: "a", OnSuccess: true, DependsOn: []string{"a"}},
 		}},
@@ -48,7 +47,7 @@ func TestExpandRejectsInvalidGraph(t *testing.T) {
 			cfg := Config{Enabled: true, SharedWorkspace: "/shared"}
 			item := &builder.Item{
 				Workflow: &builder.Workflow{Name: "ci"},
-				Config:   &backend.Config{Stages: []*backend.Stage{{Steps: tc.steps}}},
+				Config:   &backend_types.Config{Stages: []*backend_types.Stage{{Steps: tc.steps}}},
 			}
 			items, rows, err := cfg.Expand([]*builder.Item{item}, []*model.Workflow{{Name: "ci"}}, func(*builder.Item) bool { return true })
 			require.ErrorContains(t, err, `workflow "ci": `+tc.wantErr)

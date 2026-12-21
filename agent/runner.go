@@ -25,8 +25,6 @@ import (
 	"time"
 
 	"github.com/rs/zerolog/log"
-	"google.golang.org/grpc/metadata"
-
 	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	pipeline_errors "github.com/wsoltysiak-byte/cheetah/v3/pipeline/errors"
 	pipeline_runtime "github.com/wsoltysiak-byte/cheetah/v3/pipeline/runtime"
@@ -34,6 +32,7 @@ import (
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/constant"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/timing"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/utils"
+	"google.golang.org/grpc/metadata"
 )
 
 const shutdownTimeout = time.Second * 5

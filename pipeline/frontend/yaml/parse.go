@@ -16,7 +16,6 @@ package yaml
 
 import (
 	"codeberg.org/6543/xyaml/v2"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/types"
 )
 

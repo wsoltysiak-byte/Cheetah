@@ -20,7 +20,6 @@ import (
 	"fmt"
 
 	"github.com/rs/zerolog/log"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/constraint"
 	"github.com/wsoltysiak-byte/cheetah/v3/server"
@@ -70,8 +69,7 @@ func Create(ctx context.Context, _store store.Store, repo *model.Repo, pipeline 
 	setApprovalState(repo, pipeline)
 	err = _store.CreatePipeline(pipeline)
 	if err != nil {
-		var replay *types.PipelineReplay
-		if errors.As(err, &replay) {
+		if _, ok := errors.AsType[*types.PipelineReplay](err); ok {
 			return nil, err
 		}
 		msg := fmt.Errorf("failed to save pipeline for %s", repo.FullName)

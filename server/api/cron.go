@@ -23,7 +23,6 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/rs/zerolog/log"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server"
 	cron_scheduler "github.com/wsoltysiak-byte/cheetah/v3/server/cron"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"

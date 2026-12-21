@@ -21,7 +21,6 @@ import (
 	"net/http"
 
 	"github.com/hashicorp/go-plugin"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
 )

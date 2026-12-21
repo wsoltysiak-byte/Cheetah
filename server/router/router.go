@@ -22,7 +22,6 @@ import (
 	"github.com/rs/zerolog/log"
 	swaggo_files "github.com/swaggo/files"
 	swaggo_gin_swagger "github.com/swaggo/gin-swagger"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/cmd/server/openapi"
 	"github.com/wsoltysiak-byte/cheetah/v3/server"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/api"

@@ -19,14 +19,13 @@ import (
 	"regexp"
 	"slices"
 
-	"go.uber.org/multierr"
-
 	pipeline_errors "github.com/wsoltysiak-byte/cheetah/v3/pipeline/errors"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/linter/schema"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/utils"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/constant"
+	"go.uber.org/multierr"
 )
 
 // networkModeNone is a const we use to check to allow to drop network completely
@@ -120,8 +119,9 @@ func (l *Linter) lintFile(config *WorkflowConfig) error {
 }
 
 func (l *Linter) lintStepParallelism(config *WorkflowConfig) error {
+	const minStepsForParallelismHint = 3
 	steps := config.Workflow.Steps.ContainerList
-	if len(steps) < 3 {
+	if len(steps) < minStepsForParallelismHint {
 		return nil
 	}
 	for _, step := range steps {

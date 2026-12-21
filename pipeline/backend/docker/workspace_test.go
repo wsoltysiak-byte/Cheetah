@@ -33,7 +33,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/urfave/cli/v3"
-
 	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
 
@@ -327,9 +326,9 @@ func TestValidTmpfsSize(t *testing.T) {
 	}
 }
 
-// freshFlags copies the exported fields of flags. urfave/cli keeps parsed state
-// in flag values, so reusing the package Flags would leak values between runs.
-func freshFlags(flags []cli.Flag) []cli.Flag {
+// Copy only exported flag fields so parsed state cannot leak between test runs.
+func freshFlags(t *testing.T, flags []cli.Flag) []cli.Flag {
+	t.Helper()
 	fresh := make([]cli.Flag, len(flags))
 	for i, flag := range flags {
 		src := reflect.ValueOf(flag).Elem()
@@ -339,7 +338,9 @@ func freshFlags(flags []cli.Flag) []cli.Flag {
 				dst.Elem().Field(j).Set(src.Field(j))
 			}
 		}
-		fresh[i] = dst.Interface().(cli.Flag)
+		cloned, ok := reflect.TypeAssert[cli.Flag](dst)
+		require.True(t, ok, "cloned flag of type %T must implement cli.Flag", flag)
+		fresh[i] = cloned
 	}
 	return fresh
 }
@@ -387,7 +388,7 @@ func TestConfigFromCliWorkspaceTmpfs(t *testing.T) {
 
 			var conf config
 			cmd := &cli.Command{
-				Flags: freshFlags(Flags),
+				Flags: freshFlags(t, Flags),
 				Action: func(_ context.Context, c *cli.Command) error {
 					var err error
 					conf, err = configFromCli(c)

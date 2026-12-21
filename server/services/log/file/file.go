@@ -24,7 +24,6 @@ import (
 	"strings"
 
 	"github.com/rs/zerolog/log"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	service_log "github.com/wsoltysiak-byte/cheetah/v3/server/services/log"

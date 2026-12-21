@@ -15,10 +15,9 @@
 package datastore
 
 import (
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"xorm.io/builder"
 	"xorm.io/xorm"
-
-	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
 func (s storage) StepLoad(pipelineID, stepID int64) (*model.Step, error) {

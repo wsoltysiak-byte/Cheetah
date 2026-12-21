@@ -20,12 +20,11 @@ import (
 	"strings"
 
 	"github.com/rs/zerolog/log"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	kube_core_v1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/resource"
 	kube_meta_v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-
-	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
 
 func newWorkspaceEmptyDir(memory bool, size string) (*kube_core_v1.EmptyDirVolumeSource, error) {

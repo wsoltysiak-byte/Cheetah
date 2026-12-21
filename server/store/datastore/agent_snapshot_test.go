@@ -25,10 +25,9 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"xorm.io/xorm/contexts"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
+	"xorm.io/xorm/contexts"
 )
 
 func testAgentSnapshot() *model.AgentSnapshot {

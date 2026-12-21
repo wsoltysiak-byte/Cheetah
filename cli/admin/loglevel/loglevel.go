@@ -20,7 +20,6 @@ import (
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
 	"github.com/urfave/cli/v3"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/cheetah-go/cheetah"
 	"github.com/wsoltysiak-byte/cheetah/v3/cli/internal"
 )

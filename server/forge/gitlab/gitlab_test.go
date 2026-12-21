@@ -33,7 +33,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/gitlab/fixtures"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"

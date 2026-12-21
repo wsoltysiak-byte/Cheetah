@@ -20,14 +20,13 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"sort"
+	"slices"
 	"sync"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/envx"
 )
@@ -946,7 +945,7 @@ func TestFifoSaturatedBacklogLifecycle(t *testing.T) {
 	}()
 	waitForWorkers(t, ctx, q, 1)
 	done("active")
-	expectTask(t, next, "earlier", time.Second) // Creation order wins within the group.
+	expectTask(t, next, "earlier") // Creation order wins within the group.
 
 	task := expectPoll("dependent", filterLinux) // "later" is still blocked by "earlier".
 	require.Equal(t, model.StatusSuccess, task.DepStatus["active"])
@@ -1600,7 +1599,8 @@ func TestFifoLabelBasedScoring(t *testing.T) {
 	ctx, cancel := context.WithCancelCause(t.Context())
 	defer cancel(nil)
 
-	q := NewMemoryQueue(ctx, 0)
+	q, ok := NewMemoryQueue(ctx, 0).(*fifo)
+	require.True(t, ok)
 
 	tasks := []*model.Task{
 		{ID: "1", Labels: map[string]string{"org-id": "123", "platform": "linux"}},
@@ -1633,7 +1633,7 @@ func TestFifoLabelBasedScoring(t *testing.T) {
 	}()
 	// Scores pick between agents that are waiting when the tasks arrive; a
 	// lone waiting agent gets the oldest task it accepts right away.
-	waitForWorkers(t, ctx, q.(*fifo), 2)
+	waitForWorkers(t, ctx, q, 2)
 	assert.NoError(t, q.PushAtOnce(ctx, tasks))
 
 	receivedTasks := make(map[string]int64)
@@ -1752,8 +1752,9 @@ func pollAsync(ctx context.Context, q *fifo, agentID int64) <-chan *model.Task {
 	return ch
 }
 
-func expectTask(t *testing.T, ch <-chan *model.Task, id string, limit time.Duration) {
+func expectTask(t *testing.T, ch <-chan *model.Task, id string) {
 	t.Helper()
+	const limit = time.Second
 	select {
 	case got := <-ch:
 		require.NotNil(t, got)
@@ -1779,13 +1780,13 @@ func TestFifoWakeOnPush(t *testing.T) {
 			id := fmt.Sprintf("wake-%d", i)
 			start := time.Now()
 			require.NoError(t, q.PushAtOnce(ctx, []*model.Task{{ID: id}}))
-			expectTask(t, ch, id, time.Second)
+			expectTask(t, ch, id)
 			latencies = append(latencies, time.Since(start))
 
 			require.NoError(t, q.Done(ctx, id, model.StatusSuccess))
 		}
 
-		sort.Slice(latencies, func(a, b int) bool { return latencies[a] < latencies[b] })
+		slices.Sort(latencies)
 		p99 := latencies[samples*99/100-1]
 		t.Logf("push->assignment p50=%s p99=%s max=%s", latencies[samples/2], p99, latencies[samples-1])
 		assert.Less(t, p99, wakeLimit)
@@ -1796,7 +1797,7 @@ func TestFifoWakeOnPush(t *testing.T) {
 		require.NoError(t, q.PushAtOnce(ctx, []*model.Task{{ID: "pending-1"}}))
 		time.Sleep(wakeLimit) // nobody polls yet, the task stays pending
 		start := time.Now()
-		expectTask(t, pollAsync(ctx, q, 1), "pending-1", time.Second)
+		expectTask(t, pollAsync(ctx, q, 1), "pending-1")
 		assert.Less(t, time.Since(start), wakeLimit)
 	})
 
@@ -1807,7 +1808,7 @@ func TestFifoWakeOnPush(t *testing.T) {
 		time.Sleep(time.Millisecond)
 
 		require.NoError(t, q.PushAtOnce(ctx, []*model.Task{{ID: "m1"}, {ID: "m2"}, {ID: "m3"}}))
-		got := map[string]bool{}
+		got := make(map[string]bool)
 		for _, ch := range []<-chan *model.Task{a, b, c} {
 			select {
 			case task := <-ch:
@@ -1823,15 +1824,15 @@ func TestFifoWakeOnPush(t *testing.T) {
 	t.Run("fifo order and creation fairness are kept", func(t *testing.T) {
 		ctx, _, q := setupTestQueue(t)
 		require.NoError(t, q.PushAtOnce(ctx, []*model.Task{{ID: "first"}, {ID: "second"}}))
-		expectTask(t, pollAsync(ctx, q, 1), "first", time.Second)
-		expectTask(t, pollAsync(ctx, q, 2), "second", time.Second)
+		expectTask(t, pollAsync(ctx, q, 1), "first")
+		expectTask(t, pollAsync(ctx, q, 2), "second")
 
 		// the earlier created deploy keeps the only slot reserved even though
 		// the later one is pushed (and woken) first
 		late := &model.Task{ID: "late", PipelineID: 2, Created: 200, ConcurrencyGroup: "wake:g", ConcurrencyLimit: 1}
 		early := &model.Task{ID: "early", PipelineID: 1, Created: 100, ConcurrencyGroup: "wake:g", ConcurrencyLimit: 1}
 		require.NoError(t, q.PushAtOnce(ctx, []*model.Task{late, early}))
-		expectTask(t, pollAsync(ctx, q, 3), "early", time.Second)
+		expectTask(t, pollAsync(ctx, q, 3), "early")
 	})
 
 	t.Run("concurrency slot freed by done is reused immediately", func(t *testing.T) {
@@ -1839,7 +1840,7 @@ func TestFifoWakeOnPush(t *testing.T) {
 		t1 := &model.Task{ID: "slot-1", PipelineID: 1, Created: 1, ConcurrencyGroup: "wake:slot", ConcurrencyLimit: 1}
 		t2 := &model.Task{ID: "slot-2", PipelineID: 2, Created: 2, ConcurrencyGroup: "wake:slot", ConcurrencyLimit: 1}
 		require.NoError(t, q.PushAtOnce(ctx, []*model.Task{t1, t2}))
-		expectTask(t, pollAsync(ctx, q, 1), "slot-1", time.Second)
+		expectTask(t, pollAsync(ctx, q, 1), "slot-1")
 
 		next := pollAsync(ctx, q, 2)
 		waitForWorkers(t, ctx, q, 1)
@@ -1848,7 +1849,7 @@ func TestFifoWakeOnPush(t *testing.T) {
 
 		start := time.Now()
 		require.NoError(t, q.Done(ctx, "slot-1", model.StatusSuccess))
-		expectTask(t, next, "slot-2", time.Second)
+		expectTask(t, next, "slot-2")
 		assert.Less(t, time.Since(start), wakeLimit)
 	})
 
@@ -1868,7 +1869,7 @@ func TestFifoWakeOnPush(t *testing.T) {
 
 		start := time.Now()
 		q.Resume()
-		expectTask(t, ch, "paused-1", time.Second)
+		expectTask(t, ch, "paused-1")
 		assert.Less(t, time.Since(start), wakeLimit)
 	})
 
@@ -1881,7 +1882,7 @@ func TestFifoWakeOnPush(t *testing.T) {
 			DepStatus:    make(map[string]model.StatusValue),
 		}
 		require.NoError(t, q.PushAtOnce(ctx, []*model.Task{child, dep}))
-		expectTask(t, pollAsync(ctx, q, 1), "wdep-1", time.Second)
+		expectTask(t, pollAsync(ctx, q, 1), "wdep-1")
 
 		next := pollAsync(ctx, q, 2)
 		waitForWorkers(t, ctx, q, 1)
@@ -1891,7 +1892,7 @@ func TestFifoWakeOnPush(t *testing.T) {
 
 		start := time.Now()
 		require.NoError(t, q.Done(ctx, "wdep-1", model.StatusSuccess))
-		expectTask(t, next, "wdep-2", time.Second)
+		expectTask(t, next, "wdep-2")
 		assert.Less(t, time.Since(start), wakeLimit)
 	})
 
@@ -1942,6 +1943,6 @@ func TestFifoWakeOnPushFlag(t *testing.T) {
 		ch := pollAsync(ctx, q, 1)
 		waitForWorkers(t, ctx, q, 1)
 		require.NoError(t, q.PushAtOnce(ctx, []*model.Task{{ID: "tick-1"}}))
-		expectTask(t, ch, "tick-1", time.Second)
+		expectTask(t, ch, "tick-1")
 	})
 }

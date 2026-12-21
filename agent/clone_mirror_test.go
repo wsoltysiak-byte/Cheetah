@@ -18,6 +18,7 @@ import (
 	"bytes"
 	"io"
 	"io/fs"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -27,7 +28,6 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/agent/gitmirror"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/local"
 	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
@@ -95,10 +95,12 @@ func newMirrorTestEnv(t *testing.T) *mirrorTestEnv {
 	mirror, err := gitmirror.New(gitmirror.Config{Dir: t.TempDir()})
 	require.NoError(t, err)
 
+	host, ok := engine.(backend_types.HostWorkspaceProvider)
+	require.True(t, ok, "the local backend must provide a host workspace")
 	runner := NewRunner(nil, rpc.Filter{}, "host", 1, &State{}, engine, WithGitMirror(mirror))
 	return &mirrorTestEnv{
 		backend:  runner.backend,
-		host:     engine.(backend_types.HostWorkspaceProvider),
+		host:     host,
 		mirror:   mirror,
 		upstream: upstream,
 		commit:   runGit(t, work, "rev-parse", "HEAD"),
@@ -115,9 +117,7 @@ func (e *mirrorTestEnv) cloneStep(extra map[string]string) *backend_types.Step {
 		"CI_PIPELINE_EVENT": "push",
 		"PLUGIN_DEPTH":      "0",
 	}
-	for k, v := range extra {
-		env[k] = v
-	}
+	maps.Copy(env, extra)
 	return &backend_types.Step{
 		Name:        "clone",
 		UUID:        "clone-step",

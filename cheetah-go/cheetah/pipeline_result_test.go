@@ -25,6 +25,13 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func newPipelineTestClient(t *testing.T, url string, httpClient *http.Client) PipelineClient {
+	t.Helper()
+	client, ok := NewClient(url, httpClient).(PipelineClient)
+	require.True(t, ok, "the client must support pipeline results")
+	return client
+}
+
 func TestPipelineResult(t *testing.T) {
 	var gotURI, gotAuth string
 	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -33,7 +40,7 @@ func TestPipelineResult(t *testing.T) {
 			`"failing_steps":["test"],"steps":[{"id":1,"name":"test","state":"failure","exit_code":2}]}`))
 	}))
 	defer ts.Close()
-	client := NewClient(ts.URL, &http.Client{Transport: bearerTransport{}}).(PipelineClient)
+	client := newPipelineTestClient(t, ts.URL, &http.Client{Transport: bearerTransport{}})
 
 	result, err := client.PipelineResult(3, 9, 0)
 	require.NoError(t, err)
@@ -62,7 +69,7 @@ func TestPipelineResultContextCancel(t *testing.T) {
 	}))
 	defer ts.Close()
 	defer close(release)
-	client := NewClient(ts.URL, http.DefaultClient).(PipelineClient)
+	client := newPipelineTestClient(t, ts.URL, http.DefaultClient)
 
 	ctx, cancel := context.WithTimeout(t.Context(), 50*time.Millisecond)
 	defer cancel()
@@ -75,7 +82,7 @@ func TestPipelineResultHTTPError(t *testing.T) {
 		http.Error(w, "nope", http.StatusNotFound)
 	}))
 	defer ts.Close()
-	client := NewClient(ts.URL, http.DefaultClient).(PipelineClient)
+	client := newPipelineTestClient(t, ts.URL, http.DefaultClient)
 
 	_, err := client.PipelineResult(1, 1, 0)
 	var clientErr *ClientError
@@ -98,7 +105,7 @@ func TestStepLogsQuery(t *testing.T) {
 		_, _ = w.Write([]byte(`[{"line":8,"data":"YQ=="},{"line":9,"data":"Yg=="}]`))
 	}))
 	defer ts.Close()
-	client := NewClient(ts.URL, http.DefaultClient).(PipelineClient)
+	client := newPipelineTestClient(t, ts.URL, http.DefaultClient)
 
 	logs, err := client.StepLogsTail(1, 2, 3, 2)
 	require.NoError(t, err)
@@ -124,7 +131,7 @@ func TestStepLogsMetadataAbsent(t *testing.T) {
 		_, _ = w.Write([]byte(`[]`))
 	}))
 	defer ts.Close()
-	client := NewClient(ts.URL, http.DefaultClient).(PipelineClient)
+	client := newPipelineTestClient(t, ts.URL, http.DefaultClient)
 
 	logs, err := client.StepLogsQuery(1, 2, 3, StepLogOptions{})
 	require.NoError(t, err)
@@ -161,7 +168,7 @@ func TestPipelineTriggerIdempotencyKey(t *testing.T) {
 		_, _ = w.Write([]byte(`{"number":4}`))
 	}))
 	defer ts.Close()
-	client := NewClient(ts.URL, http.DefaultClient).(PipelineClient)
+	client := newPipelineTestClient(t, ts.URL, http.DefaultClient)
 
 	_, err := client.PipelineCreateWith(1, &PipelineOptions{Branch: "main"}, "k-1")
 	require.NoError(t, err)

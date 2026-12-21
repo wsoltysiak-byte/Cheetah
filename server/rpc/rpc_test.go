@@ -29,8 +29,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
-	"google.golang.org/grpc/metadata"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/rpc"
 	"github.com/wsoltysiak-byte/cheetah/v3/server"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge"
@@ -48,6 +46,7 @@ import (
 	manager_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/services/mocks"
 	store_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/store/mocks"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
+	"google.golang.org/grpc/metadata"
 )
 
 func TestRegisterAgent(t *testing.T) {
@@ -282,7 +281,7 @@ func TestRPCUpdateCache(t *testing.T) {
 			require.NoError(t, rpcInst.Update(ctx, "30", stepState))
 		}
 
-		reads := map[string]int{}
+		reads := make(map[string]int)
 		for _, c := range mockStore.Calls[before:] {
 			reads[c.Method]++
 		}

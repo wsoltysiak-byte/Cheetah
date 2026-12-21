@@ -26,7 +26,6 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-
 	pipeline_errors "github.com/wsoltysiak-byte/cheetah/v3/pipeline/errors"
 	"github.com/wsoltysiak-byte/cheetah/v3/server"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
@@ -35,13 +34,15 @@ import (
 )
 
 func requestPipelineResult(ctx context.Context, _store store.Store, repo *model.Repo, query string) *httptest.ResponseRecorder {
+	router := gin.New()
+	router.GET("/api/repos/:repo_id/pipelines/:pipeline_number/result", func(c *gin.Context) {
+		c.Set("repo", repo)
+		store.ToContext(c, _store)
+	}, GetPipelineResult)
+
 	w := httptest.NewRecorder()
-	c, _ := gin.CreateTestContext(w)
-	c.Request = httptest.NewRequest(http.MethodGet, "/api/repos/7/pipelines/3/result"+query, nil).WithContext(ctx)
-	c.Params = gin.Params{{Key: "repo_id", Value: "7"}, {Key: "pipeline_number", Value: "3"}}
-	c.Set("repo", repo)
-	store.ToContext(c, _store)
-	GetPipelineResult(c)
+	req := httptest.NewRequestWithContext(ctx, http.MethodGet, "/api/repos/7/pipelines/3/result"+query, nil)
+	router.ServeHTTP(w, req)
 	return w
 }
 

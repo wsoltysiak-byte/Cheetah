@@ -21,7 +21,6 @@ import (
 	"strings"
 
 	"github.com/urfave/cli/v3"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/selective"
 )
 

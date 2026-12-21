@@ -21,6 +21,7 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -133,16 +134,14 @@ func parseSpec(raw string) (spec, error) {
 	if strings.ContainsAny(placeholder.ReplaceAllString(host, ""), "{}") {
 		return spec{}, fmt.Errorf("unknown or malformed host path placeholder")
 	}
-	for _, component := range strings.Split(host, "/") {
-		if component == managedDir {
-			return spec{}, fmt.Errorf("host path cannot be inside %s", managedDir)
-		}
+	if slices.Contains(strings.Split(host, "/"), managedDir) {
+		return spec{}, fmt.Errorf("host path cannot be inside %s", managedDir)
 	}
 	// Everything before the first placeholder component is operator-owned.
 	// The resolved remainder lives inside a keyed entry, never above another cache.
 	base, template := host, ""
-	if i := strings.IndexByte(host, '{'); i != -1 {
-		boundary := strings.LastIndexByte(host[:i], '/')
+	if prefix, _, ok := strings.Cut(host, "{"); ok {
+		boundary := strings.LastIndexByte(prefix, '/')
 		base, template = host[:boundary], host[boundary+1:]
 		if base == "" {
 			return spec{}, fmt.Errorf("host path needs a static base directory before placeholders")

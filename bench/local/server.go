@@ -27,12 +27,12 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"sync"
 	"time"
 
 	_ "github.com/mattn/go-sqlite3" // Register SQLite for the benchmark without requiring the server's sqlite build tag.
-
 	"github.com/wsoltysiak-byte/cheetah/v3/bench/fixtures"
 	"github.com/wsoltysiak-byte/cheetah/v3/server"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/cache"
@@ -51,9 +51,10 @@ import (
 )
 
 const (
-	ownerName = "benchmark"
-	branch    = "main"
-	forgeURL  = "https://forge.example.test"
+	ownerName         = "benchmark"
+	branch            = "main"
+	forgeURL          = "https://forge.example.test"
+	readHeaderTimeout = 5 * time.Second
 )
 
 // Options configures the local server. Dir, when set, is the parent directory
@@ -92,8 +93,8 @@ func start(ctx context.Context, opts Options, scopedAgentTokens bool, goBuildCac
 	s := &Server{RepoIDs: make(map[string]int64, 4)}
 	s.close = sync.OnceValue(func() error {
 		var err error
-		for i := len(cleanup) - 1; i >= 0; i-- {
-			if closeErr := cleanup[i](); closeErr != nil {
+		for _, closeResource := range slices.Backward(cleanup) {
+			if closeErr := closeResource(); closeErr != nil {
 				err = errors.Join(err, closeErr)
 			}
 		}
@@ -158,8 +159,8 @@ func start(ctx context.Context, opts Options, scopedAgentTokens bool, goBuildCac
 	}
 	s.URL = "http://" + httpListener.Addr().String()
 
-	queueCtx, stopQueue := context.WithCancel(ctx)
-	cleanup = append(cleanup, func() error { stopQueue(); return nil })
+	queueCtx, stopQueue := context.WithCancelCause(ctx)
+	cleanup = append(cleanup, func() error { stopQueue(nil); return nil })
 	q, err := queue.New(queueCtx, queue.Config{Backend: queue.TypeMemory, Store: db})
 	if err != nil {
 		_ = httpListener.Close()
@@ -198,12 +199,13 @@ func start(ctx context.Context, opts Options, scopedAgentTokens bool, goBuildCac
 
 	httpServer := &http.Server{
 		Handler:           router.Load(http.NotFound, middleware.Version, middleware.Store(db)),
-		ReadHeaderTimeout: 5 * time.Second,
+		ReadHeaderTimeout: readHeaderTimeout,
 	}
 	httpDone := make(chan error, 1)
 	go func() { httpDone <- httpServer.Serve(httpListener) }()
 	cleanup = append(cleanup, func() error {
-		err := httpServer.Shutdown(context.Background())
+		// Drain requests before closing their dependencies, even after a benchmark timeout.
+		err := httpServer.Shutdown(context.WithoutCancel(ctx))
 		if serveErr := <-httpDone; !errors.Is(serveErr, http.ErrServerClosed) {
 			err = errors.Join(err, serveErr)
 		}

@@ -25,13 +25,12 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
-	"google.golang.org/grpc/metadata"
-	"google.golang.org/grpc/peer"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/rpc/proto"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	store_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/store/mocks"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
+	"google.golang.org/grpc/metadata"
+	"google.golang.org/grpc/peer"
 )
 
 // newAuthServer is a test helper that wires up a CheetahAuthServer with the

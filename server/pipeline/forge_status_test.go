@@ -23,7 +23,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"
 	"github.com/wsoltysiak-byte/cheetah/v3/server"
 	forge_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/forge/mocks"
@@ -67,11 +66,12 @@ func setupCreate(t *testing.T, repo *model.Repo, calls *callLog, onEnqueue func(
 	s := setupCreateMocks(t, repo, files, calls, onEnqueue)
 	s.On("ConfigPersist", mock.Anything).Return(&model.Config{ID: 1, RepoID: repo.ID}, nil)
 	s.On("PipelineConfigCreate", mock.Anything).Return(nil)
-	s.On("WorkflowsCreate", mock.Anything).Run(func(args mock.Arguments) {
-		for i, w := range args.Get(0).([]*model.Workflow) {
+	s.EXPECT().WorkflowsCreate(mock.Anything).RunAndReturn(func(workflows []*model.Workflow) error {
+		for i, w := range workflows {
 			w.ID = int64(100 + i)
 		}
-	}).Return(nil)
+		return nil
+	})
 	s.On("UpdatePipeline", mock.Anything).Return(nil).Maybe()
 	return s
 }
@@ -82,18 +82,20 @@ func setupCreateMocks(t *testing.T, repo *model.Repo, files []*forge_types.FileM
 	t.Helper()
 	s := store_mocks.NewMockStore(t)
 	s.On("GetUser", repo.UserID).Return(&model.User{ID: repo.UserID, Login: "octocat"}, nil)
-	s.On("CreatePipeline", mock.Anything).Run(func(args mock.Arguments) {
-		args.Get(0).(*model.Pipeline).ID = createTestPipelineID
-	}).Return(nil).Once()
+	s.EXPECT().CreatePipeline(mock.Anything).RunAndReturn(func(pipeline *model.Pipeline, _ ...*model.Step) error {
+		pipeline.ID = createTestPipelineID
+		return nil
+	}).Once()
 	s.On("GetPipelineLastBefore", mock.Anything, mock.Anything, mock.Anything).Return(&model.Pipeline{}, nil)
 	s.On("OrgGet", mock.Anything).Return(&model.Org{ID: 1}, nil).Maybe()
 
 	f := forge_mocks.NewMockForge(t)
 	f.On("Config").Return(metadata.Forge{Type: "github", URL: "https://github.com", Host: "github.com"})
 	f.On("Netrc", mock.Anything, mock.Anything).Return(&model.Netrc{}, nil)
-	f.On("Status", mock.Anything, mock.Anything, repo, mock.Anything, mock.Anything).Run(func(args mock.Arguments) {
-		calls.add("status:" + string(args.Get(4).(*model.Workflow).State))
-	}).Return(nil).Maybe()
+	f.EXPECT().Status(mock.Anything, mock.Anything, repo, mock.Anything, mock.Anything).RunAndReturn(func(_ context.Context, _ *model.User, _ *model.Repo, _ *model.Pipeline, workflow *model.Workflow) error {
+		calls.add("status:" + string(workflow.State))
+		return nil
+	}).Maybe()
 
 	manager := manager_mocks.NewMockManager(t)
 	manager.On("ForgeFromRepo", mock.Anything).Return(f, nil)
@@ -193,17 +195,18 @@ func gatedForge(t *testing.T, calls *callLog, entered chan<- struct{}, gates map
 	var mu sync.Mutex
 	n := 0
 	f := forge_mocks.NewMockForge(t)
-	f.On("Status", mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything).Run(func(args mock.Arguments) {
+	f.EXPECT().Status(mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything).RunAndReturn(func(_ context.Context, _ *model.User, _ *model.Repo, _ *model.Pipeline, workflow *model.Workflow) error {
 		mu.Lock()
 		call := n
 		n++
 		mu.Unlock()
-		calls.add(string(args.Get(4).(*model.Workflow).State))
+		calls.add(string(workflow.State))
 		if gate, ok := gates[call]; ok {
 			entered <- struct{}{}
 			<-gate
 		}
-	}).Return(nil)
+		return nil
+	})
 	return f
 }
 

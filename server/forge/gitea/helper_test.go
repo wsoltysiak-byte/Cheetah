@@ -20,7 +20,6 @@ import (
 
 	gitea "gitea.dev/sdk"
 	"github.com/stretchr/testify/assert"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/gitea/fixtures"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )

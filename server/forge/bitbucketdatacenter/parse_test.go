@@ -21,7 +21,6 @@ import (
 
 	"github.com/neticdk/go-bitbucket/bitbucket"
 	"github.com/stretchr/testify/assert"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/bitbucketdatacenter/fixtures"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )

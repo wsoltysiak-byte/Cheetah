@@ -69,7 +69,7 @@ func discover(ctx context.Context, root string) (importGraph, error) {
 			return nil
 		}
 		if !entry.Type().IsRegular() {
-			return fmt.Errorf("Go source %q is not a regular file", file)
+			return fmt.Errorf("source path %q is not a regular file", file)
 		}
 		// Include tests and all build tags so we don't miss an import used only
 		// by a test or in a different build configuration.
@@ -186,6 +186,6 @@ func modulePath(file string) (string, error) {
 
 func validImportPath(value string) bool {
 	return fs.ValidPath(value) && strings.IndexFunc(value, func(r rune) bool {
-		return !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || strings.ContainsRune("-._~+/", r))
+		return (r < 'a' || r > 'z') && (r < 'A' || r > 'Z') && (r < '0' || r > '9') && !strings.ContainsRune("-._~+/", r)
 	}) == -1
 }

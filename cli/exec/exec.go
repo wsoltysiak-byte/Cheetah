@@ -27,8 +27,6 @@ import (
 	"codeberg.org/6543/xyaml/v2"
 	"github.com/rs/zerolog/log"
 	"github.com/urfave/cli/v3"
-	"go.uber.org/multierr"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/cli/common"
 	"github.com/wsoltysiak-byte/cheetah/v3/cli/lint"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline"
@@ -46,6 +44,7 @@ import (
 	pipeline_utils "github.com/wsoltysiak-byte/cheetah/v3/pipeline/utils"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/constant"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/utils"
+	"go.uber.org/multierr"
 )
 
 // Command exports the exec command.

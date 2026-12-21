@@ -40,7 +40,7 @@ func TestParseAndAnalyzeSameProcessGapsOnly(t *testing.T) {
 	c := NewCollector()
 	require.NoError(t, c.Parse(strings.NewReader(logs)))
 
-	got := map[string]float64{}
+	got := make(map[string]float64)
 	for _, metric := range c.Analyze([]int64{7}).Metrics {
 		got[metric.Name] = metric.P50MS
 	}

@@ -20,10 +20,9 @@ import (
 	"slices"
 
 	"github.com/rs/zerolog/log"
-	"xorm.io/xorm"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	service_log "github.com/wsoltysiak-byte/cheetah/v3/server/services/log"
+	"xorm.io/xorm"
 )
 
 // Maximum number of records to store in one PostgreSQL statement.

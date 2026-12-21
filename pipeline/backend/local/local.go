@@ -29,7 +29,6 @@ import (
 
 	"github.com/rs/zerolog/log"
 	"github.com/urfave/cli/v3"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/envx"
 )
@@ -294,8 +293,7 @@ func (e *local) WaitStep(ctx context.Context, step *types.Step, taskUUID string)
 		return result, nil
 	}
 	if state.waitErr != nil {
-		var exitErr *exec.ExitError
-		if !errors.As(state.waitErr, &exitErr) {
+		if _, isExit := errors.AsType[*exec.ExitError](state.waitErr); !isExit {
 			return nil, state.waitErr
 		}
 	}
@@ -342,9 +340,17 @@ func (e *local) DestroyWorkflow(_ context.Context, _ *types.Config, taskUUID str
 
 	// clean up steps not cleaned up because of context cancel or detached function
 	state.stepState.Range(func(_, value any) bool {
-		value.(*stepState).destroy()
+		step, ok := value.(*stepState)
+		if !ok || step == nil {
+			err = fmt.Errorf("could not parse state: %v", value)
+			return false
+		}
+		step.destroy()
 		return true
 	})
+	if err != nil {
+		return err
+	}
 
 	err = os.RemoveAll(state.baseDir)
 	if err != nil {

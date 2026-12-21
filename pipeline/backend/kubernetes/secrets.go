@@ -24,13 +24,12 @@ import (
 	"github.com/docker/cli/cli/config/configfile"
 	docker_config_types "github.com/docker/cli/cli/config/types"
 	"github.com/rs/zerolog/log"
-	kube_core_v1 "k8s.io/api/core/v1"
-	"k8s.io/apimachinery/pkg/api/errors"
-	kube_meta_v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/utils"
+	kube_core_v1 "k8s.io/api/core/v1"
+	"k8s.io/apimachinery/pkg/api/errors"
+	kube_meta_v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 type nativeSecretsProcessor struct {

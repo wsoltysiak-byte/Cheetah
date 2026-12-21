@@ -21,12 +21,11 @@ import (
 	"net/http"
 	"strings"
 
-	gitlab "gitlab.com/gitlab-org/api/client-go/v3"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/common"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/utils"
+	gitlab "gitlab.com/gitlab-org/api/client-go/v3"
 )
 
 const (

@@ -24,16 +24,15 @@ import (
 	"time"
 
 	"github.com/rs/zerolog/log"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/common"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/common/cache"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	kube_core_v1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/resource"
 	kube_meta_v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/util/wait"
-
-	"github.com/wsoltysiak-byte/cheetah/v3/pipeline"
-	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/common"
-	buildcache "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/common/cache"
-	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
 
 const (
@@ -410,8 +409,8 @@ func podVolumeSpecs(step *types.Step, options BackendOptions, emptyDir *kube_cor
 		if emptyDir != nil && volumeMountPath(v) == step.WorkspaceBase {
 			// Each step gets its own Pod and therefore its own empty workspace.
 			vols = append(vols, kube_core_v1.Volume{
-				Name:         name,
-				VolumeSource: kube_core_v1.VolumeSource{EmptyDir: emptyDir},
+				Name:     name,
+				EmptyDir: emptyDir,
 			})
 		} else {
 			vols = append(vols, pvcVolume(name))
@@ -816,7 +815,7 @@ func startPod(ctx context.Context, engine *kube, step *types.Step, options Backe
 	return engine.client.CoreV1().Pods(engineConfig.GetNamespace(step.OrgID)).Create(ctx, pod, kube_meta_v1.CreateOptions{})
 }
 
-func addCacheMounts(spec *kube_core_v1.PodSpec, mounts []buildcache.Mount) {
+func addCacheMounts(spec *kube_core_v1.PodSpec, mounts []cache.Mount) {
 	hostPathType := kube_core_v1.HostPathDirectoryOrCreate
 	container := &spec.Containers[0]
 	i := 0
@@ -832,10 +831,10 @@ func addCacheMounts(spec *kube_core_v1.PodSpec, mounts []buildcache.Mount) {
 
 		spec.Volumes = append(spec.Volumes, kube_core_v1.Volume{
 			Name: name,
-			VolumeSource: kube_core_v1.VolumeSource{HostPath: &kube_core_v1.HostPathVolumeSource{
+			HostPath: &kube_core_v1.HostPathVolumeSource{
 				Path: mount.Source,
 				Type: &hostPathType,
-			}},
+			},
 		})
 		container.VolumeMounts = append(container.VolumeMounts, kube_core_v1.VolumeMount{
 			Name:      name,

@@ -129,8 +129,8 @@ func (p Plan) validate() error {
 func runBatch(ctx context.Context, exec Executor, reqs []Request) ([]SampleRecord, error) {
 	records := make([]SampleRecord, len(reqs))
 	errs := make([]error, len(reqs))
-	ctx, cancel := context.WithCancel(ctx)
-	defer cancel()
+	ctx, cancel := context.WithCancelCause(ctx)
+	defer cancel(nil)
 	var wg sync.WaitGroup
 	for i, req := range reqs {
 		wg.Go(func() {
@@ -140,7 +140,7 @@ func runBatch(ctx context.Context, exec Executor, reqs []Request) ([]SampleRecor
 			}
 			if err != nil {
 				errs[i] = fmt.Errorf("%s %s run %d: %w", req.Arm, req.Phase, req.Iteration, err)
-				cancel()
+				cancel(nil)
 				return
 			}
 			records[i] = SampleRecord{
@@ -150,7 +150,7 @@ func runBatch(ctx context.Context, exec Executor, reqs []Request) ([]SampleRecor
 		})
 	}
 	wg.Wait()
-	// Prefer the failure that cancelled the batch over the cancellations it caused.
+	// Prefer the failure that canceled the batch over the cancellations it caused.
 	var first error
 	for _, err := range errs {
 		if err != nil && !errors.Is(err, context.Canceled) {

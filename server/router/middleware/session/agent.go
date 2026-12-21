@@ -19,7 +19,6 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/token"
 )
 

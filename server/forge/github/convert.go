@@ -20,7 +20,6 @@ import (
 
 	"github.com/google/go-github/v93/github"
 	"github.com/rs/zerolog/log"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 

@@ -22,7 +22,6 @@ import (
 	"time"
 
 	"github.com/rs/zerolog"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
@@ -63,7 +62,7 @@ func BenchmarkQueuePoll(b *testing.B) {
 				if shape == "unfiltered" {
 					want = nil // This case rotates through the entire queue.
 				}
-				ctx, cancel := context.WithCancel(b.Context())
+				ctx, cancel := context.WithCancelCause(b.Context())
 				q.ctx = ctx
 				stopped := make(chan struct{})
 				go func() {
@@ -71,7 +70,7 @@ func BenchmarkQueuePoll(b *testing.B) {
 					q.process()
 				}()
 				b.Cleanup(func() {
-					cancel()
+					cancel(nil)
 					<-stopped
 				})
 
@@ -136,13 +135,16 @@ func benchmarkQueueBacklog(b *testing.B, shape string, size int) (q *fifo, filte
 		wakeCh:        make(chan struct{}, 1),
 	}
 	filter = filterFnTrue
-	tasks := make([]*model.Task, size)
 	var groups [8]string
+	running := 0
 	if shape == "saturated-prefix" {
-		for i := range groups {
-			groups[i] = fmt.Sprintf("group-%d", i)
-			tasks = append(tasks, &model.Task{ID: groups[i], ConcurrencyGroup: groups[i], AgentID: 2})
-		}
+		running = len(groups)
+	}
+	// The first size tasks are pending; the remaining tasks restore one lease per group.
+	tasks := make([]*model.Task, size+running)
+	for i := range running {
+		groups[i] = fmt.Sprintf("group-%d", i)
+		tasks[size+i] = &model.Task{ID: groups[i], ConcurrencyGroup: groups[i], AgentID: 2}
 	}
 
 	otherLabels := map[string]string{"platform": "other"}

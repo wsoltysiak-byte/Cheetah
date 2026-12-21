@@ -28,9 +28,8 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/require"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/bench/rest"
-	pipelineerrors "github.com/wsoltysiak-byte/cheetah/v3/pipeline/errors"
+	pipeline_errors "github.com/wsoltysiak-byte/cheetah/v3/pipeline/errors"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/selective"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
@@ -183,14 +182,14 @@ func TestE2ECICDLoop(t *testing.T) {
 }
 
 type e2eResult struct {
-	Number                int64                          `json:"pipeline_number"`
-	Status                model.StatusValue              `json:"status"`
-	FailureClassification string                         `json:"failure_classification"`
-	Created               int64                          `json:"created"`
-	Started               int64                          `json:"started"`
-	Finished              int64                          `json:"finished"`
-	Errors                []pipelineerrors.PipelineError `json:"errors"`
-	Steps                 []e2eResultStep                `json:"steps"`
+	Number                int64                           `json:"pipeline_number"`
+	Status                model.StatusValue               `json:"status"`
+	FailureClassification string                          `json:"failure_classification"`
+	Created               int64                           `json:"created"`
+	Started               int64                           `json:"started"`
+	Finished              int64                           `json:"finished"`
+	Errors                []pipeline_errors.PipelineError `json:"errors"`
+	Steps                 []e2eResultStep                 `json:"steps"`
 	Workflows             []struct {
 		ID    int64             `json:"id"`
 		State model.StatusValue `json:"state"`

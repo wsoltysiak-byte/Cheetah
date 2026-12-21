@@ -23,7 +23,6 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/builder"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/compiler"

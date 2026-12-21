@@ -20,7 +20,6 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/mock"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"
 	forge_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/forge/mocks"
 	forge_types "github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"

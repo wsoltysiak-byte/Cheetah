@@ -15,9 +15,8 @@
 package datastore
 
 import (
-	"xorm.io/builder"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"xorm.io/builder"
 )
 
 const orderRegistriesBy = "id"

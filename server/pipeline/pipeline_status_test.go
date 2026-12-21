@@ -24,7 +24,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store/mocks"
@@ -142,7 +141,11 @@ type pipelineSnapshot struct {
 
 func snapshot(t *testing.T) pipelineSnapshot {
 	t.Helper()
-	s := pipelineSnapshot{completed: map[string]float64{}, durCount: map[string]uint64{}, durSum: map[string]float64{}}
+	s := pipelineSnapshot{
+		completed: make(map[string]float64),
+		durCount:  make(map[string]uint64),
+		durSum:    make(map[string]float64),
+	}
 	families, err := prometheus.DefaultGatherer.Gather()
 	require.NoError(t, err)
 	for _, f := range families {

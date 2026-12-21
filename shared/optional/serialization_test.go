@@ -11,9 +11,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"go.yaml.in/yaml/v4"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/optional"
+	"go.yaml.in/yaml/v4"
 )
 
 type testSerializationStruct struct {

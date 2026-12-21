@@ -20,7 +20,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/tink-crypto/tink-go/v2/subtle/random"
-
 	store_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/store/mocks"
 )
 

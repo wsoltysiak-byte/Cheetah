@@ -25,7 +25,6 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 )
 
@@ -40,7 +39,7 @@ type fakeRuntime struct {
 }
 
 func newRuntime() *fakeRuntime {
-	return &fakeRuntime{live: map[string]bool{}, failOn: map[string]error{}, removes: map[string]int{}}
+	return &fakeRuntime{live: make(map[string]bool), failOn: make(map[string]error), removes: make(map[string]int)}
 }
 
 func (r *fakeRuntime) record(op, id string) error {
@@ -121,8 +120,7 @@ func testPool(rt Runtime, mutate func(*Config)) *Pool {
 	if mutate != nil {
 		mutate(&conf)
 	}
-	p := New(rt, conf)
-	return p
+	return New(context.Background(), rt, conf)
 }
 
 var net1 = []types.Conn{{Name: "n1"}}
@@ -141,7 +139,7 @@ func TestConfigValidate(t *testing.T) {
 
 func TestAllowsExactTrimmed(t *testing.T) {
 	p := testPool(newRuntime(), func(c *Config) { c.Images = []string{" alpine:3 ", ""} })
-	defer p.Close(context.Background())
+	defer p.Close(t.Context())
 	assert.True(t, p.Allows("alpine:3"))
 	assert.False(t, p.Allows(" alpine:3 "))
 	assert.False(t, p.Allows("alpine"))
@@ -151,7 +149,7 @@ func TestAllowsExactTrimmed(t *testing.T) {
 func TestAcquireIneligible(t *testing.T) {
 	rt := newRuntime()
 	p := testPool(rt, nil)
-	defer p.Close(context.Background())
+	defer p.Close(t.Context())
 	bad := []Spec{
 		testSpec(1, "other"),
 		testSpec(0, "alpine"),
@@ -175,7 +173,7 @@ func TestAcquireIneligible(t *testing.T) {
 func TestReuseExactKeyOnly(t *testing.T) {
 	rt := newRuntime()
 	p := testPool(rt, func(c *Config) { c.MaxSize = 10; c.PerImage = 10 })
-	defer p.Close(context.Background())
+	defer p.Close(t.Context())
 	ctx := t.Context()
 
 	l1, err := p.Acquire(ctx, testSpec(1, "alpine"), net1)
@@ -207,7 +205,7 @@ func TestReuseExactKeyOnly(t *testing.T) {
 func TestLifecycleOrdering(t *testing.T) {
 	rt := newRuntime()
 	p := testPool(rt, nil)
-	defer p.Close(context.Background())
+	defer p.Close(t.Context())
 	ctx := t.Context()
 
 	l, err := p.Acquire(ctx, testSpec(1, "alpine"), []types.Conn{{Name: "a"}, {Name: "b"}})
@@ -230,7 +228,7 @@ func TestLifecycleOrdering(t *testing.T) {
 func TestReleaseIdempotent(t *testing.T) {
 	rt := newRuntime()
 	p := testPool(rt, nil)
-	defer p.Close(context.Background())
+	defer p.Close(t.Context())
 	l, err := p.Acquire(t.Context(), testSpec(1, "alpine"), net1)
 	require.NoError(t, err)
 	require.NoError(t, l.Release(t.Context(), false))
@@ -245,7 +243,7 @@ func TestStartAndConnectFailuresCleanUp(t *testing.T) {
 			rt := newRuntime()
 			rt.failOn[op] = errors.New("boom")
 			p := testPool(rt, nil)
-			defer p.Close(context.Background())
+			defer p.Close(t.Context())
 			l, err := p.Acquire(t.Context(), testSpec(1, "alpine"), net1)
 			require.Error(t, err)
 			assert.Nil(t, l)
@@ -267,7 +265,7 @@ func TestCreateFailureReleasesCapacity(t *testing.T) {
 	rt := newRuntime()
 	rt.failOn["create"] = errors.New("no")
 	p := testPool(rt, func(c *Config) { c.MaxSize = 1; c.PerImage = 1 })
-	defer p.Close(context.Background())
+	defer p.Close(t.Context())
 	_, err := p.Acquire(t.Context(), testSpec(1, "alpine"), nil)
 	require.Error(t, err)
 	delete(rt.failOn, "create")
@@ -281,7 +279,7 @@ func TestResetOrDetachFailureTaints(t *testing.T) {
 		t.Run(op, func(t *testing.T) {
 			rt := newRuntime()
 			p := testPool(rt, nil)
-			defer p.Close(context.Background())
+			defer p.Close(t.Context())
 			l, err := p.Acquire(t.Context(), testSpec(1, "alpine"), net1)
 			require.NoError(t, err)
 			rt.failOn[op] = errors.New("boom")
@@ -302,11 +300,12 @@ func TestResetOrDetachFailureTaints(t *testing.T) {
 func TestCanceledReleaseDoesNotCache(t *testing.T) {
 	rt := newRuntime()
 	p := testPool(rt, nil)
-	defer p.Close(context.Background())
-	ctx, cancel := context.WithCancel(t.Context())
+	defer p.Close(t.Context())
+	ctx, cancel := context.WithCancelCause(t.Context())
+	defer cancel(nil)
 	l, err := p.Acquire(ctx, testSpec(1, "alpine"), net1)
 	require.NoError(t, err)
-	cancel()
+	cancel(nil)
 	require.NoError(t, l.Release(ctx, true))
 	assert.Zero(t, rt.liveCount())
 	assert.NotContains(t, rt.log(), "reset c1")
@@ -316,8 +315,9 @@ func TestCanceledReleaseDoesNotCache(t *testing.T) {
 func TestCancelDuringResetDoesNotCache(t *testing.T) {
 	rt := newRuntime()
 	p := testPool(rt, nil)
-	defer p.Close(context.Background())
-	ctx, cancel := context.WithCancel(t.Context())
+	defer p.Close(t.Context())
+	ctx, cancel := context.WithCancelCause(t.Context())
+	defer cancel(nil)
 	l, err := p.Acquire(ctx, testSpec(1, "alpine"), nil)
 	require.NoError(t, err)
 	rt2 := &cancelOnReset{fakeRuntime: rt, cancel: cancel}
@@ -328,20 +328,20 @@ func TestCancelDuringResetDoesNotCache(t *testing.T) {
 
 type cancelOnReset struct {
 	*fakeRuntime
-	cancel context.CancelFunc
+	cancel context.CancelCauseFunc
 }
 
 func (r *cancelOnReset) Reset(ctx context.Context, id string) error {
-	r.cancel()
+	r.cancel(nil)
 	return r.fakeRuntime.Reset(ctx, id)
 }
 
 func TestAcquireCanceledBeforeStart(t *testing.T) {
 	rt := newRuntime()
 	p := testPool(rt, nil)
-	defer p.Close(context.Background())
-	ctx, cancel := context.WithCancel(t.Context())
-	cancel()
+	defer p.Close(t.Context())
+	ctx, cancel := context.WithCancelCause(t.Context())
+	cancel(nil)
 	l, err := p.Acquire(ctx, testSpec(1, "alpine"), nil)
 	require.ErrorIs(t, err, context.Canceled)
 	assert.Nil(t, l)
@@ -351,7 +351,7 @@ func TestAcquireCanceledBeforeStart(t *testing.T) {
 func TestCapacity(t *testing.T) {
 	rt := newRuntime()
 	p := testPool(rt, func(c *Config) { c.MaxSize = 3; c.PerImage = 2 })
-	defer p.Close(context.Background())
+	defer p.Close(t.Context())
 	ctx := t.Context()
 
 	a, _ := p.Acquire(ctx, testSpec(1, "alpine"), nil)
@@ -390,7 +390,7 @@ func TestCapacity(t *testing.T) {
 func TestConcurrentAcquireNeverExceedsCap(t *testing.T) {
 	rt := newRuntime()
 	p := testPool(rt, func(c *Config) { c.MaxSize = 3; c.PerImage = 3 })
-	defer p.Close(context.Background())
+	defer p.Close(t.Context())
 	var wg sync.WaitGroup
 	var mu sync.Mutex
 	got := 0
@@ -413,10 +413,10 @@ func TestConcurrentAcquireNeverExceedsCap(t *testing.T) {
 func TestConcurrentSameKeyNeverSharesContainer(t *testing.T) {
 	rt := newRuntime()
 	p := testPool(rt, func(c *Config) { c.MaxSize = 8; c.PerImage = 8 })
-	defer p.Close(context.Background())
+	defer p.Close(t.Context())
 	var wg sync.WaitGroup
 	var mu sync.Mutex
-	active := map[string]bool{}
+	active := make(map[string]bool)
 	for range 16 {
 		wg.Go(func() {
 			for range 20 {
@@ -442,7 +442,7 @@ func TestConcurrentSameKeyNeverSharesContainer(t *testing.T) {
 func TestIdleTTLExpiresAutomatically(t *testing.T) {
 	rt := newRuntime()
 	p := testPool(rt, func(c *Config) { c.IdleTTL = 30 * time.Millisecond })
-	defer p.Close(context.Background())
+	defer p.Close(t.Context())
 	l, err := p.Acquire(t.Context(), testSpec(1, "alpine"), nil)
 	require.NoError(t, err)
 	require.NoError(t, l.Release(t.Context(), true))
@@ -459,7 +459,7 @@ func TestIdleTTLExpiresAutomatically(t *testing.T) {
 func TestExpiredIdleIsNotReusedOnAcquire(t *testing.T) {
 	rt := newRuntime()
 	p := testPool(rt, nil)
-	defer p.Close(context.Background())
+	defer p.Close(t.Context())
 	l, err := p.Acquire(t.Context(), testSpec(1, "alpine"), nil)
 	require.NoError(t, err)
 	require.NoError(t, l.Release(t.Context(), true))
@@ -479,7 +479,7 @@ func TestExpiredIdleIsNotReusedOnAcquire(t *testing.T) {
 func TestFailedRemovalKeepsCapacityAndRetries(t *testing.T) {
 	rt := newRuntime()
 	p := testPool(rt, func(c *Config) { c.MaxSize = 1; c.PerImage = 1; c.IdleTTL = 20 * time.Millisecond })
-	defer p.Close(context.Background())
+	defer p.Close(t.Context())
 	l, err := p.Acquire(t.Context(), testSpec(1, "alpine"), nil)
 	require.NoError(t, err)
 	rt.failOn["remove"] = errors.New("busy")
@@ -520,7 +520,7 @@ func TestFailedRemovalRetriedByClose(t *testing.T) {
 func TestWorkspaceScopeConsistency(t *testing.T) {
 	rt := newRuntime()
 	p := testPool(rt, func(c *Config) { c.MaxSize = 8; c.PerImage = 8 })
-	defer p.Close(context.Background())
+	defer p.Close(t.Context())
 	ctx := t.Context()
 	scoped := func(repo int64, scope, vol string) Spec {
 		s := testSpec(repo, "alpine")
@@ -550,7 +550,7 @@ func TestWorkspaceScopeConsistency(t *testing.T) {
 func TestEvictScope(t *testing.T) {
 	rt := newRuntime()
 	p := testPool(rt, func(c *Config) { c.MaxSize = 8; c.PerImage = 8 })
-	defer p.Close(context.Background())
+	defer p.Close(t.Context())
 	ctx := t.Context()
 	scoped := func(scope, vol string) Spec {
 		s := testSpec(1, "alpine")
@@ -615,8 +615,10 @@ func TestCloseWaitsForInFlightAcquire(t *testing.T) {
 	closed := make(chan error, 1)
 	go func() { closed <- p.Close(t.Context()) }()
 	select {
-	case <-closed:
-		t.Fatal("Close returned while an acquire was in flight")
+	case err := <-closed:
+		close(gate.proceed)
+		<-res
+		t.Fatalf("Close returned while an acquire was in flight: %v", err)
 	case <-time.After(50 * time.Millisecond):
 	}
 	close(gate.proceed)

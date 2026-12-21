@@ -18,6 +18,7 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -36,6 +37,7 @@ const (
 	defaultPull     = "if-missing"
 	defaultCPUs     = 2
 	defaultMemoryMB = 2048
+	minMemoryMB     = 128
 )
 
 type Config struct {
@@ -81,8 +83,8 @@ func (c Config) Validate() error {
 	if c.CPUs <= 0 {
 		return errors.New("microsandbox CPUs must be greater than zero")
 	}
-	if c.MemoryMB < 128 {
-		return errors.New("microsandbox memory must be at least 128 MB")
+	if c.MemoryMB < minMemoryMB {
+		return fmt.Errorf("microsandbox memory must be at least %d MB", minMemoryMB)
 	}
 	switch c.PullPolicy {
 	case "if-missing", "always", "never":
@@ -131,10 +133,9 @@ func sanitizeVolume(volume string) error {
 	if strings.Contains(strings.ToLower(volume), "docker.sock") {
 		return fmt.Errorf("microsandbox forbids Docker socket volume %q", volume)
 	}
-	for _, part := range strings.FieldsFunc(volume, func(r rune) bool { return r == '/' || r == '\\' || r == ':' }) {
-		if part == ".." {
-			return fmt.Errorf("microsandbox forbids path traversal in volume %q", volume)
-		}
+	delimiters := func(r rune) bool { return r == '/' || r == '\\' || r == ':' }
+	if slices.Contains(strings.FieldsFunc(volume, delimiters), "..") {
+		return fmt.Errorf("microsandbox forbids path traversal in volume %q", volume)
 	}
 	return nil
 }

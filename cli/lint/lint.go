@@ -23,7 +23,6 @@ import (
 	"strings"
 
 	"github.com/urfave/cli/v3"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/cli/common"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml"

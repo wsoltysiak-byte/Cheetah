@@ -19,7 +19,6 @@ import (
 
 	"codeberg.org/mvdkleijn/forgejo-sdk/forgejo/v4"
 	"github.com/stretchr/testify/assert"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/forgejo/fixtures"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )

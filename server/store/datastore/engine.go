@@ -23,11 +23,10 @@ import (
 	"strings"
 
 	"github.com/rs/zerolog"
-	"xorm.io/xorm"
-	xlog "xorm.io/xorm/log"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store/datastore/migration"
+	"xorm.io/xorm"
+	xlog "xorm.io/xorm/log"
 )
 
 type storage struct {
@@ -120,7 +119,11 @@ func (s *storage) openSQLiteReadEngine(name string, params url.Values, opts stor
 	if err != nil {
 		return fmt.Errorf("open SQLite reader: %w", err)
 	}
-	opts.MaxOpenConns = max(opts.MaxOpenConns, min(max(runtime.NumCPU(), 4), 16))
+	const (
+		minDefaultReaders = 4
+		maxDefaultReaders = 16
+	)
+	opts.MaxOpenConns = max(opts.MaxOpenConns, min(max(runtime.NumCPU(), minDefaultReaders), maxDefaultReaders))
 	opts.MaxIdleConns = opts.MaxOpenConns
 	configureEngine(readEngine, opts)
 	s.readEngine = readEngine

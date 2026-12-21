@@ -25,9 +25,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"github.com/yaronf/httpsign"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/services/utils"
+	"github.com/yaronf/httpsign"
 )
 
 func TestSignClient(t *testing.T) {

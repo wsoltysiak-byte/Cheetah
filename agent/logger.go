@@ -18,7 +18,6 @@ import (
 	"io"
 
 	"github.com/rs/zerolog"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/agent/log"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline"
 	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"

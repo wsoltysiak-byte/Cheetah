@@ -23,7 +23,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
-
 	pipeline_errors "github.com/wsoltysiak-byte/cheetah/v3/pipeline/errors"
 	"github.com/wsoltysiak-byte/cheetah/v3/rpc"
 	forge_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/forge/mocks"
@@ -152,10 +151,11 @@ func TestCreatePersistencePaths(t *testing.T) {
 					for _, config := range configs {
 						s.On("PipelineConfigCreate", &model.PipelineConfig{ConfigID: config.ID, PipelineID: createTestPipelineID}).Return(nil).Once()
 					}
-					s.On("WorkflowsCreate", mock.Anything).Run(func(args mock.Arguments) {
+					s.EXPECT().WorkflowsCreate(mock.Anything).RunAndReturn(func(workflows []*model.Workflow) error {
 						calls.add("save workflows")
-						assignIDs(args.Get(0).([]*model.Workflow))
-					}).Return(nil).Once()
+						assignIDs(workflows)
+						return nil
+					}).Once()
 					wantCalls = []string{"save workflows"}
 					if status == model.StatusPending {
 						s.On("UpdatePipeline", mock.MatchedBy(func(p *model.Pipeline) bool {
@@ -277,7 +277,8 @@ func TestCreateLinksConfigsWhenNoWorkflows(t *testing.T) {
 					s.On("UpdatePipeline", mock.MatchedBy(func(p *model.Pipeline) bool {
 						return p.ID == createTestPipelineID && p.Status == model.StatusError
 					})).Run(func(args mock.Arguments) {
-						p := args.Get(0).(*model.Pipeline)
+						p, ok := args.Get(0).(*model.Pipeline)
+						require.True(t, ok)
 						require.NotEmpty(t, p.Errors)
 						assert.Equal(t, pipeline_errors.PipelineErrorTypeCompiler, p.Errors[0].Type)
 						calls.add("save error")

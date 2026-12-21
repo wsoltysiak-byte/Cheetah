@@ -24,7 +24,6 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/bitbucket/fixtures"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/bitbucket/internal"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/types"

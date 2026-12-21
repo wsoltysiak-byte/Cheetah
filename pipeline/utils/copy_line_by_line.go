@@ -23,18 +23,19 @@ import (
 
 const copyLineReadBufferSize = 16 * 1024
 
-var copyLineReadBuffers = sync.Pool{
-	New: func() any { return new([copyLineReadBufferSize]byte) },
-}
+var copyLineReadBuffers sync.Pool
 
 // CopyLineByLine writes each line, including its newline, in chunks no larger
-// than maxSize. A final unterminated line is flushed on EOF. maxSize must be positive.
+// than maxSize, which must be positive. A final unterminated line is flushed on EOF.
 func CopyLineByLine(dst io.Writer, src io.Reader, maxSize int) error {
 	if maxSize <= 0 {
 		return errors.New("maximum line size must be positive")
 	}
 
-	buffer := copyLineReadBuffers.Get().(*[copyLineReadBufferSize]byte)
+	buffer, ok := copyLineReadBuffers.Get().(*[copyLineReadBufferSize]byte)
+	if !ok {
+		buffer = new([copyLineReadBufferSize]byte)
+	}
 	defer copyLineReadBuffers.Put(buffer)
 	readBuf := buffer[:min(maxSize, len(buffer))]
 	var pending []byte

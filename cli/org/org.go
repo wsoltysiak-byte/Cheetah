@@ -16,7 +16,6 @@ package org
 
 import (
 	"github.com/urfave/cli/v3"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/cli/org/registry"
 	"github.com/wsoltysiak-byte/cheetah/v3/cli/org/secret"
 )

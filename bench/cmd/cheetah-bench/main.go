@@ -30,9 +30,10 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/rs/zerolog"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/envx"
 )
+
+const minCRuns = 2
 
 type config struct {
 	server, token, out, name, commit, branch, traceLog string
@@ -83,25 +84,34 @@ func run(args []string, stdout io.Writer) error {
 }
 
 func parse(args []string) (config, error) {
+	const (
+		defaultRuns        = 20
+		defaultCRuns       = 5
+		defaultRounds      = 3
+		defaultWebhookRuns = 10
+		defaultAgentRuns   = 5
+		defaultPoll        = 20 * time.Millisecond
+		defaultAgentPoll   = 250 * time.Millisecond
+	)
 	cfg := config{repos: make(map[string]int64)}
 	fs := flag.NewFlagSet("cheetah-bench", flag.ContinueOnError)
 	fs.StringVar(&cfg.server, "server", envx.Get("CHEETAH_BENCH_SERVER"), "external server URL (env CHEETAH_BENCH_SERVER); empty selects local mode")
 	fs.BoolVar(&cfg.local, "local", false, "run an in-process server, SQLite datastore, fake forge and local agent")
 	pipelines := fs.String("pipelines", "a,b,c", "comma-separated pipelines to run: a,b,c")
 	levels := fs.String("concurrency", "1,8,32,64", "throughput concurrency levels for A and B; empty disables throughput mode")
-	fs.IntVar(&cfg.runs, "runs", 20, "sequential latency samples for each of A and B")
-	fs.IntVar(&cfg.coldRuns, "c-runs", 5, "C runs: first is cold, second first-warm, remaining repeated-unchanged (minimum 2)")
-	fs.IntVar(&cfg.rounds, "rounds", 3, "throughput batches per concurrency level")
-	fs.IntVar(&cfg.webhookRuns, "webhook-runs", 10, "local mode: pipeline A runs triggered through the real webhook handler")
-	fs.IntVar(&cfg.agentRuns, "agent-runs", 5, "P0.3 failing pipeline C agent-loop samples; 0 disables")
+	fs.IntVar(&cfg.runs, "runs", defaultRuns, "sequential latency samples for each of A and B")
+	fs.IntVar(&cfg.coldRuns, "c-runs", defaultCRuns, "C runs: first is cold, second first-warm, remaining repeated-unchanged (minimum 2)")
+	fs.IntVar(&cfg.rounds, "rounds", defaultRounds, "throughput batches per concurrency level")
+	fs.IntVar(&cfg.webhookRuns, "webhook-runs", defaultWebhookRuns, "local mode: pipeline A runs triggered through the real webhook handler")
+	fs.IntVar(&cfg.agentRuns, "agent-runs", defaultAgentRuns, "P0.3 failing pipeline C agent-loop samples; 0 disables")
 	fs.StringVar(&cfg.out, "out", "bench/results", "output directory")
 	fs.StringVar(&cfg.name, "name", "", "result file base name (default: bench-<commit>)")
 	fs.StringVar(&cfg.commit, "commit", "", "commit label recorded in the report (default: git HEAD)")
 	fs.StringVar(&cfg.branch, "branch", "main", "branch for manual pipeline triggers")
 	fs.StringVar(&cfg.traceLog, "trace-log", "", "external mode: server/agent output containing CHEETAH_TRACE_PIPELINE_TIMING JSON lines, read after the runs")
 	logLevel := fs.String("log-level", "warn", "log level of the in-process server and agent")
-	fs.DurationVar(&cfg.poll, "poll", 20*time.Millisecond, "pipeline status poll interval")
-	fs.DurationVar(&cfg.agentPoll, "agent-poll", 250*time.Millisecond, "agent-loop status and log poll interval")
+	fs.DurationVar(&cfg.poll, "poll", defaultPoll, "pipeline status poll interval")
+	fs.DurationVar(&cfg.agentPoll, "agent-poll", defaultAgentPoll, "agent-loop status and log poll interval")
 	fs.DurationVar(&cfg.timeout, "timeout", time.Hour, "overall benchmark timeout")
 	fs.DurationVar(&cfg.fileDelay, "forge-file-delay", 0, "local fake forge latency for File")
 	fs.DurationVar(&cfg.dirDelay, "forge-dir-delay", 0, "local fake forge latency for Dir")
@@ -139,14 +149,14 @@ func parse(args []string) (config, error) {
 		return cfg, errors.New("-trace-log is for external mode; local mode captures traces in process")
 	}
 	cfg.pipelines = make(map[string]bool)
-	for _, name := range strings.Split(*pipelines, ",") {
+	for name := range strings.SplitSeq(*pipelines, ",") {
 		if name = strings.TrimSpace(name); name != "a" && name != "b" && name != "c" {
 			return cfg, fmt.Errorf("unknown pipeline %q", name)
 		}
 		cfg.pipelines[name] = true
 	}
 	if *levels != "" {
-		for _, level := range strings.Split(*levels, ",") {
+		for level := range strings.SplitSeq(*levels, ",") {
 			n, err := strconv.Atoi(strings.TrimSpace(level))
 			if err != nil || n < 1 {
 				return cfg, fmt.Errorf("invalid concurrency level %q", level)
@@ -154,7 +164,7 @@ func parse(args []string) (config, error) {
 			cfg.levels = append(cfg.levels, n)
 		}
 	}
-	if cfg.runs < 1 || cfg.coldRuns < 2 || cfg.rounds < 1 || cfg.webhookRuns < 0 || cfg.agentRuns < 0 || cfg.poll <= 0 || cfg.agentPoll <= 0 || cfg.timeout <= 0 {
+	if cfg.runs < 1 || cfg.coldRuns < minCRuns || cfg.rounds < 1 || cfg.webhookRuns < 0 || cfg.agentRuns < 0 || cfg.poll <= 0 || cfg.agentPoll <= 0 || cfg.timeout <= 0 {
 		return cfg, errors.New("runs and rounds must be positive, c-runs at least 2, poll intervals and timeout positive")
 	}
 	if !cfg.local {

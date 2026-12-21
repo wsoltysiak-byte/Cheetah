@@ -16,6 +16,8 @@ package datastore
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"net/url"
 	"path/filepath"
 	"runtime"
@@ -24,13 +26,12 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/require"
-	"xorm.io/xorm"
-	"xorm.io/xorm/schemas"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/envx"
+	"xorm.io/xorm"
+	"xorm.io/xorm/schemas"
 )
 
 func TestSQLiteFilePragmas(t *testing.T) {
@@ -60,16 +61,9 @@ func TestSQLiteFilePragmas(t *testing.T) {
 				dsn = uri.String()
 			}
 
-			db, err := NewEngine(&store.Opts{
-				Driver: "sqlite3",
-				Config: dsn,
-				XORM:   store.XORM{MaxOpenConns: tc.connections, MaxIdleConns: tc.connections},
-			})
-			require.NoError(t, err)
-			t.Cleanup(func() { require.NoError(t, db.Close()) })
-
+			s := openSQLiteTestStore(t, dsn, tc.connections)
 			ctx := t.Context()
-			pool := db.(*storage).engine.DB()
+			pool := s.engine.DB()
 			for range tc.connections {
 				// Keep each connection checked out so the next iteration
 				// must open a different physical connection.
@@ -246,12 +240,16 @@ func TestSQLiteConcurrentTransactions(t *testing.T) {
 	_, err = writer.ExecContext(ctx, "INSERT INTO counter VALUES (0)")
 	require.NoError(t, err)
 
-	increment := func() error {
+	increment := func() (err error) {
 		tx, err := writer.BeginTx(ctx, nil)
 		if err != nil {
 			return err
 		}
-		defer tx.Rollback()
+		defer func() {
+			if rollbackErr := tx.Rollback(); rollbackErr != nil && !errors.Is(rollbackErr, sql.ErrTxDone) {
+				err = errors.Join(err, rollbackErr)
+			}
+		}()
 		var value int
 		if err := tx.QueryRowContext(ctx, "SELECT value FROM counter").Scan(&value); err != nil {
 			return err
@@ -290,7 +288,9 @@ func openSQLiteTestStore(t *testing.T, dsn string, connections int) *storage {
 	})
 	require.NoError(t, err)
 	t.Cleanup(func() { require.NoError(t, db.Close()) })
-	return db.(*storage)
+	s, ok := db.(*storage)
+	require.True(t, ok, "expected SQLite storage, got %T", db)
+	return s
 }
 
 func testDriverConfig() (driver, config string) {

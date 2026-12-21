@@ -26,12 +26,11 @@ import (
 	"strings"
 
 	"al.essio.dev/pkg/shellescape"
-	"golang.org/x/text/encoding/unicode"
-	"golang.org/x/text/transform"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/common"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/envx"
+	"golang.org/x/text/encoding/unicode"
+	"golang.org/x/text/transform"
 )
 
 func lookupShellPath(shellName string) string {

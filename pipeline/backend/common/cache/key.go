@@ -124,8 +124,11 @@ func (m *Manager) resolve(step *types.Step, arch string) ([]resolvedMount, error
 		name := digest(s.template, s.target, id)
 		relative := filepath.Join(name, "data", tail)
 		mounts = append(mounts, resolvedMount{
-			Mount:    Mount{Source: filepath.Join(s.root, relative), Target: s.target, ReadOnly: s.readOnly || forceReadOnly},
-			entryRef: entryRef{root: s.root, name: name},
+			Source:   filepath.Join(s.root, relative),
+			Target:   s.target,
+			ReadOnly: s.readOnly || forceReadOnly,
+			root:     s.root,
+			name:     name,
 			relative: relative,
 		})
 	}

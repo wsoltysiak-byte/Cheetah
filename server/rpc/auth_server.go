@@ -23,13 +23,12 @@ import (
 	"strings"
 
 	"github.com/rs/zerolog/log"
-	"google.golang.org/grpc/metadata"
-	"google.golang.org/grpc/peer"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/rpc/proto"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"
+	"google.golang.org/grpc/metadata"
+	"google.golang.org/grpc/peer"
 )
 
 type CheetahAuthServer struct {

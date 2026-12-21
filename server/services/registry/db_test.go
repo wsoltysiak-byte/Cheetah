@@ -19,7 +19,6 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	store_mocks "github.com/wsoltysiak-byte/cheetah/v3/server/store/mocks"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store/types"

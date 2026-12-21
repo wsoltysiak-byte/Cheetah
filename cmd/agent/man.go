@@ -20,7 +20,6 @@ import (
 	"fmt"
 
 	docs "github.com/urfave/cli-docs/v3"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/cmd/agent/core"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/docker"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/kubernetes"

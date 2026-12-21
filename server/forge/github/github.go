@@ -28,9 +28,6 @@ import (
 
 	"github.com/google/go-github/v93/github"
 	"github.com/rs/zerolog/log"
-	"golang.org/x/oauth2"
-	"golang.org/x/sync/errgroup"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/metadata"
 	"github.com/wsoltysiak-byte/cheetah/v3/server"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge"
@@ -40,6 +37,8 @@ import (
 	"github.com/wsoltysiak-byte/cheetah/v3/server/store"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/httputil"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/utils"
+	"golang.org/x/oauth2"
+	"golang.org/x/sync/errgroup"
 )
 
 type contextKey string

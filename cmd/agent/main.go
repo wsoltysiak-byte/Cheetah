@@ -18,7 +18,6 @@ import (
 	"context"
 
 	"github.com/rs/zerolog/log"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/cmd/agent/core"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/docker"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/kubernetes"

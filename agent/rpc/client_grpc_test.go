@@ -26,12 +26,11 @@ import (
 	"github.com/cenkalti/backoff/v7"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"github.com/wsoltysiak-byte/cheetah/v3/rpc"
+	"github.com/wsoltysiak-byte/cheetah/v3/rpc/proto"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
-
-	"github.com/wsoltysiak-byte/cheetah/v3/rpc"
-	"github.com/wsoltysiak-byte/cheetah/v3/rpc/proto"
 )
 
 func TestSetConnectionRetryTimeout(t *testing.T) {
@@ -170,8 +169,8 @@ func TestTerminalRPCFlushesLogs(t *testing.T) {
 			defer conn.Close()
 
 			synctest.Test(t, func(t *testing.T) {
-				ctx, cancel := context.WithCancel(t.Context())
-				defer cancel()
+				ctx, cancel := context.WithCancelCause(t.Context())
+				defer cancel(nil)
 
 				releaseLog := make(chan struct{})
 				recorder := &logRecorderClient{
@@ -217,8 +216,8 @@ func TestConcurrentLogFlushesCoalesce(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
-				ctx, cancel := context.WithCancel(t.Context())
-				defer cancel()
+				ctx, cancel := context.WithCancelCause(t.Context())
+				defer cancel(nil)
 
 				// Hold the initial RPC so all producers have time to enqueue
 				// their entries and flush markers before the worker can drain.
@@ -273,8 +272,8 @@ func TestConcurrentLogFlushesCoalesce(t *testing.T) {
 
 func TestProcessLogsFlushesAfterIdle(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		ctx, cancel := context.WithCancel(t.Context())
-		defer cancel()
+		ctx, cancel := context.WithCancelCause(t.Context())
+		defer cancel(nil)
 
 		recorder := &logRecorderClient{}
 		c := &client{client: recorder}
@@ -299,10 +298,10 @@ func TestProcessLogsFlushesAfterIdle(t *testing.T) {
 
 func TestFlushLogsCancellation(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		ctx, stopWorker := context.WithCancel(t.Context())
-		defer stopWorker()
-		flushCtx, stopFlush := context.WithCancel(ctx)
-		defer stopFlush()
+		ctx, stopWorker := context.WithCancelCause(t.Context())
+		defer stopWorker(nil)
+		flushCtx, stopFlush := context.WithCancelCause(ctx)
+		defer stopFlush(nil)
 
 		recorder := &logRecorderClient{
 			beforeLog: func(ctx context.Context) { <-ctx.Done() },
@@ -334,7 +333,7 @@ func TestFlushLogsCancellation(t *testing.T) {
 		})
 		synctest.Wait()
 
-		stopFlush()
+		stopFlush(nil)
 		synctest.Wait()
 		select {
 		case <-initialFlush:
@@ -347,7 +346,7 @@ func TestFlushLogsCancellation(t *testing.T) {
 			t.Error("canceled flush still waiting to enqueue")
 		}
 
-		stopWorker()
+		stopWorker(nil)
 		pending.Wait()
 	})
 }

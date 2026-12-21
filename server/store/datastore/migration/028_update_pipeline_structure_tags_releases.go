@@ -20,12 +20,11 @@ import (
 	"reflect"
 	"strings"
 
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"src.techknowlogick.com/xormigrate"
 	"xorm.io/builder"
 	"xorm.io/xorm"
 	"xorm.io/xorm/schemas"
-
-	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
 var updatePipelineStructureTagsReleases = xormigrate.Migration{

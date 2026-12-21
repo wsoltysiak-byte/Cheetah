@@ -50,7 +50,7 @@ func gitChangedFiles(ctx context.Context, root, base, head string) ([]string, er
 	}
 	out, err := git(append(args, "--", ".")...)
 	if err != nil {
-		return nil, fmt.Errorf("Git diff against %q failed: %w", base, err)
+		return nil, fmt.Errorf("failed to run Git diff against %q: %w", base, err)
 	}
 	if head == "WORKTREE" {
 		untracked, err := git("ls-files", "-z", "--others", "--exclude-standard", "--", ".")

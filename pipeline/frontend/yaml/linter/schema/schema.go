@@ -23,10 +23,9 @@ import (
 	"sync"
 
 	"codeberg.org/6543/go-yaml2json/v2"
+	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml"
 	"github.com/xeipuuv/gojsonschema"
 	go_yaml "go.yaml.in/yaml/v4"
-
-	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml"
 )
 
 //go:embed schema.json

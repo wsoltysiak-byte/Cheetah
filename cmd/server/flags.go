@@ -20,7 +20,6 @@ import (
 	"time"
 
 	"github.com/urfave/cli/v3"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/services/utils/hostmatcher"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/constant"

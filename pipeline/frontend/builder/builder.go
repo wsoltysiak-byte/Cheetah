@@ -23,8 +23,6 @@ import (
 
 	"github.com/oklog/ulid/v2"
 	"github.com/rs/zerolog/log"
-	"go.uber.org/multierr"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline"
 	backend_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types"
 	pipeline_errors "github.com/wsoltysiak-byte/cheetah/v3/pipeline/errors"
@@ -34,6 +32,7 @@ import (
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/linter"
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/matrix"
 	yaml_types "github.com/wsoltysiak-byte/cheetah/v3/pipeline/frontend/yaml/types"
+	"go.uber.org/multierr"
 )
 
 // PipelineBuilder Takes the yaml configs and some metadata and returns the internal data model to execute a pipeline.

@@ -18,10 +18,9 @@ import (
 	"context"
 	"time"
 
+	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 	"xorm.io/builder"
 	"xorm.io/xorm"
-
-	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
 )
 
 func (s storage) GetPipelineForIdempotencyKey(ctx context.Context, key model.IdempotencyKey) (*model.Pipeline, error) {

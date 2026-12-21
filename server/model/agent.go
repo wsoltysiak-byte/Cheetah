@@ -21,7 +21,6 @@ import (
 	"maps"
 
 	"github.com/tink-crypto/tink-go/v2/subtle/random"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/pipeline"
 )
 

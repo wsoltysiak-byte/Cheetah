@@ -21,7 +21,6 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/pubsub"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/pubsub/memory"
 )

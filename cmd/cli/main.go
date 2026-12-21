@@ -19,7 +19,6 @@ import (
 	"os"
 
 	"github.com/rs/zerolog/log"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/dot_env"
 	"github.com/wsoltysiak-byte/cheetah/v3/shared/utils"
 )

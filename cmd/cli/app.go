@@ -16,7 +16,6 @@ package main
 
 import (
 	"github.com/urfave/cli/v3"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/cli/admin"
 	"github.com/wsoltysiak-byte/cheetah/v3/cli/common"
 	"github.com/wsoltysiak-byte/cheetah/v3/cli/context"

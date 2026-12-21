@@ -22,10 +22,9 @@ import (
 	"strings"
 
 	"github.com/rs/zerolog/log"
-	"golang.org/x/oauth2"
-
 	"github.com/wsoltysiak-byte/cheetah/v3/server/forge/bitbucket/internal"
 	"github.com/wsoltysiak-byte/cheetah/v3/server/model"
+	"golang.org/x/oauth2"
 )
 
 const (

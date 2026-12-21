@@ -109,6 +109,9 @@ linters:
             - '**/server/**/*.go'
             - '**/web/*.go'
             - '**/web/**/*.go'
+          allow:
+            # Workflow planning and cache metadata use the compiled types, not backend implementations.
+            - github.com/wsoltysiak-byte/cheetah/v3/pipeline/backend/types$
           deny:
             - pkg: github.com/wsoltysiak-byte/cheetah/v3/agent
             - pkg: github.com/wsoltysiak-byte/cheetah/v3/cli
