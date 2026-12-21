@@ -154,3 +154,4 @@ steps:
       title: ${CI_COMMIT_TAG##v}
     when:
       event: tag
+      repo: woodpecker-ci/woodpecker

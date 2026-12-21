@@ -32,6 +32,7 @@ when:
     branch:
       - ${CI_REPO_DEFAULT_BRANCH}
   - event: pull_request_closed
+    repo: woodpecker-ci/woodpecker
     path: *when_path
   - event: manual
     evaluate: 'TASK == "docs"'
@@ -79,7 +80,7 @@ steps:
         from_secret: github_token_readonly
       CODEBERG_TOKEN:
         from_secret: codeberg_token_readonly
-    commands:
+    commands: &build_commands
       - npx get-pnpm
       - export PNPM_HOME='/root/.local/share/pnpm'
       - export PATH="$PNPM_HOME/bin:$PATH"
@@ -87,7 +88,22 @@ steps:
     when:
       - path: *when_path
         event: [tag, pull_request, push]
+        repo: woodpecker-ci/woodpecker
       - event: manual
+        repo: woodpecker-ci/woodpecker
+
+  - name: build-anonymous
+    image: *node_image
+    directory: docs/
+    commands: *build_commands
+    when:
+      - path: *when_path
+        event: [tag, pull_request, push]
+        repo:
+          exclude: woodpecker-ci/woodpecker
+      - event: manual
+        repo:
+          exclude: woodpecker-ci/woodpecker
 
   - name: deploy-preview
     image: docker.io/woodpeckerci/plugin-surge-preview:1.5.0
@@ -100,6 +116,7 @@ steps:
     failure: ignore
     when:
       - event: [pull_request, pull_request_closed]
+        repo: woodpecker-ci/woodpecker
         path: *when_path
 
   - name: deploy-prepare
@@ -114,13 +131,15 @@ steps:
       - echo "$BOT_PRIVATE_KEY" > $HOME/.ssh/id_rsa
       - chmod 0600 $HOME/.ssh/id_rsa
       - git clone --depth 1 --single-branch git@github.com:cheetah-ci/cheetah-ci.github.io.git ./docs_repo
-    when:
+    when: &when-deploy
       - event: push
+        repo: woodpecker-ci/woodpecker
         path:
           - <<: *when_path
           - <<: *docker_path
         branch: ${CI_REPO_DEFAULT_BRANCH}
       - event: [manual, tag]
+        repo: woodpecker-ci/woodpecker
 
   # update latest and next version
   - name: version-next
@@ -131,6 +150,7 @@ steps:
       - mv ./docs_repo/version.json.tmp ./docs_repo/version.json
     when:
       - event: push
+        repo: woodpecker-ci/woodpecker
         path: *docker_path
         branch: ${CI_REPO_DEFAULT_BRANCH}
 
@@ -143,6 +163,7 @@ steps:
       - mv ./docs_repo/version.json.tmp ./docs_repo/version.json
     when:
       - event: tag
+        repo: woodpecker-ci/woodpecker
 
   - name: copy-files
     image: *alpine_image
@@ -152,9 +173,11 @@ steps:
       - rsync -r --exclude .git --exclude CNAME --exclude index.yaml --exclude README.md --exclude version.json --delete docs/build/ ./docs_repo
     when:
       - event: push
+        repo: woodpecker-ci/woodpecker
         path: *when_path
         branch: ${CI_REPO_DEFAULT_BRANCH}
       - event: manual
+        repo: woodpecker-ci/woodpecker
 
   - name: deploy
     image: *alpine_image
@@ -175,10 +198,4 @@ steps:
       - test -n "$(git status --porcelain)" || exit 0
       - git commit -m "Deploy website - based on ${CI_COMMIT_SHA}"
       - git push
-    when:
-      - event: push
-        path:
-          - <<: *when_path
-          - <<: *docker_path
-        branch: ${CI_REPO_DEFAULT_BRANCH}
-      - event: [manual, tag]
+    when: *when-deploy

@@ -62,3 +62,4 @@ steps:
         - xoxys
     when:
       - event: pull_request
+        repo: woodpecker-ci/woodpecker

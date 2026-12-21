@@ -135,6 +135,7 @@ steps:
       tag: pull_${CI_COMMIT_PULL_REQUEST}-alpine
       logins: *publish_logins
     when: &when-preview
+      repo: woodpecker-ci/woodpecker
       evaluate: 'CI_COMMIT_PULL_REQUEST_LABELS contains "build_pr_images"'
       event: [pull_request, pull_request_metadata]
 
@@ -166,6 +167,7 @@ steps:
       tag: [next, 'next-${CI_COMMIT_SHA:0:10}']
       logins: *publish_logins
     when: &when-publish-next
+      repo: woodpecker-ci/woodpecker
       branch: ${CI_REPO_DEFAULT_BRANCH}
       event: push
       path: *when_path
@@ -194,6 +196,7 @@ steps:
       logins: *publish_logins
     when: &when-release
       event: tag
+      repo: woodpecker-ci/woodpecker
 
   release-server-alpine:
     depends_on:
@@ -252,10 +255,7 @@ steps:
       tag: [next, 'next-${CI_COMMIT_SHA:0:10}']
       logins: *publish_logins
       build_args: *build_args
-    when:
-      branch: ${CI_REPO_DEFAULT_BRANCH}
-      event: push
-      path: *when_path
+    when: *when-publish-next
 
   publish-next-agent-alpine:
     depends_on:
