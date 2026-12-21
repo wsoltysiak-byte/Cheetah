@@ -128,8 +128,8 @@ The following syntax deprecations will now result in an error:
 
 The following restructuring was done to achieve a more consistent grouping:
 
-| Old Command                                 | New Command                                 |
-| ------------------------------------------- | ------------------------------------------- |
+| Old Command                              | New Command                              |
+| ---------------------------------------- | ---------------------------------------- |
 | `cheetah-cli registry`                   | `cheetah-cli repo registry`              |
 | `cheetah-cli secret --global`            | `cheetah-cli admin secret`               |
 | `cheetah-cli user`                       | `cheetah-cli admin user`                 |
@@ -199,8 +199,8 @@ The Webhook tokens have been changed for enhanced security and therefore existin
 
 - Environment variable deprecations:
 
-  | Deprecated Variable              | New Variable                         |
-  | -------------------------------- | ------------------------------------ |
+  | Deprecated Variable           | New Variable                      |
+  | ----------------------------- | --------------------------------- |
   | `CHEETAH_LOG_XORM`            | `CHEETAH_DATABASE_LOG`            |
   | `CHEETAH_LOG_XORM_SQL`        | `CHEETAH_DATABASE_LOG_SQL`        |
   | `CHEETAH_FILTER_LABELS`       | `CHEETAH_AGENT_LABELS`            |

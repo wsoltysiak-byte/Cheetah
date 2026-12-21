@@ -119,13 +119,13 @@ Cap the workspace at a positive integer in bytes or use a binary suffix (`k`, `m
 
 The pool is off by default and only runs on Linux Docker hosts. Each setting also accepts the corresponding `WOODPECKER_` alias.
 
-| Environment variable | Default | Meaning |
-| --- | --- | --- |
-| `CHEETAH_BACKEND_DOCKER_WARM_POOL` | `false` | Enable reuse of prepared Docker containers. |
-| `CHEETAH_BACKEND_DOCKER_WARM_POOL_MAX_SIZE` | `8` | Total container limit, including leased containers. |
-| `CHEETAH_BACKEND_DOCKER_WARM_POOL_PER_IMAGE` | `2` | Container limit per image across all repositories. |
-| `CHEETAH_BACKEND_DOCKER_WARM_POOL_IDLE_TTL` | `10m` | Remove idle containers after this duration. |
-| `CHEETAH_BACKEND_DOCKER_WARM_POOL_IMAGES` | empty | Comma-separated exact image references (for example, `alpine:3.22`). An empty list allows no images. |
+| Environment variable                         | Default | Meaning                                                                                              |
+| -------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------- |
+| `CHEETAH_BACKEND_DOCKER_WARM_POOL`           | `false` | Enable reuse of prepared Docker containers.                                                          |
+| `CHEETAH_BACKEND_DOCKER_WARM_POOL_MAX_SIZE`  | `8`     | Total container limit, including leased containers.                                                  |
+| `CHEETAH_BACKEND_DOCKER_WARM_POOL_PER_IMAGE` | `2`     | Container limit per image across all repositories.                                                   |
+| `CHEETAH_BACKEND_DOCKER_WARM_POOL_IDLE_TTL`  | `10m`   | Remove idle containers after this duration.                                                          |
+| `CHEETAH_BACKEND_DOCKER_WARM_POOL_IMAGES`    | empty   | Comma-separated exact image references (for example, `alpine:3.22`). An empty list allows no images. |
 
 Allowlist images you control that include `/bin/sh` and `sleep`, and support a
 read-only root filesystem with temporary `/root`, `/run`, `/tmp`, and `/var/tmp`.

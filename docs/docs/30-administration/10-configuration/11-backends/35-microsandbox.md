@@ -28,31 +28,31 @@ A step's `image` does not switch the guest filesystem. Bake the tools and any gu
 
 Each setting supports both the `CHEETAH_` name and the `WOODPECKER_` alias shown below. Lists can be supplied as comma-separated values.
 
-| Environment variables | Default | Description |
-| --- | --- | --- |
-| `CHEETAH_BACKEND_MICROSANDBOX_BINARY` / `WOODPECKER_BACKEND_MICROSANDBOX_BINARY` | `msb` | Name or path of the local CLI. |
-| `CHEETAH_BACKEND_MICROSANDBOX_SERVER_URL` / `WOODPECKER_BACKEND_MICROSANDBOX_SERVER_URL` | Empty | Must remain empty for the local runtime. |
-| `CHEETAH_BACKEND_MICROSANDBOX_IMAGE` / `WOODPECKER_BACKEND_MICROSANDBOX_IMAGE` | `alpine:3.21` | Guest OCI image. Use a vetted image with the required tools, preferably pinned by digest. |
-| `CHEETAH_BACKEND_MICROSANDBOX_ALLOWED_IMAGES` / `WOODPECKER_BACKEND_MICROSANDBOX_ALLOWED_IMAGES` | Empty | Allowed image names or repository prefixes for the VM and declared step images. Empty means no allowlist. |
-| `CHEETAH_BACKEND_MICROSANDBOX_PULL_POLICY` / `WOODPECKER_BACKEND_MICROSANDBOX_PULL_POLICY` | `if-missing` | Image pull policy: `if-missing`, `always`, or `never`. |
-| `CHEETAH_BACKEND_MICROSANDBOX_CPUS` / `WOODPECKER_BACKEND_MICROSANDBOX_CPUS` | `2` | Virtual CPUs per VM. |
-| `CHEETAH_BACKEND_MICROSANDBOX_MEMORY_MB` / `WOODPECKER_BACKEND_MICROSANDBOX_MEMORY_MB` | `2048` | Memory in MB per VM (minimum `128`). |
-| `CHEETAH_BACKEND_MICROSANDBOX_EGRESS_POLICY` / `WOODPECKER_BACKEND_MICROSANDBOX_EGRESS_POLICY` | `none` | Guest egress policy: `none`, `allowlist`, or `public`. |
-| `CHEETAH_BACKEND_MICROSANDBOX_EGRESS_ALLOW` / `WOODPECKER_BACKEND_MICROSANDBOX_EGRESS_ALLOW` | Empty | For `allowlist`, specify at least one DNS name, optionally with a TCP port (such as `forge.example.com:443`). |
-| `CHEETAH_BACKEND_MICROSANDBOX_WORKSPACE_DIR` / `WOODPECKER_BACKEND_MICROSANDBOX_WORKSPACE_DIR` | System temporary directory | Parent directory for private workflow workspaces. |
-| `CHEETAH_BACKEND_MICROSANDBOX_SNAPSHOT` / `WOODPECKER_BACKEND_MICROSANDBOX_SNAPSHOT` | Empty | Operator-vetted, credential-free disk snapshot to cold-boot instead of pulling an image. |
+| Environment variables                                                                            | Default                    | Description                                                                                                   |
+| ------------------------------------------------------------------------------------------------ | -------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `CHEETAH_BACKEND_MICROSANDBOX_BINARY` / `WOODPECKER_BACKEND_MICROSANDBOX_BINARY`                 | `msb`                      | Name or path of the local CLI.                                                                                |
+| `CHEETAH_BACKEND_MICROSANDBOX_SERVER_URL` / `WOODPECKER_BACKEND_MICROSANDBOX_SERVER_URL`         | Empty                      | Must remain empty for the local runtime.                                                                      |
+| `CHEETAH_BACKEND_MICROSANDBOX_IMAGE` / `WOODPECKER_BACKEND_MICROSANDBOX_IMAGE`                   | `alpine:3.21`              | Guest OCI image. Use a vetted image with the required tools, preferably pinned by digest.                     |
+| `CHEETAH_BACKEND_MICROSANDBOX_ALLOWED_IMAGES` / `WOODPECKER_BACKEND_MICROSANDBOX_ALLOWED_IMAGES` | Empty                      | Allowed image names or repository prefixes for the VM and declared step images. Empty means no allowlist.     |
+| `CHEETAH_BACKEND_MICROSANDBOX_PULL_POLICY` / `WOODPECKER_BACKEND_MICROSANDBOX_PULL_POLICY`       | `if-missing`               | Image pull policy: `if-missing`, `always`, or `never`.                                                        |
+| `CHEETAH_BACKEND_MICROSANDBOX_CPUS` / `WOODPECKER_BACKEND_MICROSANDBOX_CPUS`                     | `2`                        | Virtual CPUs per VM.                                                                                          |
+| `CHEETAH_BACKEND_MICROSANDBOX_MEMORY_MB` / `WOODPECKER_BACKEND_MICROSANDBOX_MEMORY_MB`           | `2048`                     | Memory in MB per VM (minimum `128`).                                                                          |
+| `CHEETAH_BACKEND_MICROSANDBOX_EGRESS_POLICY` / `WOODPECKER_BACKEND_MICROSANDBOX_EGRESS_POLICY`   | `none`                     | Guest egress policy: `none`, `allowlist`, or `public`.                                                        |
+| `CHEETAH_BACKEND_MICROSANDBOX_EGRESS_ALLOW` / `WOODPECKER_BACKEND_MICROSANDBOX_EGRESS_ALLOW`     | Empty                      | For `allowlist`, specify at least one DNS name, optionally with a TCP port (such as `forge.example.com:443`). |
+| `CHEETAH_BACKEND_MICROSANDBOX_WORKSPACE_DIR` / `WOODPECKER_BACKEND_MICROSANDBOX_WORKSPACE_DIR`   | System temporary directory | Parent directory for private workflow workspaces.                                                             |
+| `CHEETAH_BACKEND_MICROSANDBOX_SNAPSHOT` / `WOODPECKER_BACKEND_MICROSANDBOX_SNAPSHOT`             | Empty                      | Operator-vetted, credential-free disk snapshot to cold-boot instead of pulling an image.                      |
 
 ## Route workflows by trust
 
 Set `CHEETAH_TRUST_ROUTING=true` **on the server** to assign an agent label when a workflow enters the queue. A workflow is untrusted if it is from a fork, if any of the repository's Security, Volumes, or Network trust settings is off, or if the repository is listed in `CHEETAH_TRUST_ROUTING_SANDBOX_REPOS`. Otherwise it is trusted.
 
-| Server environment variables | Default | Description |
-| --- | --- | --- |
-| `CHEETAH_TRUST_ROUTING` / `WOODPECKER_TRUST_ROUTING` | `false` | Enable server-side routing for newly queued workflows. |
-| `CHEETAH_TRUST_ROUTING_LABEL_KEY` / `WOODPECKER_TRUST_ROUTING_LABEL_KEY` | `backend` | Agent label to enforce. Use a non-reserved key. |
-| `CHEETAH_TRUST_ROUTING_TRUSTED_VALUE` / `WOODPECKER_TRUST_ROUTING_TRUSTED_VALUE` | `docker` | Label value for trusted workflows. |
-| `CHEETAH_TRUST_ROUTING_UNTRUSTED_VALUE` / `WOODPECKER_TRUST_ROUTING_UNTRUSTED_VALUE` | `microsandbox` | Label value for untrusted workflows. |
-| `CHEETAH_TRUST_ROUTING_SANDBOX_REPOS` / `WOODPECKER_TRUST_ROUTING_SANDBOX_REPOS` | Empty | Comma-separated `owner/repo` names to always sandbox, matched case-insensitively after trimming whitespace. |
+| Server environment variables                                                         | Default        | Description                                                                                                 |
+| ------------------------------------------------------------------------------------ | -------------- | ----------------------------------------------------------------------------------------------------------- |
+| `CHEETAH_TRUST_ROUTING` / `WOODPECKER_TRUST_ROUTING`                                 | `false`        | Enable server-side routing for newly queued workflows.                                                      |
+| `CHEETAH_TRUST_ROUTING_LABEL_KEY` / `WOODPECKER_TRUST_ROUTING_LABEL_KEY`             | `backend`      | Agent label to enforce. Use a non-reserved key.                                                             |
+| `CHEETAH_TRUST_ROUTING_TRUSTED_VALUE` / `WOODPECKER_TRUST_ROUTING_TRUSTED_VALUE`     | `docker`       | Label value for trusted workflows.                                                                          |
+| `CHEETAH_TRUST_ROUTING_UNTRUSTED_VALUE` / `WOODPECKER_TRUST_ROUTING_UNTRUSTED_VALUE` | `microsandbox` | Label value for untrusted workflows.                                                                        |
+| `CHEETAH_TRUST_ROUTING_SANDBOX_REPOS` / `WOODPECKER_TRUST_ROUTING_SANDBOX_REPOS`     | Empty          | Comma-separated `owner/repo` names to always sandbox, matched case-insensitively after trimming whitespace. |
 
 The server always overwrites the routing label from workflow YAML or workflow defaults when routing is enabled. For example, adding `labels: {backend: docker}` to a fork pull request cannot send it to Docker. Other workflow labels still apply. Routing off leaves existing label behavior unchanged; enabling routing does not relabel already-queued tasks.
 

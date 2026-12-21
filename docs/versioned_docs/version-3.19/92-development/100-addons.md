@@ -55,7 +55,7 @@ type config struct {
 
 ### Addon types
 
-| Type      | Addon package                                                 | Service interface                                                 |
-| --------- | ------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Type      | Addon package                                                    | Service interface                                                    |
+| --------- | ---------------------------------------------------------------- | -------------------------------------------------------------------- |
 | Forge     | `github.com/wsoltysiak-byte/cheetah/v3/server/forge/addon`       | `"github.com/wsoltysiak-byte/cheetah/v3/server/forge".Forge`         |
 | Log store | `github.com/wsoltysiak-byte/cheetah/v3/server/service/log/addon` | `"github.com/wsoltysiak-byte/cheetah/v3/server/service/log".Service` |

@@ -7,7 +7,7 @@ import slugify from 'slugify';
 import { authHeaders } from './auth';
 import * as markdown from './markdown';
 import { getLatestRelease } from './release';
-import { Content, CheetahPlugin, CheetahPluginHeader, CheetahPluginIndexEntry } from './types';
+import { CheetahPlugin, CheetahPluginHeader, CheetahPluginIndexEntry, Content } from './types';
 
 async function loadContent(): Promise<Content> {
   const file = path.join(__dirname, '..', 'plugins.json');

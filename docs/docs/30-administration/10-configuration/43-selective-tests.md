@@ -16,17 +16,17 @@ For a local coding agent, use `--base HEAD --head WORKTREE` to include staged, u
 
 ## Flags and fallback
 
-| Flag | Behavior |
-| --- | --- |
-| `--enable` / `--selective` | Opt in. Alternatively set `CHEETAH_SELECTIVE_TESTS=true` (legacy alias: `WOODPECKER_SELECTIVE_TESTS`). |
-| `--repo-root` | Go module root, default `.`. Run `go test` from this same directory. For a checkout with multiple modules, plan each module separately; `./...` is module-local. |
-| `--base`, `--head` | Base and head Git refs. Head defaults to `HEAD`; `WORKTREE` compares the working tree to the base. Analysis always reads the checked-out source. |
-| `--changed-files` | Explicit module-relative paths instead of Git, comma-separated or repeatable. A base is not required with this override. |
-| `--path-rules` | Repeatable mapping for non-Go inputs, e.g. `--path-rules 'templates/*.tmpl=internal/render,internal/web'` or `--path-rules 'schema=FULL'`. Targets are exact module-relative package directories. |
-| `--full-suite-pattern` | Repeatable additional path pattern that always requires the full suite, even when another rule targets packages. |
-| `--max-ratio` | Maximum affected packages divided by discovered packages, from 0 to 1. The default is `0.5`; a ratio strictly above it requires the full suite. |
-| `--full` | Force `./...`, even when selection is enabled. |
-| `--json` | Output a structured plan instead of space-separated package arguments. |
+| Flag                       | Behavior                                                                                                                                                                                          |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--enable` / `--selective` | Opt in. Alternatively set `CHEETAH_SELECTIVE_TESTS=true` (legacy alias: `WOODPECKER_SELECTIVE_TESTS`).                                                                                            |
+| `--repo-root`              | Go module root, default `.`. Run `go test` from this same directory. For a checkout with multiple modules, plan each module separately; `./...` is module-local.                                  |
+| `--base`, `--head`         | Base and head Git refs. Head defaults to `HEAD`; `WORKTREE` compares the working tree to the base. Analysis always reads the checked-out source.                                                  |
+| `--changed-files`          | Explicit module-relative paths instead of Git, comma-separated or repeatable. A base is not required with this override.                                                                          |
+| `--path-rules`             | Repeatable mapping for non-Go inputs, e.g. `--path-rules 'templates/*.tmpl=internal/render,internal/web'` or `--path-rules 'schema=FULL'`. Targets are exact module-relative package directories. |
+| `--full-suite-pattern`     | Repeatable additional path pattern that always requires the full suite, even when another rule targets packages.                                                                                  |
+| `--max-ratio`              | Maximum affected packages divided by discovered packages, from 0 to 1. The default is `0.5`; a ratio strictly above it requires the full suite.                                                   |
+| `--full`                   | Force `./...`, even when selection is enabled.                                                                                                                                                    |
+| `--json`                   | Output a structured plan instead of space-separated package arguments.                                                                                                                            |
 
 Patterns use slash-separated paths. A directory prefix like `schema` covers its descendants but not `schema-old`; `*` matches within one path segment. Map shared fixtures, assets, and other non-Go inputs to all packages that use them, or use `FULL` when their impact isn't known.
 

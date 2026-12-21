@@ -31,8 +31,8 @@ Here you can find documentation for previous versions of Cheetah.
 
 [Changelog](https://github.com/wsoltysiak-byte/Cheetah/blob/main/CHANGELOG.md)
 
-|         |            |                                                                                       |
-| ------- | ---------- | ------------------------------------------------------------------------------------- |
+|         |            |                                                                                      |
+| ------- | ---------- | ------------------------------------------------------------------------------------ |
 | 3.20.1  | 2026-10-29 | [Documentation](https://github.com/wsoltysiak-byte/Cheetah/tree/v3.20.1/docs/docs/)  |
 | 3.20.0  | 2026-10-28 | [Documentation](https://github.com/wsoltysiak-byte/Cheetah/tree/v3.20.0/docs/docs/)  |
 | 3.19.0  | 2026-10-07 | [Documentation](https://github.com/wsoltysiak-byte/Cheetah/tree/v3.19.0/docs/docs/)  |
