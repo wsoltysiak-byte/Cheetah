@@ -76,8 +76,10 @@ steps:
     image: *xgo_image
     pull: true
     commands:
-      - apt update
-      - apt install -y tree
+      - |
+        if [ -d /cache/go ] && [ -w /cache/go ]; then
+          mkdir -p /cache/go/xgo && ln -sfn /cache/go/xgo /gocache
+        fi
       - make cross-compile-server
     environment:
       <<: *go_cache
