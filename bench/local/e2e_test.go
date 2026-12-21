@@ -38,7 +38,7 @@ import (
 func TestE2ECICDLoop(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Minute)
 	t.Cleanup(cancel)
-	srv, err := start(ctx, Options{Dir: t.TempDir()}, true)
+	srv, err := start(ctx, Options{Dir: t.TempDir()}, true, fixtureGoBuildCache(t))
 	require.NoError(t, err)
 	t.Cleanup(func() { require.NoError(t, srv.Close()) })
 

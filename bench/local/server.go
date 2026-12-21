@@ -81,10 +81,10 @@ type Server struct {
 var serverLock sync.Mutex
 
 func Start(ctx context.Context, opts Options) (*Server, error) {
-	return start(ctx, opts, false)
+	return start(ctx, opts, false, "")
 }
 
-func start(ctx context.Context, opts Options, scopedAgentTokens bool) (_ *Server, err error) {
+func start(ctx context.Context, opts Options, scopedAgentTokens bool, goBuildCache string) (_ *Server, err error) {
 	if !serverLock.TryLock() {
 		return nil, errors.New("a local benchmark server is already running")
 	}
@@ -189,7 +189,7 @@ func start(ctx context.Context, opts Options, scopedAgentTokens bool) (_ *Server
 	server.Config.Permissions.Orgs = permissions.NewOrgs(nil)
 	server.Config.Permissions.OwnersAllowlist = permissions.NewOwnersAllowlist(nil)
 
-	stopAgent, err := startAgent(ctx, db, dir, fixturePath, commit, max(1, opts.Concurrency))
+	stopAgent, err := startAgent(ctx, db, dir, fixturePath, commit, goBuildCache, max(1, opts.Concurrency))
 	if err != nil {
 		_ = httpListener.Close()
 		return nil, err

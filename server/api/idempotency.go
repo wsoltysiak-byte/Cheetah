@@ -60,7 +60,9 @@ func pipelineTriggerStore(c *gin.Context, repo *model.Repo, action string) (_ st
 		key.UserID = user.ID
 	}
 
-	pl, err := _store.GetPipelineForIdempotencyKey(c, key)
+	// Database work can outlive the handler's use of the pooled Gin context.
+	ctx := c.Request.Context()
+	pl, err := _store.GetPipelineForIdempotencyKey(ctx, key)
 	switch {
 	case err == nil:
 		writePipelineReplay(c, _store, pl)
@@ -69,7 +71,7 @@ func pipelineTriggerStore(c *gin.Context, repo *model.Repo, action string) (_ st
 		_ = c.AbortWithError(http.StatusInternalServerError, fmt.Errorf("lookup %s: %w", idempotencyKeyHeader, err))
 		return nil, false
 	}
-	return idempotentStore{Store: _store, ctx: c, key: key}, true
+	return idempotentStore{Store: _store, ctx: ctx, key: key}, true
 }
 
 // writePipelineReplay responds with the pipeline an earlier trigger with the same key started.
