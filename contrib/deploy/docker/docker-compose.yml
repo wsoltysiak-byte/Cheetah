@@ -19,7 +19,7 @@ services:
       CHEETAH_HOST: '${CHEETAH_HOST:-http://localhost:8000}'
       CHEETAH_SERVER_ADDR: ':8000'
       CHEETAH_GRPC_ADDR: ':9000'
-      CHEETAH_AGENT_SECRET:
+      CHEETAH_AGENT_SECRET: '${CHEETAH_AGENT_SECRET:?Set CHEETAH_AGENT_SECRET in .env (see .env.example)}'
       CHEETAH_ADMIN:
       CHEETAH_PROFILE:
       CHEETAH_DATABASE_DRIVER: '${CHEETAH_DATABASE_DRIVER:-sqlite3}'
@@ -86,7 +86,8 @@ services:
     environment:
       POSTGRES_DB: cheetah
       POSTGRES_USER: cheetah
-      POSTGRES_PASSWORD: '${CHEETAH_POSTGRES_PASSWORD:-}'
+    # Compose interpolates this service's env file only when the service is enabled.
+    env_file: [postgres.env]
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
