@@ -1,0 +1,15 @@
+root = "/var/lib/buildkit"
+
+[grpc]
+  address = ["unix:///run/buildkit/buildkitd.sock"]
+
+[worker.oci]
+  gc = true
+  reservedSpace = "10GB"
+  maxUsedSpace = "50GB"
+
+[registry."docker.io"]
+  mirrors = ["registry-mirror:5000"]
+
+[registry."registry-mirror:5000"]
+  http = true

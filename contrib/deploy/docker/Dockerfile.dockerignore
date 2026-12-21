@@ -1,0 +1,15 @@
+# This file applies only when building with this directory's Dockerfile.
+.git
+**/.git
+**/.env
+**/.env.*
+**/node_modules
+**/.pnpm-store
+**/*.sqlite*
+web/dist
+vendor
+build
+dist
+data
+docs
+contrib
