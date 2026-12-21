@@ -1,5 +1,7 @@
 # Keep .git for local version detection and vendor for fallback builds.
 .pnpm-store
+docs
+e2e
 web/node_modules
 contrib/mcp/node_modules
 web/dist/*
