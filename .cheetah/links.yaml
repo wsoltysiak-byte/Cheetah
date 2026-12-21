@@ -16,6 +16,8 @@ steps:
   - name: Update issue
     image: docker.io/alpine:3.25
     depends_on: links
+    when:
+      repo: woodpecker-ci/woodpecker
     environment:
       GITHUB_TOKEN:
         from_secret: github_token

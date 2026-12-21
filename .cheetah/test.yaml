@@ -176,6 +176,7 @@ steps:
         from_secret: codecov_token
     when:
       - path: *when_path
+        repo: woodpecker-ci/woodpecker
     failure: ignore
 
 services:
