@@ -17,9 +17,11 @@ package metric
 import (
 	"context"
 	"errors"
+	"regexp"
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
+	"github.com/prometheus/client_golang/prometheus/collectors"
 	"github.com/prometheus/client_golang/prometheus/promauto"
 	"github.com/rs/zerolog/log"
 	"github.com/urfave/cli/v3"
@@ -38,7 +40,17 @@ var (
 	StepDurationRecord           *prometheus.HistogramVec = nil
 )
 
+func registerGoMetrics(registerer prometheus.Registerer) {
+	// The default summary has quartiles but no p99. Keep the standard Go
+	// metrics and opt in to the runtime histogram for GC pause percentiles.
+	registerer.Unregister(collectors.NewGoCollector())
+	registerer.MustRegister(collectors.NewGoCollector(collectors.WithGoCollectorRuntimeMetrics(
+		collectors.GoRuntimeMetricsRule{Matcher: regexp.MustCompile(`^/sched/pauses/total/gc:seconds$`)},
+	)))
+}
+
 func StartMetricsCollector(ctx context.Context, c *cli.Command, _store store.Store) {
+	registerGoMetrics(prometheus.DefaultRegisterer)
 	detailedMetricsEnabled := c.Bool("step-level-metrics")
 	pendingSteps := promauto.NewGauge(prometheus.GaugeOpts{
 		Namespace: "cheetah",

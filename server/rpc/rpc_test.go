@@ -676,6 +676,20 @@ func (s workflowInitBatchStore) UpdatePipelineAndWorkflow(p *model.Pipeline, w *
 	return s.Called(p, w).Error(0)
 }
 
+func pipelineQueueWaitSample(t *testing.T) (uint64, float64) {
+	t.Helper()
+	families, err := prometheus.DefaultGatherer.Gather()
+	require.NoError(t, err)
+	for _, family := range families {
+		if family.GetName() == "cheetah_pipeline_queue_wait_seconds" {
+			histogram := family.Metric[0].GetHistogram()
+			return histogram.GetSampleCount(), histogram.GetSampleSum()
+		}
+	}
+	t.Fatal("pipeline queue wait histogram not exported")
+	return 0, 0
+}
+
 func TestRPCInit(t *testing.T) {
 	const started int64 = 100
 	for _, tc := range []struct {
@@ -738,6 +752,7 @@ func TestRPCInit(t *testing.T) {
 		agent := defaultAgent()
 		repo := defaultRepo()
 		p := defaultPipeline(model.StatusRunning)
+		p.Created = 25
 		p.Started = 50
 		w := defaultWorkflow(model.StatusPending)
 		wantWorkflow := *w
@@ -755,7 +770,11 @@ func TestRPCInit(t *testing.T) {
 		rpcInst.store = workflowInitBatchStore{mockStore}
 		ctx := context.WithValue(t.Context(), agentIDKey, agent.ID)
 
+		beforeCount, beforeSum := pipelineQueueWaitSample(t)
 		require.NoError(t, rpcInst.Init(ctx, "30", rpc.WorkflowState{Started: started}))
+		count, sum := pipelineQueueWaitSample(t)
+		assert.Equal(t, beforeCount, count)
+		assert.Equal(t, beforeSum, sum)
 		cached, ok := rpcInst.updates.get(w.ID, p.ID)
 		require.True(t, ok)
 		assert.Equal(t, int64(50), cached.Started)
@@ -775,6 +794,7 @@ func TestRPCInit(t *testing.T) {
 			repo := defaultRepo()
 			repo.UserID = 40
 			p := defaultPipeline(model.StatusPending)
+			p.Created = started - 25
 			w := defaultWorkflow(model.StatusPending)
 			user := &model.User{ID: repo.UserID, Expiry: time.Now().Add(time.Hour).Unix()}
 			wantPipeline, wantWorkflow := *p, *w
@@ -811,7 +831,11 @@ func TestRPCInit(t *testing.T) {
 
 			rpcInst := newTestRPC(t, mockStore, nil)
 			rpcInst.store = workflowInitBatchStore{mockStore}
+			beforeCount, beforeSum := pipelineQueueWaitSample(t)
 			require.NoError(t, rpcInst.Init(ctx, "30", rpc.WorkflowState{Started: started}))
+			count, sum := pipelineQueueWaitSample(t)
+			assert.Equal(t, beforeCount+1, count)
+			assert.Equal(t, beforeSum+25, sum)
 			cached, ok := rpcInst.updates.get(w.ID, p.ID)
 			if tc.invalidate {
 				assert.False(t, ok)
@@ -827,6 +851,7 @@ func TestRPCInit(t *testing.T) {
 		agent := defaultAgent()
 		repo := defaultRepo()
 		p := defaultPipeline(model.StatusPending)
+		p.Created = started - 25
 		w := defaultWorkflow(model.StatusPending)
 		wantPipeline, wantWorkflow := *p, *w
 		wantPipeline.Status, wantPipeline.Started = model.StatusRunning, started
@@ -852,7 +877,11 @@ func TestRPCInit(t *testing.T) {
 		rpcInst.scheduler = mockScheduler
 		ctx := context.WithValue(t.Context(), agentIDKey, agent.ID)
 
+		beforeCount, beforeSum := pipelineQueueWaitSample(t)
 		require.ErrorIs(t, rpcInst.Init(ctx, "30", rpc.WorkflowState{Started: started}), batchErr)
+		count, sum := pipelineQueueWaitSample(t)
+		assert.Equal(t, beforeCount, count)
+		assert.Equal(t, beforeSum, sum)
 		_, cached := rpcInst.updates.get(w.ID, p.ID)
 		assert.False(t, cached)
 	})
